@@ -10,7 +10,7 @@ S12-20). No design is chosen and no code is written. `main` was at `a0d921d` wit
 
 | | |
 |---|---|
-| branch | slice 11, the cleanup and the CI fixes are on `main` (`461eb2a`, its CI is green) and on `feat/routing`. Slice 12 needs a NEW branch from `main`: ask first |
+| branch | slice 12 is on `feat/big-repos`, made from `main` on 2026-11-28. Slice 11, the cleanup and the CI fixes were already on `main` |
 | last tests by Claude | unit and api: 2,677 passed, 5 skipped, and 60 related database tests passed (2026-11-24, after the cleanup). The FULL suite is run by the user |
 | cleanup | dead code out, repeats in one place, claims list whole (D140 to D142, M35), and CI green again → [34](../step2/34-cleanup-before-slice-12.md) |
 | closed last | slice 11, routing → [33.8](../step2/33-slice-11-routing.md#338-slice-11-is-closed-the-last-work-and-the-closing-review--2026-11-24) |
@@ -35,24 +35,44 @@ one side (A or B), in one file or many. The plan of the work is in [the brief](.
 
 | # | problem |
 |---|---|
-| S12-1 | There is no test pair with a big repository and no answer key for one |
-| S12-2 | There is no shared size check in tokens (D43): each step has its own limit |
+| S12-1 | There is no test pair with a big repository and no answer key for one. **UPDATE 2026-11-28:** four pairs downloaded, with keys (`data/samples/slice12_pairs/pairs.json`); their baseline is not measured |
+| S12-2 | ~~There is no shared size check in tokens (D43): each step has its own limit~~ **REMOVED 2026-11-29** (agreed with the user): not a problem by itself, because a step may have its own limit and count. It began as the user's idea of 2026-10-14: a size gate that says when a big repository takes the big path (Top N). See S12-4 and S12-6 |
+
+**Agreed 2026-11-29 about the limits and S12-7 to S12-12:** a big repository needs a good mechanism, and changing a
+number alone is not the fix. A and B are designed together, and their numbers may differ. A piece size (the audit's
+24,000, the scan's 2,000) skips no text by itself, so it is not a problem without proof; it is a guess to measure later.
+Claude's grouping, **not confirmed yet:** two things are missing, (1) choosing what to read (mostly S12-12, S12-7, S12-9,
+S12-10) and (2) working with pieces: what proof each call gets, how answers are joined, and saying what was not read
+(S12-8, S12-11, and part of S12-7, S12-9, S12-10).
 
 **What LabPilot reads**
 
 | # | problem |
 |---|---|
-| S12-3 | **Summary:** only the first 12,000 tokens, in stored order. The gate reads only the summaries (a wrong halt on a big repository is a guess) |
-| S12-4 | **Claims:** A over 28,000 tokens (`CLAIMS_BUDGET`) gets none, and the user is not told, only the server log. For a big A we must choose which parts are read and how many claims are kept, because each claim also costs audit calls (D140). The group size is open (M27) |
-| S12-5 | **No differences at all** when A is over 28,000: there are no claims, A is also over the 20,000 the scan can read as text, so the audit and the scan both do not run |
-| S12-6 | **B is read up to 40,000 tokens** (audit, scan, bug hunt, fresh check): whole files in stored order, not chosen by the question. A large file that does not fit can be skipped completely. Only the server log says so |
+| S12-3 | **Summary:** only the first 12,000 tokens, in stored order. The gate reads only the summaries (a wrong halt on a big repository is a guess). **Agreed 2026-11-29:** 12,000 was chosen so that Gemma could take the call (16,000 input tokens a minute, [17c](../step2/17c-slice-3.md)), and other models need not have that limit. The size gate chooses before the text is built: a small side (about 12K or less) keeps a model list with Gemma; a bigger one gets bigger text and a list of models that can take it, without Gemma. So every model of a list can take its text. The user's idea for a big side, not built or tested: summarize groups of files, then summarize those summaries (candidate (b) of D46). To watch: quotas, time (the summary stop is 30 s), lost details, a failed group saved as complete (S12-18), related files kept together, a maximum size. 12K and 50K are example sizes: measure them. Research comes before the design |
+| S12-4 | **Claims:** A over 28,000 tokens (`CLAIMS_BUDGET`) gets none, and the user is not told, only the server log. For a big A we must choose which parts are read and how many claims are kept, because each claim also costs audit calls (D140). The group size is open (M27). **The size gate (the user, 2026-10-14):** only over a limit does a big side take the big path; a side that fits is read as today. **Agreed 2026-11-29:** the number 28,000 is not the problem. The problem is that there is no good path for a big A, so the program must stop there. It began as a first guess when claims were one call; claims are read in groups now. Do not remove it before the big path exists, because the audit and scan cost grows with the claims. 90,000 (D69) is a starting idea only: no test shows that it is the right total |
+| S12-5 | **No differences at all** when A is over 28,000: there are no claims, A is also over the 20,000 the scan can read as text, so the audit and the scan both do not run. It mostly follows from S12-4. The scan reading only the claim list stays a problem (S12-9) |
+| S12-6 | **B is read up to 40,000 tokens** (audit, scan, bug hunt, fresh check): whole files in stored order, not chosen by the question. A large file that does not fit can be skipped completely. Only the server log says so. **The size gate (the user, 2026-10-14):** only over this step's own limit are files chosen by importance; a B that fits is read whole |
+
+**S12-3, the strategy chosen by the user on 2026-11-29.** Not designed in full, built or measured. The other options
+(overview only, chosen files, overview plus files, one big call, a rolling summary) were not compared with it.
+
+| # | decision |
+|---|---|
+| **D143** | **The summary of a big side is map-reduce, and its groups follow files and folders.** (1) Summarize groups, then summarize those summaries. (2) A group has a cap of 40,000 or 50,000 tokens, a first guess, with a margin, so that the choice of folders can move. (3) **A file is never cut in the middle.** (4) A folder stays whole in one group when it fits the cap; one or more folders may share a group, and the margin may be used to cover a whole folder. (5) A folder that is too big is split between its files; the rest of it goes in one call, together with other folders when they fit the cap |
+
+**Open in D143:** one file bigger than the cap plus the margin cannot be both whole and under the cap (an upload may be
+5,000,000 bytes, about 1.6 million tokens); the size of the margin is not chosen. Every number, the code and the other
+details are decided by measurement.
+
+**The user's order of work for slice 12:** first choose the strategy for every problem, then write the code.
 
 **Wrong or missed findings**
 
 | # | problem |
 |---|---|
 | S12-7 | **Audit, unread files:** it can say "B is missing this" when an unread file has it. The prompt does not say that B is partial, and the judge reads the same part of B |
-| S12-8 | **Audit, pieces of B:** in one vote "same" in any piece wins, so a "differs" is dropped when two places in B disagree and sit in two pieces. If the call with the right piece fails, a false "missing" can stay. The user's view: real, but not a big problem |
+| S12-8 | **Audit, pieces of B:** in one vote "same" in any piece wins, so a "differs" is dropped when two places in B disagree and sit in two pieces. If the call with the right piece fails, a false "missing" can stay. The user's view: real, but not a big problem. |
 | S12-9 | **Scan, a big A:** over 20,000 it gets only the list of claims, which is not all of A, so it can say "A never says this" when A does. The judge gets the same list |
 | S12-10 | **Scan, unread files:** it says nothing about them. A guess: on a big repository it may also give many small findings that take the room of important ones |
 | S12-11 | **A model decides without seeing the proof** (one root, the user's point, with two places to fix). (a) Finding suspects: each piece of B answers the checklist alone, one "no" with a quote makes a suspect, and a "yes" from another piece is not used; trace reads small pieces, so it can also miss a bug that needs two files. (b) Judging: when the B that was read is over 30,000, the skeptic sees only the parts the suspects point at; a concept suspect goes only when both votes say "false" (or "repeat"). Fixing (a) alone does not fix (b) |
@@ -71,8 +91,8 @@ one side (A or B), in one file or many. The plan of the work is in [the brief](.
 | S12-14 | **Search:** the planner map is cut at 12,000 tokens and `file_scores` is not given to it; at most 6 planner queries; the rerank window, rerank at all and a cap on the parts list are not tested on a big B ([26.9](../step2/26-slice-7-built.md)) |
 | S12-15 | **Final prompt (30,000):** nothing makes sure the important parts stay (M34, [29.14](../step2/29b-slice-9-followups.md)) |
 | S12-16 | **Finding lines:** at most 25% of the prompt, in a fixed order that does not look at the question (M32, [29.13](../step2/29b-slice-9-followups.md)) |
-| S12-17 | **Saved results, the name:** it does not say which parts of B were read. Correct today (the same files every time); wrong once files are chosen by the question. **Idea of the user, Claude agrees, not built:** put the parts that were read in the name, as a hash; choose the files BEFORE the saved result is looked up; change `with_saved_steps` too. The cost: a different set of files is checked again |
-| S12-18 | **Saved results, incomplete:** when some model calls fail, what came back is still saved and used again (claims with missing groups; differences when only the audit or only the scan answered; bugs when only some questions answered). **It can happen today.** S12-17 does not fix it |
+| S12-17 | **Saved results, the name:** it does not say which parts of B were read. Correct today (the same files every time); wrong once files are chosen by the question. **Idea of the user, Claude agrees, not built:** put the parts that were read in the name, as a hash; choose the files BEFORE the saved result is looked up; change `with_saved_steps` too. The cost: a different set of files is checked again. No D number yet |
+| S12-18 | **Saved results, incomplete:** when some model calls fail, what came back is still saved and used again (claims with missing groups; differences when only the audit or only the scan answered; bugs when only some questions answered). **It can happen today.** S12-17 does not fix it. Checked in the code 2026-11-28, it is wider: judge calls that fail leave unjudged differences, and a bug whose skeptic calls all fail is saved as "unchecked" |
 
 **Other**
 
@@ -94,7 +114,7 @@ M14, the audit answer "I need more context", and the rerun of `run_r23.py`.
 - **Live check of streaming** for Gemini 4 Hydrogen, Token Harbor and Cloudflare; one weekly smoke run.
 - The **fast mode** of `find_bugs` is built and NOT measured.
 - **The weekly Smoke run is red** and three database tests failed once with no known reason ([34](../step2/34-cleanup-before-slice-12.md#ci-after-the-merge-2026-11-24-to-26)).
-- The next free numbers are **D143** and **M36**.
+- The next free numbers are **D144** and **M36**.
 - **At the end of Step 2: make citations much better** (the user's plan), with the check that refuses an answer whose
   citations cannot be resolved ([29.20](../step2/29b-slice-9-followups.md)). Commit `63a0381` on `feat/agent-nodes` holds the old reminder.
 - Slice 13 measures everything on many pairs ([27.1 and 27.2](../step2/27-slice-7-decisions-and-slice-13.md), [33.5](../step2/33-slice-11-routing.md)); slice 14 tries Jev.
