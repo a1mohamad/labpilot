@@ -113,6 +113,10 @@ resolvability, breadth, duplication and identifier leakage, and spot-checked by
 hand. `scripts/draft_queries.py` and `scripts/validate_fixture.py` carry the
 rules; the drafter is recorded in each fixture's `drafted_by`.
 
+**The four big pairs of slice 12** (2026-11-28, keys only, no code): tokio-rs/mio (MIT), BurntSushi/toml (MIT),
+pelletier/go-toml (MIT), pytorch/ignite (BSD-3-Clause), openai/baselines (MIT) and DLR-RM/stable-baselines3 (MIT).
+The commits are in `slice12_pairs/pairs.json`.
+
 **No corpus is committed.** Each `queries.json` names its repository, its
 commit and its licence, and an environment variable pointing at a checkout —
 the same rule `geo` and `requests` already followed.
