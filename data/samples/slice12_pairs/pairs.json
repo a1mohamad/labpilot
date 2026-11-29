@@ -1,0 +1,135 @@
+{
+  "pairs": [
+    {
+      "id": "P1_rust_mio",
+      "type": "planted",
+      "language": "Rust",
+      "note": "mio's networking and wake-up code on Unix.",
+      "A": {
+        "repo": "mio",
+        "url": "https://github.com/tokio-rs/mio",
+        "commit": "101e5b7c92b1b5f8abc0ba3eb81b264943e13e37",
+        "licence": "MIT",
+        "suffix": ".rs",
+        "keep": [
+          "src/net",
+          "src/sys/unix/uds",
+          "src/sys/unix/waker",
+          "src/sys/unix/selector/epoll.rs",
+          "src/sys/unix/net.rs"
+        ]
+      },
+      "undo_fixes": [
+        "1e79434",
+        "8e5a4b5",
+        "897a2c8",
+        "38d1946",
+        "e032328",
+        "9ad284f"
+      ],
+      "undo_harmless": []
+    },
+    {
+      "id": "R1_go_toml",
+      "type": "real",
+      "language": "Go",
+      "A": {
+        "repo": "BurntSushi-toml",
+        "url": "https://github.com/BurntSushi/toml",
+        "commit": "d733fc535e4a9f3c454e421a87b90ade5d49bf31",
+        "licence": "MIT",
+        "suffix": ".go",
+        "keep": [
+          "**"
+        ],
+        "also": [
+          "internal/toml-test"
+        ]
+      },
+      "B": {
+        "repo": "go-toml",
+        "url": "https://github.com/pelletier/go-toml",
+        "commit": "686c980c47581bf19b6119b60e9a59f2aed04170",
+        "licence": "MIT",
+        "suffix": ".go",
+        "keep": [
+          "*"
+        ]
+      },
+      "note": "A keeps internal/toml-test (Go code of the test runner), to reach the size."
+    },
+    {
+      "id": "P2_ignite",
+      "type": "planted",
+      "language": "Python",
+      "A": {
+        "repo": "pytorch-ignite",
+        "url": "https://github.com/pytorch/ignite",
+        "commit": "94e6dfe6b8b48005b55d606c4b076e95e5b8a05b",
+        "licence": "BSD-3-Clause",
+        "suffix": ".py",
+        "keep": [
+          "ignite/engine",
+          "ignite/metrics/clustering",
+          "ignite/metrics/nlp",
+          "ignite/metrics/rec_sys",
+          "ignite/metrics/vision"
+        ]
+      },
+      "undo_fixes": [
+        "25eb8d3",
+        "8883974",
+        "136d79c",
+        "dc85d0f",
+        "4fdcaeb",
+        "27d9caa",
+        "e2a58a0",
+        "8d5d7ca"
+      ],
+      "undo_harmless": [
+        "8518272",
+        "6f7d8c5",
+        "0fab96c"
+      ]
+    },
+    {
+      "id": "R2_rl_baselines_sb3",
+      "type": "real",
+      "language": "Python",
+      "note": "Only the algorithms both sides have: A2C, PPO, DQN, DDPG, HER. SB3's DDPG is built on td3/.",
+      "A": {
+        "repo": "openai-baselines",
+        "url": "https://github.com/openai/baselines",
+        "commit": "ea25b9e8b234e6ee1bca43083f8f3cf974143998",
+        "licence": "MIT",
+        "suffix": ".py",
+        "keep": [
+          "baselines/*",
+          "baselines/common",
+          "baselines/a2c",
+          "baselines/ppo2",
+          "baselines/deepq",
+          "baselines/ddpg",
+          "baselines/her"
+        ]
+      },
+      "B": {
+        "repo": "stable-baselines3",
+        "url": "https://github.com/DLR-RM/stable-baselines3",
+        "commit": "95a40163c78037363c0390263869236a85814dc8",
+        "licence": "MIT",
+        "suffix": ".py",
+        "keep": [
+          "stable_baselines3/*",
+          "stable_baselines3/common",
+          "stable_baselines3/a2c",
+          "stable_baselines3/ppo",
+          "stable_baselines3/dqn",
+          "stable_baselines3/ddpg",
+          "stable_baselines3/td3",
+          "stable_baselines3/her"
+        ]
+      }
+    }
+  ]
+}
