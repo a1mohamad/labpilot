@@ -14,6 +14,7 @@ Run them from the repository root, for example
 | `answers/` | scoring of whole answers and claims against the answer keys |
 | `timing/` | the clock of one question, node by node, and the benchmarks of time |
 | `repo/` | repository chores (`merge_per_file.py`) |
+| `pairs/` | build the big test pairs of slice 12 (`build_pairs.py`) |
 
 Moved on 2026-11-21 from one flat folder; the map from the old paths is in
 `docs/step2/33-slice-11-routing.md`.
