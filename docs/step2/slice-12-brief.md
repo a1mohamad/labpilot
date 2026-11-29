@@ -18,7 +18,13 @@ gets NO claims at all**, because it is refused before any model call (corrected 
 and never read while tuning ([18.3](18-big-repository.md), [27.1](27-slice-7-decisions-and-slice-13.md)). Then the loss is
 measured before any fix.
 
+**UPDATE 2026-11-28:** there are four pairs now: `P1_rust_mio`, `R1_go_toml`, `P2_ignite` and `R2_rl_baselines_sb3`.
+Each key is `data/samples/<pair>/EXPECTED.md`. `python -m scripts.pairs.build_pairs` builds the code outside the repository.
+
 ## The work
+
+**UPDATE 2026-11-29:** job 1, one shared size check, is not a job of its own any more (S12-2 was removed). What was agreed
+since is in [the problem list](../status/current.md#slice-12-the-problem-list-2026-11-27).
 
 | # | job | where the plan is |
 |---|---|---|
