@@ -10,7 +10,7 @@ S12-20). No design is chosen and no code is written. `main` was at `a0d921d` wit
 
 | | |
 |---|---|
-| branch | slice 11, the cleanup and the CI fixes are on `main` (`461eb2a`, its CI is green) and on `feat/routing`. Slice 12 needs a NEW branch from `main`: ask first |
+| branch | slice 12 is on `feat/big-repos`, made from `main` on 2026-11-28. Slice 11, the cleanup and the CI fixes were already on `main` |
 | last tests by Claude | unit and api: 2,677 passed, 5 skipped, and 60 related database tests passed (2026-11-24, after the cleanup). The FULL suite is run by the user |
 | cleanup | dead code out, repeats in one place, claims list whole (D140 to D142, M35), and CI green again → [34](../step2/34-cleanup-before-slice-12.md) |
 | closed last | slice 11, routing → [33.8](../step2/33-slice-11-routing.md#338-slice-11-is-closed-the-last-work-and-the-closing-review--2026-11-24) |
@@ -53,6 +53,19 @@ S12-10) and (2) working with pieces: what proof each call gets, how answers are 
 | S12-4 | **Claims:** A over 28,000 tokens (`CLAIMS_BUDGET`) gets none, and the user is not told, only the server log. For a big A we must choose which parts are read and how many claims are kept, because each claim also costs audit calls (D140). The group size is open (M27). **The size gate (the user, 2026-10-14):** only over a limit does a big side take the big path; a side that fits is read as today. **Agreed 2026-11-29:** the number 28,000 is not the problem. The problem is that there is no good path for a big A, so the program must stop there. It began as a first guess when claims were one call; claims are read in groups now. Do not remove it before the big path exists, because the audit and scan cost grows with the claims. 90,000 (D69) is a starting idea only: no test shows that it is the right total |
 | S12-5 | **No differences at all** when A is over 28,000: there are no claims, A is also over the 20,000 the scan can read as text, so the audit and the scan both do not run. It mostly follows from S12-4. The scan reading only the claim list stays a problem (S12-9) |
 | S12-6 | **B is read up to 40,000 tokens** (audit, scan, bug hunt, fresh check): whole files in stored order, not chosen by the question. A large file that does not fit can be skipped completely. Only the server log says so. **The size gate (the user, 2026-10-14):** only over this step's own limit are files chosen by importance; a B that fits is read whole |
+
+**S12-3, the strategy chosen by the user on 2026-11-29.** Not designed in full, built or measured. The other options
+(overview only, chosen files, overview plus files, one big call, a rolling summary) were not compared with it.
+
+| # | decision |
+|---|---|
+| **D143** | **The summary of a big side is map-reduce, and its groups follow files and folders.** (1) Summarize groups, then summarize those summaries. (2) A group has a cap of 40,000 or 50,000 tokens, a first guess, with a margin, so that the choice of folders can move. (3) **A file is never cut in the middle.** (4) A folder stays whole in one group when it fits the cap; one or more folders may share a group, and the margin may be used to cover a whole folder. (5) A folder that is too big is split between its files; the rest of it goes in one call, together with other folders when they fit the cap |
+
+**Open in D143:** one file bigger than the cap plus the margin cannot be both whole and under the cap (an upload may be
+5,000,000 bytes, about 1.6 million tokens); the size of the margin is not chosen. Every number, the code and the other
+details are decided by measurement.
+
+**The user's order of work for slice 12:** first choose the strategy for every problem, then write the code.
 
 **Wrong or missed findings**
 
@@ -101,7 +114,7 @@ M14, the audit answer "I need more context", and the rerun of `run_r23.py`.
 - **Live check of streaming** for Gemini 4 Hydrogen, Token Harbor and Cloudflare; one weekly smoke run.
 - The **fast mode** of `find_bugs` is built and NOT measured.
 - **The weekly Smoke run is red** and three database tests failed once with no known reason ([34](../step2/34-cleanup-before-slice-12.md#ci-after-the-merge-2026-11-24-to-26)).
-- The next free numbers are **D143** and **M36**.
+- The next free numbers are **D144** and **M36**.
 - **At the end of Step 2: make citations much better** (the user's plan), with the check that refuses an answer whose
   citations cannot be resolved ([29.20](../step2/29b-slice-9-followups.md)). Commit `63a0381` on `feat/agent-nodes` holds the old reminder.
 - Slice 13 measures everything on many pairs ([27.1 and 27.2](../step2/27-slice-7-decisions-and-slice-13.md), [33.5](../step2/33-slice-11-routing.md)); slice 14 tries Jev.
