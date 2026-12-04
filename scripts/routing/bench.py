@@ -263,6 +263,8 @@ F: dict[str, tuple] = {
     "Ling 3.1 Flash": (5, "rq", (by["Ling 3.1 Flash (Requesty)"],)),
     "Nemotron 3 Ultra": (3, "kilo", (by["Nemotron 3 Ultra (Kilo)"],)),
     "Nemotron 3.5 Lightning": (2, "kilo", (by["Nemotron 3.5 Lightning (Kilo)"],)),
+    "Nemotron 3.5 Super VL": (2, "kilo", (by["Nemotron 3.5 Super VL (Kilo)"],)),
+    "ERNIE 5.5 Flash Preview": (2, "kilo", (by["ERNIE 5.5 Flash Preview (Kilo)"],)),
     "North Mini Code": (1, "kilo", (by["North Mini Code (Kilo)"],)),
     "Qwen3.8 27B": (4, "cf", (by["Qwen3.8 27B"],)),
     "Qwen3.8 27B Groq": (4, "groq", (by["Qwen3.8 27B (Groq)"],)),
