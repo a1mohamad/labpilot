@@ -52,6 +52,8 @@ FAMILY = [  # (start of the tier name, family, strength, confidence)
     ("Ling 3.1 Flash", "Ling 3.1 Flash", 5, "high"),
     ("Nemotron 3 Ultra", "Nemotron 3 Ultra", 3, "high"),
     ("Nemotron 3.5 Lightning", "Nemotron 3.5 Lightning", 2, "medium"),
+    ("Nemotron 3.5 Super VL", "Nemotron 3.5 Super VL", 2, "low"),
+    ("ERNIE 5.5 Flash Preview", "ERNIE 5.5 Flash Preview", 2, "low"),
     ("North Mini Code", "North Mini Code", 1, "medium"),
     ("Qwen3.8 27B (Groq)", "Qwen3.8 27B Groq", 4, "high"),
     ("Qwen3.8 27B", "Qwen3.8 27B", 4, "high"),

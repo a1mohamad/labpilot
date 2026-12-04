@@ -34,11 +34,13 @@ from labpilot.llm.registry.groq import (
 )
 from labpilot.llm.registry.kilo import (
     KILO_DEEPSEEK_V4_FLASH,
+    KILO_ERNIE_5_5_FLASH_PREVIEW,
     KILO_GLM_5_2,
     KILO_INKLING_SMALL,
     KILO_LAGUNA_S_2_1,
     KILO_LING_3_1_FLASH,
     KILO_NEMOTRON_3_5_LIGHTNING,
+    KILO_NEMOTRON_3_5_SUPER_VL,
     KILO_NEMOTRON_3_SUPER,
     KILO_NEMOTRON_3_ULTRA,
     KILO_NORTH_MINI_CODE,
@@ -286,6 +288,10 @@ CHAIN = _ordered(
     LITEROUTER_QWEN3_NEXT_80B,
     # ADDED 2026-11-16, UNSCORED (no AA page was found for MiMo V2.5).
     TOKEN_HARBOR_MIMO_V2_5,
+    # ADDED 2026-12-02 at the user's request, UNSCORED (Kilo's free list of that
+    # day; no AA page was read). Probed with the speed check; move them by it.
+    KILO_NEMOTRON_3_5_SUPER_VL,
+    KILO_ERNIE_5_5_FLASH_PREVIEW,
     # UNSCORED community finetunes, below the measured Gemma 4 31B on purpose.
     *ROUTEWAY_GEMMA_VARIANTS,
     KILO_NORTH_MINI_CODE,

@@ -149,6 +149,27 @@ KILO_NEMOTRON_3_5_LIGHTNING = _kilo(
 )
 
 
+# ADDED 2026-12-02 at the user's request, UNSCORED. Both are on Kilo's free list
+# of that day (GET /v1/models: window and output cap are the list's own numbers,
+# both list `tools` and `tool_choice`). Kilo shares one pool of 200 an hour per
+# IP over every tier, like the tiers above. They sit with the unscored tiers
+# until the speed check and the bench give them a place.
+KILO_NEMOTRON_3_5_SUPER_VL = _kilo(
+    name="Nemotron 3.5 Super VL (Kilo)",
+    model="nvidia/nemotron-3.5-super-vl:free",
+    context_window=1_000_000,
+    max_output_tokens=131_072,
+)
+
+
+KILO_ERNIE_5_5_FLASH_PREVIEW = _kilo(
+    name="ERNIE 5.5 Flash Preview (Kilo)",
+    model="baidu/ernie-5.5-flash-preview:free",
+    context_window=1_024_000,
+    max_output_tokens=921_600,
+)
+
+
 # AA v4.3 = 26 at 173.9 tok/s - ABOVE Gemini 3.5 Flash-Lite's 23, which is
 # why it earns a slot at all. Code Arena is the caveat and it is a real one:
 # 1407, rank #73, so it is a weak coder for a strong general score.
