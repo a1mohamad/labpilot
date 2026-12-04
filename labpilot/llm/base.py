@@ -14,7 +14,13 @@ from labpilot.llm._allowance import note_allowance
 from labpilot.llm._calls import json_fallback, read_object
 from labpilot.llm._http import error_from_response
 from labpilot.llm._rooms import with_margin
-from labpilot.llm._stream import IDLE_SECONDS, events, first_piece_limit, open_stream
+from labpilot.llm._stream import (
+    IDLE_SECONDS,
+    events,
+    first_piece_at_least,
+    first_piece_limit,
+    open_stream,
+)
 from labpilot.llm.contracts import LLMResult, Tool
 from labpilot.llm.defaults import (
     DEFAULT_MAX_TOKENS,
@@ -56,6 +62,11 @@ class HTTPProvider(ABC):
     # Ask for the answer in pieces, so a tier that stopped writing is found in
     # seconds (_stream.py). False for a provider whose stream we cannot read.
     stream: bool = True
+    # Seconds to wait for the FIRST piece of the answer when it is longer than
+    # FIRST_PIECE_SECONDS (None = the normal wait). For a tier that thinks long
+    # before it writes: Gemini 3.6 Flash took 38 s for a one-word answer on
+    # 2026-12-04, and the normal 10 s gave it up although its quota was back.
+    first_piece_seconds: float | None = None
     # The response header that says how much of a free allowance is used, in
     # percent, and the one that says when it starts again (_allowance.py).
     allowance_header: str | None = None
@@ -71,6 +82,16 @@ class HTTPProvider(ABC):
         *,
         max_tokens: int = DEFAULT_MAX_TOKENS,
         tool: Tool | None = None,
+    ) -> LLMResult:
+        with first_piece_at_least(self.first_piece_seconds):
+            return self._complete(prompt, max_tokens=max_tokens, tool=tool)
+
+    def _complete(
+        self,
+        prompt: str,
+        *,
+        max_tokens: int,
+        tool: Tool | None,
     ) -> LLMResult:
         if not prompt.strip():
             raise ValueError("prompt must not be empty")

@@ -17,6 +17,7 @@ import queue
 import threading
 import time
 from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from contextvars import ContextVar
 
 import requests
@@ -37,6 +38,23 @@ UNFINISHED = "unknown"
 first_piece_limit: ContextVar[float] = ContextVar(
     "first_piece_limit", default=FIRST_PIECE_SECONDS
 )
+
+
+@contextmanager
+def first_piece_at_least(seconds: float | None) -> Iterator[None]:
+    """Inside this block, wait at least `seconds` for the first piece.
+
+    For a tier that thinks for a long time before it writes. A longer wait that
+    is already set (a measurement) is kept, never cut.
+    """
+    if seconds is None or seconds <= first_piece_limit.get():
+        yield
+        return
+    token = first_piece_limit.set(seconds)
+    try:
+        yield
+    finally:
+        first_piece_limit.reset(token)
 
 
 class Cancel:
