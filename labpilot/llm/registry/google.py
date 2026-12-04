@@ -50,6 +50,7 @@ def _gemini(
     max_input_tokens: int | None = None,
     requests_per_minute: int | None = None,
     thinking: str | None = "MEDIUM",
+    first_piece_seconds: float | None = None,
 ) -> GeminiProvider:
     return GeminiProvider(
         name=name,
@@ -63,6 +64,7 @@ def _gemini(
         max_input_tokens=max_input_tokens,
         requests_per_minute=requests_per_minute,
         thinking=thinking,
+        first_piece_seconds=first_piece_seconds,
     )
 
 
@@ -82,6 +84,12 @@ def _other_accounts(provider: GeminiProvider) -> tuple[GeminiProvider, ...]:
     return tuple(_account(provider, n) for n in range(2, len(GOOGLE_KEYS) + 1))
 
 
+# The three Gemini models that think for long before the first piece of the
+# answer. 20 s, asked for on 2026-12-04, after 3.6 Flash and 3.8 Flash were given
+# up at 10 s while their quota was back.
+SLOW_START_SECONDS = 20.0
+
+
 # ADDED 2026-09-19. AA v4.3 = 41 at 297.8 tok/s, which puts it SECOND -
 # between GLM-5.3 Flash (42) and Gemini 3.7 Flash (39) - and it is free on the
 # key this project already holds, so it cost nothing to reach.
@@ -92,7 +100,11 @@ def _other_accounts(provider: GeminiProvider) -> tuple[GeminiProvider, ...]:
 #
 # ITS FREE QUOTA IS UNVERIFIED. Do NOT assume 3.7's 20/day - Google publishes
 # limits per model and this one is new. Read AI Studio before budgeting on it.
-GEMINI_3_8_FLASH = _gemini(name="Gemini 3.8 Flash", model="gemini-3.8-flash")
+GEMINI_3_8_FLASH = _gemini(
+    name="Gemini 3.8 Flash",
+    model="gemini-3.8-flash",
+    first_piece_seconds=SLOW_START_SECONDS,
+)
 
 
 # Gemini 4 Hydrogen (2026-11-17, 31.21): AA v5.0.1 51 at "high" against 31 for
@@ -102,11 +114,18 @@ GEMINI_3_8_FLASH = _gemini(name="Gemini 3.8 Flash", model="gemini-3.8-flash")
 # answer 429 (limit 0) on this account. The window and output cap are Google's
 # own figures for this model (GET /v1beta/models, 2026-11-20).
 GEMINI_4_HYDROGEN = _gemini(
-    name="Gemini 4 Hydrogen", model="gemini-4-hydrogen", thinking=None
+    name="Gemini 4 Hydrogen",
+    model="gemini-4-hydrogen",
+    thinking=None,
+    first_piece_seconds=SLOW_START_SECONDS,
 )
 
 
-GEMINI_3_6_FLASH = _gemini(name="Gemini 3.6 Flash", model="gemini-3.6-flash")
+GEMINI_3_6_FLASH = _gemini(
+    name="Gemini 3.6 Flash",
+    model="gemini-3.6-flash",
+    first_piece_seconds=SLOW_START_SECONDS,
+)
 
 
 GEMINI_3_5_FLASH_LITE = _gemini(
