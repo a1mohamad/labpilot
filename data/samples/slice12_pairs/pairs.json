@@ -130,6 +130,64 @@
           "stable_baselines3/her"
         ]
       }
+    },
+    {
+      "id": "P3_tomlkit",
+      "type": "planted",
+      "language": "Python",
+      "note": "tomlkit's whole package. B is A with nine real fixes and three harmless changes undone.",
+      "A": {
+        "repo": "tomlkit",
+        "url": "https://github.com/python-poetry/tomlkit",
+        "commit": "3cdcbde4f35afd83010fcd0a29e5f3665d674628",
+        "licence": "MIT",
+        "suffix": ".py",
+        "keep": [
+          "tomlkit"
+        ]
+      },
+      "undo_fixes": [
+        "01b0f45",
+        "c07c0c1",
+        "8c30fc1",
+        "4b38bec",
+        "96a4d22",
+        "3687d0d",
+        "55d0768",
+        "398c53e",
+        "dee4dcc"
+      ],
+      "undo_harmless": [
+        "7ab0c79",
+        "2344a42",
+        "0ad22b5"
+      ]
+    },
+    {
+      "id": "R3_jsonschema",
+      "type": "real",
+      "language": "Python",
+      "note": "Two independent Python versions of JSON Schema: A is the reference jsonschema, B is fastjsonschema.",
+      "A": {
+        "repo": "jsonschema",
+        "url": "https://github.com/python-jsonschema/jsonschema",
+        "commit": "64b62de5df4ec52d7679c770427329e86a22c395",
+        "licence": "MIT",
+        "suffix": ".py",
+        "keep": [
+          "jsonschema"
+        ]
+      },
+      "B": {
+        "repo": "fastjsonschema",
+        "url": "https://github.com/horejsek/python-fastjsonschema",
+        "commit": "5902aeb846aaac02f161425ed08ecfd55e5dc226",
+        "licence": "BSD-3-Clause",
+        "suffix": ".py",
+        "keep": [
+          "fastjsonschema"
+        ]
+      }
     }
   ]
 }
