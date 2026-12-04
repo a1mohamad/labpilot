@@ -112,7 +112,7 @@ RATINGS: dict[str, Rating] = {
         "Gemini 3.6 Flash", "google", 4, "medium", 4.0, 7.1, 1.0, 20, True, 0.0
     ),
     "Nemotron 3 Ultra (Kilo)": Rating(
-        "Nemotron 3 Ultra", "kilo", 3, "high", 5.7, 4.9, 1.0, 333, False, 0.1
+        "Nemotron 3 Ultra", "kilo", 3, "high", 5.7, 4.9, 1.0, 200, False, 0.1
     ),
     "Nemotron 3 Ultra": Rating(
         "Nemotron 3 Ultra", "openrouter", 3, "high", 6.6, 6.9, 1.0, 7, False, 0.1
@@ -148,7 +148,7 @@ RATINGS: dict[str, Rating] = {
         "DeepSeek V3.2", "literouter", 2, "low", 3.6, 5.2, 1.0, 100, False, 0.1
     ),
     "Nemotron 3.5 Lightning (Kilo)": Rating(
-        "Nemotron 3.5 Lightning", "kilo", 2, "medium", 5.4, 5.5, 1.0, 333, False, 0.1
+        "Nemotron 3.5 Lightning", "kilo", 2, "medium", 5.4, 5.5, 1.0, 200, False, 0.1
     ),
     "Nemotron 3.5 Lightning (Cline)": Rating(
         "Nemotron 3.5 Lightning", "cline", 2, "medium", 6.8, 12.9, 1.0, 100, False, 0.1
@@ -183,6 +183,12 @@ RATINGS: dict[str, Rating] = {
     "MiMo V2.5 (Token Harbor)": Rating(
         "MiMo V2.5", "token_harbor", 4, "low", 5.5, 5.5, 1.0, 32, False, 0.0
     ),
+    "Nemotron 3.5 Super VL (Kilo)": Rating(
+        "Nemotron 3.5 Super VL", "kilo", 2, "low", 8.1, 11.9, 1.0, 200, False, 0.1
+    ),
+    "ERNIE 5.5 Flash Preview (Kilo)": Rating(
+        "ERNIE 5.5 Flash Preview", "kilo", 2, "low", 3.8, 4.0, 1.0, 200, False, 0.1
+    ),
     "Gemma 4 26B A4B Darksoul (Routeway)": Rating(
         "Gemma 26B Darksoul", "routeway", 2, "low", 4.0, 5.7, 1.0, 25, False, 0.2
     ),
@@ -202,7 +208,7 @@ RATINGS: dict[str, Rating] = {
         "Gemma 26B MeroMero", "routeway", 2, "low", 6.4, 8.0, 1.0, 25, False, 0.2
     ),
     "North Mini Code (Kilo)": Rating(
-        "North Mini Code", "kilo", 1, "medium", 2.6, 9.2, 1.0, 333, False, 0.1
+        "North Mini Code", "kilo", 1, "medium", 2.6, 9.2, 1.0, 200, False, 0.1
     ),
     "North Mini Code": Rating(
         "North Mini Code", "openrouter", 1, "medium", 2.2, 3.2, 1.0, 7, False, 0.1
