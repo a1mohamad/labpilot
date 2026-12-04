@@ -12,6 +12,7 @@ from labpilot.llm import _stream, chain
 from labpilot.llm._failures import worth_a_second_try
 from labpilot.llm._stream import (
     events,
+    first_piece_at_least,
     first_piece_limit,
     join_gemini,
     join_openai,
@@ -414,3 +415,33 @@ def test_a_request_cancelled_before_its_headers_ends_at_once(waits):
             open_stream(lambda: time.sleep(1) or FakeResponse(), "T")
     finally:
         _stream.cancel_token.reset(reset)
+
+
+def test_first_piece_at_least_only_raises_the_wait_inside_its_block(waits):
+    waits(10.0, 15)
+    with first_piece_at_least(20.0):
+        assert first_piece_limit.get() == 20.0
+    assert first_piece_limit.get() == 10.0
+    with first_piece_at_least(5.0):  # a shorter wait never cuts the one in force
+        assert first_piece_limit.get() == 10.0
+    with first_piece_at_least(None):
+        assert first_piece_limit.get() == 10.0
+
+
+@responses.activate
+def test_a_tier_with_its_own_first_piece_wait_waits_longer(monkeypatch, waits):
+    monkeypatch.setenv("T_KEY", "k")
+    waits(0.1, 5)
+
+    def answer(request):
+        time.sleep(0.5)
+        return 200, {}, data(piece("ok", "stop")) + b"\n\n"
+
+    responses.add_callback(
+        responses.POST, URL, callback=answer, content_type="text/event-stream"
+    )
+
+    with pytest.raises(LLMError, match="no answer piece"):
+        provider().complete("hi")
+    assert provider(first_piece_seconds=2.0).complete("hi").text == "ok"
+    assert first_piece_limit.get() == 0.1  # the wait goes back after the call
