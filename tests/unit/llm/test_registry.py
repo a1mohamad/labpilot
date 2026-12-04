@@ -1026,3 +1026,15 @@ def test_the_no_live_route_list_does_not_outlive_its_reason():
         assert not _has_a_live_twin(by_name[name]), (
             f"{name} has a live route now - take it out of NO_LIVE_ROUTE"
         )
+
+
+def test_only_the_slow_thinking_gemini_models_wait_20_seconds_on_every_key():
+    slow = {"gemini-3.6-flash", "gemini-3.8-flash", "gemini-4-hydrogen"}
+    seen = set()
+    for tier in CHAIN:
+        if tier.model in slow:
+            assert tier.first_piece_seconds == 20.0, tier.name
+            seen.add((tier.model, tier.api_key_env))
+        else:
+            assert tier.first_piece_seconds is None, tier.name
+    assert seen == {(m, k) for m in slow for k in GOOGLE_KEYS}
