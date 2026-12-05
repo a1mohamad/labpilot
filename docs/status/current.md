@@ -61,6 +61,11 @@ S12-10) and (2) working with pieces: what proof each call gets, how answers are 
 |---|---|
 | **D143** | **The summary of a big side is map-reduce, and its groups follow files and folders.** (1) Summarize groups, then summarize those summaries. (2) A group has a cap of 40,000 or 50,000 tokens, a first guess, with a margin, so that the choice of folders can move. (3) **A file is never cut in the middle.** (4) A folder stays whole in one group when it fits the cap; one or more folders may share a group, and the margin may be used to cover a whole folder. (5) A folder that is too big is split between its files; the rest of it goes in one call, together with other folders when they fit the cap |
 
+**UPDATE 2026-12-05:** the summary study chose **D144** (the stored summary is map-reduce over parts of 12,000
+tokens, all at the same time, a final of at most ~1,000 tokens; the gate reads it) and measured **M36**; it changes
+the group size of D143 → [35](../step2/35-slice-12-summary-study.md). Round 2 (the united item, the part summaries
+for the planner) is in progress.
+
 **Open in D143:** one file bigger than the cap plus the margin cannot be both whole and under the cap (an upload may be
 5,000,000 bytes, about 1.6 million tokens); the size of the margin is not chosen. Every number, the code and the other
 details are decided by measurement.
@@ -114,7 +119,7 @@ M14, the audit answer "I need more context", and the rerun of `run_r23.py`.
 - **Live check of streaming** for Gemini 4 Hydrogen, Token Harbor and Cloudflare; one weekly smoke run.
 - The **fast mode** of `find_bugs` is built and NOT measured.
 - **The weekly Smoke run is red** and three database tests failed once with no known reason ([34](../step2/34-cleanup-before-slice-12.md#ci-after-the-merge-2026-11-24-to-26)).
-- The next free numbers are **D144** and **M36**.
+- The next free numbers are **D145** and **M37** (D144 and M36 are on [35](../step2/35-slice-12-summary-study.md), 2026-12-05).
 - **At the end of Step 2: make citations much better** (the user's plan), with the check that refuses an answer whose
   citations cannot be resolved ([29.20](../step2/29b-slice-9-followups.md)). Commit `63a0381` on `feat/agent-nodes` holds the old reminder.
 - Slice 13 measures everything on many pairs ([27.1 and 27.2](../step2/27-slice-7-decisions-and-slice-13.md), [33.5](../step2/33-slice-11-routing.md)); slice 14 tries Jev.
