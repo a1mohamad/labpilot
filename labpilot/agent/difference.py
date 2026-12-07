@@ -10,6 +10,7 @@ SILENT = "silent"  # B does it and A never says it
 # Which request found it.
 AUDIT = "audit"  # A's facts checked against B
 SCAN = "scan"  # B read beside A
+COMPARE = "compare"  # the chosen files of A and B read pair by pair (D155)
 
 
 @dataclass(frozen=True, slots=True)
