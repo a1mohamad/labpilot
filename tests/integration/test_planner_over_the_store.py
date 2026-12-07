@@ -1,8 +1,8 @@
 """The planner from stored rows to a plan, with only the provider's wire mocked.
 
-tests/api/test_planning.py replaces `read_headers` and the client. The llm/ tests
+tests/api/test_planning.py replaces `side_files` and the client. The llm/ tests
 replace the planner. So nothing proved the whole line: the rows in Postgres, the
-SQL that cuts an opening out of them, the map, the request that leaves for the
+files rebuilt from them, the file map (U2), the request that leaves for the
 provider, the function call that comes back, and the plan that is saved in a
 chat. Each hop was tested alone, and these are the joins between them.
 
@@ -30,10 +30,9 @@ V = (1.0, 0.0, 0.0)
 BASE = "https://provider.test/v1beta/models"
 QUESTION = "Why does my training code clip at 1.5 when the paper says 1.0?"
 
-# These words sit where the map must NOT reach: the second paragraph of a
-# docstring, text past the first 300 characters of a chunk, and the body of a
-# later piece of a split function. The map shows a signature and ONE line, so if
-# any of them shows up in the request, body text is leaking into the prompt.
+# These words sit where the file map (U2, D155) must NOT reach: a docstring, a
+# line of a function body and a value set inside a function. U2 shows names,
+# defaults and lines, so if any of them shows up, body text is leaking.
 IN_THE_DOCSTRING = "WORD_IN_THE_DOCSTRING"
 BEYOND_THE_OPENING = "WORD_BEYOND_THE_OPENING"
 IN_A_LATER_PART = "WORD_IN_A_LATER_PART"
@@ -91,14 +90,14 @@ def written(text: str, model: str = "planner-001") -> dict:
     }
 
 
-def chunk(index: int, source: str, header: str, text: str) -> ChunkRecord:
+def chunk(index: int, source: str, header: str, text: str, start: int) -> ChunkRecord:
     return ChunkRecord(
         chunk_index=index,
         text=text,
         header=header,
         source=source,
-        start_line=index * 20 + 1,
-        end_line=index * 20 + 19,
+        start_line=start,
+        end_line=start + text.count("\n") - 1,
         vector=V,
     )
 
@@ -108,31 +107,37 @@ def store(db) -> tuple[str, str]:
         chunk(
             0,
             "paper.md",
-            "[paper.md · 4.2 Optimization · lines 1-19]",
+            "[paper.md · 4.2 Optimization · lines 1-3]",
             "## 4.2 Optimization\n\nWe train with AdamW at a rate of 3e-4. More.\n",
+            1,
         )
     ]
     code = [
         chunk(
             0,
             "train.py",
-            "[train.py · class Trainer · def fit · part 1/2 · lines 1-19]",
-            "def fit(self, loader, epochs=3):\n"
-            '    """Runs the training loop.\n'
-            f"\n    {IN_THE_DOCSTRING} explains more.\n"
-            '    """\n' + "    # padding\n" * 30 + f"    {BEYOND_THE_OPENING} = 1\n",
+            "[train.py · class Trainer · def fit · part 1/2 · lines 1-6]",
+            "class Trainer:\n"
+            "    def fit(self, loader, epochs=3):\n"
+            '        """Runs the training loop.\n'
+            "\n"
+            f"        {IN_THE_DOCSTRING} explains more.\n"
+            '        """\n',
+            1,
         ),
         chunk(
             1,
             "train.py",
-            "[train.py · class Trainer · def fit · part 2/2 · lines 20-39]",
-            f"    {IN_A_LATER_PART} = 2\n",
+            "[train.py · class Trainer · def fit · part 2/2 · lines 7-8]",
+            f"        {IN_A_LATER_PART} = 2\n        {BEYOND_THE_OPENING}(loader)\n",
+            7,
         ),
         chunk(
             2,
             "train.py",
-            "[train.py · def main · lines 40-59]",
+            "[train.py · def main · lines 11-12]",
             "def main():\n    pass\n",
+            11,
         ),
     ]
     for side, name, rows in (("A", "paper.md", paper), ("B", "train.py", code)):
@@ -165,7 +170,7 @@ def prompt_of(call) -> str:
 
 
 @responses.activate
-def test_stored_rows_reach_the_provider_as_a_map_and_the_answer_becomes_a_plan(db):
+def test_stored_rows_reach_the_provider_as_a_file_map_and_the_answer_is_a_plan(db):
     a, b = store(db)
     responses.post(url("one"), json=called(GOOD))
     planner = planning.make_planner(
@@ -182,17 +187,17 @@ def test_stored_rows_reach_the_provider_as_a_map_and_the_answer_becomes_a_plan(d
         ),
     )
     sent = prompt_of(responses.calls[0])
-    assert "def fit(self, loader, epochs=3)   lines 1-39" in sent
-    assert '"Runs the training loop."' in sent
-    assert '"We train with AdamW at a rate of 3e-4."' in sent
-    assert "  def main()   lines 41-59" in sent
+    assert "L1-8 class Trainer" in sent
+    assert "L2-8 def fit(epochs=3)" in sent
+    assert "L11-12 def main()" in sent
+    assert "L1-3 4.2 Optimization" in sent
     # the provider adds its JSON instruction after the prompt, so the question
     # is last of OUR text and not last of the request
     assert f"THE QUESTION\n{QUESTION}" in sent
 
 
 @responses.activate
-def test_the_request_never_carries_body_text_only_a_signature_and_one_line(db):
+def test_the_request_never_carries_body_text_only_names_defaults_and_lines(db):
     a, b = store(db)
     responses.post(url("one"), json=called(GOOD))
 
