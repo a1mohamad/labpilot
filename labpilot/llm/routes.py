@@ -44,9 +44,10 @@ import math
 import statistics
 from dataclasses import dataclass, replace
 
-from labpilot.llm.accuracy import ACCURACY
+from labpilot.llm.accuracy import ACCURACY  # noqa: F401 (the tests patch it)
 from labpilot.llm.ratings import RATINGS, Rating
 from labpilot.llm.registry import CHAIN, KNOWN_DEAD, NOT_TRUSTED
+from labpilot.llm.stand_ins import bench
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,11 +65,12 @@ class Task:
 
 TASKS: dict[str, Task] = {
     "rewrite": Task("small", 2, 8_000, 3_000, 1, 30, simple=True, alone=True),
-    # Not alone: when the two summaries were not stored at upload (D110), they
-    # run in the same step as the planner and can want the same slot.
-    "plan": Task("small", 3, 14_500, 4_000, 1, 30),
-    "summary": Task("small", 2, 13_000, 4_000, 1, 30, simple=True),
-    "gate": Task("small", 2, 1_500, 3_000, 1, 30, simple=True, alone=True),
+    # D144/D155: plan reads summaries + file maps (not alone: it may wait for a
+    # summary); summary parts go out at once; compare reads chosen files whole.
+    "plan": Task("small", 3, 24_000, 4_000, 1, 30),
+    "summary": Task("many", 2, 26_000, 10_000, 6, 60, simple=True),
+    "gate": Task("small", 2, 3_000, 3_000, 1, 30, simple=True, alone=True),
+    "compare": Task("hidden", 3, 62_000, 14_000, 1, 100, reads_files=True),
     "checklist": Task("serial", 3, 4_000, 6_000, 2, 50),
     "fresh": Task("small", 2, 1_500, 1_000, 1, 30, simple=True),
     "judge": Task("serial", 2, 12_000, 12_000, 4, 50),
@@ -84,10 +86,10 @@ TASKS: dict[str, Task] = {
     "concept": Task("hidden", 3, 25_000, 12_000, 2, 100, reads_files=True),
     "respond_chat": Task("answer", 2, 8_000, 8_000, 1, 45, simple=True, alone=True),
     "respond_one": Task(
-        "answer", 3, 31_000, 16_000, 1, 150, reads_files=True, alone=True
+        "answer", 3, 34_200, 16_000, 1, 150, reads_files=True, alone=True
     ),
     "respond_two": Task(
-        "answer", 4, 31_000, 32_000, 1, 180, reads_files=True, alone=True
+        "answer", 4, 34_200, 32_000, 1, 180, reads_files=True, alone=True
     ),
 }
 
@@ -131,7 +133,7 @@ def accuracy(rating: Rating, task_name: str) -> float:
     """The bench result of this model on this task, pulled toward the strength guess
     when it rests on few cases; with no bench result, the guess alone."""
     guess = 0.15 + 0.12 * rating.strength  # strength 1 -> 0.27, 5 -> 0.75
-    measured = ACCURACY.get(task_name, {}).get(rating.family)
+    measured = bench(task_name).get(rating.family)
     if measured is None:
         return guess
     acc, _, cases = measured
@@ -163,7 +165,7 @@ def seconds(rating: Rating, task_name: str) -> float:
     still comes from the bench. A family the bench did not measure takes the
     tier's own speed test.
     """
-    measured = ACCURACY.get(task_name, {}).get(rating.family)
+    measured = bench(task_name).get(rating.family)
     own = _own_time(rating, task_name)
     if measured is None:
         return own
@@ -261,7 +263,7 @@ def measured_or_short(rating: Rating, task_name: str) -> bool:
     that writes a lot it says nothing about a family the bench did not measure."""
     task = TASKS[task_name]
     short = task.kind == "small" or (task.kind == "answer" and not task.reads_files)
-    return short or rating.family in ACCURACY.get(task_name, {})
+    return short or rating.family in bench(task_name)
 
 
 def route(task_name: str) -> tuple[str, ...]:

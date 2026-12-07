@@ -39,7 +39,7 @@ def test_the_schema_requires_every_field():
     schema = plan_schema(("A", "B"))
 
     assert schema["type"] == "object"
-    assert schema["required"] == ["steps", "queries"]
+    assert schema["required"] == ["focus", "steps", "queries"]
     assert schema["properties"]["queries"]["items"]["required"] == ["side", "text"]
 
 

@@ -56,9 +56,14 @@ class HTTPProvider(ABC):
     # LiteRouter and Requesty allow one; the rest allow as many as we send.
     max_concurrent: int | None = None
     # Requests a minute that this quota POOL takes (None = not limited, or not
-    # known). The matching limit on input tokens is `max_input_tokens`. Both are
+    # known). The matching limit on input tokens is `tokens_per_minute`. Both are
     # booked by the chain before the call, see _rooms.py.
     requests_per_minute: int | None = None
+    # Input tokens a minute that this quota POOL takes (None = not limited, or not
+    # known). It is NOT `max_input_tokens`, the biggest prompt that ONE call may
+    # send: for Gemma both are 16,000, but Gemini 3.5 Flash-Lite takes 250,000 in
+    # a minute, so five prompts of 53,000 tokens in one minute get a 429.
+    tokens_per_minute: int | None = None
     # Ask for the answer in pieces, so a tier that stopped writing is found in
     # seconds (_stream.py). False for a provider whose stream we cannot read.
     stream: bool = True

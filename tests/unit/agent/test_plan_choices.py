@@ -95,7 +95,7 @@ def test_the_prompt_says_to_take_the_safe_side_when_unsure():
 
 
 def test_the_planner_wording_has_a_new_version():
-    assert PLANNER_VERSION == 6
+    assert PLANNER_VERSION == 7
 
 
 def test_no_step_is_described_that_no_node_runs():

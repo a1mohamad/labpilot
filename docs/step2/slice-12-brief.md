@@ -23,6 +23,15 @@ Each key is `data/samples/<pair>/EXPECTED.md`. `python -m scripts.pairs.build_pa
 
 ## The work
 
+**UPDATE 2026-12-06:** the study of 2026-12-01 to 12-05 chose tools for several jobs below →
+[36](36-slice-12-second-look.md): job 2 and 2b (claims of a big A) change with **D146** (claims only when A is not
+code) and **D145** (a clear question reads the router's files whole); job 4 (the scan and the hunt of a big B) with
+**D148** (the bug hunt reads a 24K mix of whole files; a big B still needs a file choice) and D145; job 3 with **D151**
+(what is stored at ingest). A new first step, the copy check (**D147**), is not in this table. The rules of measuring
+are **D149**. What the planner reads is **D153**, and the order of the work that follows (ingest, router, the bug hunt
+as one job with its checklist and skeptic, the final answer in slice 13, the routes) is **D154**, both on
+[35](35-slice-12-summary-study.md). Nothing is built yet.
+
 **UPDATE 2026-11-29:** job 1, one shared size check, is not a job of its own any more (S12-2 was removed). What was agreed
 since is in [the problem list](../status/current.md#slice-12-the-problem-list-2026-11-27).
 

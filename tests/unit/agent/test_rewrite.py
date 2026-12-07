@@ -313,26 +313,38 @@ def test_a_graph_built_without_rewrite_leaves_the_follow_up_as_it_is():
     assert ("plan", FOLLOW_UP) in calls
 
 
-def test_the_planner_and_both_summaries_still_run_together_after_the_rewrite():
-    # Three threads must be inside their functions at the same moment. If the
-    # rewrite made the summaries wait for the planner (or the other way), the
-    # barrier would break and the message would fail.
+def test_the_rewrite_and_both_summaries_run_together_and_the_planner_after_them():
+    # On the follow-up, three threads must be inside the rewrite and the two
+    # summaries at the same moment, or the barrier breaks. The planner starts
+    # only when all three are done.
     barrier = threading.Barrier(3, timeout=2)
+    on = {"wait": False}
+    done = []
 
     def summarize(artifact_id):
-        barrier.wait()
+        if on["wait"]:
+            barrier.wait()
+        done.append(artifact_id)
         return artifact_id
 
+    def rewrite(question, history, last_answer):
+        barrier.wait()
+        done.append("rewrite")
+        return STANDALONE
+
+    def on_plan():
+        seen_by_the_planner.append(sorted(done))
+
+    seen_by_the_planner: list[list[str]] = []
     graph = make_graph(
-        [],
-        rewrite=lambda question, history, last_answer: STANDALONE,
-        summarize=summarize,
-        on_plan=barrier.wait,
-        saver=InMemorySaver(),
+        [], rewrite=rewrite, summarize=summarize, on_plan=on_plan, saver=InMemorySaver()
     )
     say(graph, FIRST)
+    on["wait"] = True
+    done.clear()
 
     final = say(graph, FOLLOW_UP)
 
+    assert seen_by_the_planner[-1] == ["A-1", "B-1", "rewrite"]
     assert final["summary_a"] == "A-1"
     assert final["summary_b"] == "B-1"

@@ -145,7 +145,7 @@ def test_the_extras_cover_the_largest_summaries():
     # and counted exactly, see the next test.
     chunks = chunk_file(SAMPLES / "A_paper.md", side="A", artifact_id="A-p")
     instructions = Instructions("tiny", "h", "")
-    long_summary = " ".join(["overview"] * 150)
+    long_summary = " ".join(["overview"] * 700)  # D144: at most ~700 words
 
     bare = build_prompt(chunks, chunks, question="q", instructions=instructions)
     full = build_prompt(
@@ -213,7 +213,7 @@ def test_a_verdict_of_fits_keeps_every_part_with_the_largest_extras():
     """Every size, one side or two, with summaries and a last answer at their
     largest. If `fits_whole` says yes the prompt must hold every part and stay
     inside the budget, or the extras and the row charge are too small."""
-    long_summary = " ".join(["overview"] * 150)
+    long_summary = " ".join(["overview"] * 700)  # D144: at most ~700 words
     summaries = {"A": long_summary, "B": long_summary}
     checked = 0
 

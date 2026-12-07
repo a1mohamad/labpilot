@@ -68,3 +68,22 @@
 **Deliberate breaks (8, each on a kept copy of the file, every one caught by the test meant for it):** an empty room no longer admits (`test_an_empty_room_admits_a_prompt_larger_than_its_cap`); a long rest no longer skips; the one-at-a-time rule off by one; a third retry added; a local refusal retried; a long `Retry-After` waited for; the quiet after a call dropped; the hang stop removed.
 
 **Not done:** the whole suite and the database tests; the routes and the wiring (lesson 2); `tests/smoke/test_every_tier.py` keeps its own small pacing helper (not the product's). `_rooms._forget` and `_pacing.forget` are two names for the same kind of reset (tests only).
+
+#### 31.23 UPDATE 2026-12-06: the room also counts tokens a minute for Flash-Lite (designed in a scratch copy; the repository has none of it yet)
+
+*The user's decision on 2026-12-06 ("token per minute is one alive limitation, if we dont face them yet, doesnt mean we
+havent it"). The code and its tests were checked in a scratch copy outside the repository; the user types it.*
+
+| # | decision |
+|---|---|
+| **D152** | **A tier has its own `tokens_per_minute`, and the room books THAT number, not `max_input_tokens`.** Until now the room (D113) took its token limit from `max_input_tokens`, which also means "the biggest prompt of ONE call". For Gemma both are 16,000, so it worked. Gemini 3.5 Flash-Lite had no token limit at all, so the room let in five prompts of 53,000 tokens in one minute and Google answered 429. Now: `HTTPProvider.tokens_per_minute` (`llm/base.py`) is booked by the race (`_race.py`); Gemma has 16,000 in both fields; Gemini 3.5 Flash-Lite has `tokens_per_minute` 250,000 on each of its three keys (M42) and no per-call cap. A full key is skipped and the same model on the next key takes the call (the spreader). Gemini 3.1 Flash-Lite and the other Gemini models get a number only when one is measured |
+
+| # | measurement |
+|---|---|
+| **M42** | **The free per-minute token limit of Gemini 3.5 Flash-Lite**, 2026-12-06. Planner prompts of 19K to 53K tokens sent on three keys at the same time gave 41 answers 429 in 8 minutes; the error named the quota `GenerateContentInputTokensPerModelPerMinute-FreeTier`, value 250000, for each key (`peek9.py`, 3 keys). With a token spreader in the scratch harness (each key keeps the tokens it sent in the last 60 s and a call goes to the key with the most room), the same kind of prompts gave 0 answers 429 in 12 calls, and 5 in the next 168 calls (each passed on another key). The daily limit is a separate quota: 500 calls a key, reset at midnight Pacific time (11:30 in Tehran) |
+
+**The scratch check of D152:** 590 tests of `tests/unit/llm` pass and ruff is clean. Two new tests: nine prompts of
+53,000 tokens on three keys go 3, 3, 3 and the tenth is skipped on every key; a tier with only `max_input_tokens` books
+no room. **Deliberate breaks (4, each on a kept copy):** the room books `max_input_tokens` again (6 tests fail); the room
+books no tokens (5 fail); Flash-Lite loses its 250,000 (the new registry test fails); Gemma loses its 16,000 a minute
+(the Gemma registry test fails).

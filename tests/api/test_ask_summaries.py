@@ -13,12 +13,16 @@ from labpilot.llm import CHAIN, LLMClient, routes
 def capture(monkeypatch):
     seen = {}
 
+    def fake_planner(conn, client, **options):
+        seen["planner_options"] = options
+        return "planner"
+
     def fake_build_graph(**kwargs):
         seen.update(kwargs)
         return "the graph"
 
     monkeypatch.setattr(asking, "build_graph", fake_build_graph)
-    monkeypatch.setattr(asking, "make_planner", lambda conn, client: "planner")
+    monkeypatch.setattr(asking, "make_planner", fake_planner)
     return seen
 
 
@@ -158,3 +162,26 @@ def test_a_stored_verdict_is_read_and_the_gate_is_not_asked_again(monkeypatch):
 
     assert first == second == Correspondence("FULL", "same work")
     assert calls == [("about memory", "about memory too")]
+
+
+def test_the_planner_reads_the_summary_the_summarize_step_saved(monkeypatch):
+    seen = capture(monkeypatch)
+    summarizer(monkeypatch, lambda artifact_id: f"summary of {artifact_id}")
+    asking._ask_graph("conn", "client")
+
+    planner_summary = seen["planner_options"]["summary"]
+    assert planner_summary("A-1") == ""  # nothing saved yet: no call, just ""
+    seen["summarize"]("A-1")  # the summarize step of the graph makes and saves it
+    assert planner_summary("A-1") == "summary of A-1"
+
+
+def test_the_planner_never_makes_a_summary_itself(monkeypatch):
+    seen = capture(monkeypatch)
+    calls = []
+    summarizer(monkeypatch, lambda artifact_id: calls.append(artifact_id) or "s")
+    asking._ask_graph("conn", "client")
+
+    seen["planner_options"]["summary"]("A-1")
+    seen["planner_options"]["summary"]("B-1")
+
+    assert calls == []

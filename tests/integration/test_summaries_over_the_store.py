@@ -3,8 +3,8 @@
 tests/api/test_summaries.py patches `read_chunks`, and tests/unit/agent drives the
 graph with fake summary functions. Two joins were never run:
 
-- the real rows, in the real order, reaching the provider's request, and the
-  prompt saying honestly how many of them were sent;
+- the real rows, in the real order, reaching the provider's request, and a
+  big side read whole in parts (D144);
 - the two summaries running AT THE SAME TIME over ONE database connection,
   which is how the graph runs them. The lesson 3 notes say this "was NOT
   tested", and a shared connection used from two threads is exactly the kind
@@ -109,27 +109,38 @@ def test_the_stored_parts_reach_the_provider_in_order_and_the_text_comes_back(db
     text = summaries.make_summarizer(db, LLMClient(chain=(provider(),)))(artifact)
 
     assert text == "It trains a model."
+    assert len(responses.calls) == 1  # a small side is one call (D144)
     prompt = sent_prompt()
-    assert "All 3 parts are sent to you below." in prompt
+    assert "Below is the whole work." in prompt
     positions = [prompt.index(f"B_MARK_{i:03d}") for i in range(3)]
     assert positions == sorted(positions)
-    assert "[B.py · def f0 · lines 0-0]" in prompt
+    assert "=== FILE B.py ===" in prompt
+
+
+def prompts() -> list[str]:
+    return [
+        json.loads(call.request.body)["contents"][0]["parts"][0]["text"]
+        for call in responses.calls
+    ]
 
 
 @responses.activate
-def test_a_big_artifact_is_cut_to_its_first_parts_and_the_prompt_says_so(db):
+def test_a_big_artifact_is_read_whole_in_parts_and_then_joined(db):
+    # D144: ~30,000 tokens, so three groups of at most 12,000, then one final.
     artifact = store(db, "B", parts=150, words=120)
     responses.post(f"{BASE}/one:streamGenerateContent?alt=sse", json=answered())
 
-    summaries.make_summarizer(db, LLMClient(chain=(provider(),)))(artifact)
+    text = summaries.make_summarizer(db, LLMClient(chain=(provider(),)))(artifact)
 
-    prompt = sent_prompt()
-    found = re.search(r"Only the first (\d+) of 150 parts", prompt)
-    assert found, "a cut artifact must say it was cut"
-    sent = int(found.group(1))
-    assert 0 < sent < 150
-    assert f"B_MARK_{sent - 1:03d}" in prompt
-    assert f"B_MARK_{sent:03d}" not in prompt
+    sent = prompts()
+    parts = [p for p in sent if "This is group" in p]
+    finals = [p for p in sent if "Below are" in p]
+    assert text == "A short summary."
+    assert len(parts) >= 2 and len(finals) == 1
+    assert all(f"of {len(parts)} of the work" in p for p in parts)
+    read = "".join(parts)
+    assert all(f"B_MARK_{i:03d}" in read for i in range(150)), "nothing is cut"
+    assert f"Below are {len(parts)} section summaries" in finals[0]
 
 
 def test_an_artifact_that_is_not_stored_is_the_api_error(db):

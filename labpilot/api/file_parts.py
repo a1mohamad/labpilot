@@ -6,7 +6,7 @@ import psycopg
 
 from labpilot.api.errors import UnknownArtifactId
 from labpilot.api.reading import as_chunk
-from labpilot.ingest import Chunk
+from labpilot.ingest import Chunk, file_texts, without_outputs
 from labpilot.prompts import groups_of, whole_files
 from labpilot.store import StoreError, UnknownArtifact, read_chunks
 from labpilot.tokens import estimate_tokens
@@ -102,3 +102,18 @@ def read_parts(
     if not chunks:
         raise error(f"{artifact_id} has no parts to read")
     return FileParts.of(chunks)
+
+
+def side_files(
+    conn: psycopg.Connection, artifact_id: str, *, error: type[Exception]
+) -> dict[str, str]:
+    """Every stored file of one side, rebuilt whole from its parts (D155).
+
+    A notebook comes back without its cell outputs (their lines are emptied, so
+    the line numbers stay the stored ones): a comparison reads the code.
+    """
+    read = read_parts(conn, artifact_id, limit=None, error=error)
+    return {
+        source: without_outputs(text)
+        for source, text in file_texts(read.chunks).items()
+    }

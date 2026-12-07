@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from collections.abc import Mapping
 
 from labpilot.ingest import Chunk
@@ -8,7 +9,11 @@ from labpilot.prompts.followups import KEPT_ANSWER_CHARS, last_answer_block
 from labpilot.prompts.instructions import Instructions
 from labpilot.tokens import estimate_tokens
 
-PROMPT_BUDGET = 30_000
+logger = logging.getLogger(__name__)
+
+# D163: 30,000 until 2026-12-07; +3,200 for the map-reduce summaries, so the
+# evidence keeps the room it had (the summaries are paid from PROMPT_EXTRAS).
+PROMPT_BUDGET = 33_200
 # On the search path the reference A is read WHOLE when it is at most this
 # size (section 25.6: a search over a small paper left out the very sections
 # the answer needed). B is always searched on that path.
@@ -17,24 +22,51 @@ A_WHOLE_TOKENS = 10_000
 
 PRIOR_HEADING = "ALREADY FOUND IN SIDE B"
 SUMMARIES_NOTE = (
-    "SUMMARIES - a short guide, written by a fast model. For a big side it read "
-    "only the first parts. The parts below are the evidence: where a summary and "
-    "a part disagree, trust the part."
+    "SUMMARIES - a short guide, written by a fast model. The parts below are the "
+    "evidence: where a summary and a part disagree, trust the part."
 )
+
+# D163: the answer reads the WHOLE map-reduce summary (D144). Measured on 34
+# summaries (17 study pairs x 2 sides, 1 run, Gemini 3.5 Flash-Lite): median
+# 1,311 estimated tokens, largest 1,727. This cap only stops a broken answer that
+# ignored the prompt's 700-word limit; no measured summary comes near it.
+SUMMARY_SAFETY_TOKENS = 2_100
 
 # What the prompt carries BESIDES the evidence, the instruction and the
 # outline, and that `fits_whole` cannot see because it runs before the prompt
-# exists: two summaries of at most 150 words (about 350 estimated tokens each,
-# at 3 characters a token) with their note and headings, and the last-answer
-# excerpt of at most 2,000 characters (677 tokens). About 1,500 tokens at the
-# largest; 2,000 leaves room for the separators and a summary that runs a
-# little long. A test builds the largest of each and checks it stays under.
-PROMPT_EXTRAS_TOKENS = 2_000
+# exists: two summaries of at most SUMMARY_SAFETY_TOKENS with their note and
+# headings, and the last-answer excerpt of at most 2,000 characters (677
+# tokens). About 4,950 tokens at the largest; 5,200 leaves room for the
+# separators. A test builds the largest of each and checks it stays under.
+PROMPT_EXTRAS_TOKENS = 5_200
+
+
+def _safe(text: str, side: str) -> str:
+    """The summary whole; cut only when it is past SUMMARY_SAFETY_TOKENS."""
+    if estimate_tokens(text) <= SUMMARY_SAFETY_TOKENS:
+        return text
+    logger.warning(
+        "the summary of side %s is %d tokens, past %d: cut",
+        side,
+        estimate_tokens(text),
+        SUMMARY_SAFETY_TOKENS,
+    )
+    kept: list[str] = []
+    used = 0
+    for line in text.split("\n"):
+        cost = estimate_tokens(line + "\n")
+        if used + cost > SUMMARY_SAFETY_TOKENS:
+            break
+        kept.append(line)
+        used += cost
+    if not kept:  # one very long line: cut inside it
+        kept = [text[: SUMMARY_SAFETY_TOKENS * 3]]
+    return "\n".join([*kept, "(cut)"])
 
 
 def _summaries_block(summaries: Mapping[str, str] | None) -> str:
     written = [
-        f"SUMMARY OF SIDE {side}\n\n{text.strip()}"
+        f"SUMMARY OF SIDE {side}\n\n{_safe(text.strip(), side)}"
         for side, text in sorted((summaries or {}).items())
         if text.strip()
     ]

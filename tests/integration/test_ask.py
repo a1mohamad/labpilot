@@ -14,7 +14,7 @@ import pytest
 from labpilot.agent import Plan
 from labpilot.agent.gate_schema import GATE_TOOL_NAME
 from labpilot.agent.plan_schema import PLAN_TOOL_NAME
-from labpilot.api import asking, searching
+from labpilot.api import asking, searching, summaries
 from labpilot.api.checkpoints import open_saver
 from labpilot.api.errors import (
     ArtifactChanged,
@@ -23,7 +23,11 @@ from labpilot.api.errors import (
 )
 from labpilot.ingest import Chunk
 from labpilot.llm import AllFreeTiersExhausted, LLMResult
-from labpilot.prompts import FOLLOW_UP_MAX_TOKENS, SUMMARY_MAX_TOKENS
+from labpilot.prompts import (
+    FOLLOW_UP_MAX_TOKENS,
+    SUMMARY_MAX_TOKENS,
+    SUMMARY_PART_MAX_TOKENS,
+)
 from labpilot.prompts.builder import SUMMARIES_NOTE
 from labpilot.store import (
     SEARCH_LIMIT,
@@ -99,7 +103,7 @@ class FakeClient:
                 tier=1,
                 finish_reason="STOP",
             )
-        if max_tokens == SUMMARY_MAX_TOKENS:
+        if max_tokens in (SUMMARY_MAX_TOKENS, SUMMARY_PART_MAX_TOKENS):
             self.summary_prompts.append(prompt)
             return LLMResult(
                 text="a summary", model="fake", tier=1, finish_reason="STOP"
@@ -112,6 +116,15 @@ class FakeClient:
         if self.rewrite_to is not None:
             return self.rewrite_to
         return prompt.split("New question:\n", 1)[1].rsplit("\n\n", 1)[0]
+
+
+def ask_after_upload(db, a, b, *, client, **options):
+    """What the product does: the upload stores each summary (D110, D161), and
+    the question only reads it. A summary that fails at upload is not stored."""
+    for artifact_id in (a, b):
+        if artifact_id:
+            summaries.store_summary(db, client, artifact_id)
+    return asking.ask(db, a, b, client=client, **options)
 
 
 class SummariesFail(FakeClient):
@@ -128,7 +141,8 @@ class SummariesFail(FakeClient):
     def generate(
         self, prompt: str, *, max_tokens: int = 0, tool=None, problem_with=None
     ) -> LLMResult:
-        if tool is None and max_tokens == SUMMARY_MAX_TOKENS and self.only in prompt:
+        summary = max_tokens in (SUMMARY_MAX_TOKENS, SUMMARY_PART_MAX_TOKENS)
+        if tool is None and summary and self.only in prompt:
             raise AllFreeTiersExhausted(())
         return super().generate(
             prompt, max_tokens=max_tokens, tool=tool, problem_with=problem_with
@@ -230,7 +244,7 @@ def test_a_small_pair_is_stuffed_and_never_searched(db, monkeypatch):
         searching, "search", lambda *a, **k: pytest.fail("search must not run")
     )
 
-    result = asking.ask(db, a, b, question="why?", client=FakeClient())
+    result = ask_after_upload(db, a, b, question="why?", client=FakeClient())
 
     assert len(result.chunks) == 6, "every stored row was read back"
 
@@ -246,7 +260,7 @@ def test_a_large_pair_is_searched_and_admits_how_much_it_read(db, monkeypatch):
     monkeypatch.setattr(searching, "_embed_question", lambda *a, **k: V)
     client = FakeClient()
 
-    asking.ask(db, a, b, question="why?", client=client)
+    ask_after_upload(db, a, b, question="why?", client=client)
 
     assert "NOT searched" in client.prompts[0]
     assert "of 60 parts" in client.prompts[0]
@@ -263,7 +277,7 @@ def test_both_summaries_reach_the_report_when_the_pair_is_stuffed(db):
     b = stored(db, "B", parts=3, words=20)
     client = FakeClient()
 
-    asking.ask(db, a, b, question="why?", client=client)
+    ask_after_upload(db, a, b, question="why?", client=client)
 
     report = client.prompts[0]
     assert "SUMMARY OF SIDE A\n\na summary" in report
@@ -277,7 +291,7 @@ def test_both_summaries_reach_the_report_when_the_pair_is_searched(db, monkeypat
     monkeypatch.setattr(searching, "_embed_question", lambda *a, **k: V)
     client = FakeClient()
 
-    asking.ask(db, a, b, question="why?", client=client)
+    ask_after_upload(db, a, b, question="why?", client=client)
 
     report = client.prompts[0]
     assert "SUMMARY OF SIDE A\n\na summary" in report
@@ -291,10 +305,10 @@ def test_each_side_is_summarized_from_its_own_parts(db):
     b = stored(db, "B", parts=3, words=20)
     client = FakeClient()
 
-    asking.ask(db, a, b, question="why?", client=client)
+    ask_after_upload(db, a, b, question="why?", client=client)
 
     assert sorted(
-        ("[A.py - part 0]" in prompt, "[B.py - part 0]" in prompt)
+        ("=== FILE A.py ===" in prompt, "=== FILE B.py ===" in prompt)
         for prompt in client.summary_prompts
     ) == [(False, True), (True, False)]
 
@@ -305,7 +319,7 @@ def test_a_report_is_still_written_when_every_summary_fails(db):
     b = stored(db, "B", parts=3, words=20)
     client = SummariesFail()
 
-    comparison = asking.ask(db, a, b, question="why?", client=client)
+    comparison = ask_after_upload(db, a, b, question="why?", client=client)
 
     assert comparison.result.text == "an answer"
     assert "SUMMARY OF SIDE" not in client.prompts[0]
@@ -315,9 +329,9 @@ def test_a_report_is_still_written_when_every_summary_fails(db):
 def test_one_failed_summary_does_not_remove_the_other(db):
     a = stored(db, "A", parts=3, words=20)
     b = stored(db, "B", parts=3, words=20)
-    client = SummariesFail(only="[A.py - part 0]")
+    client = SummariesFail(only="=== FILE A.py ===")
 
-    asking.ask(db, a, b, question="why?", client=client)
+    ask_after_upload(db, a, b, question="why?", client=client)
 
     report = client.prompts[0]
     assert "SUMMARY OF SIDE A" not in report
@@ -334,7 +348,7 @@ def test_an_unknown_artifact_id_is_refused(db):
     b = stored(db, "B", parts=2, words=20)
 
     with pytest.raises(UnknownArtifactId, match="ghost"):
-        asking.ask(db, "ghost", b, question="why?", client=FakeClient())
+        ask_after_upload(db, "ghost", b, question="why?", client=FakeClient())
 
 
 def test_a_large_pair_is_searched_through_a_real_pool(db, schema_url, monkeypatch):
@@ -351,7 +365,7 @@ def test_a_large_pair_is_searched_through_a_real_pool(db, schema_url, monkeypatc
     assert pool.closed
 
     try:
-        comparison = asking.ask(
+        comparison = ask_after_upload(
             db, a, b, question="why?", client=FakeClient(), pool=pool
         )
         opened_by_the_search = not pool.closed
@@ -383,7 +397,7 @@ def test_many_queries_make_one_pile_per_side_with_no_duplicates(db, monkeypatch)
         ],
     }
 
-    comparison = asking.ask(db, a, b, question="why?", client=FakeClient(plan))
+    comparison = ask_after_upload(db, a, b, question="why?", client=FakeClient(plan))
 
     keys = [(chunk.artifact_id, chunk.chunk_index) for chunk in comparison.chunks]
     assert len(keys) == len(set(keys)), "a chunk found by two queries came twice"
@@ -413,7 +427,7 @@ def test_a_report_is_still_written_when_the_planner_fails_on_every_tier(
     searched = watched_searches(monkeypatch)
     client = PlannerFails()
 
-    comparison = asking.ask(db, a, b, question="why?", client=client)
+    comparison = ask_after_upload(db, a, b, question="why?", client=client)
 
     assert comparison.result.text == "an answer"
     assert sorted(searched) == ["A-fixture", "B-fixture"]
@@ -430,7 +444,7 @@ def test_two_artifacts_from_the_same_slot_are_refused(db):
     a = stored(db, "A", parts=2, words=20)
 
     with pytest.raises(ArtifactSidesClash):
-        asking.ask(db, a, a, question="why?", client=FakeClient())
+        ask_after_upload(db, a, a, question="why?", client=FakeClient())
 
 
 def test_a_re_ingest_mid_request_is_a_conflict_and_not_our_bug(db, monkeypatch):
@@ -457,7 +471,7 @@ def test_a_re_ingest_mid_request_is_a_conflict_and_not_our_bug(db, monkeypatch):
     monkeypatch.setattr(searching, "search", re_ingested)
 
     with pytest.raises(ArtifactChanged, match="ask again"):
-        asking.ask(db, a_id, b_id, question="why?", client=FakeClient())
+        ask_after_upload(db, a_id, b_id, question="why?", client=FakeClient())
 
 
 def test_the_side_comes_from_the_stored_row_and_not_from_the_slot(db, monkeypatch):
@@ -473,7 +487,7 @@ def test_the_side_comes_from_the_stored_row_and_not_from_the_slot(db, monkeypatc
     client = FakeClient()
 
     # deliberately the wrong way round
-    comparison = asking.ask(db, b_id, a_id, question="why?", client=client)
+    comparison = ask_after_upload(db, b_id, a_id, question="why?", client=client)
 
     by_side = {chunk.side for chunk in comparison.chunks}
     assert by_side == {"A", "B"}
@@ -501,7 +515,7 @@ def talk(db, thread_id: str, *questions: str) -> None:
     a = stored(db, "A", parts=3, words=20)
     b = stored(db, "B", parts=3, words=20)
     for question in questions:
-        asking.ask(
+        ask_after_upload(
             db, a, b, question=question, client=FakeClient(), thread_id=thread_id
         )
 
@@ -531,7 +545,7 @@ def test_a_chat_is_saved_and_pruned_through_a_real_pool(db, chat_tables, schema_
     pool = make_pool(schema_url)
     try:
         for question in ("first?", "second?"):
-            asking.ask(
+            ask_after_upload(
                 db,
                 a,
                 b,
@@ -558,7 +572,7 @@ def test_a_follow_up_is_rewritten_and_the_chat_saves_the_standalone_question(
     client = FakeClient(rewrite_to="what is the learning rate in A and B?")
 
     for question in ("why do results differ?", "and the learning rate?"):
-        asking.ask(
+        ask_after_upload(
             db, a, b, question=question, client=client, thread_id="chat-follow-up"
         )
 
@@ -592,7 +606,7 @@ def test_a_follow_up_is_searched_as_the_standalone_question(
     client = FakeClient(rewrite_to="what is the learning rate in A and B?")
 
     for question in ("why do results differ?", "and the learning rate?"):
-        asking.ask(
+        ask_after_upload(
             db, a, b, question=question, client=client, thread_id="chat-follow-search"
         )
 
@@ -608,7 +622,7 @@ def test_a_report_is_still_written_when_the_rewrite_fails_on_every_tier(
     client = RewriteFails()
 
     for question in ("why do results differ?", "and the learning rate?"):
-        comparison = asking.ask(
+        comparison = ask_after_upload(
             db, a, b, question=question, client=client, thread_id="chat-rewrite-fails"
         )
 
@@ -625,7 +639,7 @@ def test_a_report_is_still_written_when_the_rewrite_fails_on_every_tier(
 def test_a_question_with_no_file_is_a_chat_answer(db):
     client = FakeClient()
 
-    comparison = asking.ask(
+    comparison = ask_after_upload(
         db, "", "", question="explain gradient clipping", client=client
     )
 
@@ -643,7 +657,9 @@ def test_a_question_about_one_file_is_answered_from_that_file_alone(db):
     plan = {"steps": [], "queries": [{"side": "A", "text": "weights"}]}
     client = FakeClient(plan=plan)
 
-    comparison = asking.ask(db, a, "", question="what does this do?", client=client)
+    comparison = ask_after_upload(
+        db, a, "", question="what does this do?", client=client
+    )
 
     prompt = client.prompts[0]
     # D106: A alone is the reference, so it is explained and never checked.
@@ -660,7 +676,9 @@ def test_a_big_single_file_is_searched_and_ranked_for_its_one_side(db, monkeypat
     b = stored(db, "B", parts=60, words=300)
     embedded = embedded_texts(monkeypatch)
 
-    comparison = asking.ask(db, "", b, question="why is it slow?", client=FakeClient())
+    comparison = ask_after_upload(
+        db, "", b, question="why is it slow?", client=FakeClient()
+    )
 
     assert {chunk.side for chunk in comparison.chunks} == {"B"}
     # One search of 50, and since R23 the whole pile is handed on.
@@ -675,7 +693,7 @@ def test_in_a_chat_with_no_file_the_last_answer_reaches_the_next_prompt(
     client = FakeClient(rewrite_to="write the code for the second change")
 
     for question in ("what can I change?", "do the second one"):
-        asking.ask(
+        ask_after_upload(
             db, "", "", question=question, client=client, thread_id="chat-no-file"
         )
 
@@ -694,7 +712,7 @@ def test_a_follow_up_about_two_files_carries_the_last_answer_into_the_report(
     client = FakeClient(rewrite_to="explain the last answer more simply")
 
     for question in ("why do results differ?", "explain that more simply"):
-        asking.ask(
+        ask_after_upload(
             db, a, b, question=question, client=client, thread_id="chat-two-files"
         )
 
@@ -716,7 +734,9 @@ def test_a_lone_subject_sent_in_the_first_slot_is_still_searched_as_side_b(
     b = stored(db, "B", parts=60, words=300)
     embedded_texts(monkeypatch)
 
-    comparison = asking.ask(db, b, "", question="why is it slow?", client=FakeClient())
+    comparison = ask_after_upload(
+        db, b, "", question="why is it slow?", client=FakeClient()
+    )
 
     assert {chunk.side for chunk in comparison.chunks} == {"B"}
     assert comparison.totals == {"B": 60}
@@ -734,7 +754,7 @@ def test_a_chat_that_sends_fewer_files_drops_the_summary_of_the_missing_one(
     b = stored(db, "B", parts=3, words=20)
     client = FakeClient(rewrite_to="and what does B do?")
 
-    asking.ask(
+    ask_after_upload(
         db,
         a,
         b,
@@ -742,7 +762,7 @@ def test_a_chat_that_sends_fewer_files_drops_the_summary_of_the_missing_one(
         client=client,
         thread_id="chat-fewer",
     )
-    asking.ask(
+    ask_after_upload(
         db, "", b, question="and what does B do?", client=client, thread_id="chat-fewer"
     )
 
@@ -775,7 +795,7 @@ def test_a_chat_on_the_searched_path_is_saved_and_comes_back_as_real_objects(
     monkeypatch.setattr(searching, "_embed_question", lambda *a, **k: V)
     questions = ("first?", "second?")
     for question in questions:
-        asking.ask(
+        ask_after_upload(
             db, a, b, question=question, client=FakeClient(), thread_id="chat-search"
         )
 
@@ -820,7 +840,7 @@ def test_a_question_with_no_chat_saves_nothing(db, chat_tables):
         cur.execute("select count(*) from checkpoints")
         before = cur.fetchone()[0]
 
-    asking.ask(db, a, b, question="no chat?", client=FakeClient())
+    ask_after_upload(db, a, b, question="no chat?", client=FakeClient())
 
     with db.cursor() as cur:
         cur.execute("select count(*) from checkpoints")
@@ -836,7 +856,9 @@ def test_a_small_a_is_read_whole_while_a_big_b_is_searched(db, monkeypatch):
     embedded_texts(monkeypatch)
     client = FakeClient()
 
-    comparison = asking.ask(db, a, b, question="why do results differ?", client=client)
+    comparison = ask_after_upload(
+        db, a, b, question="why do results differ?", client=client
+    )
 
     a_parts = sorted(c.chunk_index for c in comparison.chunks if c.side == "A")
     b_parts = [c for c in comparison.chunks if c.side == "B"]
@@ -853,7 +875,7 @@ def test_with_two_files_the_gate_really_judges_and_the_answer_goes_on(db):
     b = stored(db, "B", parts=3, words=20)
     client = FakeClient()
 
-    asking.ask(db, a, b, question="why?", client=client)
+    ask_after_upload(db, a, b, question="why?", client=client)
 
     assert len(client.gate_prompts) == 1
     assert len(client.planner_prompts) == 1

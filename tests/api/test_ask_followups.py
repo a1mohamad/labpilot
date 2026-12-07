@@ -9,7 +9,7 @@ def capture(monkeypatch):
         return "the graph"
 
     monkeypatch.setattr(asking, "build_graph", fake_build_graph)
-    monkeypatch.setattr(asking, "make_planner", lambda conn, client: "planner")
+    monkeypatch.setattr(asking, "make_planner", lambda conn, client, **_: "planner")
     return seen
 
 

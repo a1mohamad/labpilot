@@ -115,19 +115,25 @@ def test_a_graph_without_summarize_gives_respond_empty_summaries():
     assert seen == [{"A": "", "B": ""}]
 
 
-def test_the_planner_and_the_two_summaries_start_together():
-    barrier = threading.Barrier(3, timeout=2)
+def test_the_two_summaries_run_together_and_the_planner_reads_after_them():
+    # Both summaries must be inside their function at the same moment (or the
+    # barrier breaks), and the planner starts only when both are done.
+    barrier = threading.Barrier(2, timeout=2)
+    done = []
+    planned_after = []
 
     def plan(question, a, b):
-        barrier.wait()
+        planned_after.append(sorted(done))
         return Plan(steps=(), queries=())
 
     def summarize(artifact_id):
         barrier.wait()
+        done.append(artifact_id)
         return f"summary of {artifact_id}"
 
     seen = []
 
     graph_with(summarize, seen, plan=plan).invoke(START)
 
+    assert planned_after == [["A-1", "B-1"]]
     assert seen == [{"A": "summary of A-1", "B": "summary of B-1"}]

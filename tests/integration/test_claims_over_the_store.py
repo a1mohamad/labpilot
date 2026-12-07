@@ -21,13 +21,13 @@ import pytest
 import responses
 
 from labpilot.agent import ClaimsError
-from labpilot.api import asking, reading, searching
+from labpilot.api import asking, reading, searching, summaries
 from labpilot.api.checkpoints import open_saver
 from labpilot.api.claims import make_claims_extractor
 from labpilot.api.errors import EmbeddingUnavailable
 from labpilot.api.finding_lines import BUGS_NOTE, DIFFERENCES_NOTE
 from labpilot.llm import AllFreeTiersExhausted, GeminiProvider, LLMClient, LLMResult
-from labpilot.prompts import SUMMARY_MAX_TOKENS
+from labpilot.prompts import SUMMARY_MAX_TOKENS, SUMMARY_PART_MAX_TOKENS
 from labpilot.store import ArtifactRecord, ChunkRecord, write_artifact
 
 pytestmark = pytest.mark.database
@@ -317,7 +317,7 @@ class FindersClient:
         if tool is not None:
             self.prompts.setdefault(tool.name, []).append(prompt)
             return self.result(self.answer(tool.name, prompt))
-        if max_tokens == SUMMARY_MAX_TOKENS:
+        if max_tokens in (SUMMARY_MAX_TOKENS, SUMMARY_PART_MAX_TOKENS):
             return LLMResult(text="a summary", model="fake", tier=1)
         self.answers.append(prompt)
         return LLMResult(text="an answer", model="fake", tier=1, finish_reason="STOP")
@@ -338,6 +338,9 @@ def store_with_a_bug(db):
 
 def ask(db, client, *, with_a_bug=False, **kwargs):
     a, b = store_with_a_bug(db) if with_a_bug else store(db)
+    # The upload stores each summary; the question only reads them (D161).
+    for artifact_id in (a, b):
+        summaries.store_summary(db, client, artifact_id)
     return asking.ask(db, a, b, question=QUESTION, client=client, **kwargs)
 
 

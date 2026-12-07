@@ -58,8 +58,15 @@ from labpilot.prompts.claims import (
     claims_fit,
     claims_groups,
 )
+from labpilot.prompts.compare import (
+    COMPARE_FILE_TOKENS,
+    COMPARE_MAX_TOKENS,
+    COMPARE_VERSION,
+    build_compare_prompt,
+    compare_lines,
+    reading_text,
+)
 from labpilot.prompts.context import FILE_ROW_TOKENS, OUTLINE_BUDGET, build_context
-from labpilot.prompts.corpus_map import PLANNER_BUDGET, MapPart, build_map
 from labpilot.prompts.followups import (
     FOLLOW_UP,
     FOLLOW_UP_MAX_TOKENS,
@@ -78,14 +85,22 @@ from labpilot.prompts.fresh import (
 )
 from labpilot.prompts.gate import GATE, GATE_MAX_TOKENS, GATE_VERSION, build_gate_prompt
 from labpilot.prompts.instructions import Instructions
+from labpilot.prompts.match import (
+    MATCH_VERSION,
+    build_candidates,
+    build_match,
+    match_table,
+    one_side_lists,
+)
 from labpilot.prompts.planner import (
     PLANNER,
     PLANNER_INPUT_LIMIT,
     PLANNER_MAX_TOKENS,
     PLANNER_VERSION,
     STEP_MEANINGS,
+    build_planner_pieces,
     build_planner_prompt,
-    map_budget,
+    pieces_budget,
 )
 from labpilot.prompts.review import (
     JUDGE_BATCH,
@@ -104,16 +119,46 @@ from labpilot.prompts.scan import (
     build_scan_prompt,
 )
 from labpilot.prompts.summary import (
-    SUMMARY,
-    SUMMARY_BUDGET,
+    SUMMARY_FINAL_TOKENS,
     SUMMARY_MAX_TOKENS,
+    SUMMARY_PART_MAX_TOKENS,
+    SUMMARY_PART_TOKENS,
     SUMMARY_VERSION,
-    build_summary_prompt,
+    build_final_prompt,
+    build_part_prompt,
+    build_whole_prompt,
+    file_block,
+    summary_groups,
 )
+from labpilot.prompts.united import UNITED_VERSION, PlacedClaim, build_united
 from labpilot.prompts.user_reply import NOTE as USER_REPLY_NOTE
 from labpilot.prompts.user_reply import question_with_reply
 
 __all__ = [
+    "COMPARE_FILE_TOKENS",
+    "COMPARE_MAX_TOKENS",
+    "COMPARE_VERSION",
+    "build_compare_prompt",
+    "compare_lines",
+    "reading_text",
+    "MATCH_VERSION",
+    "build_candidates",
+    "build_match",
+    "match_table",
+    "one_side_lists",
+    "build_planner_pieces",
+    "pieces_budget",
+    "SUMMARY_FINAL_TOKENS",
+    "SUMMARY_PART_MAX_TOKENS",
+    "SUMMARY_PART_TOKENS",
+    "build_final_prompt",
+    "build_part_prompt",
+    "build_whole_prompt",
+    "file_block",
+    "summary_groups",
+    "UNITED_VERSION",
+    "PlacedClaim",
+    "build_united",
     "FRESH_MAX_TOKENS",
     "FRESH_VERSION",
     "build_fresh_claim_prompt",
@@ -150,17 +195,13 @@ __all__ = [
     "FOLLOW_UP_VERSION",
     "OUTLINE_BUDGET",
     "OPENING_CHARS",
-    "PLANNER_BUDGET",
     "PRIOR_HEADING",
-    "SUMMARY",
-    "SUMMARY_BUDGET",
     "SUMMARY_MAX_TOKENS",
     "SUMMARY_VERSION",
     "PROMPT_BUDGET",
     "PROMPT_EXTRAS_TOKENS",
     "Citation",
     "Instructions",
-    "MapPart",
     "PLANNER",
     "PLANNER_INPUT_LIMIT",
     "PLANNER_MAX_TOKENS",
@@ -170,12 +211,9 @@ __all__ = [
     "claims_fit",
     "claims_groups",
     "build_planner_prompt",
-    "map_budget",
     "build_context",
     "build_follow_up_prompt",
-    "build_map",
     "build_prompt",
-    "build_summary_prompt",
     "find_citations",
     "follow_up_problem",
     "KEPT_ANSWER_CHARS",

@@ -39,7 +39,7 @@ def capture(monkeypatch):
     look_through_saved(monkeypatch)
     monkeypatch.setattr(asking, "build_graph", fake_build_graph)
     monkeypatch.setattr(
-        asking, "make_planner", lambda conn, client: ("planner", conn, client)
+        asking, "make_planner", lambda conn, client, **_: ("planner", conn, client)
     )
     monkeypatch.setattr(searching, "embed_query", lambda sides, *, side, text: (1.0,))
     return seen

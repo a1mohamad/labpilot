@@ -46,7 +46,7 @@ def full_graph(*, fits: bool, verdict: str = "PARTIAL", plan: Plan | None = None
         rewrite=lambda question, history, last: question,
         summarize=lambda artifact_id: "summary",
         extract_claims=lambda a: (),
-        find_differences=lambda a, b, facts: (),
+        find_differences=lambda a, b, facts, chosen=None: (),
         find_bugs=lambda artifact, summary: (),
         fresh=lambda question, b: (),
         final_merge=lambda lines: [],

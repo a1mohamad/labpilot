@@ -14,6 +14,7 @@ from labpilot.agent import (
 )
 from labpilot.api.file_parts import read_parts
 from labpilot.api.tool_calls import ask_tool, at_once
+from labpilot.ingest import is_code
 from labpilot.llm import LLMClient, Tool
 from labpilot.prompts import (
     CLAIMS_MAX_TOKENS,
@@ -59,6 +60,11 @@ def make_claims_extractor(
         # A dropped connection is a ClaimsError, so the answer goes on without
         # claims, like any other failure of this safety net.
         read = read_parts(conn, artifact_id, limit=None, error=ClaimsError)
+        if all(is_code(chunk.source) for chunk in read.chunks):
+            # D146: a reference that is code states no claims to check; the
+            # comparison of the chosen files reads its code instead (D155).
+            logger.info("no claims of %s: it is code", artifact_id)
+            return ()
         parts = list(read.texts)
         if not claims_fit(parts):
             raise ClaimsError(

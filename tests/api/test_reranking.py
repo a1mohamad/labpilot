@@ -81,7 +81,7 @@ def test_jev_sits_fourth_behind_every_flash_lite_key():
     would spend money while a free allowance sat unused, and would break the
     reason _every_account keeps the twins adjacent.
     """
-    assert CHAIN[3] is JEV_RERANK, (
+    assert CHAIN[len(GOOGLE_KEYS)] is JEV_RERANK, (
         "Jev must sit fourth - after EVERY flash-lite key, ahead of everything "
         f"else. The chain now starts {[t.name for t in CHAIN[:5]]}"
     )

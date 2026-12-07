@@ -243,3 +243,19 @@ def test_a_dropped_connection_gives_no_claims_and_the_answer_goes_on(monkeypatch
 
     with pytest.raises(ClaimsError, match="could not read"):
         extract("A-1")
+
+
+def test_a_reference_that_is_code_gives_no_claims_and_asks_no_model(monkeypatch):
+    # D146: a code reference states no claims; the comparison reads its code.
+    code = StoredChunk(
+        chunk_index=0,
+        text="LR = 0.1",
+        header="[train.py · part 0]",
+        source="train.py",
+        start_line=1,
+        end_line=1,
+    )
+    client = FakeClient(GOOD)
+
+    assert make(monkeypatch, client, chunks=[code])("A-1") == ()
+    assert client.calls == []

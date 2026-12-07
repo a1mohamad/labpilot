@@ -4,7 +4,7 @@ import pytest
 
 from labpilot.api.chains import for_task
 from labpilot.llm import CHAIN, LLMClient, LLMError, routes
-from labpilot.prompts import GATE_MAX_TOKENS, SUMMARY_MAX_TOKENS
+from labpilot.prompts import GATE_MAX_TOKENS, SUMMARY_FINAL_TOKENS, SUMMARY_MAX_TOKENS
 
 
 def names(chain):
@@ -47,13 +47,14 @@ def test_a_client_with_its_own_short_chain_keeps_it_and_takes_the_stop():
 # ---- the summary and the gate: small jobs that must fit a room --------------
 
 
-def test_the_summary_route_can_take_a_whole_summary_on_its_last_gemma_tier():
+def test_every_summary_tier_takes_the_biggest_final_summary_prompt():
+    # D144: the final call reads up to SUMMARY_FINAL_TOKENS of sections, so
+    # Gemma (16,000 tokens a minute) is no longer on this route.
     chain = for_task(LLMClient(chain=CHAIN), "summary").chain
-    gemma = [p for p in chain if p.name.startswith("Gemma 4 26B")]
 
-    assert gemma
-    for provider in gemma:
-        provider._check_fits("x" * 36_000, SUMMARY_MAX_TOKENS)
+    assert not [p for p in chain if p.name.startswith("Gemma")]
+    for provider in chain:
+        provider._check_fits("x" * (3 * SUMMARY_FINAL_TOKENS), SUMMARY_MAX_TOKENS)
 
 
 def test_the_groq_qwen_is_refused_for_free_on_a_summary_but_takes_a_gate_prompt():

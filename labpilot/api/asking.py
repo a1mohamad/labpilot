@@ -26,6 +26,7 @@ from labpilot.api.prompting import build_answer_prompt
 from labpilot.api.reading import fits_whole, measure_sides, stuffed_chunks, whole_side
 from labpilot.api.saved import (
     SavedResults,
+    claims_key,
     saved_bugs,
     saved_claims,
     saved_differences,
@@ -35,7 +36,12 @@ from labpilot.api.saved import (
     with_saved_steps,
 )
 from labpilot.api.searching import rank_pile, search_one
-from labpilot.api.summaries import make_summarizer, or_no_summary, summary_chain
+from labpilot.api.summaries import (
+    make_summarizer,
+    or_no_summary,
+    stored_summary,
+    summary_chain,
+)
 from labpilot.ingest import Side
 from labpilot.llm import LLMClient
 
@@ -182,13 +188,22 @@ def _ask_graph(
     to the API layer.
     """
 
-    # D104 and D110: the stored objects, made once and read again. A summary is a
-    # small job: the short chain of D110, with a time limit.
+    # D104 and D110: the stored objects, made once and read again. The summary is
+    # made at upload; the summarize steps read it, or make it once when the
+    # upload missed it. The planner runs after them and only reads (D162).
     saved = saved if saved is not None else SavedResults(conn)
     summarizer = saved_summary(saved, make_summarizer(conn, summary_chain(client)))
 
     audit = for_task(client, "audit")
     merge = for_task(client, "merge")
+    # D155: the planner reads the saved summaries and, for a paper A, its saved
+    # claims (never made here: the claims step makes them when it runs).
+    planner = make_planner(
+        conn,
+        for_task(client, "plan"),
+        summary=stored_summary(saved),
+        claims=lambda a: saved.read(claims_key(a)),
+    )
 
     return build_graph(
         measure=partial(measure_sides, conn),
@@ -197,9 +212,7 @@ def _ask_graph(
         search_one=partial(search_one, conn, pool=pool),
         totals_of=_totals_of,
         rank_side=rank_pile,
-        plan=with_saved_steps(
-            saved, make_planner(conn, for_task(client, "plan")), fast=fast
-        ),
+        plan=with_saved_steps(saved, planner, fast=fast),
         summarize=or_no_summary(summarizer),
         extract_claims=saved_claims(
             saved, make_claims_extractor(conn, for_task(client, "claims"))
@@ -212,6 +225,7 @@ def _ask_graph(
                 scan=for_task(client, "scan"),
                 judge_client=for_task(client, "judge"),
                 merge=make_merger(for_task(client, "merge_strong"), merge),
+                compare=for_task(client, "compare"),
             ),
         ),
         find_bugs=saved_bugs(

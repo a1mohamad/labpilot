@@ -18,7 +18,7 @@ def capture(monkeypatch):
         seen.update(kwargs)
         return "the graph"
 
-    def fake_differences(conn, *, audit, scan, judge_client, merge):
+    def fake_differences(conn, *, audit, scan, judge_client, merge, compare):
         seen["differences_clients"] = {
             "audit": audit,
             "scan": scan,
@@ -38,7 +38,9 @@ def capture(monkeypatch):
     look_through_saved(monkeypatch)
     monkeypatch.setattr(asking, "saved_fresh", lambda saved, made, **_: made)
     monkeypatch.setattr(asking, "build_graph", fake_build_graph)
-    monkeypatch.setattr(asking, "make_planner", lambda conn, client: ("plan", client))
+    monkeypatch.setattr(
+        asking, "make_planner", lambda conn, client, **_: ("plan", client)
+    )
     monkeypatch.setattr(
         asking, "make_claims_extractor", lambda conn, client: ("extract", client)
     )

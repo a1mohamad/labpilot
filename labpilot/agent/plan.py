@@ -8,6 +8,9 @@ from labpilot.ingest import Side
 class Query:
     side: Side
     text: str
+    # D155: the file that holds the place this query looks for, as the planner
+    # copied it from the file map, or "" when it did not name one.
+    file: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,3 +23,6 @@ class Plan:
     about: str = "both"
     files: bool = True
     fresh: bool = False
+    # D155: what the planner will compare, one line per part:
+    # "A: <file> <place> | B: <file> <place> | <what may differ>".
+    focus: tuple[str, ...] = ()

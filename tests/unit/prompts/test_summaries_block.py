@@ -87,3 +87,34 @@ def test_the_findings_of_an_earlier_pass_still_come_after_the_parts():
 
     assert text.index("SUMMARY OF SIDE B") < text.index("loss = bce(out, y)")
     assert text.index("loss = bce(out, y)") < text.index(PRIOR_HEADING)
+
+
+def test_a_summary_of_the_largest_measured_size_reaches_the_answer_whole():
+    from labpilot.prompts.builder import _summaries_block
+    from labpilot.tokens import estimate_tokens
+
+    # D163: the largest of 34 measured summaries was 1,727 estimated tokens.
+    lines = [f"line {n} of the summary, with some words" for n in range(120)]
+    summary = "\n".join(lines)
+    assert 1_600 < estimate_tokens(summary) < 1_800, "premise: the measured size"
+
+    block = _summaries_block({"A": summary})
+
+    assert lines[-1] in block
+    assert "(cut)" not in block
+
+
+def test_only_a_runaway_summary_is_cut_and_the_log_says_so(caplog):
+    import logging
+
+    from labpilot.prompts.builder import SUMMARY_SAFETY_TOKENS, _summaries_block
+    from labpilot.tokens import estimate_tokens
+
+    runaway = "\n".join(f"line {n} of a broken answer" for n in range(1_000))
+
+    with caplog.at_level(logging.WARNING):
+        block = _summaries_block({"B": runaway})
+
+    assert block.endswith("(cut)")
+    assert estimate_tokens(block) < SUMMARY_SAFETY_TOKENS + 100
+    assert "summary of side B" in caplog.text
