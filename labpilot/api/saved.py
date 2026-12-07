@@ -21,12 +21,23 @@ from typing import Any
 
 import psycopg
 
-from labpilot.agent import METHOD, Bug, Claim, Correspondence, Difference, Plan
+from labpilot.agent import (
+    METHOD,
+    NOTHING_CHOSEN,
+    Bug,
+    Chosen,
+    Claim,
+    Correspondence,
+    Difference,
+    Plan,
+    chosen_of,
+)
 from labpilot.api.checkpoints import SERDE
 from labpilot.prompts import (
     AUDIT_VERSION,
     BUGS_VERSION,
     CLAIMS_VERSION,
+    COMPARE_VERSION,
     FRESH_VERSION,
     GATE_VERSION,
     REVIEW_VERSION,
@@ -42,6 +53,7 @@ DIFFERENCES = "differences"
 BUGS = "bugs"
 FRESH = "fresh"
 SUMMARY = "summary"
+PARTS = "summary_parts"
 GATE = "gate"
 
 
@@ -64,12 +76,28 @@ def claims_key(a: str) -> str:
     return f"{CLAIMS}:{a}:v{CLAIMS_VERSION}"
 
 
-def differences_key(a: str, b: str, facts: Sequence[str]) -> str:
+def parts_key(artifact: str) -> str:
+    # D151: the section summaries of one file, written by the same map-reduce.
+    return f"{PARTS}:{artifact}:v{SUMMARY_VERSION}"
+
+
+def differences_key(
+    a: str, b: str, facts: Sequence[str], chosen: Chosen = NOTHING_CHOSEN
+) -> str:
     # The facts come from the saved claims, so the same files give the same
     # facts and the same key. Other facts (a new claims version) give a new key.
     digest = hashlib.sha256("\n".join(facts).encode("utf-8")).hexdigest()[:16]
     versions = f"a{AUDIT_VERSION}s{SCAN_VERSION}r{REVIEW_VERSION}"
-    return f"{DIFFERENCES}:{a}:{b}:{versions}:{digest}"
+    key = f"{DIFFERENCES}:{a}:{b}:{versions}:{digest}"
+    if chosen.empty:
+        return key
+    # D155: the comparison read the files the plan named, so they are in the
+    # key. The question is not: the same files list the same differences, and
+    # a follow-up about them reads them again for free.
+    named = [f"A:{n}" for n in sorted(chosen.named_a)]
+    named += [f"B:{n}" for n in sorted(chosen.named_b)]
+    files = hashlib.sha256("\n".join(named).encode("utf-8")).hexdigest()[:16]
+    return f"{key}:c{COMPARE_VERSION}:{files}"
 
 
 def bugs_key(b: str, *, fast: bool = False) -> str:
@@ -194,13 +222,17 @@ def saved_claims(
     return claims
 
 
-def saved_differences(
-    saved: SavedResults,
-    find: Callable[[str, str, Sequence[str]], tuple[Difference, ...]],
-) -> Callable[[str, str, Sequence[str]], tuple[Difference, ...]]:
-    def differences(a: str, b: str, facts: Sequence[str]) -> tuple[Difference, ...]:
-        key = differences_key(a, b, facts)
-        return saved.get_or_make(DIFFERENCES, key, (a, b), lambda: find(a, b, facts))
+FindDifferences = Callable[[str, str, Sequence[str], Chosen], tuple[Difference, ...]]
+
+
+def saved_differences(saved: SavedResults, find: FindDifferences) -> FindDifferences:
+    def differences(
+        a: str, b: str, facts: Sequence[str], chosen: Chosen = NOTHING_CHOSEN
+    ) -> tuple[Difference, ...]:
+        key = differences_key(a, b, facts, chosen)
+        return saved.get_or_make(
+            DIFFERENCES, key, (a, b), lambda: find(a, b, facts, chosen)
+        )
 
     return differences
 
@@ -253,7 +285,8 @@ def with_saved_steps(
             claims = saved.read(claims_key(a))
             if claims is not None:
                 facts = [c.text for c in claims if c.kind == METHOD]
-                if saved.has(differences_key(a, b, facts)):
+                chosen = chosen_of(question, made)
+                if saved.has(differences_key(a, b, facts, chosen)):
                     steps.append("find_differences")
         if steps == list(made.steps):
             return made
