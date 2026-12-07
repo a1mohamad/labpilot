@@ -29,14 +29,31 @@ GOOGLE_OUTPUT = 65_536
 # A THIRD account was added 2026-10-22. Proven live the same day: a 14,800-token
 # prompt on Gemma 4 31B was accepted on keys 2 and 3 at the same moment, so each
 # key is its own room (key x model). Three accounts driven from one VPN exit is
-# the pattern that got an account flagged on 2026-08-11, so do not add a fourth
-# without a decision.
-GOOGLE_KEYS = ("GOOGLE_API_KEY", "GOOGLE_API_KEY_2", "GOOGLE_API_KEY_3")
+# the pattern that got an account flagged on 2026-08-11.
+#
+# A FOURTH account was added 2026-12-06, the user's decision, knowing that risk.
+# Every tier on a second key is made from this tuple (_other_accounts), and its
+# rating is copied from key 1 (ratings.py), so a key is added HERE only.
+GOOGLE_KEYS = (
+    "GOOGLE_API_KEY",
+    "GOOGLE_API_KEY_2",
+    "GOOGLE_API_KEY_3",
+    "GOOGLE_API_KEY_4",
+)
 
 
-# Both Gemma models take 30 requests a minute for each (key, model), read from the
-# AI Studio rate-limit page. The 16,000 input tokens a minute are max_input_tokens.
+# Both Gemma models take 30 requests and 16,000 input tokens a minute for each
+# (key, model), read from the AI Studio rate-limit page. 16,000 is ALSO their
+# max_input_tokens: a bigger prompt can never fit one minute, so it is refused
+# before the call.
 GEMMA_REQUESTS_PER_MINUTE = 30
+GEMMA_TOKENS_PER_MINUTE = 16_000
+
+# Gemini 3.5 Flash-Lite takes 250,000 input tokens a minute for each (key,
+# model). MEASURED 2026-12-06: the 429 named the quota
+# GenerateContentInputTokensPerModelPerMinute-FreeTier, value 250000, after
+# planner prompts of 20,000 to 53,000 tokens were sent on three keys at once.
+FLASH_LITE_TOKENS_PER_MINUTE = 250_000
 
 
 def _gemini(
@@ -49,6 +66,7 @@ def _gemini(
     max_output_tokens: int = GOOGLE_OUTPUT,
     max_input_tokens: int | None = None,
     requests_per_minute: int | None = None,
+    tokens_per_minute: int | None = None,
     thinking: str | None = "MEDIUM",
     first_piece_seconds: float | None = None,
 ) -> GeminiProvider:
@@ -63,6 +81,7 @@ def _gemini(
         max_output_tokens=max_output_tokens,
         max_input_tokens=max_input_tokens,
         requests_per_minute=requests_per_minute,
+        tokens_per_minute=tokens_per_minute,
         thinking=thinking,
         first_piece_seconds=first_piece_seconds,
     )
@@ -129,7 +148,10 @@ GEMINI_3_6_FLASH = _gemini(
 
 
 GEMINI_3_5_FLASH_LITE = _gemini(
-    name="Gemini 3.5 Flash-Lite", model="gemini-3.5-flash-lite", requests_per_minute=15
+    name="Gemini 3.5 Flash-Lite",
+    model="gemini-3.5-flash-lite",
+    requests_per_minute=15,
+    tokens_per_minute=FLASH_LITE_TOKENS_PER_MINUTE,
 )
 
 
@@ -179,6 +201,7 @@ GEMMA_4_31B = _gemini(
     max_output_tokens=32_768,
     max_input_tokens=16_000,
     requests_per_minute=GEMMA_REQUESTS_PER_MINUTE,
+    tokens_per_minute=GEMMA_TOKENS_PER_MINUTE,
     thinking=None,
 )
 
@@ -234,5 +257,6 @@ GEMMA_4_26B = _gemini(
     max_output_tokens=32_768,
     max_input_tokens=16_000,
     requests_per_minute=GEMMA_REQUESTS_PER_MINUTE,
+    tokens_per_minute=GEMMA_TOKENS_PER_MINUTE,
     thinking="MINIMAL",
 )
