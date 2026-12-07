@@ -46,7 +46,29 @@ def chunk(index):
 def test_only_the_method_claims_become_facts_of_a():
     task = differences_task({"a": "A-1", "b": "B-1", "claims": CLAIMS})
 
-    assert task == {"a": "A-1", "b": "B-1", "facts": ("the batch is 128",)}
+    assert task["facts"] == ("the batch is 128",)
+    assert (task["a"], task["b"]) == ("A-1", "B-1")
+
+
+def test_the_question_and_the_files_the_plan_named_reach_the_finder():
+    plan = Plan(
+        steps=("find_differences",),
+        queries=(Query("B", "batch = 64", file="train.py"),),
+        focus=("A: ref/train.py fit | B: train.py fit | the batch",),
+    )
+    seen = []
+
+    def differences(a, b, facts, chosen):
+        seen.append(chosen)
+        return ()
+
+    state = {"a": "A-1", "b": "B-1", "question": "why?", "plan": plan}
+    make_find_differences_node(differences)(differences_task(state))
+
+    (chosen,) = seen
+    assert chosen.question == "why?"
+    assert chosen.named_a == ("ref/train.py",)
+    assert chosen.named_b == ("train.py",)
 
 
 @pytest.mark.parametrize(
@@ -64,7 +86,7 @@ def test_the_differences_need_two_files_and_the_step(a, b, steps, wanted):
 
 
 def test_a_failed_finder_gives_no_differences_and_logs_why(caplog):
-    def fails(a, b, facts):
+    def fails(a, b, facts, chosen=None):
         raise DifferencesError("no tier answered")
 
     node = make_find_differences_node(fails)
@@ -76,7 +98,7 @@ def test_a_failed_finder_gives_no_differences_and_logs_why(caplog):
 
 
 def test_any_other_error_reaches_the_caller_unchanged():
-    def bug_of_ours(a, b, facts):
+    def bug_of_ours(a, b, facts, chosen=None):
         raise TypeError("a bug")
 
     with pytest.raises(TypeError):
@@ -152,7 +174,7 @@ def run(*, differences, bugs, merge=None, fits_value=False, saver=None):
 def test_the_two_finders_run_at_the_same_time_and_respond_runs_once():
     barrier = threading.Barrier(2, timeout=5)
 
-    def differences(a, b, facts):
+    def differences(a, b, facts, chosen=None):
         barrier.wait()
         return (FOUND,)
 
@@ -170,7 +192,7 @@ def test_the_two_finders_run_at_the_same_time_and_respond_runs_once():
 def test_the_differences_get_the_facts_of_the_claims():
     facts = []
 
-    def differences(a, b, given):
+    def differences(a, b, given, chosen=None):
         facts.append(given)
         return ()
 
@@ -181,7 +203,7 @@ def test_the_differences_get_the_facts_of_the_claims():
 
 def test_the_final_merge_runs_between_the_finders_and_respond():
     _, seen = run(
-        differences=lambda a, b, facts: (FOUND,),
+        differences=lambda a, b, facts, chosen=None: (FOUND,),
         bugs=lambda artifact, summary: (BUG,),
         merge=lambda lines: [[0, 1]],
     )
@@ -191,7 +213,7 @@ def test_the_final_merge_runs_between_the_finders_and_respond():
 
 
 def test_on_the_stuffed_path_only_the_bugs_are_hunted():
-    def differences(a, b, facts):
+    def differences(a, b, facts, chosen=None):
         raise AssertionError("the stuffed answer sees both files whole")
 
     _, seen = run(
@@ -204,10 +226,16 @@ def test_on_the_stuffed_path_only_the_bugs_are_hunted():
 
 def test_the_findings_of_one_message_do_not_pile_up_in_the_next():
     saver = InMemorySaver()
-    run(differences=lambda a, b, f: (FOUND,), bugs=lambda a, s: (BUG,), saver=saver)
+    run(
+        differences=lambda a, b, f, c=None: (FOUND,),
+        bugs=lambda a, s: (BUG,),
+        saver=saver,
+    )
 
     final, seen = run(
-        differences=lambda a, b, f: (FOUND,), bugs=lambda a, s: (BUG,), saver=saver
+        differences=lambda a, b, f, c=None: (FOUND,),
+        bugs=lambda a, s: (BUG,),
+        saver=saver,
     )
 
     assert seen[0]["differences"] == [FOUND]
