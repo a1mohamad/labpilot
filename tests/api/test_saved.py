@@ -23,6 +23,7 @@ from labpilot.api.saved import (
     summary_key,
     with_saved_steps,
 )
+from labpilot.prompts import SUMMARY_VERSION
 
 BUG = Bug("logic", "the step is never updated", "[solver.py]", "t = 0")
 VERDICT = Correspondence("NONE", "different things")
@@ -248,7 +249,7 @@ def test_a_new_instruction_version_makes_the_summary_again(monkeypatch):
     summary = saved_summary(SavedResults("conn"), make)
 
     summary("A-1")
-    monkeypatch.setattr(saved_module, "SUMMARY_VERSION", 2)
+    monkeypatch.setattr(saved_module, "SUMMARY_VERSION", SUMMARY_VERSION + 1)
     summary("A-1")
 
     assert len(calls) == 2
@@ -415,3 +416,34 @@ def test_a_saved_fast_hunt_is_planned_for_fast_questions_only(monkeypatch):
 
     assert steps(True) == ("find_bugs",)
     assert steps(False) == ()
+
+
+def test_the_chosen_files_are_in_the_key_and_the_question_is_not():
+    from labpilot.agent import Chosen
+
+    plain = differences_key("A-1", "B-1", ["f"])
+    one = Chosen("why?", named_a=("a.py",), named_b=("b.py",))
+    other_question = Chosen("and now?", named_a=("a.py",), named_b=("b.py",))
+    other_files = Chosen("why?", named_a=("a.py",), named_b=("c.py",))
+
+    assert differences_key("A-1", "B-1", ["f"], Chosen("why?")) == plain
+    assert differences_key("A-1", "B-1", ["f"], one) != plain
+    assert differences_key("A-1", "B-1", ["f"], one) == differences_key(
+        "A-1", "B-1", ["f"], other_question
+    )
+    assert differences_key("A-1", "B-1", ["f"], one) != differences_key(
+        "A-1", "B-1", ["f"], other_files
+    )
+
+
+def test_the_differences_of_the_chosen_files_are_saved_under_their_key(monkeypatch):
+    from labpilot.agent import Chosen
+
+    store = FakeStore(monkeypatch)
+    find, calls = counting(())
+    chosen = Chosen("why?", named_b=("b.py",))
+
+    saved_differences(SavedResults("conn"), find)("A-1", "B-1", [], chosen)
+
+    assert calls == [("A-1", "B-1", [], chosen)]
+    assert differences_key("A-1", "B-1", [], chosen) in store.rows
