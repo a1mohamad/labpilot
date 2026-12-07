@@ -5,11 +5,17 @@ from labpilot.ingest import SIDES, Side
 
 PLAN_TOOL_NAME = "make_plan"
 
+# D155: at most this many focus lines are kept (the prompt asks for 1 to 4; up
+# to three parts of a vague question, and a parent file beside them).
+MAX_FOCUS = 6
+
 
 def plan_schema(sides: tuple[Side, ...]) -> dict[str, object]:
+    # "focus" comes first: the model plans before it writes the queries (v7+).
     return {
         "type": "object",
         "properties": {
+            "focus": {"type": "array", "items": {"type": "string"}},
             "steps": {
                 "type": "array",
                 "items": {"type": "string", "enum": list(allowed_steps(sides))},
@@ -21,6 +27,7 @@ def plan_schema(sides: tuple[Side, ...]) -> dict[str, object]:
                     "properties": {
                         "side": {"type": "string", "enum": list(sides)},
                         "text": {"type": "string"},
+                        "file": {"type": "string"},
                     },
                     "required": ["side", "text"],
                 },
@@ -30,8 +37,28 @@ def plan_schema(sides: tuple[Side, ...]) -> dict[str, object]:
             "files": {"type": "boolean"},
             "fresh": {"type": "boolean"},
         },
-        "required": ["steps", "queries"],
+        "required": ["focus", "steps", "queries"],
     }
+
+
+def _text_or_empty(arguments: dict[str, object], name: str) -> str:
+    value = arguments.get(name, "")
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise PlanError(f"'{name}' must be text, got {type(value).__name__}")
+    return value
+
+
+def _focus(arguments: dict[str, object]) -> tuple[str, ...]:
+    """The focus lines; a missing focus is (), as in a plan before v7."""
+    value = arguments.get("focus")
+    if value is None:
+        return ()
+    if not isinstance(value, list) or not all(isinstance(x, str) for x in value):
+        raise PlanError(f"'focus' must be a list of text, got {type(value).__name__}")
+    lines = [" ".join(line.split()) for line in value]
+    return tuple(line for line in lines if line)[:MAX_FOCUS]
 
 
 def read_plan(arguments: dict[str, object]) -> Plan:
@@ -50,13 +77,12 @@ def read_plan(arguments: dict[str, object]) -> Plan:
             and isinstance(item.get("text"), str)
         ):
             raise PlanError("every query needs a 'side' and a 'text', both text")
-        made.append(Query(item["side"], item["text"]))
+        file = item.get("file") or ""
+        if not isinstance(file, str):
+            raise PlanError(f"a query's 'file' must be text, got {type(file).__name__}")
+        made.append(Query(item["side"], item["text"], file.strip()))
 
-    ask = arguments.get("ask", "")
-    if ask is None:
-        ask = ""
-    if not isinstance(ask, str):
-        raise PlanError(f"'ask' must be text, got {type(ask).__name__}")
+    ask = _text_or_empty(arguments, "ask")
 
     about = arguments.get("about", "both")
     if about is None:
@@ -80,4 +106,5 @@ def read_plan(arguments: dict[str, object]) -> Plan:
         about=about,
         files=flags[0],
         fresh=flags[1],
+        focus=_focus(arguments),
     )
