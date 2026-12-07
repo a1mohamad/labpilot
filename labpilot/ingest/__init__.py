@@ -1,8 +1,13 @@
+from labpilot.ingest._notebook import CELL_MARK, OUTPUT_SEPARATOR
 from labpilot.ingest.chunker import chunk_bytes, chunk_file
 from labpilot.ingest.contracts import SIDES, Chunk, Piece, Side
 from labpilot.ingest.errors import LoaderError, LooksGenerated, NotUtf8Text
+from labpilot.ingest.rebuild import CODE_SUFFIXES, file_texts, is_code, without_outputs
 
 __all__ = [
+    "CELL_MARK",
+    "CODE_SUFFIXES",
+    "OUTPUT_SEPARATOR",
     "SIDES",
     "Chunk",
     "LoaderError",
@@ -12,4 +17,7 @@ __all__ = [
     "Side",
     "chunk_file",
     "chunk_bytes",
+    "file_texts",
+    "is_code",
+    "without_outputs",
 ]
