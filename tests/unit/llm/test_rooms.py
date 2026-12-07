@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from labpilot.llm import CHAIN, _rooms, tiers
+from labpilot.llm import CHAIN, GOOGLE_KEYS, _rooms, tiers
 
 URL = "https://provider.test/v1/chat/completions"
 
@@ -116,11 +116,25 @@ def test_both_gemma_models_have_a_room_on_every_key():
         if t.model in {tiers.GEMMA_4_26B.model, tiers.GEMMA_4_31B.model}
     ]
 
-    assert len(gemma) == 6
-    assert len({t.pool for t in gemma}) == 6
+    assert len(gemma) == 2 * len(GOOGLE_KEYS)
+    assert len({t.pool for t in gemma}) == 2 * len(GOOGLE_KEYS)
     for tier in gemma:
         assert tier.max_input_tokens == 16_000, tier.name
+        assert tier.tokens_per_minute == 16_000, tier.name
         assert tier.requests_per_minute == 30, tier.name
+
+
+def test_gemini_3_5_flash_lite_has_a_room_of_250_000_tokens_a_minute_on_every_key():
+    # Measured 2026-12-06: GenerateContentInputTokensPerModelPerMinute-FreeTier, 250000.
+    lite = [t for t in CHAIN if t.model == tiers.GEMINI_3_5_FLASH_LITE.model]
+
+    assert len(lite) == len(GOOGLE_KEYS)
+    assert len({t.pool for t in lite}) == len(GOOGLE_KEYS)
+    for tier in lite:
+        assert tier.tokens_per_minute == 250_000, tier.name
+        assert tier.requests_per_minute == 15, tier.name
+        # One prompt may be bigger than Gemma's: no per-call cap is set.
+        assert tier.max_input_tokens is None, tier.name
 
 
 def test_every_mistral_small_model_takes_two_requests_a_minute():
