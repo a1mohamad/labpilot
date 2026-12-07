@@ -425,10 +425,8 @@ def t_gate(cl):
 
 
 def t_summary(cl):
-    from labpilot.prompts import (
-        SUMMARY_MAX_TOKENS,
-        build_summary_prompt,
-    )
+    # D144: the map-reduce summary (~700 words at most, five sections).
+    from labpilot.api.summaries import map_reduce
 
     src = {
         "quora_paper": case_parts("quora", "A"),
@@ -439,14 +437,11 @@ def t_summary(cl):
     for name, chunks in src.items():
 
         def run(name=name, chunks=chunks):
-            parts = [f"{c.header}\n{c.text}" for c in chunks]
-            text = cl.generate(
-                build_summary_prompt(parts), max_tokens=SUMMARY_MAX_TOKENS
-            ).text
+            text, _ = map_reduce(cl, [(c.source, c.text) for c in chunks])
             pts = sum(bool(re.search(p, text, re.I)) for p in K.SUMMARY[name]) / len(
                 K.SUMMARY[name]
             )
-            return pts * (0.5 if len(text.split()) > 220 else 1.0), text[:300]
+            return pts * (0.5 if len(text.split()) > 900 else 1.0), text[:300]
 
         yield name, run
 
@@ -497,30 +492,15 @@ def t_chat(cl):
         yield f"c{i}", run
 
 
-# planner: the adam pair, headers built from the files (the database copy is gone)
+# planner: the adam pair, its files rebuilt from the parts (the database copy is
+# gone). Since D155 the planner reads the files (U2 and the match table), not the
+# old outline of headers; it gets no summaries here.
 def _planner_patch():
     import labpilot.api.planning as P
-    from labpilot.prompts import OPENING_CHARS
-    from labpilot.store.contracts import StoredHeader
+    from labpilot.ingest import file_texts
 
-    heads = {}
-    for side in "AB":
-        heads[f"{side}-adam"] = [
-            StoredHeader(
-                chunk_index=c.chunk_index,
-                header=c.header,
-                source=c.source,
-                start_line=c.start_line,
-                end_line=c.end_line,
-                opening=(
-                    c.text[:OPENING_CHARS]
-                    if "part " not in c.header or "part 1/" in c.header
-                    else ""
-                ),
-            )
-            for c in case_parts("adam", side)
-        ]
-    P.read_headers = lambda conn, aid, opening_chars=0: heads[aid]
+    files = {f"{side}-adam": file_texts(case_parts("adam", side)) for side in "AB"}
+    P.side_files = lambda conn, aid, error: files[aid]
     return P
 
 
