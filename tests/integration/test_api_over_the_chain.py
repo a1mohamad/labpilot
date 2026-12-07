@@ -134,7 +134,7 @@ def client(monkeypatch):
     )
     monkeypatch.setattr(
         "labpilot.api.asking.make_planner",
-        lambda conn, client: lambda question, a, b: Plan(steps=(), queries=()),
+        lambda conn, client, **_: lambda question, a, b: Plan(steps=(), queries=()),
     )
     monkeypatch.setattr("labpilot.api.reading.measure", _measure)
     monkeypatch.setattr("labpilot.api.reading.read_chunks", _read_chunks)
