@@ -27,7 +27,11 @@ from labpilot.api import ApiConfig, app, get_client, ingestion, searching
 from labpilot.embed import MAX_BATCH_SIZE
 from labpilot.embed.contracts import EmbeddingBatch
 from labpilot.llm import AllFreeTiersExhausted, LLMResult
-from labpilot.prompts import FOLLOW_UP_MAX_TOKENS, SUMMARY_MAX_TOKENS
+from labpilot.prompts import (
+    FOLLOW_UP_MAX_TOKENS,
+    SUMMARY_MAX_TOKENS,
+    SUMMARY_PART_MAX_TOKENS,
+)
 
 pytestmark = pytest.mark.database
 
@@ -123,7 +127,7 @@ class FakeClient:
                 finish_reason="STOP",
                 arguments=PLAN,
             )
-        if max_tokens == SUMMARY_MAX_TOKENS:
+        if max_tokens in (SUMMARY_MAX_TOKENS, SUMMARY_PART_MAX_TOKENS):
             self.summary_prompts.append(prompt)
             return LLMResult(
                 text="a summary", model="fake-model", tier=1, finish_reason="STOP"
