@@ -5,6 +5,11 @@
 **2026-11-24. Steps 0 and 1 are done. Step 2 (the agent): slices 0 to 11 are DONE. Next: slice 12,
 the size gate and big repositories → [the brief](../step2/slice-12-brief.md).**
 
+**UPDATE 2026-12-07: the summary part of slice 12 is BUILT** (D144, D146, D151 to D155 in the code, not
+committed), with D157, D158, D160 and D162 to D164 decided while building and M48 to M51 measured →
+[37](../step2/37-slice-12-built.md). The answer keeps the full summary: no short summary (D164, M51).
+Next: vague to clear.
+
 **UPDATE 2026-11-27:** the problems of slice 12 are listed [below](#slice-12-the-problem-list-2026-11-27) (S12-1 to
 S12-20). No design is chosen and no code is written. `main` was at `a0d921d` with a green CI before this docs change.
 
@@ -17,9 +22,11 @@ S12-20). No design is chosen and no code is written. `main` was at `a0d921d` wit
 
 ## The flow of one question today
 
-1. Rewrite a follow-up. Then the planner, beside the two stored summaries. Then the gate.
+1. The rewrite of a follow-up and the two stored summaries at the same time (a summary the upload missed is made
+   once here). Then the planner (it reads the stored summaries). Then the gate (D162).
 2. Everything fits the prompt: read it whole. If not: one search per query at the same time, merge, one rerank per side.
-3. `extract_claims`, then `find_differences` and `find_bugs` at the same time, then one final merge. Saved results are read, not made again.
+3. `extract_claims` (only when A is not code, D146), then `find_differences` (the compare call on the files the plan
+   named, D155) and `find_bugs` at the same time, then one final merge. Saved results are read, not made again.
 4. `respond` (it may first ask the user one question), then the chat is saved.
 
 Every model call walks the route of its own task: quick and nearly-as-good models first, a second
@@ -59,15 +66,38 @@ S12-10) and (2) working with pieces: what proof each call gets, how answers are 
 
 | # | decision |
 |---|---|
-| **D143** | **The summary of a big side is map-reduce, and its groups follow files and folders.** (1) Summarize groups, then summarize those summaries. (2) A group has a cap of 40,000 or 50,000 tokens, a first guess, with a margin, so that the choice of folders can move. (3) **A file is never cut in the middle.** (4) A folder stays whole in one group when it fits the cap; one or more folders may share a group, and the margin may be used to cover a whole folder. (5) A folder that is too big is split between its files; the rest of it goes in one call, together with other folders when they fit the cap |
+| **D143** | **(REPLACED by D144, 2026-12-05: parts of 12,000 tokens; the "groups follow files and folders" idea stays.)** **The summary of a big side is map-reduce, and its groups follow files and folders.** (1) Summarize groups, then summarize those summaries. (2) A group has a cap of 40,000 or 50,000 tokens, a first guess, with a margin, so that the choice of folders can move. (3) **A file is never cut in the middle.** (4) A folder stays whole in one group when it fits the cap; one or more folders may share a group, and the margin may be used to cover a whole folder. (5) A folder that is too big is split between its files; the rest of it goes in one call, together with other folders when they fit the cap |
 
 **UPDATE 2026-12-05:** the summary study chose **D144** (the stored summary is map-reduce over parts of 12,000
 tokens, all at the same time, a final of at most ~1,000 tokens; the gate reads it) and measured **M36**; it changes
 the group size of D143 → [35](../step2/35-slice-12-summary-study.md). Round 2 (the united item, the part summaries
 for the planner) is in progress.
 
-**Open in D143:** one file bigger than the cap plus the margin cannot be both whole and under the cap (an upload may be
-5,000,000 bytes, about 1.6 million tokens); the size of the margin is not chosen. Every number, the code and the other
+### Slice 12: the decisions in force (2026-12-06)
+
+*One list of what is decided NOW. Each row names the page that holds the full text. An older decision that a newer
+one replaced is marked "REPLACED" where it is written; it is kept there because numbers are never reused.
+**UPDATE 2026-12-07:** the rows of D144, D146, D151 to D155 are built ([37](../step2/37-slice-12-built.md)); D147
+(copies) and D148 (the bug hunt) are not.*
+
+| topic | in force | replaces |
+|---|---|---|
+| the stored summary, the gate | **D144**: map-reduce, parts of 12K tokens in parallel, a final of ~1K; the gate reads it ([35](../step2/35-slice-12-summary-study.md)) | D143 (40-50K groups); D46 (owed since slice 3) |
+| what is stored at ingest | **D151** + **D155**: the text summary and the part summaries ([36](../step2/36-slice-12-second-look.md), [35](../step2/35-slice-12-summary-study.md)). U2 is made by code at question time, and the claims of a paper when the claims step runs (**D160**, [37](../step2/37-slice-12-built.md)) | — |
+| the order before the search | **D162**: the rewrite and the two summaries together, then the planner, then the gate; a summary the upload missed is made once by its summarize step, the planner only reads ([37](../step2/37-slice-12-built.md)) | the planner beside the summaries |
+| the summaries in the answer | **D163** + **D164**: the whole summary, with room for it (`PROMPT_BUDGET` 33,200); no short summary, it gave no gain beyond the noise (M51) ([37](../step2/37-slice-12-built.md)) | — |
+| what the planner reads | **D153** + **D155**: each side's text summary and U2, plus the match table when both sides are code; prompt v10 (a `focus`, a `file` per query, up to 3 parts on a vague question); the part summaries are not read | D47 (today's 12K summary beside the map); the outline (`corpus_map`) |
+| who chooses the files | **D155**: the planner; the router (D145 picker, 6 files, one-side lists) is a candidate for VAGUE questions until vague-to-clear is measured | D145 (the router for every clear question) |
+| what is read, how the answer is written | **D155**: the chosen files whole + **+S** (imported definitions, 8K a side); answer prompt **v2** (file pair by file pair, a candidate checklist) | — |
+| claims | **D146**: only when A is not code | part of D39 (claims as a safety net for code) |
+| copies | **D147**: the copy check first, then a diff and one explain call (the "copy" share not chosen) | — |
+| the bug hunt | **D148**: B in a 24K mix of whole files, three questions in one call, prompt v2; with the checklist and the skeptic designed as ONE job (**D154** item 3) | D87 (2K trace pieces) |
+| quotas | **D152**: the room books `tokens_per_minute` (Flash-Lite 250,000 a key) ([31e](../step2/31e-spreader.md)); a 4th Google key (2026-12-06, the user's decision) | the room booking `max_input_tokens` |
+| the order of the work | **D154**: ingest, planner/reading/answer, the bug hunt as one job, routes; the final answer is measured in slice 13 | — |
+| how slice 12 measures | **D149**: small pairs first, one model per comparison, a watcher on every long job; and (12-06) error analysis on the dev pairs, a held-out test set, the cost beside every gain | — |
+| models | **D150**: the LiteRouter models may be used now; slice 13 updates `ratings.py` and the routes | — |
+
+**Open:** vague-to-clear (next); which of answer v2's two changes gives its gain; the "copy" share of D147. Every number, the code and the other
 details are decided by measurement.
 
 **The user's order of work for slice 12:** first choose the strategy for every problem, then write the code.
@@ -119,7 +149,8 @@ M14, the audit answer "I need more context", and the rerun of `run_r23.py`.
 - **Live check of streaming** for Gemini 4 Hydrogen, Token Harbor and Cloudflare; one weekly smoke run.
 - The **fast mode** of `find_bugs` is built and NOT measured.
 - **The weekly Smoke run is red** and three database tests failed once with no known reason ([34](../step2/34-cleanup-before-slice-12.md#ci-after-the-merge-2026-11-24-to-26)).
-- The next free numbers are **D145** and **M37** (D144 and M36 are on [35](../step2/35-slice-12-summary-study.md), 2026-12-05).
+- The next free numbers are **D165** and **M52** (D156 to D164, M48 to M51 are on [37](../step2/37-slice-12-built.md), 2026-12-07; D145 to D151 and M37 to M41 are on [36](../step2/36-slice-12-second-look.md), D152 and M42 on [31e](../step2/31e-spreader.md), D153 to D155 and M43 to M47 on [35](../step2/35-slice-12-summary-study.md), 2026-12-06).
+- **Slice 13 owes** the measurement of the final answer with the new, longer summaries (D154).
 - **At the end of Step 2: make citations much better** (the user's plan), with the check that refuses an answer whose
   citations cannot be resolved ([29.20](../step2/29b-slice-9-followups.md)). Commit `63a0381` on `feat/agent-nodes` holds the old reminder.
 - Slice 13 measures everything on many pairs ([27.1 and 27.2](../step2/27-slice-7-decisions-and-slice-13.md), [33.5](../step2/33-slice-11-routing.md)); slice 14 tries Jev.
