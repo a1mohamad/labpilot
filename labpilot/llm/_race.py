@@ -243,7 +243,7 @@ class Race:
         wait = book(
             provider.pool,
             tokens=self.tokens,
-            token_limit=getattr(provider, "max_input_tokens", None),
+            token_limit=getattr(provider, "tokens_per_minute", None),
             request_limit=getattr(provider, "requests_per_minute", None),
         )
         if wait > 0:
