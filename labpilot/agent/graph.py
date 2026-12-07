@@ -112,36 +112,45 @@ def _wire_start(
     gate: Callable[[str, str, str, str], Correspondence] | None,
     halt_answer: Callable[[str, str, str], Any] | None,
 ) -> None:
-    """Everything before `measure`: rewrite, plan, the two summaries, the gate."""
-    # A follow-up is rewritten first, so the planner, the searches, the rerank
-    # and the answer all read the standalone question.
-    first = START
+    """Everything before `measure`, in steps of the graph.
+
+    1. The rewrite and the two summaries, at the same time: the rewrite reads
+       only the chat, and a summary only its file.
+    2. The planner, once all three are done: it reads the standalone question
+       and the summaries.
+    3. The gate. It reads the two summaries, and the choice after it reads the
+       plan (a question about one file or no file is never halted, D107).
+    4. `measure`.
+    A step that turns a vague question into a clear one will go between 1 and 2:
+    it needs the same three things.
+    """
+    first_steps: list[str] = []
     if rewrite is not None:
         _add(builder, "rewrite", make_rewrite_node(rewrite))
-        builder.add_edge(first, "rewrite")
-        first = "rewrite"
-
-    # The planner and the two summaries start together, and measure waits for
-    # all of them, so respond can read the summaries whichever way it was reached.
-    summaries = []
+        first_steps.append("rewrite")
+    summaries: list[str] = []
     if summarize is not None:
         for slot in ("a", "b"):
             name = f"summarize_{slot}"
             _add(builder, name, make_summarize_node(slot, summarize))
             summaries.append(name)
-    first_steps = ["plan", *summaries]
-    for step in first_steps:
-        builder.add_edge(first, step)
+    first_steps += summaries
+
+    if first_steps:
+        for step in first_steps:
+            builder.add_edge(START, step)
+        builder.add_edge(first_steps, "plan")
+    else:
+        builder.add_edge(START, "plan")
 
     if gate is None:
-        builder.add_edge(first_steps, "measure")
+        builder.add_edge("plan", "measure")
         return
-    # The gate waits for both summaries; the planner runs beside them. When the
-    # verdict is NONE the run ends with an answer made from the two summaries,
-    # and nothing after this point runs (D78 to D80).
+    # When the verdict is NONE the run ends with an answer made from the two
+    # summaries, and nothing after this point runs (D78 to D80).
     _add(builder, "gate", make_gate_node(gate))
     _add(builder, "halt", make_halt_node(halt_answer))
-    builder.add_edge(summaries, "gate")
+    builder.add_edge("plan", "gate")
     builder.add_conditional_edges("gate", after_gate, ["measure", "halt"])
     builder.add_edge("halt", "remember")
 
