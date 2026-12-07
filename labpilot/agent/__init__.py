@@ -17,6 +17,13 @@ from labpilot.agent.checklist_schema import (
     read_checklist,
     read_checklist_audit,
 )
+from labpilot.agent.chosen import (
+    NOTHING_CHOSEN,
+    Chosen,
+    chosen_of,
+    named_in_plan,
+    resolve_names,
+)
 from labpilot.agent.claim import CLAIM_KINDS, METHOD, RESULT, Claim
 from labpilot.agent.claims_schema import (
     CLAIMS_TOOL_NAME,
@@ -26,7 +33,7 @@ from labpilot.agent.claims_schema import (
     read_claims,
 )
 from labpilot.agent.correspondence import GATE_VERDICTS, HALT_VERDICT, Correspondence
-from labpilot.agent.difference import DIFFERS, MISSING, SILENT, Difference
+from labpilot.agent.difference import COMPARE, DIFFERS, MISSING, SILENT, Difference
 from labpilot.agent.difference_schema import (
     AUDIT_TOOL_NAME,
     JUDGE_TOOL_NAME,
@@ -75,6 +82,12 @@ from labpilot.agent.skeptic_schema import (
 from labpilot.agent.state import State
 
 __all__ = [
+    "COMPARE",
+    "NOTHING_CHOSEN",
+    "Chosen",
+    "chosen_of",
+    "named_in_plan",
+    "resolve_names",
     "LINE_CHARS",
     "AUDIT_TOOL_NAME",
     "BUG_KINDS",
