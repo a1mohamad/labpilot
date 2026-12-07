@@ -127,7 +127,7 @@ def test_the_hunt_and_the_differences_run_together_and_respond_runs_once():
     barrier = threading.Barrier(2, timeout=5)
     found = Difference("differs", "B uses 64", "[s]", "batch = 64")
 
-    def differences(a, b, facts):
+    def differences(a, b, facts, chosen=None):
         barrier.wait()
         return (found,)
 
