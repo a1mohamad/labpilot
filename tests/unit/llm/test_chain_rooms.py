@@ -49,15 +49,17 @@ class RoomProvider:
         *,
         tier=1,
         outcome="answer",
-        max_input_tokens=1_000,
+        tokens_per_minute=1_000,
         requests_per_minute=None,
+        max_input_tokens=None,
     ):
         self.name = pool
         self.tier = tier
         self.quota_pool = pool
         self.outcome = outcome
-        self.max_input_tokens = max_input_tokens
+        self.tokens_per_minute = tokens_per_minute
         self.requests_per_minute = requests_per_minute
+        self.max_input_tokens = max_input_tokens
         self.calls = 0
 
     @property
@@ -147,7 +149,7 @@ def test_a_tier_that_failed_is_asked_again_once_and_a_full_room_not_at_all(
 
 
 def test_the_request_limit_alone_can_fill_a_room(clock):
-    first = RoomProvider("P1", tier=1, max_input_tokens=None, requests_per_minute=2)
+    first = RoomProvider("P1", tier=1, tokens_per_minute=None, requests_per_minute=2)
     second = RoomProvider("P2", tier=2)
     client = LLMClient(chain=(first, second))
 
@@ -155,3 +157,36 @@ def test_the_request_limit_alone_can_fill_a_room(clock):
 
     # 90% of 2 requests is 1, so the second call already moves on.
     assert tiers == [1, 2, 2]
+
+
+# 159,000 characters are 53,000 estimated tokens, and about 58,300 with the margin:
+# the size of a big-repository planner prompt on 2026-12-06.
+BIG_PROMPT = "x" * 159_000
+
+
+def test_big_prompts_spread_over_the_keys_by_their_tokens_a_minute(clock):
+    # Three keys of one model, 250,000 tokens a minute each, so 225,000 bookable.
+    # Three big prompts fill a key (174,900); a fourth would pass 225,000.
+    keys = [
+        RoomProvider(f"KEY_{n}:flash-lite", tier=n, tokens_per_minute=250_000)
+        for n in (1, 2, 3)
+    ]
+    client = LLMClient(chain=tuple(keys))
+
+    tiers = [client.generate(BIG_PROMPT).tier for _ in range(9)]
+
+    assert tiers == [1, 1, 1, 2, 2, 2, 3, 3, 3]
+    with pytest.raises(AllFreeTiersExhausted) as caught:
+        client.generate(BIG_PROMPT)
+    assert all(a.error.startswith("skipped: room full") for a in caught.value.attempts)
+    assert [k.calls for k in keys] == [3, 3, 3]
+
+
+def test_the_biggest_prompt_of_one_call_is_not_a_limit_of_the_minute(clock):
+    # max_input_tokens is checked once per call by the provider; only
+    # tokens_per_minute is booked in a room.
+    tier = RoomProvider("P1", tokens_per_minute=None, max_input_tokens=1_000)
+
+    LLMClient(chain=(tier,)).generate(PROMPT)
+
+    assert _rooms._ROOMS == {}
