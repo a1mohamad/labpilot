@@ -85,3 +85,72 @@ def test_a_dropped_connection_is_the_storage_error(monkeypatch):
 
     with pytest.raises(StorageUnavailable, match="could not read"):
         summarize("A-1")
+
+
+class GroupClient(FakeClient):
+    def __init__(self, fail_parts=0):
+        super().__init__()
+        self.fail_parts = fail_parts
+
+    def generate(self, prompt, *, max_tokens):
+        self.calls.append((prompt, max_tokens))
+        if "This is group" in prompt and self.fail_parts:
+            self.fail_parts -= 1
+            raise AllFreeTiersExhausted(())
+        return SimpleNamespace(text=f"section {len(self.calls)}")
+
+
+def big_chunks():
+    # Three files of ~7,000 tokens each: three groups of at most 12,000.
+    return [
+        StoredChunk(
+            chunk_index=i,
+            text="x" * 21_000,
+            header=f"[f{i}.py]",
+            source=f"f{i}.py",
+            start_line=1,
+            end_line=1,
+        )
+        for i in range(3)
+    ]
+
+
+def test_a_big_side_is_summarized_in_parts_then_joined(monkeypatch):
+    client = GroupClient()
+    monkeypatch.setattr(summaries, "SavedResults", lambda conn: SavedStub())
+
+    text = make(monkeypatch, client, chunks=big_chunks())("A-1")
+
+    parts = [c for c in client.calls if "This is group" in c[0]]
+    final = [c for c in client.calls if "REFERENCE SUMMARY" in c[0]]
+    assert len(parts) == 3 and len(final) == 1
+    assert final[0][1] == SUMMARY_MAX_TOKENS
+    assert text == "section 4"
+
+
+def test_a_failed_part_is_left_out_and_the_final_summary_is_told(monkeypatch):
+    client = GroupClient(fail_parts=1)
+    monkeypatch.setattr(summaries, "SavedResults", lambda conn: SavedStub())
+
+    make(monkeypatch, client, chunks=big_chunks())("A-1")
+
+    final = client.calls[-1][0]
+    assert "Below are 2 section summaries" in final
+    assert "1 groups FAILED" in final
+
+
+def test_when_every_part_fails_the_summary_fails(monkeypatch):
+    client = GroupClient(fail_parts=3)
+    monkeypatch.setattr(summaries, "SavedResults", lambda conn: SavedStub())
+
+    with pytest.raises(GenerationUnavailable):
+        make(monkeypatch, client, chunks=big_chunks())("A-1")
+
+
+class SavedStub:
+    def __init__(self):
+        self.kept = []
+
+    def get_or_make(self, step, key, artifacts, make, *, quiet=False):
+        self.kept.append((step, key))
+        return make()
