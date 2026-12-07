@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from labpilot.llm.registry.google import GOOGLE_KEYS
+
 
 @dataclass(frozen=True, slots=True)
 class Rating:
@@ -45,19 +47,7 @@ RATINGS: dict[str, Rating] = {
     "Gemini 4 Hydrogen": Rating(
         "Gemini 4 Hydrogen", "google", 5, "high", 60.0, 70.0, 0.6, 20, True, 0.4
     ),
-    "Gemini 4 Hydrogen (key 2)": Rating(
-        "Gemini 4 Hydrogen", "google", 5, "high", 60.0, 70.0, 0.6, 20, True, 0.4
-    ),
-    "Gemini 4 Hydrogen (key 3)": Rating(
-        "Gemini 4 Hydrogen", "google", 5, "high", 60.0, 70.0, 0.6, 20, True, 0.4
-    ),
     "Gemini 3.8 Flash": Rating(
-        "Gemini 3.8 Flash", "google", 5, "high", 257.0, 367.0, 0.6, 20, True, 0.4
-    ),
-    "Gemini 3.8 Flash (key 2)": Rating(
-        "Gemini 3.8 Flash", "google", 5, "high", 257.0, 367.0, 0.6, 20, True, 0.4
-    ),
-    "Gemini 3.8 Flash (key 3)": Rating(
         "Gemini 3.8 Flash", "google", 5, "high", 257.0, 367.0, 0.6, 20, True, 0.4
     ),
     "Ling 3.1 Flash (Requesty)": Rating(
@@ -105,12 +95,6 @@ RATINGS: dict[str, Rating] = {
     "Gemini 3.6 Flash": Rating(
         "Gemini 3.6 Flash", "google", 4, "medium", 4.0, 7.1, 1.0, 20, True, 0.0
     ),
-    "Gemini 3.6 Flash (key 2)": Rating(
-        "Gemini 3.6 Flash", "google", 4, "medium", 4.0, 7.1, 1.0, 20, True, 0.0
-    ),
-    "Gemini 3.6 Flash (key 3)": Rating(
-        "Gemini 3.6 Flash", "google", 4, "medium", 4.0, 7.1, 1.0, 20, True, 0.0
-    ),
     "Nemotron 3 Ultra (Kilo)": Rating(
         "Nemotron 3 Ultra", "kilo", 3, "high", 5.7, 4.9, 1.0, 200, False, 0.1
     ),
@@ -123,12 +107,6 @@ RATINGS: dict[str, Rating] = {
     "Gemini 3.5 Flash-Lite": Rating(
         "Gemini 3.5 Flash-Lite", "google", 3, "high", 2.9, 3.2, 1.0, 500, False, 0.0
     ),
-    "Gemini 3.5 Flash-Lite (key 2)": Rating(
-        "Gemini 3.5 Flash-Lite", "google", 3, "high", 2.9, 3.2, 1.0, 500, False, 0.0
-    ),
-    "Gemini 3.5 Flash-Lite (key 3)": Rating(
-        "Gemini 3.5 Flash-Lite", "google", 3, "high", 2.9, 3.2, 1.0, 500, False, 0.0
-    ),
     "MiniMax M2.7 (LiteRouter)": Rating(
         "MiniMax M2.7", "literouter", 3, "low", 6.6, 12.5, 1.0, 100, False, 0.1
     ),
@@ -136,12 +114,6 @@ RATINGS: dict[str, Rating] = {
         "Hy3", "literouter", 3, "low", 17.1, 17.1, 1.0, 100, False, 0.1
     ),
     "Gemma 4 26B A4B": Rating(
-        "Gemma 4 26B", "google", 2, "medium", 2.5, 3.1, 0.9, 14400, False, 0.1
-    ),
-    "Gemma 4 26B A4B (key 2)": Rating(
-        "Gemma 4 26B", "google", 2, "medium", 2.5, 3.1, 0.9, 14400, False, 0.1
-    ),
-    "Gemma 4 26B A4B (key 3)": Rating(
         "Gemma 4 26B", "google", 2, "medium", 2.5, 3.1, 0.9, 14400, False, 0.1
     ),
     "DeepSeek V3.2 (LiteRouter)": Rating(
@@ -228,19 +200,7 @@ RATINGS: dict[str, Rating] = {
     "Gemini 3.1 Flash-Lite": Rating(
         "Gemini 3.1 Flash-Lite", "google", 2, "medium", 5.4, 5.4, 1.0, 500, False, 0.0
     ),
-    "Gemini 3.1 Flash-Lite (key 2)": Rating(
-        "Gemini 3.1 Flash-Lite", "google", 2, "medium", 5.4, 5.4, 1.0, 500, False, 0.0
-    ),
-    "Gemini 3.1 Flash-Lite (key 3)": Rating(
-        "Gemini 3.1 Flash-Lite", "google", 2, "medium", 5.4, 5.4, 1.0, 500, False, 0.0
-    ),
     "Gemma 4 31B": Rating(
-        "Gemma 4 31B", "google", 1, "medium", 43.8, 43.8, 0.5, 14400, False, 0.5
-    ),
-    "Gemma 4 31B (key 2)": Rating(
-        "Gemma 4 31B", "google", 1, "medium", 43.8, 43.8, 0.5, 14400, False, 0.5
-    ),
-    "Gemma 4 31B (key 3)": Rating(
         "Gemma 4 31B", "google", 1, "medium", 43.8, 43.8, 0.5, 14400, False, 0.5
     ),
     "GLM-5.3 Flash (OrcaRouter)": Rating(
@@ -262,3 +222,20 @@ RATINGS: dict[str, Rating] = {
         "Muse Glimmer 30B", "routeway", 2, "medium", 30.0, 30.0, 0.3, 25, False, 0.9
     ),
 }
+
+
+# The same Google model on another key is ANOTHER ACCOUNT of the same model (its own
+# quota, D113), not another model, so its rating is copied, never written again.
+# A new key in GOOGLE_KEYS needs no change here (the fourth key, 2026-12-06).
+_ON_EVERY_KEY = (
+    "Gemini 4 Hydrogen",
+    "Gemini 3.8 Flash",
+    "Gemini 3.6 Flash",
+    "Gemini 3.5 Flash-Lite",
+    "Gemma 4 26B A4B",
+    "Gemini 3.1 Flash-Lite",
+    "Gemma 4 31B",
+)
+for _name in _ON_EVERY_KEY:
+    for _n in range(2, len(GOOGLE_KEYS) + 1):
+        RATINGS[f"{_name} (key {_n})"] = RATINGS[_name]
