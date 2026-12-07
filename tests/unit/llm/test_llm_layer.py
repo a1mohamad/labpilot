@@ -74,7 +74,8 @@ BEFORE_GOOGLE = tuple(p for p in CHAIN if p.tier < GOOGLE_1.tier)
 SCENERY = tuple(
     p
     for p in CHAIN
-    if p.tier < ANOTHER_MODEL.tier and p not in (GOOGLE_1, GOOGLE_1_KEY_2)
+    if p.tier < ANOTHER_MODEL.tier
+    and not (isinstance(p, GeminiProvider) and p.model == GOOGLE_1.model)
 )
 
 GOOGLE_TIER_1_URL = url_for(GOOGLE_1)
