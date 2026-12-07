@@ -478,10 +478,8 @@ def _thinking_tiers():
 
 def test_gemini_4_hydrogen_sends_no_thinking_level_on_any_key():
     hydrogen = [p for p in CHAIN if getattr(p, "model", None) == "gemini-4-hydrogen"]
-    assert [p.name for p in hydrogen] == [
-        "Gemini 4 Hydrogen",
-        "Gemini 4 Hydrogen (key 2)",
-        "Gemini 4 Hydrogen (key 3)",
+    assert [p.name for p in hydrogen] == ["Gemini 4 Hydrogen"] + [
+        f"Gemini 4 Hydrogen (key {n})" for n in range(2, len(GOOGLE_KEYS) + 1)
     ]
     assert all(p.thinking is None for p in hydrogen)
 
@@ -907,7 +905,9 @@ def test_only_the_gemma_31b_on_google_is_not_trusted_on_every_key():
     big = [name for name in google_gemma if "31B" in name]
     small = [name for name in google_gemma if "26B" in name]
 
-    assert len(big) == 3 and len(small) == 3, "premise: two models on three keys"
+    assert len(big) == len(GOOGLE_KEYS) and len(small) == len(GOOGLE_KEYS), (
+        "premise: two models on every key"
+    )
     assert set(big) <= set(NOT_TRUSTED)
     assert not set(small) & set(NOT_TRUSTED)
     assert "Gemma 4 31B (Requesty)" not in NOT_TRUSTED
