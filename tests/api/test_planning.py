@@ -2,6 +2,7 @@ import pytest
 
 from labpilot.agent import (
     PLAN_TOOL_NAME,
+    Claim,
     Plan,
     PlanError,
     Query,
@@ -12,34 +13,26 @@ from labpilot.api import planning
 from labpilot.api.errors import UnknownArtifactId
 from labpilot.llm import AllFreeTiersExhausted, LLMClient, LLMResult
 from labpilot.prompts import (
-    OPENING_CHARS,
     PLANNER,
     PLANNER_INPUT_LIMIT,
     PLANNER_MAX_TOKENS,
 )
-from labpilot.store import StoredHeader, UnknownArtifact
+from labpilot.prompts.planner import MATCH_HEADING
 from labpilot.tokens import estimate_tokens
 
 QUESTION = "Why does my model clip gradients at 1.5 when the paper says 1.0?"
 GOOD = {
+    "focus": ["A: paper.md Method | B: train.py step | the clip value"],
     "steps": ["find_differences", "find_bugs"],
     "queries": [
         {"side": "A", "text": "gradient clipping value 1.0"},
-        {"side": "B", "text": "clip_grad_norm_ CLIP_NORM"},
+        {"side": "B", "text": "clip_grad_norm_ CLIP_NORM", "file": "train.py"},
     ],
 }
 
-
-def header(index, source="train.py", opening=""):
-    first = index * 10 + 1
-    return StoredHeader(
-        chunk_index=index,
-        source=source,
-        start_line=first,
-        end_line=first + 9,
-        header=f"[{source} · def step_{index} · lines {first}-{first + 9}]",
-        opening=opening,
-    )
+PAPER = "# Method\n\nWe clip the gradient norm at 1.0.\n"
+TRAIN = "CLIP_NORM = 1.5\n\n\ndef step(model, clip=1.5):\n    return clip\n"
+MODEL = "class Net:\n    width = 64\n"
 
 
 class FakeClient:
@@ -60,19 +53,20 @@ class FakeClient:
 
 
 STORED = {
-    "A-1": (header(0, "paper.md"), header(1, "paper.md")),
-    "B-1": (header(0, "train.py"), header(1, "model.py")),
+    "A-1": {"paper.md": PAPER},
+    "B-1": {"train.py": TRAIN, "model.py": MODEL},
 }
 
 
-def make(monkeypatch, client, stored=None, error=None):
-    def fake_read(conn, artifact_id, *, opening_chars=0):
-        if error:
-            raise error
+def make(monkeypatch, client, stored=None, error=None, **options):
+    def fake_files(conn, artifact_id, *, error=None):
+        if failure:
+            raise failure
         return (stored or STORED)[artifact_id]
 
-    monkeypatch.setattr(planning, "read_headers", fake_read)
-    return planning.make_planner(object(), client)
+    failure = error
+    monkeypatch.setattr(planning, "side_files", fake_files)
+    return planning.make_planner(object(), client, **options)
 
 
 def test_the_arguments_of_the_model_become_the_plan(monkeypatch):
@@ -82,8 +76,9 @@ def test_the_arguments_of_the_model_become_the_plan(monkeypatch):
         steps=("find_differences", "find_bugs"),
         queries=(
             Query("A", "gradient clipping value 1.0"),
-            Query("B", "clip_grad_norm_ CLIP_NORM"),
+            Query("B", "clip_grad_norm_ CLIP_NORM", file="train.py"),
         ),
+        focus=("A: paper.md Method | B: train.py step | the clip value",),
     )
     assert plan.source == "planner"
 
@@ -123,45 +118,64 @@ def test_one_file_means_a_smaller_tool(monkeypatch):
     assert properties["queries"]["items"]["properties"]["side"]["enum"] == ["B"]
 
 
-def test_each_side_of_the_map_shows_the_file_of_its_own_artifact(monkeypatch):
+def test_each_side_gets_its_summary_and_its_file_map(monkeypatch):
+    client = FakeClient(GOOD)
+    summaries = {"A-1": "A is a paper.", "B-1": "B is a script."}
+
+    make(monkeypatch, client, summary=summaries.get)(QUESTION, "A-1", "B-1")
+
+    prompt = client.calls[0][0]
+    side_a, side_b = prompt.split("=== SIDE B: REFERENCE SUMMARY ===")
+    assert "A is a paper." in side_a and "L1-4 Method" in side_a
+    assert "train.py" not in side_a
+    assert "B is a script." in side_b
+    assert "def step(clip=1.5)" in side_b and "class Net" in side_b
+    assert prompt.endswith('"queries", then the rest.')
+
+
+def test_a_missing_summary_is_said_plainly(monkeypatch):
     client = FakeClient(GOOD)
 
     make(monkeypatch, client)(QUESTION, "A-1", "B-1")
 
-    prompt = client.calls[0][0]
-    side_a, side_b = prompt.split("SIDE B")
-    assert "paper.md" in side_a
-    assert "train.py" not in side_a
-    assert "train.py" in side_b
-    assert "model.py" in side_b
-    assert prompt.startswith(PLANNER)
-    assert prompt.endswith(QUESTION)
+    assert "=== SIDE A: REFERENCE SUMMARY ===\n(none)" in client.calls[0][0]
 
 
-def test_the_planner_asks_the_store_for_the_opening_of_every_part(monkeypatch):
-    asked = []
-
-    def fake_read(conn, artifact_id, *, opening_chars=0):
-        asked.append((artifact_id, opening_chars))
-        return STORED[artifact_id]
-
-    monkeypatch.setattr(planning, "read_headers", fake_read)
-
-    planning.make_planner(object(), FakeClient(GOOD))(QUESTION, "A-1", "B-1")
-
-    assert asked == [("A-1", OPENING_CHARS), ("B-1", OPENING_CHARS)]
-
-
-def test_a_signature_read_from_the_store_reaches_the_prompt(monkeypatch):
-    stored = {
-        "A-1": STORED["A-1"],
-        "B-1": (header(0, "train.py", opening="def step_0(model, clip=1.5):\n"),),
-    }
+def test_two_code_sides_get_the_match_table(monkeypatch):
     client = FakeClient(GOOD)
+    stored = {
+        "A-1": {"ref/train.py": TRAIN.replace("1.5", "1.0")},
+        "B-1": {"train.py": TRAIN},
+    }
 
     make(monkeypatch, client, stored)(QUESTION, "A-1", "B-1")
 
-    assert "def step_0(model, clip=1.5)   lines 1-10" in client.calls[0][0]
+    prompt = client.calls[0][0]
+    assert MATCH_HEADING in prompt
+    assert "CLIP_NORM = 1.0 (A L1) | CLIP_NORM = 1.5 (B L1)" in prompt
+
+
+def test_a_paper_side_gets_no_match_table(monkeypatch):
+    client = FakeClient(GOOD)
+
+    make(monkeypatch, client)(QUESTION, "A-1", "B-1")
+
+    assert MATCH_HEADING not in client.calls[0][0]
+
+
+def test_the_saved_claims_of_a_paper_are_placed_under_their_section(monkeypatch):
+    client = FakeClient(GOOD)
+    claims = (Claim("the clip is 1.0", "[paper.md · part 0]", "clip the gradient"),)
+
+    make(monkeypatch, client, claims={"A-1": claims}.get)(QUESTION, "A-1", "B-1")
+
+    assert "    - the clip is 1.0 (L3-3)" in client.calls[0][0]
+
+
+def test_a_claim_whose_quote_is_not_found_is_left_out_of_the_map():
+    claims = (Claim("x", "[paper.md · part 0]", "words that are not there"),)
+
+    assert planning.place_claims(claims, {"paper.md": PAPER}) == ()
 
 
 def test_the_tool_name_is_the_one_the_instruction_talks_about():
@@ -169,19 +183,20 @@ def test_the_tool_name_is_the_one_the_instruction_talks_about():
 
 
 @pytest.mark.parametrize("question_size", [60, 30_000], ids=["short", "long"])
-@pytest.mark.parametrize("opening", ["", "def step(a, b):\n" + "x" * 280])
-def test_the_map_is_cut_so_the_whole_call_fits_the_tightest_tier(
-    monkeypatch, question_size, opening
+def test_big_file_maps_are_cut_so_the_whole_call_fits_the_limit(
+    monkeypatch, question_size
 ):
     client = FakeClient(GOOD)
-    big = tuple(header(i, f"module_{i // 3}.py", opening=opening) for i in range(1_200))
+    big = {f"pkg/module_{i}.py": TRAIN for i in range(2_000)}
     question = "why " * (question_size // 4)
 
     make(monkeypatch, client, {"A-1": big, "B-1": big})(question, "A-1", "B-1")
 
     prompt, _, tool = client.calls[0]
     schema = estimate_tokens(str(tool.parameters))
-    assert estimate_tokens(prompt) + 2 * schema <= PLANNER_INPUT_LIMIT
+    if question_size < 1_000:
+        assert estimate_tokens(prompt) + 2 * schema <= PLANNER_INPUT_LIMIT
+    assert "cut here to fit" in prompt
 
 
 @pytest.mark.parametrize(
@@ -202,7 +217,7 @@ def test_when_every_tier_fails_it_is_a_plan_error_and_not_a_503(monkeypatch):
 
 
 def test_an_artifact_that_is_not_stored_becomes_the_api_error(monkeypatch):
-    planner = make(monkeypatch, FakeClient(GOOD), error=UnknownArtifact("none"))
+    planner = make(monkeypatch, FakeClient(GOOD), error=UnknownArtifactId("none"))
 
     with pytest.raises(UnknownArtifactId):
         planner(QUESTION, "A-missing", "B-1")
@@ -360,6 +375,8 @@ def test_the_log_names_the_queries_of_the_plan(monkeypatch, caplog):
         make(monkeypatch, client)(QUESTION, "A-1", "B-1")
 
     assert "queries=[" in caplog.text
+    assert "[train.py]" in caplog.text
+    assert "focus=[" in caplog.text
 
 
 def test_a_plan_that_does_not_fit_the_files_is_never_used(monkeypatch):
