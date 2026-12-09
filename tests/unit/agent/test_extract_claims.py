@@ -33,7 +33,7 @@ class Boom(Exception):
     pass
 
 
-def run(plan, *, fits_value, extract="default", order=None):
+def run(plan, *, fits_value, extract="default", order=None, a="A-1"):
     order = [] if order is None else order
     if extract == "default":
 
@@ -60,12 +60,12 @@ def run(plan, *, fits_value, extract="default", order=None):
         search_one=lambda sides, query: (FOUND,),
         totals_of=lambda sides: {"A": 1, "B": 1},
         rank_side=rank_side,
-        plan=lambda question, a, b: plan,
+        plan=lambda question, a, b: order.append("plan") or plan,
         make_prompt=lambda chunks, **_: ("the prompt", chunks),
         generate=generate,
         extract_claims=extract,
     )
-    final = graph.invoke({"question": "why?", "a": "A-1", "b": "B-1"})
+    final = graph.invoke({"question": "why?", "a": a, "b": "B-1"})
     return final, order
 
 
@@ -109,27 +109,31 @@ def test_any_other_error_reaches_the_caller_unchanged():
         make_claims_node(extract)({"question": "why?", "a": "A-1"})
 
 
-def test_after_a_search_the_claims_step_runs_before_the_answer():
+def test_the_claims_step_runs_before_the_planner():
+    # D165: the planner reads A's claims, so they come first (stored at upload,
+    # so this step normally only reads them).
     _, order = run(WANTS, fits_value=False)
 
-    assert order == ["rank", ("claims", "A-1"), "generate"]
+    assert order == [("claims", "A-1"), "plan", "rank", "generate"]
 
 
-def test_after_stuffing_the_claims_step_is_skipped_and_the_answer_comes_at_once():
-    # R21: when everything was read the answer sees both files whole; the
-    # claims only cost time (2026-10-24: 30 of 39 in 35 s without them, 26
-    # and 28 in 181 and 244 s with them and the scan).
-    _, order = run(WANTS, fits_value=True)
-
-    assert order == ["stuff", "generate"]
-
-
+@pytest.mark.parametrize("plan", [WANTS, NOT_WANTED])
 @pytest.mark.parametrize("fits_value", [True, False])
-def test_a_plan_without_the_step_never_runs_it(fits_value):
-    _, order = run(NOT_WANTED, fits_value=fits_value)
+def test_the_claims_are_read_whatever_the_plan_and_the_size(plan, fits_value):
+    # The claims run before the planner, so no plan and no size can skip them;
+    # nothing after the planner asks for them again.
+    _, order = run(plan, fits_value=fits_value)
 
-    assert not any(isinstance(item, tuple) for item in order)
+    assert order[:2] == [("claims", "A-1"), "plan"]
+    assert order.count(("claims", "A-1")) == 1
     assert order[-1] == "generate"
+
+
+def test_a_question_with_no_reference_asks_for_no_claims():
+    final, order = run(WANTS, fits_value=False, a=None)
+
+    assert final["claims"] == ()
+    assert not any(isinstance(item, tuple) for item in order)
 
 
 def test_without_a_function_there_is_no_claims_step_even_with_differences_planned():
