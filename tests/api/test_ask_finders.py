@@ -41,9 +41,13 @@ def capture(monkeypatch):
     monkeypatch.setattr(
         asking, "make_planner", lambda conn, client, **_: ("plan", client)
     )
-    monkeypatch.setattr(
-        asking, "make_claims_extractor", lambda conn, client: ("extract", client)
-    )
+
+    def fake_claims(conn, client, *, rank, summary):
+        seen["claims_rank"] = rank
+        seen["claims_summary"] = summary
+        return ("extract", client)
+
+    monkeypatch.setattr(asking, "make_claims_extractor", fake_claims)
     monkeypatch.setattr(asking, "make_find_differences", fake_differences)
     monkeypatch.setattr(asking, "make_bug_finder", fake_bugs)
     monkeypatch.setattr(asking, "make_fresh_check", fake_fresh)
@@ -97,6 +101,8 @@ def test_every_finder_step_walks_the_route_of_its_own_task(monkeypatch):
     for task, client in steps.items():
         assert [p.name for p in client.chain] == route(task), task
     assert [p.name for p in seen["extract_claims"][1].chain] == route("claims")
+    # D167: a long list of claims is ranked on its own route
+    assert [p.name for p in seen["claims_rank"].chain] == route("claims_rank")
     # the new check of a fresh question is the audit, on the audit's route
     assert [p.name for p in seen["fresh_clients"]["audit"].chain] == route("audit")
 
