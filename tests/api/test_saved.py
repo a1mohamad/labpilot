@@ -91,7 +91,9 @@ def test_the_claims_are_saved_for_the_reference_alone(monkeypatch):
     assert saved_claims(again, extract)("A-1") == (CLAIM,)
 
     assert len(calls) == 1
-    assert again.reused == ["claims"]
+    # D165: like the summary, the claims are read on every question, so the
+    # page does not list them.
+    assert again.reused == []
     assert store.rows[claims_key("A-1")][2] == ("A-1",)
 
 
@@ -267,7 +269,7 @@ def test_a_summary_is_not_listed_as_analysis(monkeypatch):
     assert saved.made == []
 
 
-def test_a_step_that_is_not_a_summary_is_listed_as_analysis(monkeypatch):
+def test_the_claims_are_quiet_like_the_summary(monkeypatch):
     FakeStore(monkeypatch)
     saved = SavedResults("conn")
     claims = saved_claims(saved, counting((CLAIM,))[0])
@@ -275,8 +277,8 @@ def test_a_step_that_is_not_a_summary_is_listed_as_analysis(monkeypatch):
     claims("A-1")
     claims("A-1")
 
-    assert saved.made == ["claims"]
-    assert saved.reused == ["claims"]
+    assert saved.made == []
+    assert saved.reused == []
 
 
 def test_a_database_that_fails_still_gives_the_summary(monkeypatch):
@@ -447,3 +449,14 @@ def test_the_differences_of_the_chosen_files_are_saved_under_their_key(monkeypat
 
     assert calls == [("A-1", "B-1", [], chosen)]
     assert differences_key("A-1", "B-1", [], chosen) in store.rows
+
+
+def test_the_claims_key_names_the_rank_wording_and_the_kept_number():
+    # D167: a new rank prompt or a new CLAIMS_KEEP makes the list again, and a
+    # list saved under the old rules (v5 alone) is never read back.
+    from labpilot.prompts import CLAIMS_KEEP, CLAIMS_RANK_VERSION, CLAIMS_VERSION
+
+    key = claims_key("A-1")
+
+    assert key == f"claims:A-1:v{CLAIMS_VERSION}r{CLAIMS_RANK_VERSION}k{CLAIMS_KEEP}"
+    assert key != f"claims:A-1:v{CLAIMS_VERSION}"
