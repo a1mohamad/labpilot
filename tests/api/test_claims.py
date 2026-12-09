@@ -7,7 +7,12 @@ from labpilot.agent import RESULT, Claim, ClaimsError
 from labpilot.api import claims, file_parts
 from labpilot.api.errors import UnknownArtifactId
 from labpilot.llm import AllFreeTiersExhausted, LLMResult
-from labpilot.prompts import CLAIMS_MAX_TOKENS
+from labpilot.prompts import (
+    CLAIMS_BUDGET,
+    CLAIMS_KEEP,
+    CLAIMS_MAX_TOKENS,
+    CLAIMS_RANK_MAX_TOKENS,
+)
 from labpilot.store import StoredChunk, UnknownArtifact
 
 GOOD = {
@@ -142,7 +147,8 @@ def test_an_answer_with_no_arguments_is_a_claims_error(monkeypatch):
 
 def test_a_reference_that_does_not_fit_is_refused_before_any_call(monkeypatch):
     client = FakeClient(GOOD)
-    big = [chunk(0, "x" * 45_000), chunk(1, "x" * 45_000)]
+    half = "x" * (3 * CLAIMS_BUDGET // 2 + 3)
+    big = [chunk(0, half), chunk(1, half)]
 
     with pytest.raises(ClaimsError, match="too big"):
         make(monkeypatch, client, chunks=big)("A-1")
@@ -222,16 +228,18 @@ def test_the_kind_of_each_claim_is_kept(monkeypatch):
     assert [c.kind for c in found].count(RESULT) == 2
 
 
-def test_a_group_that_fails_loses_only_its_own_claims(monkeypatch, caplog):
+def test_a_group_that_fails_leaves_no_claims_at_all(monkeypatch):
+    # D165: a half list would be saved and read as the whole paper, so the
+    # step fails and the next try makes every group again.
     def answers(prompt):
         if "knob 0 " in prompt:
             return AllFreeTiersExhausted(())
         return answer_for_group(prompt)
 
-    found = make(monkeypatch, FakeClient(answers=answers), chunks=EIGHTEEN)("A-1")
+    extract = make(monkeypatch, FakeClient(answers=answers), chunks=EIGHTEEN)
 
-    assert {c.source for c in found} == {"[paper.md · part 10]", "[paper.md · part 11]"}
-    assert "1 of 2 groups are missing" in caplog.text
+    with pytest.raises(ClaimsError, match="1 of 2 groups"):
+        extract("A-1")
 
 
 def test_a_dropped_connection_gives_no_claims_and_the_answer_goes_on(monkeypatch):
@@ -259,3 +267,118 @@ def test_a_reference_that_is_code_gives_no_claims_and_asks_no_model(monkeypatch)
 
     assert make(monkeypatch, client, chunks=[code])("A-1") == ()
     assert client.calls == []
+
+
+def code_chunk(index, text, source="train.py"):
+    return StoredChunk(
+        chunk_index=index,
+        text=text,
+        header=f"[{source} · part {index}]",
+        source=source,
+        start_line=1,
+        end_line=1,
+    )
+
+
+def test_a_repository_with_a_readme_is_still_code_and_asks_no_model(monkeypatch):
+    # D166: before, one README made the whole repository a "paper".
+    client = FakeClient(GOOD)
+    chunks = [code_chunk(0, "LR = 0.1; " * 300), code_chunk(1, "# Readme", "README.md")]
+
+    assert make(monkeypatch, client, chunks=chunks)("A-1") == ()
+    assert client.calls == []
+
+
+def test_the_script_beside_a_paper_gives_no_claims_and_is_never_sent(monkeypatch):
+    # D166: only the text files of a paper side are read for claims.
+    client = FakeClient(GOOD)
+    chunks = [*TWO_PARTS, code_chunk(2, "SCRIPT_LINE = 1", "plot.py")]
+
+    found = make(monkeypatch, client, chunks=chunks)("A-1")
+
+    assert len(found) == 2
+    assert all("SCRIPT_LINE" not in prompt for prompt, _, _ in client.calls)
+
+
+# Two groups of 60 claims each: 120 claims, more than CLAIMS_KEEP. Every third
+# claim is a reported result.
+def many_claims(prompt):
+    if "THE CLAIMS (" in prompt:
+        raise AssertionError("the rank prompt went to the claims client")
+    first = int(prompt.split("knob ", 1)[1].split(" ", 1)[0])
+    return {
+        "claims": [
+            {
+                "text": f"fact {first}-{i}",
+                "part": 0,
+                "quote": "units",
+                "kind": RESULT if i % 3 == 0 else "method",
+            }
+            for i in range(60)
+        ]
+    }
+
+
+def make_ranked(monkeypatch, rank, *, summary="THE PAPER IN SHORT"):
+    def fake_read(conn, artifact_id):
+        return tuple(EIGHTEEN)
+
+    monkeypatch.setattr(file_parts, "read_chunks", fake_read)
+    return claims.make_claims_extractor(
+        object(),
+        FakeClient(answers=many_claims),
+        rank=rank,
+        summary=lambda artifact_id: summary,
+    )
+
+
+def test_a_long_list_is_ranked_with_the_summary_and_cut_to_the_top(monkeypatch):
+    # D167: the order puts the last 100 first, so they are the ones kept, and
+    # they stay in their own order.
+    rank = FakeClient({"order": list(reversed(range(120)))})
+    # join_claims takes the two groups in turn: 0-0, 10-0, 0-1, 10-1, ...
+    joined = [f"fact {group}-{i}" for i in range(60) for group in (0, 10)]
+
+    kept = make_ranked(monkeypatch, rank)("A-1")
+
+    assert [c.text for c in kept] == joined[120 - CLAIMS_KEEP :]
+    prompt, max_tokens, tool = rank.calls[0]
+    assert "THE PAPER IN SHORT" in prompt
+    assert "[119] " in prompt
+    assert max_tokens == CLAIMS_RANK_MAX_TOKENS
+    assert tool.name == "order_claims"
+
+
+def test_with_no_summary_the_rank_still_runs_without_one(monkeypatch):
+    rank = FakeClient({"order": list(range(120))})
+
+    kept = make_ranked(monkeypatch, rank, summary="")("A-1")
+
+    assert len(kept) == CLAIMS_KEEP
+    assert "THE SUMMARY OF THE REFERENCE" not in rank.calls[0][0]
+
+
+def test_when_no_tier_ranks_the_method_claims_are_kept_first(monkeypatch, caplog):
+    # M55: the reported results are what a good order drops first.
+    rank = FakeClient(error=AllFreeTiersExhausted(()))
+
+    kept = make_ranked(monkeypatch, rank)("A-1")
+
+    assert len(kept) == CLAIMS_KEEP
+    assert sum(c.kind == RESULT for c in kept) == CLAIMS_KEEP - 80
+    assert "not ranked" in caplog.text
+
+
+def test_a_list_that_fits_is_never_ranked(monkeypatch):
+    rank = FakeClient({"order": [0]})
+
+    def fake_read(conn, artifact_id):
+        return tuple(EIGHTEEN)
+
+    monkeypatch.setattr(file_parts, "read_chunks", fake_read)
+    found = claims.make_claims_extractor(
+        object(), FakeClient(answers=answer_for_group), rank=rank
+    )("A-1")
+
+    assert len(found) == 4
+    assert rank.calls == []
