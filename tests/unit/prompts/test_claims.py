@@ -58,12 +58,17 @@ def test_claims_of_nothing_are_refused():
 
 
 def test_a_reference_over_the_budget_is_refused_and_not_cut():
-    big = "x" * 45_000
+    big = "x" * (3 * CLAIMS_BUDGET // 2 + 3)
     assert 2 * estimate_tokens(big) > CLAIMS_BUDGET
 
     assert claims_fit([big, big]) is False
     with pytest.raises(ValueError):
         build_claims_prompt([big, big])
+
+
+def test_a_paper_of_sixty_thousand_tokens_now_fits():
+    # D167: the 28,000 stop is gone; a 60K paper (Mamba, M54) is read whole.
+    assert claims_fit(["x" * (3 * 60_000)]) is True
 
 
 def test_a_reference_exactly_as_big_as_the_budget_still_fits():
