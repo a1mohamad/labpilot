@@ -477,7 +477,9 @@ def test_a_none_verdict_answers_from_the_two_summaries_and_the_chat_is_saved(
     assert "they are about different things" in text
     assert "A: a summary" in text and "B: a summary" in text
     # nothing after the gate ran: no claims, no differences, no report
-    assert "list_claims" not in client.prompts
+    # D165: A's claims come before the planner and the gate; this upload made
+    # none, so the claims step made them once, even though the gate halted.
+    assert "list_claims" in client.prompts
     assert "give_verdicts" not in client.prompts
     assert client.answers == []
     assert comparison.chunks == ()
