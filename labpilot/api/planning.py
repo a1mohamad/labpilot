@@ -22,7 +22,7 @@ from labpilot.agent import (
 )
 from labpilot.api.file_parts import side_files
 from labpilot.api.tool_calls import ask_tool
-from labpilot.ingest import Side, is_code
+from labpilot.ingest import Side, is_text_side
 from labpilot.llm import LLMClient, Tool
 from labpilot.prompts import (
     PLANNER_MAX_TOKENS,
@@ -124,7 +124,7 @@ def make_planner(
         united: dict[str, str] = {}
         for side in sides:
             placed: tuple[PlacedClaim, ...] = ()
-            prose = not any(is_code(source) for source in files[side])
+            prose = is_text_side(files[side].items())  # D166
             if side == "A" and prose and claims is not None:
                 placed = place_claims(claims(a) or (), files[side])
             united[side] = build_united(files[side], placed)
