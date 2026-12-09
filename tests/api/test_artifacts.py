@@ -49,7 +49,7 @@ def no_database(monkeypatch):
         lambda *a, **k: contextlib.nullcontext(object()),
     )
     monkeypatch.setattr(
-        "labpilot.api.routers.artifacts.store_summary", lambda *a, **k: True
+        "labpilot.api.routers.artifacts.store_at_upload", lambda *a, **k: None
     )
 
 
@@ -485,8 +485,8 @@ def test_the_summary_is_made_right_after_the_file_is_stored(
 ):
     made = []
     monkeypatch.setattr(
-        "labpilot.api.routers.artifacts.store_summary",
-        lambda conn, llm, artifact_id: made.append(artifact_id) or True,
+        "labpilot.api.routers.artifacts.store_at_upload",
+        lambda conn, llm, artifact_id, side: made.append((artifact_id, side)),
     )
     monkeypatch.setattr(
         "labpilot.api.ingestion.ingest_artifact", lambda *a, **k: stored(0.4)
@@ -499,7 +499,7 @@ def test_the_summary_is_made_right_after_the_file_is_stored(
     )
 
     assert response.status_code == status.HTTP_201_CREATED
-    assert made == ["B-abc"]
+    assert made == [("B-abc", "B")]
 
 
 def test_the_summary_uses_its_own_autocommit_connection(client, monkeypatch):
@@ -512,7 +512,7 @@ def test_the_summary_uses_its_own_autocommit_connection(client, monkeypatch):
 
     monkeypatch.setattr("labpilot.api.routers.artifacts.connect", connect)
     monkeypatch.setattr(
-        "labpilot.api.routers.artifacts.store_summary", lambda *a, **k: True
+        "labpilot.api.routers.artifacts.store_at_upload", lambda *a, **k: None
     )
     monkeypatch.setattr(
         "labpilot.api.ingestion.ingest_artifact", lambda *a, **k: stored(0.4)
