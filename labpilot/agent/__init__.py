@@ -25,6 +25,7 @@ from labpilot.agent.chosen import (
     resolve_names,
 )
 from labpilot.agent.claim import CLAIM_KINDS, METHOD, RESULT, Claim
+from labpilot.agent.claims_order import RANK_TOOL_NAME, rank_schema, read_order
 from labpilot.agent.claims_schema import (
     CLAIMS_TOOL_NAME,
     MAX_CLAIMS_PER_ANSWER,
@@ -96,6 +97,7 @@ __all__ = [
     "CHECKLIST_TOOL_NAME",
     "CLAIM_KINDS",
     "CLAIMS_TOOL_NAME",
+    "RANK_TOOL_NAME",
     "DIFFERS",
     "GATE_TOOL_NAME",
     "GATE_VERDICTS",
@@ -153,7 +155,9 @@ __all__ = [
     "read_bugs",
     "read_checklist",
     "read_checklist_audit",
+    "rank_schema",
     "read_claims",
+    "read_order",
     "read_correspondence",
     "read_judge",
     "read_merge",
