@@ -65,7 +65,6 @@ def build_graph(
         raise ValueError("'halt_answer' is only used with a gate")
 
     choices = FinderChoices(
-        claims=extract_claims is not None,
         differences=find_differences is not None,
         bugs=find_bugs is not None,
         fresh=fresh is not None,
@@ -83,7 +82,7 @@ def build_graph(
     )
     _add(builder, "remember", make_remember_node(answer_text))
 
-    _wire_start(builder, rewrite, summarize, gate, halt_answer)
+    _wire_start(builder, rewrite, summarize, extract_claims, gate, halt_answer)
     builder.add_conditional_edges("measure", after_measure)
     builder.add_edge("search_one", "merge")
     if find_differences is not None:
@@ -93,7 +92,7 @@ def build_graph(
         _add(builder, "find_bugs", make_find_bugs_node(find_bugs))
     if fresh is not None:
         _add(builder, "fresh", make_fresh_node(fresh))
-    _wire_finders(builder, choices, final_merge, extract_claims)
+    _wire_finders(builder, choices, final_merge)
     builder.add_edge("respond", "remember")
     builder.add_edge("remember", END)
     return builder.compile(checkpointer=checkpointer)
@@ -109,15 +108,18 @@ def _wire_start(
     builder: StateGraph,
     rewrite: Callable[[str, list[str], str], str] | None,
     summarize: Callable[[str], str] | None,
+    extract_claims: Callable[[str], tuple[Claim, ...]] | None,
     gate: Callable[[str, str, str, str], Correspondence] | None,
     halt_answer: Callable[[str, str, str], Any] | None,
 ) -> None:
     """Everything before `measure`, in steps of the graph.
 
-    1. The rewrite and the two summaries, at the same time: the rewrite reads
-       only the chat, and a summary only its file.
-    2. The planner, once all three are done: it reads the standalone question
-       and the summaries.
+    1. The rewrite, the two summaries and A's claims, at the same time: the
+       rewrite reads only the chat, a summary only its file, and the claims
+       only A (D165: stored at upload, made here once when the upload missed
+       them).
+    2. The planner, once all of them are done: it reads the standalone
+       question, the summaries and A's claims.
     3. The gate. It reads the two summaries, and the choice after it reads the
        plan (a question about one file or no file is never halted, D107).
     4. `measure`.
@@ -135,6 +137,9 @@ def _wire_start(
             _add(builder, name, make_summarize_node(slot, summarize))
             summaries.append(name)
     first_steps += summaries
+    if extract_claims is not None:
+        _add(builder, "extract_claims", make_claims_node(extract_claims))
+        first_steps.append("extract_claims")
 
     if first_steps:
         for step in first_steps:
@@ -159,12 +164,11 @@ def _wire_finders(
     builder: StateGraph,
     choices: FinderChoices,
     final_merge: Merge | None,
-    extract_claims: Callable[[str], tuple[Claim, ...]] | None,
 ) -> None:
-    """From the search to the answer: the claims, the finders, the last merge.
+    """From the search to the answer: the finders, the last merge.
 
-    The plan decides which finders run: the differences between A and B (after
-    the claims, which give it A's facts) and the bugs of one file.
+    The plan decides which finders run: the differences between A and B (they
+    read A's claims, made before the planner, D165) and the bugs of one file.
     """
     # Where the finders lead: the last cheap merge when there is one.
     after_finders = "respond"
@@ -178,9 +182,5 @@ def _wire_finders(
         builder.add_edge(name, after_finders)
 
     after = ["respond", *found_by]
-    if extract_claims is not None:
-        _add(builder, "extract_claims", make_claims_node(extract_claims))
-        builder.add_conditional_edges("extract_claims", choices.finders, after)
-        after = [*after, "extract_claims"]
     for searched in ("stuff", "merge"):
         builder.add_conditional_edges(searched, choices.after_search, after)

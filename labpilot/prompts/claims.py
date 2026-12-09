@@ -10,8 +10,12 @@ from labpilot.tokens import estimate_tokens
 CLAIMS_VERSION = 5
 
 # The reference is read WHOLE or not at all: a fact we cut off is a question we
-# never ask. A reference larger than this gets no claims (a big A is slice 12).
-CLAIMS_BUDGET = 28_000
+# never ask. Until 2026-12-09 this was 28,000, so a paper of about 30 pages got
+# no claims at all (S12-4). Now a big paper is read whole and its claims are
+# ranked and cut to CLAIMS_KEEP (D167), so the cost of the later checks no longer
+# grows with the paper. This is only a guard against a whole book (one call a
+# group: 100 calls at upload); the number is a guess, not measured.
+CLAIMS_BUDGET = 200_000
 
 # The reference is read in GROUPS of parts of about this size, one call for each
 # group, all at the same time. Measured on 2026-10-24 (section 25.2): one call

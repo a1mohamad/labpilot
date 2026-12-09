@@ -77,6 +77,7 @@ TASKS: dict[str, Task] = {
     "merge": Task("small", 2, 5_000, 4_000, 2, 30, simple=True),
     "merge_strong": Task("small", 4, 5_000, 4_000, 1, 30),
     "claims": Task("many", 2, 3_000, 6_000, 11, 45),
+    "claims_rank": Task("small", 3, 30_000, 12_000, 1, 40),  # D167, M55
     "trace": Task("many", 2, 4_000, 12_000, 20, 45),
     "scan": Task("many", 2, 23_000, 8_000, 20, 45),
     "audit": Task("serial", 3, 28_000, 12_000, 8, 50, reads_files=True),

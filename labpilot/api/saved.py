@@ -36,6 +36,8 @@ from labpilot.api.checkpoints import SERDE
 from labpilot.prompts import (
     AUDIT_VERSION,
     BUGS_VERSION,
+    CLAIMS_KEEP,
+    CLAIMS_RANK_VERSION,
     CLAIMS_VERSION,
     COMPARE_VERSION,
     FRESH_VERSION,
@@ -73,7 +75,9 @@ def gate_key(a: str, b: str, summary_a: str, summary_b: str) -> str:
 
 
 def claims_key(a: str) -> str:
-    return f"{CLAIMS}:{a}:v{CLAIMS_VERSION}"
+    # D167: the kept list also depends on the rank wording and on how many are
+    # kept, so a new rank prompt or a new CLAIMS_KEEP makes the list again.
+    return f"{CLAIMS}:{a}:v{CLAIMS_VERSION}r{CLAIMS_RANK_VERSION}k{CLAIMS_KEEP}"
 
 
 def parts_key(artifact: str) -> str:
@@ -216,8 +220,12 @@ def saved_gate(
 def saved_claims(
     saved: SavedResults, extract: Callable[[str], tuple[Claim, ...]]
 ) -> Callable[[str], tuple[Claim, ...]]:
+    # D165: the claims are made at upload and read before the planner on every
+    # question, like the summary, so the page does not list them as analysis.
     def claims(a: str) -> tuple[Claim, ...]:
-        return saved.get_or_make(CLAIMS, claims_key(a), (a,), lambda: extract(a))
+        return saved.get_or_make(
+            CLAIMS, claims_key(a), (a,), lambda: extract(a), quiet=True
+        )
 
     return claims
 

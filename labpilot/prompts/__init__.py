@@ -58,6 +58,12 @@ from labpilot.prompts.claims import (
     claims_fit,
     claims_groups,
 )
+from labpilot.prompts.claims_rank import (
+    CLAIMS_KEEP,
+    CLAIMS_RANK_MAX_TOKENS,
+    CLAIMS_RANK_VERSION,
+    build_rank_prompt,
+)
 from labpilot.prompts.compare import (
     COMPARE_FILE_TOKENS,
     COMPARE_MAX_TOKENS,
@@ -189,6 +195,10 @@ __all__ = [
     "CLAIMS_MAX_TOKENS",
     "CLAIMS_GROUP_TOKENS",
     "CLAIMS_VERSION",
+    "CLAIMS_KEEP",
+    "CLAIMS_RANK_MAX_TOKENS",
+    "CLAIMS_RANK_VERSION",
+    "build_rank_prompt",
     "FOLLOW_UP",
     "FOLLOW_UP_MAX_TOKENS",
     "FILE_ROW_TOKENS",

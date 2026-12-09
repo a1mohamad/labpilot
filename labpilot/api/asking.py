@@ -197,7 +197,8 @@ def _ask_graph(
     audit = for_task(client, "audit")
     merge = for_task(client, "merge")
     # D155: the planner reads the saved summaries and, for a paper A, its saved
-    # claims (never made here: the claims step makes them when it runs).
+    # claims. Both are read only: the summarize steps and the claims step run
+    # before it and make what the upload missed (D162, D165).
     planner = make_planner(
         conn,
         for_task(client, "plan"),
@@ -215,7 +216,13 @@ def _ask_graph(
         plan=with_saved_steps(saved, planner, fast=fast),
         summarize=or_no_summary(summarizer),
         extract_claims=saved_claims(
-            saved, make_claims_extractor(conn, for_task(client, "claims"))
+            saved,
+            make_claims_extractor(
+                conn,
+                for_task(client, "claims"),
+                rank=for_task(client, "claims_rank"),
+                summary=stored_summary(saved),
+            ),
         ),
         find_differences=saved_differences(
             saved,

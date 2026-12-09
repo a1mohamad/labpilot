@@ -7,6 +7,10 @@ Claude wrote it on the user's request. The decisions come from [35](35-slice-12-
 [36](36-slice-12-second-look.md); this page says what was built, what was decided while building (D157, D158,
 D160, D162 to D164), and what was measured (M48 to M51).*
 
+**UPDATE 2026-12-09:** the code is committed, pushed and merged to `main` (the user). D165 (claims at upload) was
+decided on this day, and D165 to D167 were built on the same day on `feat/big-repos` (not committed); see
+[the claims of a paper](#2026-12-09-the-claims-of-a-paper-d165-to-d167-m52-to-m55) below.
+
 ## What was built, file by file
 
 | piece | file(s) | decision |
@@ -51,11 +55,12 @@ D160, D162 to D164), and what was measured (M48 to M51).*
 | **D157** | **The saved differences key holds the named files, not the question.** The same files give the same differences, so a follow-up about them costs nothing. With no named file the key is the old one |
 | **D158** | **`compare` reads the audit's bench until slice 13 measures it** (`llm/stand_ins.py`, `BENCH_OF`), so its route is not ordered by strength guesses alone. `accuracy.py` is written by a script and is not edited by hand |
 | **D159** | REPLACED by D162 (2026-12-07). |
-| **D160** | **U2 is made by code at question time, not stored.** It takes milliseconds from the chunks, and a stored copy would go stale when the claims of a paper are saved later. The claims of a paper are not made at upload; the planner uses them when they are saved |
+| **D160** | **(UPDATED 2026-12-09 by D165: the claims of a paper ARE made and stored at upload; U2 stays made at question time.)** **U2 is made by code at question time, not stored.** It takes milliseconds from the chunks, and a stored copy would go stale when the claims of a paper are saved later. The claims of a paper are not made at upload; the planner uses them when they are saved |
 | **D161** | REPLACED by D162 (2026-12-07). |
 | **D162** | **The order before `measure`, and who makes a summary** (the user, 2026-12-07). (1) The rewrite and the two summarize steps run at the same time: the rewrite reads only the chat (the question, the earlier questions, the last answer), a summary only its file. (2) The planner runs when all three are done. (3) The gate runs after the planner, because the choice after it reads the plan (a question about one file or no file is never halted, D107). (4) `measure`. The summarize steps read the summary the upload stored and make it ONCE only when the upload missed it, then store it (D110). The planner only READS the stored summary, so a summary is never made twice and a failed one costs no second call. A step that turns a vague question into a clear one goes between (1) and (2). `scripts/setup/backfill_summaries.py` makes the missing summaries of uploads made before `SUMMARY_VERSION` 2 |
 | **D163** | **The answer reads the WHOLE summary, and gets the room for it** (the user, 2026-12-07, after M50). The longer summaries took room from the evidence (two tests: pairs read whole before would be searched); nothing showed missing information. So `PROMPT_EXTRAS_TOKENS` 2,000 -> 5,200 and `PROMPT_BUDGET` 30,000 -> 33,200 (the evidence keeps the room it had); the answer routes are sized 34,200. A summary is cut only past 2,100 tokens (the prompt's 700-word limit, `SUMMARY_SAFETY_TOKENS`), with a log line: only a broken answer reaches it. Whether a SHORT summary gives better answers was measured: no (M51, D164) |
 | **D164** | **The answer keeps the FULL summary; no short summary is made** (2026-12-08, after M51; the user asked Claude to measure and pick the winner). Neither a short guide made by a second call, nor the long + short written by ONE merged final call (the user's idea, no extra call), gave a gain beyond the noise once compared on the same day. The merged call also made the long summary a little poorer (shorter, fewer settings), and the planner and the gate read it. So nothing is built; D163 stands |
+| **D165** | **The claims of a paper are made and stored at upload; U2 stays made at question time** (the user, 2026-12-09; not built). Why: a paper does not change, so its claims do not change; under D160 the claims step ran AFTER the planner, so on the first question about a paper the planner saw its section titles but no claims, against the agreement of 2026-12-05 ("a paper side always sends its claims to the planner") and D154 item 1. The cost is the same as before (the claims were made on the first question anyway), only earlier. (1) **At upload**, a side that is not code (D146) gets its claims, at the same time as its summary calls, and they are stored only when EVERY claim group answered (never a half list, S12-18), with a version number like `SUMMARY_VERSION`, so a new claims prompt makes them again. (2) **At question time** the claims step only READS the stored claims; when they are missing (a failed call at upload, or an upload made before this change) it makes them ONCE and stores them. It runs beside the two summarize steps, BEFORE the planner (like D162), so the planner always gets the claims. (3) **U2 is not stored:** code builds it from the chunks in milliseconds with no model call, and built at question time it always comes from the newest code (a stored U2 would need a version and a rebuild after every change of the U2 code). It reads the stored claims |
 
 Also: the compare call's caps, not in the study: 20,000 tokens of named files a side and 4,000 of candidates
 (`prompts/compare.py`); a named file that does not fit is left out and the prompt says so. The summary final
@@ -86,3 +91,49 @@ New test files: `test_rebuild`, `test_united`, `test_match`, `test_slices`, `tes
 - Two pairs give empty candidates (P1_rust_mio: Rust names are not read; P3_tomlkit): to check.
 - `prompts/_hints.py` and `store.read_headers` are used only by tests now.
 - Vague to clear is next.
+- ~~D165 is not built.~~ UPDATE 2026-12-09: D165 to D167 are built (section below).
+- A paper over 100 claims is tuned in slice 13 (`CLAIMS_KEEP`, the rank prompt); the big papers have no answer key.
+
+## 2026-12-09: the claims of a paper (D165 to D167, M52 to M55)
+
+*Measured and built by Claude on the user's request of 2026-12-09, on `feat/big-repos`, not committed. Scratch:
+`labpilot-pairs/harness/second_look/` (`side_share.py`, `repo_share.py`, `claims_count.py`, `big_paper_summary.py`,
+`claims_rank.py`); three papers downloaded with the user's yes to `labpilot-pairs/big_papers/` (arXiv 2301.04104
+DreamerV3, 2304.07193 DINOv2, 2312.00752 Mamba; nine other candidates were downloaded to find the sizes and are
+not used). Network: NetConnect Innovations (Frankfurt), Google answered on all 4 keys.*
+
+| # | measurement |
+|---|---|
+| **M52** | **Claims from ALL of a big CODE A (the study of 2026-12-01/02, written down now).** Six big pairs whose A is code; the product claims prompt in ~2K groups with no 28K stop gave 221 to 1,310 claims a pair (3,755 in all), and they covered 59 of 72 key items, while the 28K stop gave nothing on all six. Gemini 3.5 Flash-Lite, 2 claim runs that agree; the audit and scan after it 1 run, very noisy. **Measured on code A only;** one day later D146 stopped claims for code, so it says nothing about papers |
+| **M53** | **Code or text: the share of tokens** (no model). The 22 study pairs are all 0% or 100% code (they were cut down to their main files). Ten whole repositories read as a git upload reads them (the product's walker and chunker): code is 73.5% (stable-baselines3, a big `docs/`) to 98.3% of the tokens, and EVERY one has text files (README, CHANGELOG, docs). So "every file is code" (the old rule) called all ten a paper. The old list of four code suffixes saw only 48% of openai-baselines as code |
+| **M54** | **How many claims a paper gives** (product claims prompt v5, ~2K groups, no 28K stop, Gemini 3.5 Flash-Lite, 2 runs, 216 calls, 0 groups failed). Run 1 / run 2: S3 (4K tokens) 39 / 44; ADAM1 (17K) 52 / 63; PA1 (20K) 87 / 86; OTP1 (22K) 113 / 112; WS1 (19K) 128 / 140; DreamerV3 (32K) 218 / 155; DINOv2 (41K) 241 / 199; Mamba (63K) 251 / 267. So a paper of about 20K can already pass 100, and the count moves by up to 30% between runs |
+| **M55** | **Rank the claims and cut** (the user's idea). One call reads the paper's map-reduce summary (made with the product prompts) and the numbered claims and gives the order of ALL of them (prompt in `prompts/claims_rank.py`); compared with the paper order, the method claims first, a random order, and the same call WITHOUT the summary. Gemini 3.5 Flash-Lite, 1 rank call per paper, run and variant (32 calls, at most 19 s each; the model left out 0 to 5 of 251 numbers). **Scored on the key items where A states a fact** (31 items on the 5 keyed papers), by patterns Claude wrote from the keys and checked by eye: a model judge was not usable (it marked OTP1 0 of 4 while its claims plainly state all four). On the two keyed papers over 100 claims (WS1, OTP1; 19 items over the 2 runs), items still covered after the cut, rank with summary / without / paper order / random: **keep 100: 19 / 19 / 17 / 18; keep 50: 18 / 15 / 11 / 12; keep 30: 17 / 10 / 9 / 9.** The three papers under 100 claims lose nothing at 100. Reported results are 20% to 52% of all claims of the big papers, and 0% to 16% of the 100 kept by the rank. **Limits:** only 2 keyed papers pass 100; 2 runs; patterns written by Claude; the big papers have no key, so their cut is judged only by the share of results |
+
+| # | decision |
+|---|---|
+| **D166** | **A side is text (a paper, a standard, a report) when its text files hold MORE than half of its tokens**; code is every suffix the walker reads as code (now in ONE shared module, `labpilot/file_kinds.py`) plus `.ipynb`. Only the text files of such a side give claims (a script beside a paper is never sent). The planner and U2 use the same rule, so a paper with a small script still shows its claims, and a repository with a README is still code. Measured in M53 (the user agreed on 2026-12-09 to decide by the share of tokens) |
+| **D167** | **A paper is read whole for claims, and a list longer than 100 is ranked and cut** (the user's idea, 2026-12-09, after M54 and M55). (1) The 28,000 stop is gone; `CLAIMS_BUDGET` is now 200,000 tokens, only a guard against a whole book (a guess, not measured). (2) More than `CLAIMS_KEEP` = 100 claims (the user's first guess; slice 13 tunes it): one call on the new `claims_rank` route reads the side's stored summary and the numbered claims and gives the order; the top 100 are kept in their own order. Without a summary the rank still runs (M55: weaker). (3) When no tier ranks, the method claims are kept first and the reported results last. (4) The key of the saved claims names the rank wording and the kept number (`claims:A:v5r1k100`), so the lists of the old rules are never read back. (5) The claims are quiet like the summary: the page no longer lists them as made or reused analysis, because they are read on every question |
+
+**UPDATE 2026-12-09 to D165 (built):** at upload, side A starts its summary and its claims at the same time; only
+the rank step waits for the summary (`api/stored_at_upload.py`). The claims are saved only when every group
+answered. At question time the claims step runs at the start, beside the rewrite and the two summaries, and the
+planner runs after it; nothing after the search asks for the claims again. A known cost: when the upload missed the
+claims, the first question makes them even when the gate then halts the pair or the pair is read whole; normally the
+upload has made them and this step only reads them. A summary the upload missed is being made at the same time by
+its summarize step, so in that rare case the rank runs without it.
+
+**What was built:** `labpilot/file_kinds.py` (the shared code suffixes, `is_program`), `ingest/side_kind.py`
+(`text_share`, `is_text_side`), `prompts/claims_rank.py` (the measured prompt, `CLAIMS_KEEP`,
+`CLAIMS_RANK_VERSION`), `agent/claims_order.py` (the tool and `read_order`), `api/claims.py` (D165 to D167),
+`api/stored_at_upload.py` and the upload route, `agent/graph.py` and `agent/choices.py` (the claims before the
+planner), `api/saved.py` (the key, quiet), `api/planning.py` and `prompts/united.py` (D166), `llm/routes.py`
+(`claims_rank`: small, strength 3, 30K, 12K, 40 s) and `llm/stand_ins.py` (it reads the planner's bench until slice
+13). `llm/routes.py` is 401 lines and is named in the long-module list of the architecture test.
+
+**Tests:** new `test_file_kinds`, `ingest/test_side_kind`, `agent/test_claims_order`, `prompts/test_claims_rank`,
+`api/test_stored_at_upload`; new and rewritten cases in `api/test_claims`, `agent/test_extract_claims`,
+`agent/test_choices`, `prompts/test_claims`, `prompts/test_united`, `api/test_saved`, `api/test_ask_finders`,
+`api/test_artifacts`, and three integration tests (the halted pair now reads A's claims; the claims are quiet).
+Related unit and api tests: 1,739 passed, 1 skipped; related integration files (real Postgres): 62 of 62 after the
+fixes. The full suite was not run. Mutation check (8 one-line breaks on kept copies, restored from the copies): all
+8 caught, each by its own test.

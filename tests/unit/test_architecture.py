@@ -7,7 +7,7 @@ import pytest
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2] / "labpilot"
 
-SHARED = frozenset({"tokens", "_text", "timing"})
+SHARED = frozenset({"tokens", "_text", "timing", "file_kinds"})
 ADAPTERS = frozenset({"llm", "embed", "rerank", "sources", "store"})
 CORE = frozenset({"agent", "ingest", "prompts", "retrieval"})
 ENTRY = frozenset({"api"})
@@ -168,6 +168,7 @@ MAX_MODULE_LINES = 400
 LONG_MODULES = {
     "llm/registry/order.py": "only data: the order of the tiers, and why",
     "llm/registry/literouter.py": "only data: the tiers of one gateway",
+    "llm/routes.py": "the TASKS table grows by one row a task (401 lines, 2026-12-09)",
 }
 
 

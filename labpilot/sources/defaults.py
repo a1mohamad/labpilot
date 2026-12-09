@@ -1,79 +1,8 @@
 from __future__ import annotations
 
-# Plain text, every one of them: no loader, and split_recursive already breaks
-# on the blank lines between functions. Measured on real Go, JS and Python.
-CODE_SUFFIXES = frozenset(
-    {
-        # JavaScript and TypeScript
-        ".js",
-        ".mjs",
-        ".cjs",
-        ".jsx",
-        ".ts",
-        ".tsx",
-        # JVM
-        ".java",
-        ".kt",
-        ".kts",
-        ".scala",
-        ".groovy",
-        ".clj",
-        # C family
-        ".c",
-        ".h",
-        ".cc",
-        ".cpp",
-        ".cxx",
-        ".hpp",
-        ".hh",
-        # .NET
-        ".cs",
-        ".fs",
-        # systems
-        ".go",
-        ".rs",
-        ".swift",
-        ".zig",
-        # scripting
-        ".py",
-        ".rb",
-        ".php",
-        ".lua",
-        ".pl",
-        ".pm",
-        ".dart",
-        ".ex",
-        ".exs",
-        ".erl",
-        ".hs",
-        # data science -- .m is MATLAB or Objective-C, both plain text
-        ".r",
-        ".jl",
-        ".m",
-        ".sas",
-        # shell and query
-        ".sh",
-        ".bash",
-        ".zsh",
-        ".ps1",
-        ".sql",
-        # web
-        ".html",
-        ".htm",
-        ".css",
-        ".scss",
-        ".sass",
-        ".less",
-        ".vue",
-        ".svelte",
-        # config: this is where a paper's hyperparameters actually live
-        ".yaml",
-        ".yml",
-        ".toml",
-        ".ini",
-        ".cfg",
-    }
-)
+# The code suffixes live in one shared place, because the claims step uses them
+# too (D166). The walker reads every one of them as plain text.
+from labpilot.file_kinds import CODE_SUFFIXES
 
 # Never readable through ANY door. .env holds API keys, and the rest are
 # private keys: reading one means sending it to a model provider.

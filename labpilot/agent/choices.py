@@ -31,7 +31,6 @@ def after_gate(state: State) -> str:
 class FinderChoices:
     """The choices after the search, for the finders this graph was given."""
 
-    claims: bool
     differences: bool
     bugs: bool
     fresh: bool
@@ -72,6 +71,4 @@ class FinderChoices:
         # finds (section 29).
         if state["totals"] is None:
             return self.bug_hunt(state) + self.new_check(state) or "respond"
-        if self.claims and wants_differences(state):
-            return "extract_claims"
         return self.finders(state)
