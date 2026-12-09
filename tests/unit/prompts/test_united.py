@@ -121,11 +121,26 @@ def test_a_paper_shows_its_sections_and_the_claims_under_each_section():
     assert lines[results + 1] == "    - the score is 0.85 (L7-7)"
 
 
-def test_a_side_with_any_code_gets_the_code_map_and_no_side_gets_nothing():
-    mixed = build_united({"README.md": "# Title\n", "a.py": "X = 1\n"})
+def test_a_side_mostly_code_gets_the_code_map_and_no_side_gets_nothing():
+    # D166: a small README beside the code does not make it a paper.
+    mixed = build_united({"README.md": "# Title\n", "a.py": "X = 1\n" * 20})
 
     assert "README.md" in mixed and "X=1" in mixed
     assert build_united({}) == ""
+
+
+def test_a_paper_with_a_small_script_beside_it_is_still_a_paper_with_its_claims():
+    # D166: before, any code file turned the side into a code map, and the
+    # claims of the paper never reached the planner.
+    paper = (
+        "# 1 Method\n" + "We train with a learning rate of 0.1 for ten epochs.\n" * 40
+    )
+    files = {"paper.md": paper, "plot.py": "import matplotlib\n"}
+    claims = [("the learning rate is 0.1", "paper.md", 2, 2)]
+
+    united = build_united(files, claims)
+
+    assert "- the learning rate is 0.1 (L2-2)" in united
 
 
 def test_a_table_of_contents_line_or_a_sentence_is_not_a_section_title():
