@@ -18,7 +18,7 @@ import ast
 import re
 from collections.abc import Mapping, Sequence
 
-from labpilot.ingest import CELL_MARK, is_code, without_outputs
+from labpilot.ingest import CELL_MARK, is_text_side, without_outputs
 from labpilot.tokens import estimate_tokens
 
 UNITED_VERSION = 1
@@ -279,9 +279,13 @@ def paper_side(files: Mapping[str, str], claims: Sequence[PlacedClaim] = ()) -> 
 
 
 def build_united(files: Mapping[str, str], claims: Sequence[PlacedClaim] = ()) -> str:
-    """U2 of one side: a code side when it holds code, else a paper side."""
+    """U2 of one side: a paper side when text holds most of its tokens (D166).
+
+    The same rule as the claims step, so a paper with a script beside it still
+    shows its claims, and a repository with a README is still a code side.
+    """
     if not files:
         return ""
-    if any(is_code(source) for source in files):
-        return code_side(files)
-    return paper_side(files, claims)
+    if is_text_side(files.items()):
+        return paper_side(files, claims)
+    return code_side(files)
