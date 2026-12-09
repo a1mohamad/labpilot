@@ -11,7 +11,9 @@ from __future__ import annotations
 
 from labpilot.llm.accuracy import ACCURACY
 
-BENCH_OF = {"compare": "audit"}
+# "claims_rank" (D167) reads a summary and a list and orders it, like the
+# planner, so it reads the planner's bench until slice 13 measures it.
+BENCH_OF = {"compare": "audit", "claims_rank": "plan"}
 
 
 def bench(task_name: str) -> dict[str, tuple[float, float, int]]:
