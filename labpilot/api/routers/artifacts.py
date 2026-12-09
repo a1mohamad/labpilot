@@ -17,7 +17,7 @@ from labpilot.api.errors import (
     UnsafeArchiveUpload,
 )
 from labpilot.api.schemas import ErrorEnvelope, IngestResponse
-from labpilot.api.summaries import store_summary
+from labpilot.api.stored_at_upload import store_at_upload
 from labpilot.api.uploads import read_artifact
 from labpilot.ingest import Side
 from labpilot.sources import (
@@ -97,7 +97,7 @@ def ingest(
     except (CloneFailed, SourceNotFound, UnsupportedURL) as exc:
         raise UnreadableSource(str(exc)) from exc
 
-    _keep_summary(client, result.artifact.id)
+    _keep_stored(client, result.artifact.id, result.artifact.side)
 
     return IngestResponse(
         artifact_id=result.artifact.id,
@@ -110,16 +110,16 @@ def ingest(
     )
 
 
-def _keep_summary(client: LLMClientDep, artifact_id: str):
-    """D110: the summary of the new file, made once and saved.
+def _keep_stored(client: LLMClientDep, artifact_id: str, side: Side):
+    """D110 and D165: the summary of the new file, and the claims of a paper A.
 
-    It uses its own connection, in autocommit, because the upload is already
-    committed and one failed statement must not poison the rest. A summary that
-    cannot be made never undoes the upload.
+    Each is made once and saved. It uses its own connection, in autocommit,
+    because the upload is already committed and one failed statement must not
+    poison the rest. What cannot be made never undoes the upload.
     """
     try:
         with connect(autocommit=True) as conn:
-            store_summary(conn, client, artifact_id)
+            store_at_upload(conn, client, artifact_id, side)
     except (NotConfigured, ConnectionFailed):
         logger.warning("no summary of %s: no database", artifact_id, exc_info=True)
 
