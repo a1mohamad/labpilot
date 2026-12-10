@@ -18,8 +18,10 @@ import responses
 from fastapi.testclient import TestClient
 from langgraph.checkpoint.memory import InMemorySaver
 
-from labpilot.agent import Plan
+from labpilot.agent import Claim, Plan
 from labpilot.api import ApiConfig, app, get_client
+from labpilot.api.checkpoints import SERDE
+from labpilot.api.saved import claims_key
 from labpilot.llm import GeminiProvider, LLMClient, routes
 from labpilot.store import ArtifactRecord, StoredArtifact, StoredChunk
 
@@ -121,9 +123,16 @@ def client(monkeypatch):
     # lives in memory and there is nothing to clean up afterwards.
     monkeypatch.setattr("labpilot.api.asking.open_saver", lambda conn: InMemorySaver())
     monkeypatch.setattr("labpilot.api.asking.prune", lambda conn, thread_id: None)
-    # The saved results (D104) need a real connection too. This file is about
-    # the chain's verdict, so nothing is saved and nothing is read back.
-    monkeypatch.setattr("labpilot.api.saved.read_saved", lambda conn, key: None)
+    # A-x represents an uploaded paper with claims already saved. Comparison
+    # should reuse them so the provider calls below belong to the report.
+    saved_rows = {
+        claims_key("A-x"): SERDE.dumps_typed(
+            (Claim("We add two numbers.", PAPER[0], "We add two numbers."),)
+        ),
+    }
+    monkeypatch.setattr(
+        "labpilot.api.saved.read_saved", lambda conn, key: saved_rows.get(key)
+    )
     monkeypatch.setattr("labpilot.api.saved.write_saved", lambda *a, **k: None)
     # This file proves the chain's verdict reaches the HTTP body, counting the
     # requests the report makes. The planner is a second call of its own, tested

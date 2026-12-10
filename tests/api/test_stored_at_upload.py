@@ -128,7 +128,7 @@ def test_claims_that_cannot_all_be_made_save_nothing_and_never_stop_the_upload(
     assert "no claims of A-1 after the upload" in caplog.text
 
 
-def test_a_bug_in_our_own_code_is_not_hidden(monkeypatch):
+def test_an_unexpected_claims_error_reaches_the_upload(monkeypatch):
     a_database(monkeypatch)
     a_summary(monkeypatch)
 
@@ -137,10 +137,17 @@ def test_a_bug_in_our_own_code_is_not_hidden(monkeypatch):
 
     an_extractor(monkeypatch, make)
 
-    with pytest.raises(RuntimeError):
-        stored_at_upload._store_claims(
-            "conn", LLMClient(chain=CHAIN), "A-1", _done(True)
-        )
+    with pytest.raises(RuntimeError, match="a bug"):
+        store_at_upload("conn", LLMClient(chain=CHAIN), "A-1", "A")
+
+
+def test_an_unexpected_summary_error_reaches_the_upload(monkeypatch):
+    def store(conn, client, artifact_id):
+        raise RuntimeError("a summary bug")
+
+    monkeypatch.setattr(stored_at_upload, "store_summary", store)
+    with pytest.raises(RuntimeError, match="a summary bug"):
+        store_at_upload("conn", LLMClient(chain=CHAIN), "B-1", "B")
 
 
 def test_the_claims_and_the_rank_walk_their_own_routes(monkeypatch):
@@ -155,11 +162,3 @@ def test_the_claims_and_the_rank_walk_their_own_routes(monkeypatch):
 
     assert [p.name for p in seen["client"].chain] == route("claims")
     assert [p.name for p in seen["rank"].chain] == route("claims_rank")
-
-
-def _done(value):
-    from concurrent.futures import Future
-
-    future = Future()
-    future.set_result(value)
-    return future

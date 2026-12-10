@@ -16,6 +16,8 @@ import pytest
 
 from labpilot.api.checkpoints import prune
 
+pytestmark = pytest.mark.database
+
 
 @pytest.fixture
 def chat() -> str:
