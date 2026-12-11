@@ -32,6 +32,10 @@ are **D149**. What the planner reads is **D153**, and the order of the work that
 as one job with its checklist and skeptic, the final answer in slice 13, the routes) is **D154**, both on
 [35](35-slice-12-summary-study.md). Nothing is built yet.
 
+**UPDATE 2026-12-11:** the summary part and the claims of a paper are built ([37](37-slice-12-built.md)). The last
+open piece, a vague question turned into a clear one, is designed (a general rewrite node before the planner; not
+built, not measured) → [current status](../status/current.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11).
+
 **UPDATE 2026-11-29:** job 1, one shared size check, is not a job of its own any more (S12-2 was removed). What was agreed
 since is in [the problem list](../status/current.md#slice-12-the-problem-list-2026-11-27).
 
