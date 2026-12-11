@@ -90,7 +90,9 @@ New test files: `test_rebuild`, `test_united`, `test_match`, `test_slices`, `tes
 - The search does not yet look only inside a query's `file` (the queries still search the whole side).
 - Two pairs give empty candidates (P1_rust_mio: Rust names are not read; P3_tomlkit): to check.
 - `prompts/_hints.py` and `store.read_headers` are used only by tests now.
-- Vague to clear is next.
+- Vague to clear is next. UPDATE 2026-12-11: designed (not built, not measured): a general rewrite node fills the
+  slot of D162 (after the summaries and claims, before the planner) →
+  [current status](../status/current.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11).
 - ~~D165 is not built.~~ UPDATE 2026-12-09: D165 to D167 are built (section below).
 - A paper over 100 claims is tuned in slice 13 (`CLAIMS_KEEP`, the rank prompt); the big papers have no answer key.
 
