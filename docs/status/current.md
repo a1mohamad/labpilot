@@ -16,6 +16,11 @@ planner, made once only when missing; **D166** a side is text when text holds mo
 its text files give claims; **D167** no 28K stop, a list over 100 claims is ranked by one call that reads the
 summary, and the top 100 are kept. Measured: M52 to M55 → [37](../step2/37-slice-12-built.md). Next: vague to clear.
 
+**UPDATE 2026-12-11:** the design of VAGUE to CLEAR was agreed with the user (talk and web research only: nothing
+built, nothing measured, no D number yet) → [the section below](#slice-12-vague-to-clear-what-we-agreed-2026-12-11).
+It changes D63 (the cleaned question) and fills the empty slot of D162. Next: the question sets, then the
+measurement, then D168.
+
 **UPDATE 2026-11-27:** the problems of slice 12 are listed [below](#slice-12-the-problem-list-2026-11-27) (S12-1 to
 S12-20). No design is chosen and no code is written. `main` was at `a0d921d` with a green CI before this docs change.
 
@@ -37,6 +42,67 @@ S12-20). No design is chosen and no code is written. `main` was at `a0d921d` wit
 
 Every model call walks the route of its own task: quick and nearly-as-good models first, a second
 model beside a late one (the race), a memory of failed models, a full room or busy account skipped.
+
+## Slice 12: vague to clear, what we agreed (2026-12-11)
+
+*Agreed with the user in one session of talk and web research. **Nothing is built and nothing is measured.** The
+points below are the DESIGN to measure; they get D numbers (from D168) only after the measurement. This is the one
+page for this design; the other pages point here.*
+
+**Why this step.** Our tools work well on CLEAR questions and are weaker on VAGUE ones (M47, 14 pairs, 2 runs: clear
+questions planner 76 / 76, router 78 / 77; vague questions planner 67 / 68, router 77 / 76). The user's view: turning
+a vague question into a clear one is the last missing piece of slice 12; with a clear question the planner, the file
+choice, the reading and the planned bug hunt (D148) work as measured. A vague question exists at EVERY size, so the
+step is general: small pairs, a paper against code, big repositories. Big pairs only show the damage more. (An older
+guess of Claude, 2026-12-05, not measured: "a turn from vague to clear on big pairs needs one more step after the
+summary"; the reason then: the planner writes 2 to 5 queries, while a vague question on a big repository has 10 to 28
+targets, and a perfect choice of 8 chunks a side could reach 64 of 76 items.)
+
+**What was agreed**
+
+| # | point |
+|---|---|
+| V1 | **One general REWRITE node.** Today's follow-up rewrite and the vague-to-clear job become one node (the user's hypothesis; to measure, V9). It runs from the FIRST question, not only on follow-ups. A question that is already clear comes back unchanged |
+| V2 | **A separate node BEFORE the planner**, in the slot that D162 left: (1) the two summaries and A's claims (stored, only read), (2) the rewrite node, (3) the planner plans the CLEAR question, (4) the gate, the search and the rest as today. Why: the planner gets a better input; one job per node; the optimizer button can call the node alone, before any planner run. The planner does NOT write the clear question (this changes D63, which put a cleaned question in the planner's answer) |
+| V3 | **It reads what the repository holds**, not only the question. Always: the question, both final summaries (D144), U2 and the match table (made by code at question time, D160; the table only when both sides are code), A's claims when A is a paper (D165, D166). On a follow-up also: the earlier questions in their CLEAR version, and the last answer. Example: "and the batch size?" after "…in the DQN part…" becomes "Is B's DQN batch size different from A's?". The part summaries (D151) are a SECOND version to compare, not the default: on F1's vague question the planner with all 31 part summaries chose a different algorithm in each run (M43) |
+| V4 | **The answer is structured** (a fixed JSON shape, like a Pydantic response model): `clear` (true when the question was already good), `parts` (1 to 3 clear questions, one per part of the work) and `merged` (ONE clear question that names all those parts). One call makes all three; no second call to merge. "Up to 3" is a limit, not a goal: when the pieces point to one part, there is one. Example on F1: `parts` = the DQN, PPO and SAC questions; `merged` = "Why do B's results differ from A's in the DQN, PPO and SAC parts? Check their settings, networks and training loops." |
+| V5 | **Is the question clear enough? The node decides it** (the `clear` field). Code adds a HINT, not a rule: names of U2 (a file, class, function or setting) found in the question. No separate model check: it costs a call, and models are weak at telling clear from vague (Ambig-SWE) |
+| V6 | **The optimizer prompt button (Step 3, the user's idea of D63).** The user clicks BEFORE sending; the same node runs; `merged` goes in the box; the user may edit it, then sends. When `clear` is true the page says the question is already clear. When the user does not click, the node runs in the background after sending, by default. See [UI](../product/ui.md) |
+| V7 | **Asking the user is a different thing** (D109, the dynamic UI with options, Step 3 part C): after sending, the agent stops and shows one short question with choices built from the pieces, for example "Which part: DQN, PPO or SAC?". Only when the pieces cannot choose. Ambig-SWE: an agent that may ask gained up to 74% on vague tasks |
+| V8 | **The cost is accepted:** one more call, about 10 to 20 s (the user: worth it). The real time is written beside every result. A known cost: today the rewrite runs AT THE SAME TIME as the summaries; the new node waits for them (usually stored, so fast) |
+
+**To measure, not to guess** (each is open until a number decides it)
+
+| # | open point |
+|---|---|
+| V9 | The rewrite and the clarify job in ONE node (V1), against today's rewrite kept and a clarify node after it |
+| V10 | The planner reads `merged` (1 planner call) or `parts` (one planner call per part): key items found and tokens read, the same day |
+| V11 | The node reads the part summaries or not (V3) |
+| V12 | **No harm:** clear first questions stay at least as good (planner 76 / 76 in M47); follow-ups stay at least as good as today's rewrite; count the clear questions the node wrongly changes and the vague ones it wrongly lets through |
+| V13 | **The gain:** rewrite + planner against the router on the ORIGINAL vague question, and against the planner on the vague question (D155 item 4 decides the router after this) |
+| V14 | Who asks the user (V7): the rewrite node or the planner's `ask` field (D109) |
+| V15 | Does `respond` answer the user's own words or the clear question (D63 said the user's words for a first question) |
+| V16 | The user's expectation, a guess: the files chosen for a clear question fit the 24K bug-hunt mix (D148) in one or two groups, with a margin (~30K) |
+
+**What others do (web, 2026-12-11), short.** A rewrite step BEFORE the search is a known method
+([Rewrite-Retrieve-Read](https://arxiv.org/abs/2305.14283)). A rewrite that reads what the corpus holds beats one from
+the model's memory ([CSQE](https://arxiv.org/abs/2402.18031), [ThinkQE](https://arxiv.org/html/2506.09260v1)). One
+vague question can become several clear ones ([Tree of Clarifications](https://arxiv.org/pdf/2310.14696)). The usual
+follow-up rewrite is one call with the history, and a clear question is returned as is. Asking the user helps a lot,
+and models are weak at telling clear from vague ([Ambig-SWE](https://arxiv.org/abs/2502.13069v3)). Showing rewritten
+questions for the user to pick is compared in [AT-CoT](https://arxiv.org/html/2504.12113v2). No paper was found that
+measures a "rewrite before sending" button.
+
+**The next work, in order**
+
+1. **Question sets per pair** (the 11 dev pairs and the held-out SM1, PA1, BG1), in scratch: several KINDS of vague
+   wording, clear questions, and a few follow-ups, written from the pair's KIND only, never from a key. Today each
+   pair has one vague question with the same words for every pair (`sum_plan.py` VAGUE), the weak spot of M47.
+2. **Shape the node's prompt on the small pairs**, then error analysis on the dev pairs only.
+3. **Measure end to end** (V9 to V13): Gemini 3.5 Flash-Lite, 2 runs, answers judged against the keys (a judge checked
+   by hand first), the noise and the tokens read beside every number, versions compared inside one day; then the
+   held-out pairs.
+4. **Decide (D168) and give the code steps.**
 
 ## Slice 12: the problem list (2026-11-27)
 
@@ -102,8 +168,9 @@ one replaced is marked "REPLACED" where it is written; it is kept there because 
 | the order of the work | **D154**: ingest, planner/reading/answer, the bug hunt as one job, routes; the final answer is measured in slice 13 | — |
 | how slice 12 measures | **D149**: small pairs first, one model per comparison, a watcher on every long job; and (12-06) error analysis on the dev pairs, a held-out test set, the cost beside every gain | — |
 | models | **D150**: the LiteRouter models may be used now; slice 13 updates `ratings.py` and the routes | — |
+| vague to clear | **designed, not measured (2026-12-11):** one general rewrite node before the planner, which reads the summaries, U2, the match table and the claims and returns `clear`, `parts` and `merged` ([the section above](#slice-12-vague-to-clear-what-we-agreed-2026-12-11)); a D number after the measurement | D63 (the planner returns the cleaned question) |
 
-**Open:** vague-to-clear (next); which of answer v2's two changes gives its gain; the "copy" share of D147. Every number, the code and the other
+**Open:** vague-to-clear (designed 2026-12-11, to measure); which of answer v2's two changes gives its gain; the "copy" share of D147. Every number, the code and the other
 details are decided by measurement.
 
 **The user's order of work for slice 12:** first choose the strategy for every problem, then write the code.
