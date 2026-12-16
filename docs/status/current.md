@@ -21,6 +21,22 @@ built, nothing measured, no D number yet) → [the section below](#slice-12-vagu
 It changes D63 (the cleaned question) and fills the empty slot of D162. Next: the question sets, then the
 measurement, then D168.
 
+**UPDATE 2026-12-16:** the second study day of vague to clear (scratch only, **not solved**, no D number) →
+[38, the 2026-12-16 section](../step2/38-slice-12-vague-to-clear-study.md#2026-12-16-the-second-study-day-root-cause-and-a-new-design).
+The ROOT CAUSE of "no gain" was found (M63): the rewrite did the planner's job (it named files, the planner copied
+65-80% of them). A new design (clarify in the user's scope with no file paths, keep the user's own words beside it, add
+aspect questions for a broad wish; each planned) reached 128 against 101 for the user's words on the G2 screen (M65,
+1 run, 25 questions): a first signal only. Gate: Decision 1 (tier 1), Decision 2 (tier 2) (M61). Agreed V22 to V28
+(prototype mode, one level at a time, G2, the rewrite's job, a fair chooser test, one prompt per situation). Next free
+numbers: **D168, M67**.
+
+**UPDATE 2026-12-15:** the first STUDY of vague to clear (scratch only, no product code, no D number) →
+[38](../step2/38-slice-12-vague-to-clear-study.md). A general question set (256 questions, V17); node versions S1 to
+S3, M3 (two stages) and DS3 (Gemini Decision 1 + writer); M56 to M60. In words the node works (M58), but its clear
+question does **not** yet make the planner or the router read the right files (M59), because it points too narrow (M60).
+The next fix S4 (RULES3) is written, not run; the answers (level 3) are not measured. Agreed: V17 to V21 (the rewrite is
+measured inside each chooser; the chooser is a separate, later choice). Next free numbers: **D168, M61**.
+
 **UPDATE 2026-11-27:** the problems of slice 12 are listed [below](#slice-12-the-problem-list-2026-11-27) (S12-1 to
 S12-20). No design is chosen and no code is written. `main` was at `a0d921d` with a green CI before this docs change.
 
@@ -92,6 +108,10 @@ follow-up rewrite is one call with the history, and a clear question is returned
 and models are weak at telling clear from vague ([Ambig-SWE](https://arxiv.org/abs/2502.13069v3)). Showing rewritten
 questions for the user to pick is compared in [AT-CoT](https://arxiv.org/html/2504.12113v2). No paper was found that
 measures a "rewrite before sending" button.
+
+**UPDATE 2026-12-15:** steps 1 and 2 below are done and step 3 is begun in the first study →
+[38](../step2/38-slice-12-vague-to-clear-study.md) (V17 to V21, M56 to M60). V9 to V16 stay open; the first numbers for
+V12 and V13 are on file level only (M59: no gain yet).
 
 **The next work, in order**
 
@@ -168,7 +188,7 @@ one replaced is marked "REPLACED" where it is written; it is kept there because 
 | the order of the work | **D154**: ingest, planner/reading/answer, the bug hunt as one job, routes; the final answer is measured in slice 13 | — |
 | how slice 12 measures | **D149**: small pairs first, one model per comparison, a watcher on every long job; and (12-06) error analysis on the dev pairs, a held-out test set, the cost beside every gain | — |
 | models | **D150**: the LiteRouter models may be used now; slice 13 updates `ratings.py` and the routes | — |
-| vague to clear | **designed, not measured (2026-12-11):** one general rewrite node before the planner, which reads the summaries, U2, the match table and the claims and returns `clear`, `parts` and `merged` ([the section above](#slice-12-vague-to-clear-what-we-agreed-2026-12-11)); a D number after the measurement | D63 (the planner returns the cleaned question) |
+| vague to clear | **designed, not measured (2026-12-11):** one general rewrite node before the planner, which reads the summaries, U2, the match table and the claims and returns `clear`, `parts` and `merged` ([the section above](#slice-12-vague-to-clear-what-we-agreed-2026-12-11)); a D number after the measurement. **UPDATE 2026-12-15:** first study, not decided ([38](../step2/38-slice-12-vague-to-clear-study.md)). **UPDATE 2026-12-16:** root cause found, a new design in test (V25), not decided | D63 (the planner returns the cleaned question) |
 
 **Open:** vague-to-clear (designed 2026-12-11, to measure); which of answer v2's two changes gives its gain; the "copy" share of D147. Every number, the code and the other
 details are decided by measurement.
@@ -222,7 +242,7 @@ M14, the audit answer "I need more context", and the rerun of `run_r23.py`.
 - **Live check of streaming** for Gemini 4 Hydrogen, Token Harbor and Cloudflare; one weekly smoke run.
 - The **fast mode** of `find_bugs` is built and NOT measured.
 - **The weekly Smoke run is red** and three database tests failed once with no known reason ([34](../step2/34-cleanup-before-slice-12.md#ci-after-the-merge-2026-11-24-to-26)).
-- The next free numbers are **D168** and **M56** (D165 to D167 and M52 to M55 are on [37](../step2/37-slice-12-built.md), 2026-12-09; D156 to D164, M48 to M51 are on [37](../step2/37-slice-12-built.md), 2026-12-07; D145 to D151 and M37 to M41 are on [36](../step2/36-slice-12-second-look.md), D152 and M42 on [31e](../step2/31e-spreader.md), D153 to D155 and M43 to M47 on [35](../step2/35-slice-12-summary-study.md), 2026-12-06).
+- The next free numbers are **D168** and **M67** (UPDATE 2026-12-16: M61 to M66 and V22 to V28 are on [38](../step2/38-slice-12-vague-to-clear-study.md); before that: **D168** and **M61**; UPDATE 2026-12-15: M56 to M60 are on [38](../step2/38-slice-12-vague-to-clear-study.md); D168 is kept for the vague-to-clear decision; before that update: **D168** and **M56**; D165 to D167 and M52 to M55 are on [37](../step2/37-slice-12-built.md), 2026-12-09; D156 to D164, M48 to M51 are on [37](../step2/37-slice-12-built.md), 2026-12-07; D145 to D151 and M37 to M41 are on [36](../step2/36-slice-12-second-look.md), D152 and M42 on [31e](../step2/31e-spreader.md), D153 to D155 and M43 to M47 on [35](../step2/35-slice-12-summary-study.md), 2026-12-06).
 - **Slice 13 owes** the measurement of the final answer with the new, longer summaries (D154).
 - **At the end of Step 2: make citations much better** (the user's plan), with the check that refuses an answer whose
   citations cannot be resolved ([29.20](../step2/29b-slice-9-followups.md)). Commit `63a0381` on `feat/agent-nodes` holds the old reminder.
