@@ -21,6 +21,15 @@ built, nothing measured, no D number yet) → [the section below](#slice-12-vagu
 It changes D63 (the cleaned question) and fills the empty slot of D162. Next: the question sets, then the
 measurement, then D168.
 
+**UPDATE 2026-12-17:** the third study day of vague to clear (scratch only, a candidate, **not decided**) →
+[38, the 2026-12-17 section](../step2/38-slice-12-vague-to-clear-study.md#2026-12-17-the-third-study-day-rich-input-simple-output).
+The user's diagnosis: the FINAL clear question was too detailed and misled the choosers. New design **C9, rich input,
+simple output** (V29): the node reads everything, fills small slots and writes ONE plain question of about 13 words,
+never removing the user's words. File reach on the G2 A+B questions (159 targets, 3 runs each, the same day): router
+94 → **113**, planner 84 → **93**, reading about the same; 45 of 46 clear questions kept (M67 to M71). The router stays
+the default chooser and both choosers are measured the same way (V30). Next: check C9 against the earlier error kinds,
+then the full test (answers, held-out pairs, chat) (V31). Next free numbers: **D168, M72**.
+
 **UPDATE 2026-12-16:** the second study day of vague to clear (scratch only, **not solved**, no D number) →
 [38, the 2026-12-16 section](../step2/38-slice-12-vague-to-clear-study.md#2026-12-16-the-second-study-day-root-cause-and-a-new-design).
 The ROOT CAUSE of "no gain" was found (M63): the rewrite did the planner's job (it named files, the planner copied
