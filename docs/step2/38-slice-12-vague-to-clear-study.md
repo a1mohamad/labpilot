@@ -47,6 +47,20 @@ the full keyed set, the answers (level 3) and the held-out pairs are all still o
 | Is the "why different" gap to the router closed? | partly: 53 vs 38 (router 58); the gap is COVERAGE (how many files are read), not wording | M65 |
 | Which gate for "already clear?"? | Decision 1 + one long question (tier 1); Decision 2 + the same question with its own cutoff (tier 2) | M61 |
 
+**UPDATE 2026-12-17 (the third study day, [section below](#2026-12-17-the-third-study-day-rich-input-simple-output)):**
+the user's diagnosis: the FINAL clear question was too detailed (file names and values in S3/S4; 40-80 words with long
+lists of "kinds to check" in C2P/C4), and the details misled the choosers. A new design, **C9 "rich input, simple
+output"** (it reads everything, fills small slots, and writes ONE plain question of about 13 words), raised the
+ROUTER's file reach from a mean of 94 to **113 of 159** (3 runs each, the same day) and the planner's from 84 to 93,
+reading about the same, and kept **45 of 46** clear questions unchanged (M67 to M71). A strong candidate for the
+rewrite, **not proven**: level 3 (answers) and the held-out pairs are still open.
+
+| question | answer on 2026-12-17 | proof |
+|---|---|---|
+| Does a SHORT final question beat the user's words? | yes at file level, with both choosers (router 113 vs 94, planner 93 vs 84, 3 runs each) | M67, M69 |
+| Does it harm clear questions? | no: 45 of 46 kept (C9); level 2 equal on 11 more keyed questions (C8) | M70 |
+| What is still lost? | mostly not the rewrite's job: the chooser misses entry and helper files; key items outside the user's scope; router noise | M71 |
+
 ## What was built (scratch only)
 
 | piece | file | what it does |
@@ -264,3 +278,76 @@ atomic file swap while a reader held the file (`vtc_io.py` now retries); a detac
 **Calls used on 2026-12-16 (11:30 to 23:12 Tehran):** Flash-Lite 1,234 answered + 669 failed (most in the outage), then
 refused on all 4 keys; Gemini 3.6 Flash about 43 (its 20 a day per key ran out); Decision 2 about 1,030; Decision 1
 about 220.
+
+## 2026-12-17: the third study day (rich input, simple output)
+
+*Written 2026-12-17 evening. Scratch only, nothing in the product code, no D number. Network: Hetzner Online GmbH
+(Falkenstein); Google answered on all 4 keys. Model: Gemini 3.5 Flash-Lite. The day did not run `vtc_day3.sh`: the
+user changed the direction at the start (below). Same-day baselines were run again (run 3 of the user's words).*
+
+### The user's diagnosis, in one paragraph
+
+Our tools (search, planner, router) work better with a clear question (M47), so the tools are not the problem. The
+problem was the FINAL question the node wrote: it tried to point at the real problem too early and too exactly (S3/S4:
+file names and values; C2P/C4: 40 to 80 words with long lists of "kinds to check"). Those details can help a chooser,
+but they can also mislead it, and the user's own words often did better. The first clear questions of slice 12
+(written by a person, `sum_plan.py` QUESTIONS, M47) are short: the subject in common words, the user's facts and the
+wish, 10 to 25 words. So: keep ALL the inputs (summaries, part summaries, U2, the match table, the chat), but make the
+OUTPUT question simple. The ROUTER is the default chooser: every version is measured with the router AND the planner
+in the same way, and the choice of the chooser is a side decision, not this task.
+
+### What was built (scratch, `labpilot-pairs/harness/second_look/`)
+
+| piece | file | what it does |
+|---|---|---|
+| C6 to C9 | `vtc_c6.py` (dispatch in `vtc_node.py`) | one call: read everything, fill slots (`wish`, `subject` in the work's general words, `facts`, `missing`), then write ONE short question from the slots; a minimal prompt for chat |
+| one-call forms | `vtc_level2.py` choosers `_pair2` (planner) / `_rpair2` (router) | ONE chooser call reads the clear question with the user's words beside it |
+| reports | `vtc_d4.py`, `vtc_d4_sum.py`, `vtc_d4_show.py`, `vtc_d4_noharm.py` | router and planner scored the same way; every run, its mean, the tokens read and the asks; rewrites beside the user's words; clear controls and chat |
+
+**The versions of the day** (each adds to the one before):
+
+| version | what is new | why (general kind, found by reading the rewrites) |
+|---|---|---|
+| C6 | rich input, slots first, a SHORT question (at most 30 words, the shapes of a person's clear question); an already clear question comes back unchanged | the user's diagnosis; concept from others: a conservative rewrite harms less ([arXiv 2603.13301](https://arxiv.org/abs/2603.13301)), rewrite only what is underspecified ([arXiv 2602.11938](https://arxiv.org/abs/2602.11938)), concise rewrites ([SAGE, arXiv 2506.19783](https://arxiv.org/html/2506.19783v1)) |
+| C7 | K1 a wrong idea is added as a check and the WISH stays; K2 the work's name in brackets beside the user's own words ("the copy of the network (the target network)"); K3 name all VERSIONS of a subject | C6 turned "Is the bug in my A2C's replay buffer?" into "Does A2C use a replay buffer?" (the wish lost); a question in the user's own words got none of the work's words; "my PPO" made the router read one of several PPO scripts |
+| C8 | K4 at most 5 names in a list, else one group word | K3 wrote an 11-name list of algorithms: the over-detail to avoid |
+| C9 | K5 "short" limits only what the NODE adds; never remove what the user wrote (a file, a setting, a value, a list, a side) | C8 cut user details on clear questions ("What differs?" for "Which model parts, training settings or evaluation steps differ?"; "In adam.py" dropped) |
+
+Example (G2, OTP1 v0): "codes differ why" -> C9 "Why do my HOTP and TOTP algorithms (B) differ from the reference (A)?".
+C2P wrote 45 to 78 words for such questions; C9 writes 12.6 / 14.2 / 13.9 words on average (3 runs, G2).
+
+### Measurements of the day
+
+| # | measurement |
+|---|---|
+| **M67** | **C6, the short question, at level 2** (G2, the 19 questions about A + B, 159 key targets; the 6 one-side questions have no router row). The user's words, 3 runs (run 3 made the same day): router **107 / 90 / 85** (mean 94, ~28K read), planner 83 / 92 / 76 (mean 84, ~19K). C6, 2 runs: router **116 / 115** (~27K), planner 89 / 85. Question by question (router), C6 won clearly on the broadest questions: R2 v0 "Why does the update differ?" 18 / 18 vs 12 / 4 / 1; F1 v1 "Is it wrong?" 20 / 13 vs 16 / 10 / 10; R3 v1 7 / 5 vs 0 / 2 / 2; the narrow questions were near their ceiling with every version. The router is noisy on the SAME text: F1 v0, returned unchanged by C6, gave 4, 4, 4 with the user's words and 0 once |
+| **M68** | **One chooser call that reads the clear question and the user's words together** (C6, run 1): planner **72** (vs 83 / 92 / 76 for the words alone: a clear loser, dropped); router 113 (vs 116 for C6 alone: no gain, dropped) |
+| **M69** | **C7, C8, C9 at level 2** (G2 A + B, router / planner): C7 run 1 router 125 (~33K, it read more), planner 93; C8 runs 1-3 router 117 / 100 / 87 (run 3 misses one question: a failed call), planner 83 / 86 / 71; **C9 runs 1-3 router 99 / 123 / 118 (mean 113, ~29K), planner 93 / 100 / 86 (mean 93, ~18K)**. Without F1 v1 (131 targets): the user's words router 91 / 80 / 75, C9 90 / 103 / 98. The K3 rule (versions) made F1 v0 and F1 f2 reach 4 of 4 in every run that had it. **`ask`:** on "Is it wrong?" (F1, 11 algorithms) C8 asked in 2 of 3 runs and C9 in 1 of 3 ("Which algorithm or script: DQN, PPO, SAC?"); then the chooser reads the user's words (the product would ask the user first, V7). C9 run 1 (99) had 2 asks |
+| **M70** | **No harm.** Level 1 on the 46 clear control questions of the dev set (code check: unchanged; unchanged once an added bracket name is removed; rewritten): C8 32 + 2 + 11 rewritten (4 of them CUT user details, the reason for K5); **C9 42 + 3 + 1** (the one: a reordered sentence, same meaning) (S3 32/46, DS3 39/45 in M58). Chat (12 dev questions, read by hand, C8 = C9 chat prompt): references resolved ("And for a CNN?" -> "Which optimizer should I use for a CNN?"), a false idea made a check ("Does Adam need a learning rate?"), `ask` only on the 3 with nothing to point at. Level 2 on the 11 keyed big-pair questions OUTSIDE G2 (7 clear questions written by a person + 4 follow-ups), C8, 2 runs: router 59 / 61 vs the user's words 56 / 60 / 62; planner 48 / 44 vs 47 / 45 / 49: equal |
+| **M71** | **What the router still loses with the short question** (error analysis of C7 run 1, then the low C9 rows read by hand). Mostly NOT the rewrite's job: (1) the CHOOSER misses entry and helper files beside the main file (`fastjsonschema/__init__.py`, `policies.py`, `models.py`, `build_graph.py`); (2) key items outside the user's scope ("Why does my TOML decoding differ?" vs key items in the encoding files: the rewrite rightly keeps "decoding"); (3) router noise on the same text. Rewrite-side, small and not fixed: a question about both works sometimes loses one side ("Which settings are used in the PPO algorithm?"). Cost of C9: one rewrite call (about 47K tokens on the biggest pair, it reads the part summaries) + one chooser call |
+
+**Limits of every number here:** level 2 only (file reach), the 6 big pairs, one model (Flash-Lite), dev pairs only;
+C9 3 runs, C7 1 run; the fixes were found on these pairs, so only the held-out pairs can show they are general.
+Level 3 (answers) is not measured.
+
+### Agreed with the user (2026-12-17)
+
+| # | point |
+|---|---|
+| V29 | **Rich input, simple output.** The node reads everything (summaries, part summaries, U2, the match table, the chat) to understand the question; the FINAL question is short and plain (the subject in the work's general words, the user's facts, the wish). Short limits only what the node adds, never the user's words. This replaces the "kinds to check" lists and the aspect questions of C2P to C5 (V25 stays: no file paths, the chooser does the pointing) |
+| V30 | **The router is the default chooser** and stays it unless a strong signal says otherwise; every version is measured with the router AND the planner in the same way; choosing the chooser is a side decision, not the vague -> clear task (makes V18 and V26 stronger) |
+| V31 | **C9 is the candidate for the full test**, not a final version. Next (the user continues on 2026-12-18): use the earlier measurements (the error kinds E1 to E11, G1 to G5, M56 to M66) to check and improve C9, then the full test: level 3 against the router on the user's words, the held-out pairs SM1, PA1, BG1 (part summaries first), the chat set; then D168 |
+
+### Open, and the next steps
+
+1. Check C9 against the earlier error kinds (E1 to E11, G1 to G5): which of them can still happen with a short
+   question (for example E5, one side lost; E9, a word that fits several parts); fix only general kinds, measure.
+2. The full test of C9 only: level 3 (answers, answer prompt v2 fixed, the M46/M47 judge) on all keyed dev questions,
+   router on the user's words vs router on C9, the planner beside it, 2 runs, one day; the held-out pairs; the chat set.
+3. Separately: the chooser's entry and helper files (M71), and the `ask` policy for a broad first question (V7).
+4. Then D168 and, separately, the chooser.
+
+**Harness notes of the day:** Google 503 "high demand" in the evening (994 failed tries since 17:55); failed rows are
+never saved and a resume filled them. A rewrite that names its runs `C6` to `C9` is dispatched to `vtc_c6.py`.
+
+**Calls used on 2026-12-17 (from 17:55 Tehran):** Flash-Lite 909 answered + 994 failed (almost all 503 retries).
