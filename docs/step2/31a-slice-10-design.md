@@ -46,6 +46,8 @@ be cleared from the pieces (example: "Which part: DQN, PPO or SAC?"); then the u
 pause. Whether the rewrite node or the planner's `ask` field writes that question is open (V14 in
 [current status](../status/current.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11)).
 
+**UPDATE 2026-12-18 (V33):** when to stop for an unclear question, and how the page shows it, is written for Step 3 → [UI](../product/ui.md#when-to-stop-and-ask-the-user-v33-2026-12-18).
+
 #### 31.4 The plan for slice 10, in order
 
 1. **S1, the timer: DONE** (committed as 08d16b4, 29.23). Checked again on 2026-11-12: unit and api 1988 passed, 5 skipped; `ruff check` and `ruff format --check` clean.
