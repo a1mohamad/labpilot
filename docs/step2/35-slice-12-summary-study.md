@@ -156,6 +156,8 @@ The user asked for a fair comparison of the two choosers, measured before any de
 |---|---|
 | **M47** | **Three file choosers on ALL 14 pairs, answer v2, Gemini 3.5 Flash-Lite, 2 runs** (key items the answer states, run 1 / run 2): planner v10 **143 / 144**; old router (D145, up to 6 files a side, with the one-side lists) **155 / 153**; router with a 32K-token budget a side (its ranked picks cut by code) **146 / 140**. Tokens read on the big pairs: ~27K, ~42K, ~40K; on the new pairs ~27K, ~37K, ~26K; the same for all three on small code and papers. The old router is about 7% better, above the noise, for about 40-55% more reading on big and new pairs. A budget in the router's prompt (16K) made it choose too few files (big pairs 56/58/47 file reach). Why the router read so much on some pairs: its cap counts FILES, and repos with few but big files (BG1: 5-6 files a side) lose nothing to a 6-file cap. NB2's notebooks are about 174K tokens with their cell outputs: notebook outputs should be stripped before a comparison read (open) |
 
+**UPDATE 2026-12-19 (a scoring bug):** S3's key ids are numbers, and the judge's ids were compared as text, so every hit on S3 was lost (M45 to M47: 0 of 156 in `e2e.py`). All versions lost it in the same way: the comparison stands without S3, the totals are too low → [38](38-slice-12-vague-to-clear-study.md#2026-12-19-the-full-test-of-c12-day-1-stopped-by-the-quota).
+
 By question kind (the same answers): clear questions planner 76 / 76, old router 78 / 77, budget router 77 / 76 (equal);
 vague questions 67 / 68, **77 / 76**, 69 / 64. So the old router's lead is almost all on vague questions. **Decided
 in D155 below.**
