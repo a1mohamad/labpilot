@@ -61,6 +61,18 @@ rewrite, **not proven**: level 3 (answers) and the held-out pairs are still open
 | Does it harm clear questions? | no: 45 of 46 kept (C9); level 2 equal on 11 more keyed questions (C8) | M70 |
 | What is still lost? | mostly not the rewrite's job: the chooser misses entry and helper files; key items outside the user's scope; router noise | M71 |
 
+**UPDATE 2026-12-18 (the fourth study day, [section below](#2026-12-18-the-fourth-study-day-c12-and-the-chooser-fixes)):**
+C7 over 3 runs equals C9 (mean 114); the drop after C7 came from `ask` replacing the question. **C12** (C9 + `ask`
+only as an offer, both sides kept, a clear question unchanged, a word that fits several parts means all of them):
+router mean **116** (your words 94), clear questions kept **46/46**: the winner of the rewrite loop. The chooser
+fixes, offline: two router calls joined 124, + linked files 131 (M72 to M76). Still prototype numbers: the full test
+of C12 is next (V32).
+
+**UPDATE 2026-12-19 (the full test, day 1, [section below](#2026-12-19-the-full-test-of-c12-day-1-stopped-by-the-quota)):** on all 46
+keyed questions C12 chooses slightly better files (router 314 → 322 of 383), but the ANSWERS show no gain yet (194 →
+196 of 357, 1 run, not complete). The biggest loss is now in the answer step, which states about 65% of the targets
+it has read (M77 to M80). **Not decided.**
+
 ## What was built (scratch only)
 
 | piece | file | what it does |
@@ -351,3 +363,168 @@ Level 3 (answers) is not measured.
 never saved and a resume filled them. A rewrite that names its runs `C6` to `C9` is dispatched to `vtc_c6.py`.
 
 **Calls used on 2026-12-17 (from 17:55 Tehran):** Flash-Lite 909 answered + 994 failed (almost all 503 retries).
+
+**UPDATE 2026-12-18:** C9 is replaced by **C12** as the candidate; the open steps 1 and 3 above are done in prototype
+mode ([next section](#2026-12-18-the-fourth-study-day-c12-and-the-chooser-fixes)).
+
+## 2026-12-18: the fourth study day (C12 and the chooser fixes)
+
+*Written 2026-12-18 night. Scratch only, nothing in the product code, no D number. Network: Hetzner Online GmbH
+(Falkenstein); Google answered on all 4 keys. Model: Gemini 3.5 Flash-Lite. Every version: G2, 3 runs, the router AND
+the planner, the same day as its baselines, plus level 1 on the 46 clear controls of the dev set. Every number below
+is a PROTOTYPE number (the G2 screen, 6 big pairs): the full test is still owed.*
+
+### The user's direction of the day
+
+The user challenged the C6 → C9 path: C7 had the best single number (125) and C6 was not bad, so the fixes from C7 to
+C9 may have gone the wrong way, and a better path from C6 could gain more. The order agreed (V32): first finish the
+rewrite in prototype mode (the open rewrite issues of M71 plus the earlier error kinds), then fix the OTHER parts that
+cap the measured score (the chooser's helper files, the key items out of the question's scope, the router noise), and
+only then the full test of the winner.
+
+### What was found, in order
+
+1. **Is C7 the best?** No: its runs 2 and 3 gave 114 and 104, a mean of 114, the same as C9 (M72).
+2. **Why C8 and C9 dropped after C7** (offline, no call): mostly the `ask`. When the node asked, the question stayed
+   the user's words, and the broadest question lost most (F1 v1 "Is it wrong?", 28 items: 20 with C7, 9.7 with C8,
+   which asked in 2 of 3 runs). Each new rule also changed how often the model asked (M72).
+3. **C10, a root redesign from C6** (every fix inside one slot, and `ask` only an offer): worse (router 104, planner
+   82, clear questions kept 24/46). Its ask fix worked; its restructure changed other behaviour and lost the E9 kind
+   ("the update" kept as one part). Dropped; only the ask idea was kept (M73).
+4. **C11 = C9 + two changes:** `ask` is only an optional offer that never replaces the question; with two works, a
+   question that names no side is about both. Router mean 117, the most stable so far; but the side rule made the
+   node rewrite clear questions (38/46 kept) (M74).
+5. **C12 = C11 + two changes:** a question that already names its subject and sides is clear and stays unchanged;
+   a word that fits several main parts means all of them (E9). Router mean 116, clear questions kept **46/46**, no
+   question replaced by an ask: **the winner of the rewrite loop** (M75).
+6. **The other parts** (offline on the stored rows, no call): two router calls joined, linked files added by code,
+   out-of-scope items counted apart, and the router temperature (M76).
+
+**The versions of the day** (scratch `vtc_c6.py`; each line says what it adds to the version it starts from):
+
+| version | starts from | what is new | general kind it fixes |
+|---|---|---|---|
+| C10 | C6 | every fix inside one slot (`sides`, `subject` with versions, `user_words`); `ask` only an offer | E7 (ask replaced the question), E5 (one side lost) |
+| C11 | C9 | A1 `ask` is only an optional offer, the best clear question is always written; A2 with two works, no side named = both sides | E7, E5 |
+| C12 | C11 | B1 a question that already names its subject and sides stays unchanged (A2 only when rewriting); B2 a word that fits several main parts means all of them ("the update in all my algorithms") | E11 / E3 (clear questions rewritten), E9 |
+
+Example (G2, R2 v0, "Why does the update differ?"): C12 run 1 "Why does the training update [the update] in all my
+algorithms differ between my code (B) and the reference (A)?"; mean 15 to 16 words a question.
+
+### Measurements of the day
+
+| # | measurement |
+|---|---|
+| **M72** | **C7 over 3 runs, and why C8 / C9 dropped** (G2, the 19 A+B questions, 159 key targets). C7 router 125 / 114 / 104 (mean 114, ~31K read), planner 93 / 85 / 87 (88): the 125 of M69 was a lucky run, C7 = C9 (113). Offline, question by question: the drop after C7 came mostly from `ask` replacing the question (F1 v1: C7 20, C8 9.7 with 2 asks in 3 runs, C9 16.3 with 1); C7 also read more files on the broad questions (11 to 12). On the other questions C6 to C9 are inside the router's noise |
+| **M73** | **C10 (slot restructure from C6 + ask as an offer)**, 3 runs: router 100 / 102 / 110 (mean 104), planner 89 / 84 / 73 (82); clear controls kept 24/46 (the `sides` slot counted as "missing" and made the node rewrite clear questions; one cut a user detail); a question about both works became one side ("Where is the counter handled?" -> "... in my work (B)"); R2 v0 7.7 against C9 16.0 (it kept "the update" as one part: E9). Its ask fix worked: F1 v1 was always rewritten (17.3) |
+| **M74** | **C11 (C9 + ask as an offer + both sides)**, 3 runs: router **123 / 110 / 119 (mean 117, spread 13, ~32K)**, planner 94 / 90 / 82 (89); F1 v1 20 in all 3 runs; 1 ask in 3 runs, an offer; both sides kept ("Where is the counter handled in my code (B) and in the reference (A)?"); clear controls kept 38/46 (33 unchanged + 5 bracket; 7 side labels added and once the user's list cut) |
+| **M75** | **C12 (C11 + clear stays unchanged + E9 all parts)**, 3 runs: router **111 / 122 / 115 (mean 116, ~29K)**, planner 88 / 85 / 83 (85); clear controls kept **46/46** (45 unchanged + 1 bracket), the best of every version; 5 asks in 3 runs, all offers, none replaced the question; R2 v0 "in all my algorithms" in all 3 runs (17.0). The F1 v1 swing (16 / 20 / 9) is router noise on nearly the same question. **The winner of the rewrite loop**: the same reach as C11, no harm to clear questions |
+| **M76** | **The other parts, offline on the stored rows** (no model call; `vtc_chooser_fix.py`, `vtc_expand.py`). Mean reach of 3 runs (two calls joined: the 3 pairs of runs). Router: your words 94 (~28K) / two calls joined 106 (~33K) / + 1 linked file 104 (~37K) / both 115 (~41K); **C12 116 (~29K) / 124 (~34K, runs 125 / 122 / 126) / 123 (~37K) / 131 (~41K)**. Planner: your words 84 / 93 / 92 / 99; C12 85 / **99** / 93 / 106 (~18K to ~30K). Linked files (a file that defines names a chosen file uses, or uses names it defines; code, any language) beat the same number of RANDOM files by 5 to 9 targets a run, but they are bigger: most of their gain is reading more. The router's temperature is already 0 (`labpilot/llm/defaults.py`): the noise comes from the model itself. Out of scope (scoring only, `vtc_targets.SCOPE_OUT`): 6 of 159 items (R1 v0 and v1 ask about decoding, K7 / K9 / K10 are about encoding); no chooser ever reached them, so the honest ceiling is 153 |
+
+**What this says:** the rewrite is the biggest single gain (C12 alone, 116 at ~29K, beats the user's words with both
+chooser fixes, 115 at ~41K); two router calls joined is the best value of the chooser fixes (+8 for +5K). It
+probably lowers the noise, but this is NOT shown yet: the 3 joins reuse the same 3 runs (1+2, 1+3, 2+3), so they look
+more alike than new runs would, and with the user's words they still swing (112 / 114 / 93); the fixes add up (C12 + both: 131, 82% of the targets). The planner gains from C12 only
+once its noise is removed (85 → 99 with two calls joined).
+
+**Limits of every number here:** level 2 only, the G2 screen (6 big pairs), one model (Flash-Lite), 3 runs; the
+chooser fixes are simulated from stored runs (the join of two real runs), not run live; the fixes were found on these
+pairs. Level 3, the small pairs, all dev questions and the held-out pairs are not measured.
+
+### Agreed with the user (2026-12-18)
+
+| # | point |
+|---|---|
+| V32 | **The order of the work:** (1) finish the rewrite in prototype mode, with the engineering loop and error analysis at every step (done: C12); (2) fix the other parts that cap the measured score: the chooser's helper files, the key items out of scope, the router noise (measured offline: M76); (3) then the full test of the winner only: all dev pairs and questions (level 1 for every question, level 2 where file choice can differ), level 3 against the router on the user's words with the answer prompt fixed, the chat set, the held-out pairs SM1, PA1, BG1 once at the end; (4) then D168 and, separately, the chooser. No single run makes a winner: 3 runs and the mean |
+| V33 | **Asking the user must be rare, and the mechanism is Step 3 work.** The rewrite's `ask` only suggests; a rule in our code, not the model, decides when to stop; the page shows options and always a skip. The proposed stop rule (not measured) and the page → [UI](../product/ui.md#when-to-stop-and-ask-the-user-v33-2026-12-18). It does not block slice 12: the full test always answers the clear question and only counts the asks |
+
+### Open, and the next steps
+
+1. The full test of **C12** (V32 step 3). Plan the calls first; make the part summaries of the held-out pairs.
+2. The chooser fixes as a separate decision (V18, V30): two router calls joined, and linked files, run LIVE once
+   (not only simulated) beside the single call, with the reading cost; the planner the same way.
+3. Then D168 (vague -> clear) and, separately, the chooser.
+
+**Harness notes of the day:** two jobs were launched detached and watched through their output file (a Monitor
+waits for the end line); a stray `python -` started an interactive Python and was stopped (no file changed).
+
+**Calls used on 2026-12-18 (from 21:50 Tehran):** Flash-Lite 933 answered + 464 failed tries.
+
+**UPDATE 2026-12-19:** steps 1 and 2 above are begun ([next section](#2026-12-19-the-full-test-of-c12-day-1-stopped-by-the-quota)). Adding WHOLE linked files is
+dropped: the user's idea (add only the traced functions and classes) is cheaper and better, and the product already
+does it for Python (+S, D155).
+
+## 2026-12-19: the full test of C12, day 1 (stopped by the quota)
+
+*Written 2026-12-19, 01:00 Tehran. Scratch only, nothing in the product code, no D number. Network: Hetzner Online GmbH
+(Falkenstein). Model: Gemini 3.5 Flash-Lite. At 00:47 all 4 keys refused even a one-word call, so the test stopped;
+every finished row is saved and `vtc_day6.sh` continues from there.*
+
+**In one view**
+
+| question | answer so far | proof |
+|---|---|---|
+| Trace only functions and classes, not whole files? | yes: more targets with fewer tokens; but on the LARGE repositories it adds only about 2 targets of 66 | M77 |
+| Is C12 good in words on ALL dev questions? | mostly; three new general error kinds | M78 |
+| Does C12 choose better files on all 46 keyed questions? | a little in run 1 (router 314 → 322, planner 275 → 285); most questions do not move | M79 |
+| **Do the ANSWERS get better?** | **not shown.** Router 194 → 196 of 357 (44 questions, 1 run): no gain | M80 |
+| Where are the targets lost now? | in the ANSWER step: it states about 65% of the targets whose file it read | M80 |
+
+### The user's idea: trace the function, not the file
+
+The user asked why a whole `utils.py` is added when only one class or function of it is used. Right, and it was
+already in the product: **+S** (`labpilot/retrieval/slices.py`, D155) adds only the definitions the chosen files use,
+8K tokens a side. Level 2 (file reach) never counted those pieces, so M71 and M76 made the helper-file gap look bigger
+than it is. +S has three limits: Python only, one step, and it does not find the CALLERS (the entry file that uses a
+chosen file). `vtc_trace.py` measures +S and an extended tracer at line level.
+
+### Measurements
+
+| # | measurement |
+|---|---|
+| **M77** | **Traced pieces against whole files** (offline, no model call; `vtc_trace.py`, `vtc_trace_pairs.py`; G2, 19 A+B questions, 159 targets, the 3 stored runs of C12 + router; a target counts when its place is in a chosen file OR inside an added piece). Nothing added 116 (~29.6K); one whole linked file a side 123 (~37.9K); +S as in the product (8K a side) 121 (~34.5K); the extended tracer (+S, the same for Go, and callers) at 4K a side **131 (~34.7K)**, at 8K 137 (~39.2K). **The fair control:** RANDOM pieces of about the same cost reach 125 (4K) and 128 (8K), because on a small repository 4K to 8K of any code covers much of what is left. By size, 4K a side: 4 smaller pairs (81 targets) nothing 62.0, +S 63.3, extended 74.3, random at the same cost 70.8; 2 LARGE pairs (F1, R2, 66 targets) nothing 42.0, +S 44.3, extended 44.3, random 43.2. What is left on the large pairs is not helper functions: R2 v0 misses the same 9 targets in every run (the HER config, `build_graph.py`, the model files), and F1 v1 depends on which algorithms the router picks (17 / 20 / 9 of 28). Simulated on stored choices, not run live |
+| **M78** | **Level 1 of C12 on ALL dev questions** (201: 189 on the pairs, 12 chat; run 1; the 118 not read before were read by hand on 12-19). No failed rewrite. The four follow-ups that point into the last answer ("the second point", "the last one") all point to the right line. **New general error kinds:** H1 a WRONG IDEA of the user stays a fact: 9 of the 11 questions that hold one on purpose ("Why does my Adam use a default beta2 of 0.9 like the paper?"); rule K1 works only when the node rewrites, and B1 (clear stays unchanged) keeps these as they are. H2 the bracket name joins two DIFFERENT things (2: "the DenseNet backbone [InceptionV3 backbone]"; "cuts the text into pieces (docLines)", a helper of the error messages). H3 "what should I change" is asked about the reference too (2, a side effect of A2). Single cases: "can you fix mine" became "can I fix mine"; "that part" became "the training pipeline", a guess (with an `ask`) |
+| **M79** | **Level 2 of C12 on all 46 keyed A+B dev questions with key items** (383 items, 11 pairs, run 1). Router: your words 314, C12 **322** (~28.6K and ~29.6K read); planner: 275 and **285** (~21.7K and ~21.2K). On the 25 questions of the 6 big pairs: router 153 → 160 of 218, planner 119 → 127; on the 21 of the small pairs 161 → 162 and 156 → 158 of 165 (near the ceiling). Question by question: router 5 wins, 4 losses, 37 equal; planner 9 / 3 / 34. **The +22 of M75 is concentrated:** half of it (+11.3) is ONE question (R2 v0, "Why does the update differ?"); 9 questions up, 2 down, 8 equal (means of 3 runs) |
+| **M80** | **Level 3, the answers** (answer prompt v2 fixed, +S 8K as in the product, the M46/M47 judge with the id bug below fixed; **1 run, not complete**). Router, 44 of 46 questions: your words **194**, C12 **196** of 357 items; on the 32 vague and follow-up questions 134 and 129. Split by what C12 did: where it CHANGED the question (30) 122 → 119; where it left the text THE SAME (14) 72 → 77, so +5 is pure noise. Planner, only the first 22 questions: 121 → 126. All four versions on the same 20 questions: 101 / 107 (router), 104 / 109 (planner) of 148. **So no gain in the answers is shown.** The loss is in the answer step: of the items whose file was read, the answers state 65% (router, your words), 64% (router, C12), 71% and 75% (planner, 22 questions). With 12 or more items to state the share was about 0.3 (before S3 was judged again). The answers have about 8 lines, while the prompt allows 40 and says works often differ in 10 to 30 places. By hand on 3 answers the judge was fair |
+| **M81** | **How vague are the "vague" questions?** (no new call; the 14 vague and follow-up questions of the big pairs with 3 runs of both, router, 147 items). 8 name NO subject ("Is it wrong?", "Why does the update differ?", "codes differ why"): your words **49%**, C12 **68%** of 104 items. 6 already name it ("Is my decoder wrong ...", "Why is my PPO worse ..."): 77% and 77% of 43. All 14: 84 → 104. So C12 helps where the question is really vague and changes nothing where it is not. The split was made AFTER the scores were seen, some cases are borderline, and it is 8 questions. The total of M79 (314 → 322) hides this: 161 of the 314 come from small pairs, where the router reads nearly every file, and run 1 was the best of the 3 runs of the user's words |
+
+**A bug in our scoring, found on the way (fixed).** The key of S3 has the ids "1" to "14". The judge writes them as JSON
+NUMBERS, and the code compared numbers with text, so every hit on S3 was thrown away: 0 of 13 in all 6 answers, while
+the real values are 7 to 10 of 13. The same line was in `e2e.py` (M45 to M47) and `ab_summary.py` (M51): S3 counted 0 of
+156 and 0 of 364 there. All versions lost S3 in the same way, so those comparisons are not unfair, but their totals are
+too low and S3 took no part in them. All three scripts now compare ids as text. The old answers were not judged again.
+
+**What this says.** C12 is a better QUESTION (46 of 46 clear ones kept, vague ones resolved) and helps the file choice on
+a few very broad questions. That is not enough to decide D168: the answers do not show a gain yet, and the biggest loss
+is now after the file choice. M45 already said so ("the compare-and-answer step now loses the most"). By V19 the answer
+prompt is a separate step with its own error analysis.
+
+**Limits:** one model; level 3 is 1 run and not complete, and noise alone moved 14 identical questions by 5 items; the
+router choices on the user's words are from 12-14 to 12-16, those of C12 from 12-18 and 12-19; run 2, the planner's other
+24 questions and the held-out pairs are not measured.
+
+### Agreed with the user (2026-12-19)
+
+| # | point |
+|---|---|
+| V34 | **Add only the traced functions and classes, never a whole helper file** (the user's idea; it is what +S does for Python). The extension (Go, callers) is measured offline only; it is a separate, later decision with the chooser |
+| V35 | **The answer step is improved by its prompt and instructions first** (the user). Evidence for it: answer prompt v2 raised the stated items from 52 / 55 to 66 / 68 (M46). A caution (Claude): v2 already says "do not stop at the first few" and allows 40 lines, and the answers still have about 8, so asking for more is not enough; the instructions must change HOW the model works (for example, go through the settings and the functions one by one). If the loss stays, the next things to test are more than one call and a stronger model |
+| V36 | **The order for the rest of slice 12:** (1) finish the full test with C12 UNCHANGED (a change now would make run 1 and run 2 test two versions); (2) improve the answer step (V35), the biggest possible gain; (3) then the router, for big repositories; (4) only then a small C13, if the results still show rewrite errors (H1 to H3, M78). The question set stays as it is: no new questions; the really vague and the subject-named questions are reported apart (M81) |
+
+### Open, and the next steps
+
+The order is V36.
+
+1. Finish the full test: start `vtc_day6.sh` again (the rest of run 1: 2 router and 24 planner questions, about 100
+   calls with the pairs of each; then run 2 of all four versions, about 500 calls).
+2. **The answer step** (V19, its own error analysis): the texts are now saved in `sum2_out/vtc_answers.jsonl`. First
+   question: why does the model stop after about 8 lines?
+3. C13, only if it pays: H1 to H3, general fixes, checked on the clear controls first.
+4. The held-out pairs SM1, PA1, BG1 once, at the end (SM1 has no part summaries yet, PA1 only for A).
+5. Then D168 and, separately, the chooser (two calls joined, the extended tracer, run live).
+
+**Harness notes of the day:** a probe check that read only the last lines stopped the first start for no reason; when the
+daily quota ends, Google's 429 does not say "PerDay", so the harness keeps trying: `quota_peek.py` (one tiny call a key)
+shows it. The answer texts of the first 110 answers were not saved.
+
+**Calls used on 2026-12-19 (00:09 to 00:47):** Flash-Lite 458 answered + 209 failed tries, then refused on all 4 keys.
