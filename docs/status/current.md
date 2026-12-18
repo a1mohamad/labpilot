@@ -21,6 +21,24 @@ built, nothing measured, no D number yet) → [the section below](#slice-12-vagu
 It changes D63 (the cleaned question) and fills the empty slot of D162. Next: the question sets, then the
 measurement, then D168.
 
+**UPDATE 2026-12-19:** the full test of C12, day 1 (scratch only, stopped by the quota, **not decided**) →
+[38, the 2026-12-19 section](../step2/38-slice-12-vague-to-clear-study.md#2026-12-19-the-full-test-of-c12-day-1-stopped-by-the-quota).
+All 201 dev questions rewritten and read; on the 46 keyed A+B questions the router reads 314 → 322 of 383 targets with
+C12, but the ANSWERS show no gain yet (194 → 196 of 357, 1 run, 44 questions). The biggest loss is now the answer step:
+it states about 65% of the targets whose file it read. Agreed V34 (trace functions and classes, never whole helper
+files; +S already does it for Python). A scoring bug on S3 was fixed (it also lowered the totals of M45 to M47 and M51).
+On the really vague big-pair questions C12 does help the file choice: 49% → 68% (M81). Next, in the order of V36: finish
+the test with C12 unchanged, then the answer step, the router, and only then a small C13. Next free numbers: **D168,
+M82**.
+
+**UPDATE 2026-12-18:** the fourth study day of vague to clear (scratch only, prototype numbers, **not decided**) →
+[38, the 2026-12-18 section](../step2/38-slice-12-vague-to-clear-study.md#2026-12-18-the-fourth-study-day-c12-and-the-chooser-fixes).
+C7 over 3 runs = C9; the drop after C7 came from `ask` replacing the question. New candidate **C12** (C9 + `ask` only
+an offer, both sides kept, a clear question unchanged, a word that fits several parts means all): router mean 94 →
+**116**, clear questions kept **46/46**. The chooser fixes, measured offline: two router calls joined (124), + linked
+files (131); both simulated from stored runs. Agreed: V32 (the order of the work) and V33 (asking the user must be rare: Step 3, [UI](../product/ui.md#when-to-stop-and-ask-the-user-v33-2026-12-18)). Next: the full test of C12. Next free
+numbers: **D168, M77**.
+
 **UPDATE 2026-12-17:** the third study day of vague to clear (scratch only, a candidate, **not decided**) →
 [38, the 2026-12-17 section](../step2/38-slice-12-vague-to-clear-study.md#2026-12-17-the-third-study-day-rich-input-simple-output).
 The user's diagnosis: the FINAL clear question was too detailed and misled the choosers. New design **C9, rich input,
@@ -93,7 +111,7 @@ targets, and a perfect choice of 8 chunks a side could reach 64 of 76 items.)
 | V4 | **The answer is structured** (a fixed JSON shape, like a Pydantic response model): `clear` (true when the question was already good), `parts` (1 to 3 clear questions, one per part of the work) and `merged` (ONE clear question that names all those parts). One call makes all three; no second call to merge. "Up to 3" is a limit, not a goal: when the pieces point to one part, there is one. Example on F1: `parts` = the DQN, PPO and SAC questions; `merged` = "Why do B's results differ from A's in the DQN, PPO and SAC parts? Check their settings, networks and training loops." |
 | V5 | **Is the question clear enough? The node decides it** (the `clear` field). Code adds a HINT, not a rule: names of U2 (a file, class, function or setting) found in the question. No separate model check: it costs a call, and models are weak at telling clear from vague (Ambig-SWE) |
 | V6 | **The optimizer prompt button (Step 3, the user's idea of D63).** The user clicks BEFORE sending; the same node runs; `merged` goes in the box; the user may edit it, then sends. When `clear` is true the page says the question is already clear. When the user does not click, the node runs in the background after sending, by default. See [UI](../product/ui.md) |
-| V7 | **Asking the user is a different thing** (D109, the dynamic UI with options, Step 3 part C): after sending, the agent stops and shows one short question with choices built from the pieces, for example "Which part: DQN, PPO or SAC?". Only when the pieces cannot choose. Ambig-SWE: an agent that may ask gained up to 74% on vague tasks |
+| V7 | **Asking the user is a different thing** (D109, the dynamic UI with options, Step 3 part C): after sending, the agent stops and shows one short question with choices built from the pieces, for example "Which part: DQN, PPO or SAC?". Only when the pieces cannot choose. Ambig-SWE: an agent that may ask gained up to 74% on vague tasks. **UPDATE 2026-12-18 (V33):** asking must be rare; the stop rule and the page are Step 3 work → [UI](../product/ui.md#when-to-stop-and-ask-the-user-v33-2026-12-18) |
 | V8 | **The cost is accepted:** one more call, about 10 to 20 s (the user: worth it). The real time is written beside every result. A known cost: today the rewrite runs AT THE SAME TIME as the summaries; the new node waits for them (usually stored, so fast) |
 
 **To measure, not to guess** (each is open until a number decides it)
