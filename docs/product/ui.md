@@ -60,3 +60,40 @@ The page of Steps 0 to 2 is throwaway. These are the limits it taught us, so the
   The box gets its `merged` question (one question that may name up to 3 parts); when the node says the question is
   already clear, the page says so instead of changing it. Asking the user with options after sending is a different
   thing (D109 C) → [current status](../status/current.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11).
+
+#### When to stop and ask the user (V33, 2026-12-18)
+
+*Agreed with the user: asking must be RARE, so Step 3 needs a good mechanism that stops only when it is really needed.
+The stop rule below is Claude's proposal. It is not built and not measured.*
+
+**Two different questions to the user.** They must not be mixed on the page, and one message gets at most one of them.
+
+| | who writes it | what it asks | example | state |
+|---|---|---|---|---|
+| A | the planner's `ask` field (D109) | a FACT only the user knows | "What F1 did you get, and on which data?" | built in slice 10 (`labpilot/agent/ask_user.py`): the agent pauses before the answer |
+| B | the rewrite's `ask` field (slice 12, C12) | what the user's QUESTION means | "Which algorithm do you mean: DQN, PPO or SAC?" | scratch only |
+
+**What the rewrite's `ask` is today (C12).** The field is always in the output and is usually empty. It is only an offer:
+the clear question is always written, so the agent can always go on. The model fills it too often to be the one that
+decides: 5 of 75 rewrites on the G2 screen, some of them beside a good clear question ("Why does mine do that and the
+reference does not?" got a clear question about PPO and still an `ask`). In the chat set it was 3 of 12, all with
+nothing to point at ("Why does it happen?").
+
+**The three parts of the mechanism**
+
+1. **The rewrite suggests.** It writes the clear question and, sometimes, an `ask` with 2 to 4 options.
+2. **Our code decides, not the model.** The proposed stop rule:
+   - STOP and ask first only when no answer is possible: no file is uploaded AND nothing in the chat says what "it" is;
+   - in every other case do NOT stop: answer the clear question, and show the options under the answer as small
+     buttons ("Only DQN", "Only PPO"). A click sends that narrower question.
+3. **The page shows it.** Buttons with the options, a free text box, and always a way to skip ("just answer"). A skipped
+   question still gives a normal answer. The 1 minute wait of D109 C stays as it is.
+
+This is narrower than V7, where the agent stops whenever the pieces of the work cannot choose.
+
+**To measure before it is built:** a set of questions where asking is right and a set where it is annoying; count both
+mistakes (it stopped without need; it went on and answered the wrong thing). Open: V14 (does the rewrite's `ask`
+replace the planner's for unclear questions, or do both stay) and whether the buttons under the answer are used.
+
+Rules and background of the pause: [D109](../step2/31a-slice-10-design.md#313-decisions). The measurements of C12:
+[38](../step2/38-slice-12-vague-to-clear-study.md#2026-12-18-the-fourth-study-day-c12-and-the-chooser-fixes).
