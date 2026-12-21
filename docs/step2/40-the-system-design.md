@@ -55,6 +55,7 @@ some papers.
 |---|---|
 | **V38** | **Redesign first, then code.** No measurement until the flow is designed. Only the pieces that fit the new design are coded; a piece that builds a separate path waits. Replaces the order of V37 |
 | **V39** | **The principles of the system.** (1) ONE flow of evidence: every step reads the same evidence pack, and nothing reads code on its own path. (2) Narrow step by step (P1). (3) The goal is the CAUSE: hypotheses, each checked against the evidence (P4); the differences are input to that step, not the answer. (4) Code keeps the order, the model reasons inside a step (P5). (5) Simple and correct beats perfect: no chase for scores; a new design is measured from the question to the final report, in a simple way. (6) No messy mix: each tool has ONE clear job |
+| **V41** | **ONE flow for every size: no separate "big path"** (the user, 2026-12-21). The same steps run on a small and a big pair; on a small pair some steps simply have less to do (the router chooses all of the few files, the whole work fits the evidence pack and no search is needed). This replaces the older idea of a size gate that sends big works to a different path (S12-2, D145, "a small pair keeps today's full read" in M37): in the new flow the full read IS the evidence pack when everything fits. Not proven yet: the measurement of the whole flow (step C) runs on small AND big pairs |
 | **V40** | **What each tool we have becomes** (the table below). None is dropped; two are redesigned |
 
 ## The proposed flow (the user's, with the missing step added)
@@ -94,5 +95,6 @@ some papers.
 - Is the safety comparison needed at all.
 - What `respond` reads and writes (the cause first; the whole list of findings shown by code?).
 - A question about ONE side, a paper as A, a chat with no file: the same flow, or a shorter one.
+- Check that every step works the same on a small and a big pair (V41), with no size gate.
 - What stays from the study's candidates: K2T (two calls), the extended tracer, two router calls.
 - How the new flow is measured: from the question to the final report, few questions, simple.
