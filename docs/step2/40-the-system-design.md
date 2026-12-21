@@ -49,6 +49,10 @@ some papers.
 | P4 hypotheses, then check | ❌ we list differences | ❌ **missing: to add** |
 | P5 fixed pipeline | ✅ | ✅ |
 
+*UPDATE 2026-12-21 (later the same day, V42): P1 and P5 come from systems that are NOT agents on purpose (the name
+"Agentless" says it). Following them alone makes LabPilot a research assistant with agent-like parts, not an agent. The
+order of the big steps may stay fixed, but the goal is now a real agent → [the section below](#v42-labpilot-must-become-a-real-agent-2026-12-21).*
+
 ## Agreed with the user (2026-12-21)
 
 | # | point |
@@ -98,3 +102,60 @@ some papers.
 - Check that every step works the same on a small and a big pair (V41), with no size gate.
 - What stays from the study's candidates: K2T (two calls), the extended tracer, two router calls.
 - How the new flow is measured: from the question to the final report, few questions, simple.
+
+## V42: LabPilot must become a real agent (2026-12-21)
+
+*Written later on 2026-12-21, after the user read a critique from another model and checked it with Claude in the code.
+Nothing here is decided except the goal itself. The ideas below are CANDIDATES for the research at the start of the
+next session; each one is discussed with the user and decided together. Nothing is built.*
+
+### What the code shows today (checked 2026-12-21)
+
+| # | fact | where |
+|---|---|---|
+| 1 | Every choice on an edge reads the **plan** (made BEFORE the search), the size of the files, or the gate verdict (also before the search). `wants_bugs`, `wants_differences` and `wants_fresh` all read `state["plan"]` | `agent/choices.py`, `agent/find_bugs.py:20`, `agent/find_differences.py:29`, `agent/fresh.py:19` |
+| 2 | **No edge reads a result of the search or of a finder** to choose the next step. After the finders the path is always `final_merge` → `respond` | `agent/graph.py` (`_wire_finders`) |
+| 3 | **The graph has no loop:** no edge goes back to an earlier node | `agent/graph.py` |
+| 4 | `fresh` ("a new check when the first analysis did not cover the question") is decided by the planner's flag `plan.fresh`, at the start, not after the analysis | `agent/fresh.py:19` |
+| 5 | Our model calls use ONE forced tool as a structured answer (`ask_tool`). The model never chooses between tools | `api/tool_calls.py` |
+
+So LabPilot today is a **plan-and-execute workflow**: one model call (the planner) makes a plan, and code runs it. The
+model makes real choices (the planner's steps, the gate's stop), but all of them BEFORE it sees any evidence. The
+redesign above (P5: "code keeps the order") keeps this; only step 7 (hypotheses, then check) is agent-like.
+
+### The goal (V42)
+
+| # | point |
+|---|---|
+| **V42** | **LabPilot must be a real agent, not "agent-like"** (the user, 2026-12-21). The test of the word: **what the system finds changes what it does next**. The model looks at the evidence, chooses the next action from a set of tools, sees the result, and decides again or stops. This goal is added to the redesign (V38 to V41); it does not replace it. The agentic parts must be: (1) a standard, known pattern, checked by research, not invented; (2) inside the ONE flow of evidence (V39 (1)): an action adds to the same evidence pack, it never opens a separate path; (3) bounded: a hard limit on rounds, calls and time, within our free quotas and 512 MB; (4) feasible for one person typing the code; (5) code does what code can do (U2, the file map, the copy check, exact search need no model call); (6) tested on its paths (no extra action, one useful action, an action that finds nothing). No element of today's system is sacred: a piece may change or go if the new design needs it, after a test |
+
+### The mistakes this must NOT repeat (from the judgment above)
+
+- A new piece beside the others on its own path (judgment 1, 3, 8). An agent step reads and writes the shared pack.
+- Optimizing one piece for a score (judgment 4). The agent is measured from the question to the final report.
+- Too big for the project: an open loop, many agents, a new framework, MCP for its own sake. One person, free models.
+- Words that lose their meaning: "agent", "RAG", "router" each keep ONE clear meaning on this page.
+- "More context can make an agent dumber" (P2): an action adds a small, checked piece, not whole files by default.
+
+### Candidate ideas (NOT decided; for the research and the talk)
+
+| # | idea | uses what we have |
+|---|---|---|
+| A1 | **Step 7 as a real loop:** guess a cause → choose a tool → read the result → keep, drop, or look once more; a hard limit (for example 3 rounds) | the search tools, the claims, the match table |
+| A2 | **The evidence pack can grow:** when a guess needs a file or function the router did not choose, the agent asks for it; it is added to the SAME pack | U2 file map, tracing (+S), the exact-name search |
+| A3 | **A toolbox the model chooses from**, each tool one job, run by code: exact-name search, words (BM25), meaning (embeddings), read one function, follow the references, look up U2, the match table, the copy-check diff, the claims of A | `store/keyword.py`, `store/vector_search.py`, `retrieval/fusion.py`, tracing, D147 |
+| A4 | **"Is the evidence enough?" before `respond`:** answer / one more round / say what could not be checked | the same check as A1 |
+| A5 | **Replan once:** when every guess fails, go back ONE time to the router or the planner with what was learned | the router (D169), the planner |
+| A6 | **Ask the user as a tool**, rare (V33): only when the question stays vague after C12 | C12 `ask` offer, the D109 pause |
+| A7 | **A trace of the actions in the state:** what was checked, with what result; follow-ups reuse it | saved findings (D104), the checkpointer |
+
+### Questions for the research (next session)
+
+1. Which standard patterns fit a tool that compares TWO works to find a cause: ReAct, plan-and-execute with replanning,
+   a pipeline with ONE agent step inside, reflection? What do the known definitions say (for example the difference
+   between a "workflow" and an "agent")? Which is the smallest one that honestly earns the name "agent"?
+2. Where exactly in the 9 steps should the model choose: only in step 7, or also in step 3 (narrow) and step 5 (the pack)?
+3. Native tool choice (the model picks one of several tools) or one structured answer "next action" read by code? Do our
+   free models do multi-tool calling reliably? (Today `ask_tool` forces one tool.)
+4. The limits: rounds, calls a question, time, quota (about 2,000 Flash-Lite calls a day).
+5. How to test an agent honestly: the three paths of V42 (6), and from the question to the final report.
