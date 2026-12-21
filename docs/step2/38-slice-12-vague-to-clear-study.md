@@ -73,6 +73,11 @@ keyed questions C12 chooses slightly better files (router 314 → 322 of 383), b
 196 of 357, 1 run, not complete). The biggest loss is now in the answer step, which states about 65% of the targets
 it has read (M77 to M80). **Not decided.**
 
+**UPDATE 2026-12-20 ([section below](#2026-12-20-the-full-dev-test-is-complete-and-the-answer-step-is-found)):** the full dev test is
+complete (46 questions, 2 runs): with today's answer step C12 gives no gain in the answers (M82). The limit is ONE call,
+not the wording: two calls with different jobs and HIGH thinking (K2T) state 101 instead of 67.5 of 172 items on the
+same files (M84), and then C12 is ahead with the router (+7 to +12, M85). Candidates, **not decided**.
+
 ## What was built (scratch only)
 
 | piece | file | what it does |
@@ -528,3 +533,76 @@ daily quota ends, Google's 429 does not say "PerDay", so the harness keeps tryin
 shows it. The answer texts of the first 110 answers were not saved.
 
 **Calls used on 2026-12-19 (00:09 to 00:47):** Flash-Lite 458 answered + 209 failed tries, then refused on all 4 keys.
+
+**UPDATE 2026-12-20:** step 1 is done for the dev pairs, and step 2 has a strong candidate ([next section](#2026-12-20-the-full-dev-test-is-complete-and-the-answer-step-is-found)).
+
+## 2026-12-20: the full dev test is complete, and the answer step is found
+
+*Written 2026-12-20 evening. Scratch only, nothing in the product code, no D number. Network: Hetzner Online GmbH
+(Falkenstein); Google answered on all 4 keys. Model: Gemini 3.5 Flash-Lite (MEDIUM thinking, as in the product, unless
+named).*
+
+**In one view**
+
+| question | answer | proof |
+|---|---|---|
+| Does C12 make the ANSWERS better with today's answer step? | **no** (all 46 questions, 2 runs) | M82 |
+| Why not, when it reads better files? | one call writes about 9 lines, whatever it gets; more right files cannot help | M82, M83 |
+| Can better instructions alone fix it (V35)? | **no**: four wordings, the same ~9 lines | M83 |
+| What does? | **two calls with different jobs (settings / behaviour), with HIGH thinking: K2T, 67.5 → 101 of 172** (16 questions) | M84 |
+| Does C12 help when the answer step is strong? | with the router yes, mostly on the really vague questions; with the planner no | M85 |
+| Are the longer answers still true? | mostly: 1 to 4% false lines; the weak point is claims about code that was not read | M86 |
+
+### The steps of the answer loop
+
+The evidence was FIXED (the stored files of C12 + router, +S, the candidates, the question): only the answer step changed.
+16 questions on 10 pairs (8 really vague, 8 others), 2 runs each. Scratch: `vtc_ans.py`, `vtc_ans_report.py`,
+`vtc_ans_c12.py`, `vtc_truth.py`, `vtc_judge2.py`.
+
+Read by hand, the losses of today's answers are of four general kinds: **L1** uneven coverage (with several algorithms the
+first gets ~10 lines, the last 0 or 1); **L2** about 8 lines whatever the amount of code; **L3** lines on things that cannot
+change a result (the framework, the log interval); **L4** behaviour (order, when something runs or stops) and what one side
+LACKS are left out.
+
+| arm | what changes | calls |
+|---|---|---|
+| W0 | nothing: the product's prompt (v2), the control | 1 |
+| W1 | + the same care for every part, + no line on what cannot change a result | 1 |
+| W2, W3 | a worksheet: every part, then settings / steps / only A / only B (W2 lost the line format; W3 fixed it) | 1 |
+| T | W1 with HIGH thinking | 1 |
+| P2 | W1, then a second call that sees the list and writes only what is missing | 2, one after the other |
+| K2 | W1 split in two jobs: only settings / only behaviour and what one side has | 2, at the same time |
+| **K2T** | K2 with HIGH thinking | 2, at the same time |
+
+### Measurements
+
+| # | measurement |
+|---|---|
+| **M82** | **The full dev test of C12, complete: 46 keyed A+B questions, 383 items, 2 runs** (the planner: 45 questions, 381 items). FILES (items in the chosen files): router 314 / 303 → 322 / 332; planner 273 / 280 → 283 / 271. **ANSWERS, today's answer step: router 210 / 199 → 215 / 203 (+4.5, 90% range -6 to +15); planner 204 / 203 → 207 / 186 (-7.0, -18 to +3.5): no gain.** The 8 really vague questions of the big pairs, router: files 63 / 48 → 67 / 77, answers 43 / 33 → 35 / 36. The answers state 62 to 67% of the items whose file was read, in about 8 lines |
+| **M83** | **Instructions alone do not remove the limit** (16 questions, 172 items, 2 runs). W0 65 / 70 (mean 67.5), W1 70 / 71 (70.5), W3 60 / 68 (64.0): 8 to 11 lines and 350 to 430 output tokens with every wording, also with "no limit on the number of lines". W2's full texts scored the same as W0 (59 and 59 on 14 questions) |
+| **M84** | **More calls and more thinking do** (the same 16 questions and evidence, 2 runs, found of 172): W0 67.5; T **78.5** (+11.0, 90% +4 to +18.5); K2 **86.0** (+18.5, +9.5 to +27.5); P2 **88.5** (+21.0, +10.5 to +32); **K2T 97 / 105, mean 101.0 (+33.5, +22.5 to +45; 15 questions up, 0 down, 1 equal)**. K2T states 70% of the items it read (W0 48%), in 20 lines. Time of one answer call: MEDIUM median 12.0 s, HIGH 15.9 s; the two calls of K2 can run together. The price is the evidence read twice (about 2 x 45K tokens on a big pair) |
+| **M85** | **C12 against your words when the answer step is strong** (16 questions, 2 runs, the same arm for both). Router: K2 74.0 → **86.0** (+12.0, 90% +1 to +23), K2T 94.0 → **101.0** (+7.0, -5.5 to +21); on the 8 really vague questions +9.0 and +9.5, on the 8 others +3.0 and -2.5. With today's answer step the same cells gave 67.0 → 69.0. Planner, K2T: 87.0 → 84.0 (-3.0, -12 to +5.5); its files did not get better on these questions either. So the weak answer step hid the gain of C12, and the gain is there only with the router. **Not proven yet:** the ranges are wide, 16 questions |
+| **M86** | **Are the lines true, and is the judge stable?** The judge twice on the same 31 answers: 122 and 123 of 332 items, 7 judged differently; a second judge design (groups of 7 items, the line number asked) 126 and 125: the old judge is kept. Numbers in the lines (code check): 2 to 4% of the lines have a number that is not literally in the code; the ones read by hand are fine ("90% train" for 0.9). Truth of every line, run 1, 15 questions, checked by Flash-Lite HIGH with more code than the answer call had: W0 130 lines, 5 false; K2 237 lines, 3 false, 12 unclear; K2T 308 lines, 9 false, 7 unclear. **The weak point, read in the code:** claims about code that was NOT sent. K2 says baselines' PPO "does not normalize advantages" and clips nothing, but `ppo2/model.py`, which was not chosen, does both. The two lists of K2 also repeat some differences. The checker is the same model family; Gemini 3.6 Flash was overloaded (503) |
+
+**What this says.** The order of V36 was right: the answer step was the biggest loss, and it is not a wording problem but the
+limit of ONE call. K2T raises the stated items by about half on the same files. It helps every version, vague or clear.
+C12 then shows a gain with the router on the really vague questions.
+
+**Limits:** K2T was shaped on these 16 dev questions and is not yet run on all 46, nor on the held-out pairs; one model; level
+3 is the compare call only (in the product `find_bugs` adds its own findings, so bugs that sit only in B count as missed here).
+
+### Open, and the next steps (V36 goes on)
+
+**UPDATE 2026-12-20 (evening):** the order changed (V37): first the code, then thinking together → [39](39-slice-12-what-is-left.md). The steps below are
+kept as the owed part of the study.
+
+1. **K3T = K2T + two general fixes:** (a) never write about a step whose code is not shown; (b) no difference twice (by code or
+   by the instructions). Check the found items AND the truth on the 16 questions.
+2. The winner on ALL 46 questions, your words and C12, router and planner, 2 runs (about 550 calls for the router alone).
+3. The router for big repositories; then a small C13 (H1 to H3) only if needed.
+4. The held-out pairs once, at the end; then D168 and, separately, the chooser and the answer step (its own D number).
+
+**Harness notes of the day:** failed tries (503) probably count in the daily quota: 12-18/19 stopped at 1,391 answered + 673
+failed, about 2,000 together. The job now stops by itself (`quota_peek.py` inside the loop).
+
+**Calls used on 2026-12-20 (17:16 to 18:50):** Flash-Lite 1,730 answered + 222 failed tries; Gemini 3.6 Flash: none answered.
