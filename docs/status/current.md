@@ -21,6 +21,20 @@ built, nothing measured, no D number yet) → [the section below](#slice-12-vagu
 It changes D63 (the cleaned question) and fills the empty slot of D162. Next: the question sets, then the
 measurement, then D168.
 
+**UPDATE 2026-12-20 (evening): the plan for the next session → [39, what is left](../step2/39-slice-12-what-is-left.md).** Decided by the user:
+**D168** (the rewrite node is C12) and **D169** (the router chooses the files, not the planner). **V37, the order:** part 1, CODE
+what is agreed and not in the product (the copy check, C12, the router, the 24K bug hunt, the chosen files for the bug
+hunt); part 2, think together about how the system can use the chosen files well. M87 to M90. Next free numbers:
+**D170, M91, V38**.
+
+**UPDATE 2026-12-20:** the full dev test is complete and the answer step has a strong candidate (scratch only, **not decided**)
+→ [38, the 2026-12-20 section](../step2/38-slice-12-vague-to-clear-study.md#2026-12-20-the-full-dev-test-is-complete-and-the-answer-step-is-found).
+With today's answer step C12 gives no gain in the answers (router 210 / 199 → 215 / 203 of 383, 2 runs). The limit is ONE
+call, not the wording (V35 tested): **K2T**, two calls at the same time (settings / behaviour) with HIGH thinking, states
+67.5 → **101** of 172 items on the same files (16 questions, 2 runs). With it C12 is ahead of your words with the router
+(94 → 101; K2 74 → 86), not with the planner. Next: K3T (no claims about code that was not read, no repeats), then all 46
+questions, the router, the held-out pairs. Next free numbers: **D168, M87**.
+
 **UPDATE 2026-12-19:** the full test of C12, day 1 (scratch only, stopped by the quota, **not decided**) →
 [38, the 2026-12-19 section](../step2/38-slice-12-vague-to-clear-study.md#2026-12-19-the-full-test-of-c12-day-1-stopped-by-the-quota).
 All 201 dev questions rewritten and read; on the 46 keyed A+B questions the router reads 314 → 322 of 383 targets with
@@ -206,16 +220,16 @@ one replaced is marked "REPLACED" where it is written; it is kept there because 
 | the order before the search | **D162**: the rewrite and the two summaries together, then the planner, then the gate; a summary the upload missed is made once by its summarize step, the planner only reads ([37](../step2/37-slice-12-built.md)) | the planner beside the summaries |
 | the summaries in the answer | **D163** + **D164**: the whole summary, with room for it (`PROMPT_BUDGET` 33,200); no short summary, it gave no gain beyond the noise (M51) ([37](../step2/37-slice-12-built.md)) | — |
 | what the planner reads | **D153** + **D155**: each side's text summary and U2, plus the match table when both sides are code; prompt v10 (a `focus`, a `file` per query, up to 3 parts on a vague question); the part summaries are not read | D47 (today's 12K summary beside the map); the outline (`corpus_map`) |
-| who chooses the files | **D155**: the planner; the router (D145 picker, 6 files, one-side lists) is a candidate for VAGUE questions until vague-to-clear is measured | D145 (the router for every clear question) |
+| who chooses the files | **D155**: the planner; the router (D145 picker, 6 files, one-side lists) is a candidate for VAGUE questions until vague-to-clear is measured. **UPDATE 2026-12-20: D169, the router chooses the files; not built ([39](../step2/39-slice-12-what-is-left.md))** | D145 (the router for every clear question) |
 | what is read, how the answer is written | **D155**: the chosen files whole + **+S** (imported definitions, 8K a side); answer prompt **v2** (file pair by file pair, a candidate checklist) | — |
 | claims | **D146**: only when A is not code; **D166**: "not code" means text holds more than half of the side's tokens, and only its text files give claims; **D167**: read whole (no 28K stop), over 100 claims ranked by one call with the summary and cut to 100 ([37](../step2/37-slice-12-built.md)) | part of D39 (claims as a safety net for code); "every file is code"; the 28K stop |
-| copies | **D147**: the copy check first, then a diff and one explain call (the "copy" share not chosen) | — |
-| the bug hunt | **D148**: B in a 24K mix of whole files, three questions in one call, prompt v2; with the checklist and the skeptic designed as ONE job (**D154** item 3) | D87 (2K trace pieces) |
+| copies | **D147**: the copy check first, then a diff and one explain call (the "copy" share not chosen) **UPDATE 2026-12-20: still not built, first in the list of [39](../step2/39-slice-12-what-is-left.md)** | — |
+| the bug hunt | **D148**: B in a 24K mix of whole files, three questions in one call, prompt v2; with the checklist and the skeptic designed as ONE job (**D154** item 3) **UPDATE 2026-12-20: still not built ([39](../step2/39-slice-12-what-is-left.md))** | D87 (2K trace pieces) |
 | quotas | **D152**: the room books `tokens_per_minute` (Flash-Lite 250,000 a key) ([31e](../step2/31e-spreader.md)); a 4th Google key (2026-12-06, the user's decision) | the room booking `max_input_tokens` |
 | the order of the work | **D154**: ingest, planner/reading/answer, the bug hunt as one job, routes; the final answer is measured in slice 13 | — |
 | how slice 12 measures | **D149**: small pairs first, one model per comparison, a watcher on every long job; and (12-06) error analysis on the dev pairs, a held-out test set, the cost beside every gain | — |
 | models | **D150**: the LiteRouter models may be used now; slice 13 updates `ratings.py` and the routes | — |
-| vague to clear | **designed, not measured (2026-12-11):** one general rewrite node before the planner, which reads the summaries, U2, the match table and the claims and returns `clear`, `parts` and `merged` ([the section above](#slice-12-vague-to-clear-what-we-agreed-2026-12-11)); a D number after the measurement. **UPDATE 2026-12-15:** first study, not decided ([38](../step2/38-slice-12-vague-to-clear-study.md)). **UPDATE 2026-12-16:** root cause found, a new design in test (V25), not decided | D63 (the planner returns the cleaned question) |
+| vague to clear | **designed, not measured (2026-12-11):** one general rewrite node before the planner, which reads the summaries, U2, the match table and the claims and returns `clear`, `parts` and `merged` ([the section above](#slice-12-vague-to-clear-what-we-agreed-2026-12-11)); a D number after the measurement. **UPDATE 2026-12-15:** first study, not decided ([38](../step2/38-slice-12-vague-to-clear-study.md)). **UPDATE 2026-12-16:** root cause found, a new design in test (V25), not decided. **UPDATE 2026-12-20: D168, C12 is the rewrite node; not built ([39](../step2/39-slice-12-what-is-left.md))** | D63 (the planner returns the cleaned question) |
 
 **Open:** vague-to-clear (designed 2026-12-11, to measure); which of answer v2's two changes gives its gain; the "copy" share of D147. Every number, the code and the other
 details are decided by measurement.
@@ -269,7 +283,7 @@ M14, the audit answer "I need more context", and the rerun of `run_r23.py`.
 - **Live check of streaming** for Gemini 4 Hydrogen, Token Harbor and Cloudflare; one weekly smoke run.
 - The **fast mode** of `find_bugs` is built and NOT measured.
 - **The weekly Smoke run is red** and three database tests failed once with no known reason ([34](../step2/34-cleanup-before-slice-12.md#ci-after-the-merge-2026-11-24-to-26)).
-- The next free numbers are **D168** and **M67** (UPDATE 2026-12-16: M61 to M66 and V22 to V28 are on [38](../step2/38-slice-12-vague-to-clear-study.md); before that: **D168** and **M61**; UPDATE 2026-12-15: M56 to M60 are on [38](../step2/38-slice-12-vague-to-clear-study.md); D168 is kept for the vague-to-clear decision; before that update: **D168** and **M56**; D165 to D167 and M52 to M55 are on [37](../step2/37-slice-12-built.md), 2026-12-09; D156 to D164, M48 to M51 are on [37](../step2/37-slice-12-built.md), 2026-12-07; D145 to D151 and M37 to M41 are on [36](../step2/36-slice-12-second-look.md), D152 and M42 on [31e](../step2/31e-spreader.md), D153 to D155 and M43 to M47 on [35](../step2/35-slice-12-summary-study.md), 2026-12-06).
+- The next free numbers are **D170**, **M91** and **V38** (UPDATE 2026-12-20: D168, D169, M87 to M90 and V37 are on [39](../step2/39-slice-12-what-is-left.md); UPDATE 2026-12-16: M61 to M66 and V22 to V28 are on [38](../step2/38-slice-12-vague-to-clear-study.md); before that: **D168** and **M61**; UPDATE 2026-12-15: M56 to M60 are on [38](../step2/38-slice-12-vague-to-clear-study.md); D168 is kept for the vague-to-clear decision; before that update: **D168** and **M56**; D165 to D167 and M52 to M55 are on [37](../step2/37-slice-12-built.md), 2026-12-09; D156 to D164, M48 to M51 are on [37](../step2/37-slice-12-built.md), 2026-12-07; D145 to D151 and M37 to M41 are on [36](../step2/36-slice-12-second-look.md), D152 and M42 on [31e](../step2/31e-spreader.md), D153 to D155 and M43 to M47 on [35](../step2/35-slice-12-summary-study.md), 2026-12-06).
 - **Slice 13 owes** the measurement of the final answer with the new, longer summaries (D154).
 - **At the end of Step 2: make citations much better** (the user's plan), with the check that refuses an answer whose
   citations cannot be resolved ([29.20](../step2/29b-slice-9-followups.md)). Commit `63a0381` on `feat/agent-nodes` holds the old reminder.
