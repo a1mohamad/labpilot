@@ -6,6 +6,9 @@
 day, not taken from memory. The studies behind it are on [36](36-slice-12-second-look.md),
 [37](37-slice-12-built.md) and [38](38-slice-12-vague-to-clear-study.md).*
 
+**UPDATE 2026-12-21: the order below (V37) is REPLACED by V38 → [40, the system design](40-the-system-design.md):** redesign
+first, no measurement until the flow is designed, then code only the pieces that fit. The lists below stay as the inventory.
+
 ## The order agreed with the user
 
 | # | point |
