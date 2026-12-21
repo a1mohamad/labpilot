@@ -26,7 +26,8 @@ agreed that LabPilot is not one system: one question reads the code three times 
 `respond`, the chosen files for the comparison call, B in stored order for the bug hunt), and it lists differences
 instead of finding the cause. **V38:** redesign first, no measurement until then, code only what fits. **V39:** the
 principles (one evidence pack for every step; narrow step by step; hypotheses, then check; code keeps the order;
-simple and correct beats perfect). **V40:** the place of each tool we have. Next free numbers: **D170, M91, V41**.
+simple and correct beats perfect). **V40:** the place of each tool we have. **V41:** one flow for every size, no separate big
+path. Next free numbers: **D170, M91, V42**.
 
 **UPDATE 2026-12-20 (evening): the plan for the next session → [39, what is left](../step2/39-slice-12-what-is-left.md).** Decided by the user:
 **D168** (the rewrite node is C12) and **D169** (the router chooses the files, not the planner). **V37, the order:** part 1, CODE
@@ -290,7 +291,7 @@ M14, the audit answer "I need more context", and the rerun of `run_r23.py`.
 - **Live check of streaming** for Gemini 4 Hydrogen, Token Harbor and Cloudflare; one weekly smoke run.
 - The **fast mode** of `find_bugs` is built and NOT measured.
 - **The weekly Smoke run is red** and three database tests failed once with no known reason ([34](../step2/34-cleanup-before-slice-12.md#ci-after-the-merge-2026-11-24-to-26)).
-- The next free numbers are **D170**, **M91** and **V41** (UPDATE 2026-12-21: V38 to V40 are on [40](../step2/40-the-system-design.md); UPDATE 2026-12-20: D168, D169, M87 to M90 and V37 are on [39](../step2/39-slice-12-what-is-left.md); UPDATE 2026-12-16: M61 to M66 and V22 to V28 are on [38](../step2/38-slice-12-vague-to-clear-study.md); before that: **D168** and **M61**; UPDATE 2026-12-15: M56 to M60 are on [38](../step2/38-slice-12-vague-to-clear-study.md); D168 is kept for the vague-to-clear decision; before that update: **D168** and **M56**; D165 to D167 and M52 to M55 are on [37](../step2/37-slice-12-built.md), 2026-12-09; D156 to D164, M48 to M51 are on [37](../step2/37-slice-12-built.md), 2026-12-07; D145 to D151 and M37 to M41 are on [36](../step2/36-slice-12-second-look.md), D152 and M42 on [31e](../step2/31e-spreader.md), D153 to D155 and M43 to M47 on [35](../step2/35-slice-12-summary-study.md), 2026-12-06).
+- The next free numbers are **D170**, **M91** and **V42** (UPDATE 2026-12-21: V38 to V41 are on [40](../step2/40-the-system-design.md); UPDATE 2026-12-20: D168, D169, M87 to M90 and V37 are on [39](../step2/39-slice-12-what-is-left.md); UPDATE 2026-12-16: M61 to M66 and V22 to V28 are on [38](../step2/38-slice-12-vague-to-clear-study.md); before that: **D168** and **M61**; UPDATE 2026-12-15: M56 to M60 are on [38](../step2/38-slice-12-vague-to-clear-study.md); D168 is kept for the vague-to-clear decision; before that update: **D168** and **M56**; D165 to D167 and M52 to M55 are on [37](../step2/37-slice-12-built.md), 2026-12-09; D156 to D164, M48 to M51 are on [37](../step2/37-slice-12-built.md), 2026-12-07; D145 to D151 and M37 to M41 are on [36](../step2/36-slice-12-second-look.md), D152 and M42 on [31e](../step2/31e-spreader.md), D153 to D155 and M43 to M47 on [35](../step2/35-slice-12-summary-study.md), 2026-12-06).
 - **Slice 13 owes** the measurement of the final answer with the new, longer summaries (D154).
 - **At the end of Step 2: make citations much better** (the user's plan), with the check that refuses an answer whose
   citations cannot be resolved ([29.20](../step2/29b-slice-9-followups.md)). Commit `63a0381` on `feat/agent-nodes` holds the old reminder.
