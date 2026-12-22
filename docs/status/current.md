@@ -21,6 +21,14 @@ built, nothing measured, no D number yet) → [the section below](#slice-12-vagu
 It changes D63 (the cleaned question) and fills the empty slot of D162. Next: the question sets, then the
 measurement, then D168.
 
+**UPDATE 2026-12-22: THE REDESIGN IS DECIDED → [41, the redesign](../step2/41-the-redesign.md) (D170 to D184).** The user and
+Claude did the research on agents and decided the whole design in one session: a ReAct loop inside a small fixed
+workflow (clear? → decide → gate → start → LOOP → answer → save), seven tools, one evidence pack that stays small
+(chosen files are never sent whole on a big pair), links instead of added code, three memories, the Gemini decision
+models from now on, an answer shape for each situation, and speed as important as accuracy. **Nothing is built,
+nothing is measured.** Next session: build it all on a NEW branch, `refactor/redesign`, then improve it with the
+error-analysis cycle. Next free numbers: **D185, M91, V43**.
+
 **UPDATE 2026-12-21: STOP and REDESIGN → [40, the system design](../step2/40-the-system-design.md).** The user and Claude
 agreed that LabPilot is not one system: one question reads the code three times on three separate paths (RAG for
 `respond`, the chosen files for the comparison call, B in stored order for the bug hunt), and it lists differences
@@ -106,11 +114,15 @@ S12-20). No design is chosen and no code is written. `main` was at `a0d921d` wit
 
 ## The flow of one question today
 
+*This is the code as it is BUILT today. The new flow is decided and not built → [41](../step2/41-the-redesign.md).*
+
 1. The rewrite of a follow-up and the two stored summaries at the same time (a summary the upload missed is made
    once here). Then the planner (it reads the stored summaries). Then the gate (D162).
 2. Everything fits the prompt: read it whole. If not: one search per query at the same time, merge, one rerank per side.
 3. `extract_claims` (only when A is not code, D146), then `find_differences` (the compare call on the files the plan
    named, D155) and `find_bugs` at the same time, then one final merge. Saved results are read, not made again.
+   (Corrected 2026-12-22: when everything was read whole, `find_differences` does NOT run, R21; only `find_bugs` and
+   the `fresh` check may.)
 4. `respond` (it may first ask the user one question), then the chat is saved.
 
 Every model call walks the route of its own task: quick and nearly-as-good models first, a second
@@ -224,6 +236,10 @@ for the planner) is in progress.
 
 ### Slice 12: the decisions in force (2026-12-06)
 
+**UPDATE 2026-12-22: the redesign changes several rows of this table → [41](../step2/41-the-redesign.md).** What the planner
+reads and who chooses the files (D172), what is read and +S (D174, D175), copies (D176), the bug hunt (D173, D178),
+the answer (D180). The rows describe the code until the redesign is built.
+
 *One list of what is decided NOW. Each row names the page that holds the full text. An older decision that a newer
 one replaced is marked "REPLACED" where it is written; it is kept there because numbers are never reused.
 **UPDATE 2026-12-07:** the rows of D144, D146, D151 to D155 are built ([37](../step2/37-slice-12-built.md)); D147
@@ -299,7 +315,7 @@ M14, the audit answer "I need more context", and the rerun of `run_r23.py`.
 - **Live check of streaming** for Gemini 4 Hydrogen, Token Harbor and Cloudflare; one weekly smoke run.
 - The **fast mode** of `find_bugs` is built and NOT measured.
 - **The weekly Smoke run is red** and three database tests failed once with no known reason ([34](../step2/34-cleanup-before-slice-12.md#ci-after-the-merge-2026-11-24-to-26)).
-- The next free numbers are **D170**, **M91** and **V43** (UPDATE 2026-12-21, later: V42 is on [40](../step2/40-the-system-design.md); UPDATE 2026-12-21: V38 to V41 are on [40](../step2/40-the-system-design.md); UPDATE 2026-12-20: D168, D169, M87 to M90 and V37 are on [39](../step2/39-slice-12-what-is-left.md); UPDATE 2026-12-16: M61 to M66 and V22 to V28 are on [38](../step2/38-slice-12-vague-to-clear-study.md); before that: **D168** and **M61**; UPDATE 2026-12-15: M56 to M60 are on [38](../step2/38-slice-12-vague-to-clear-study.md); D168 is kept for the vague-to-clear decision; before that update: **D168** and **M56**; D165 to D167 and M52 to M55 are on [37](../step2/37-slice-12-built.md), 2026-12-09; D156 to D164, M48 to M51 are on [37](../step2/37-slice-12-built.md), 2026-12-07; D145 to D151 and M37 to M41 are on [36](../step2/36-slice-12-second-look.md), D152 and M42 on [31e](../step2/31e-spreader.md), D153 to D155 and M43 to M47 on [35](../step2/35-slice-12-summary-study.md), 2026-12-06).
+- The next free numbers are **D185**, **M91** and **V43** (UPDATE 2026-12-22: D170 to D184 are on [41](../step2/41-the-redesign.md); UPDATE 2026-12-21, later: V42 is on [40](../step2/40-the-system-design.md); UPDATE 2026-12-21: V38 to V41 are on [40](../step2/40-the-system-design.md); UPDATE 2026-12-20: D168, D169, M87 to M90 and V37 are on [39](../step2/39-slice-12-what-is-left.md); UPDATE 2026-12-16: M61 to M66 and V22 to V28 are on [38](../step2/38-slice-12-vague-to-clear-study.md); before that: **D168** and **M61**; UPDATE 2026-12-15: M56 to M60 are on [38](../step2/38-slice-12-vague-to-clear-study.md); D168 is kept for the vague-to-clear decision; before that update: **D168** and **M56**; D165 to D167 and M52 to M55 are on [37](../step2/37-slice-12-built.md), 2026-12-09; D156 to D164, M48 to M51 are on [37](../step2/37-slice-12-built.md), 2026-12-07; D145 to D151 and M37 to M41 are on [36](../step2/36-slice-12-second-look.md), D152 and M42 on [31e](../step2/31e-spreader.md), D153 to D155 and M43 to M47 on [35](../step2/35-slice-12-summary-study.md), 2026-12-06).
 - **Slice 13 owes** the measurement of the final answer with the new, longer summaries (D154).
 - **At the end of Step 2: make citations much better** (the user's plan), with the check that refuses an answer whose
   citations cannot be resolved ([29.20](../step2/29b-slice-9-followups.md)). Commit `63a0381` on `feat/agent-nodes` holds the old reminder.
