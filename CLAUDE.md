@@ -69,7 +69,7 @@ A question about existing code gets a plain walk-through, not a lesson.
 | task | pages |
 |---|---|
 | start any session | [current status](docs/status/current.md), the brief or page of the running slice |
-| the running slice (12) | **[the system design, 2026-12-21](docs/step2/40-the-system-design.md)** (redesign first), [what is left](docs/step2/39-slice-12-what-is-left.md), the [slice 12 brief](docs/step2/slice-12-brief.md) |
+| the running slice (12) | **[the redesign, 2026-12-22](docs/step2/41-the-redesign.md)** (decided, to build on `refactor/redesign`), [why we redesign](docs/step2/40-the-system-design.md), [what is left](docs/step2/39-slice-12-what-is-left.md), the [slice 12 brief](docs/step2/slice-12-brief.md) |
 | the whole Step 2 plan and slice list | [plan](docs/step2/00-plan.md), [final design](docs/step2/21-final-design.md), [progress](docs/status/step2-progress.md) |
 | a decision (D..) or measurement (M..) | [decisions](docs/reference/decisions.md), [measurements](docs/reference/measurements.md) |
 | write or review code | [code style and tests](docs/development/code-style-and-tests.md), [layers](docs/development/architecture-layers.md), [traps](docs/rules/traps.md) |
