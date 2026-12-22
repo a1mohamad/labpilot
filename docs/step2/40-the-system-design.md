@@ -6,6 +6,10 @@
 measurement is run until the new flow is designed.** It replaces the order of V37 on
 [39](39-slice-12-what-is-left.md): first REDESIGN, then code only what fits the design.*
 
+**UPDATE 2026-12-22: the design is decided and lives on [41, the redesign](41-the-redesign.md) (D170 to D184).** This page keeps
+the REASONS: the judgment, the principles V38 to V42 and the first draft of the flow. Where the two pages differ, 41
+is right. Not built yet.
+
 ## Why: the user's words, in short
 
 The user (2026-12-21): we have all the tools (the summaries, vague to clear, the router, RAG, the planner, the nodes),
@@ -19,13 +23,13 @@ being perfect: this is one person with free models, building a correct workflow 
 
 | # | point |
 |---|---|
-| 1 | **There is no single flow of evidence.** One question reads the code three times in three ways: the RAG chunks or the whole reading (for `respond`), the whole chosen files (the comparison call), B up to 40K in stored order (`find_bugs`). No step uses what another step found |
+| 1 | **There is no single flow of evidence.** (UPDATE 2026-12-22, checked in the code: true for big pairs; on a pair that fits whole the comparison does not run.) One question reads the code three times in three ways: the RAG chunks or the whole reading (for `respond`), the whole chosen files (the comparison call), B up to 40K in stored order (`find_bugs`). No step uses what another step found |
 | 2 | **RAG lost its job.** It only feeds `respond`; the steps that look for the cause ignore it |
 | 3 | **It grew by adding, not by design.** RAG (Step 1), then the claims, audit and scan, the bug hunt, the comparison call (D155): each added beside the others, never connected |
 | 4 | **We optimized pieces for numbers.** Every study asked "does this piece score more?", never "does the whole work as one flow?". A question was never measured from start to the final report. Claude kept proposing the next test and the next fix, and helped make this happen |
 | 5 | **The goal is the cause, not a list.** A list of 20 differences is not an answer to "why is mine worse?" |
 | 6 | **The measurements were not useless:** they showed what works (good summaries, a clear question, the router, one small job a call beats one big job). The mistake was the chase for scores, not the measuring |
-| 7 | **"RAG with the question" alone can miss a cause** (`learning_starts = 5000` does not look like "why is mine worse?"). In the proposed flow the router narrows first and the chosen parts are read whole when they fit (about 30K tokens in the tests), so RAG is the tool for when they do not fit, INSIDE the chosen parts |
+| 7 | **"RAG with the question" alone can miss a cause** (`learning_starts = 5000` does not look like "why is mine worse?"). In the proposed flow the router narrows first and the chosen parts are read whole when they fit (about 30K tokens in the tests), so RAG is the tool for when they do not fit, INSIDE the chosen parts. **UPDATE 2026-12-22: on a big pair chosen files are never sent whole ([D174](41-the-redesign.md))** |
 | 8 | Coding the agreed pieces before the redesign may build more separate paths (the 24K bug hunt reads B on its own) |
 
 ## What others do (web, 2026-12-21)
@@ -64,6 +68,9 @@ order of the big steps may stay fixed, but the goal is now a real agent → [the
 
 ## The proposed flow (the user's, with the missing step added)
 
+*REPLACED 2026-12-22 by the flow of [41](41-the-redesign.md) (D171): the planner (step 4) and the safety comparison (step 8) are
+gone, steps 5 to 7 became one loop, and the chosen files are not sent whole.*
+
 1. **Upload:** the summaries and the part summaries; the claims when A is text.
 2. **The question becomes clear** (C12, D168).
 3. **Narrow:** the router chooses the files (D169), then tracing narrows to the classes and functions they use.
@@ -87,11 +94,14 @@ order of the big steps may stay fixed, but the goal is now a real agent → [the
 | router + tracing (+S, to extend: Go, callers) | narrowing: files, then classes and functions |
 | copy check (D147) | a short path: code finds every change; the model checks which one explains the result |
 | search: embeddings + BM25 + fusion (built in Step 1: `store/vector_search.py`, `store/keyword.py`, `retrieval/fusion.py`) | inside the chosen parts, as tools for checking a hypothesis |
-| **missing:** an exact-name search (grep-like: `learning_starts` exactly) and following references | in Postgres, one more query beside BM25; no new service |
+| **missing:** an exact-name search (grep-like: `learning_starts` exactly) and following references | in Postgres, one more query beside BM25; no new service. **UPDATE 2026-12-22:** no SQL needed: the files of a side are already rebuilt in memory, so Python searches them ([D173, D175](41-the-redesign.md)) |
 | **redesign:** the 24K bug hunt (D148) | it must work on the shared pack, not on B in stored order |
 | **redesign:** the comparison call | not "the answer" any more: it feeds the hypotheses, or it is the safety check |
 
 ## Open, to decide in the redesign (not measured)
+
+*UPDATE 2026-12-22: all of these are decided on [41](41-the-redesign.md), except the last two, which are measured in the next
+session.*
 
 - The order of the router and the planner, and what the planner still decides.
 - The size of the evidence pack, and how it is cut when the chosen parts do not fit.
@@ -117,7 +127,7 @@ next session; each one is discussed with the user and decided together. Nothing 
 | 2 | **No edge reads a result of the search or of a finder** to choose the next step. After the finders the path is always `final_merge` → `respond` | `agent/graph.py` (`_wire_finders`) |
 | 3 | **The graph has no loop:** no edge goes back to an earlier node | `agent/graph.py` |
 | 4 | `fresh` ("a new check when the first analysis did not cover the question") is decided by the planner's flag `plan.fresh`, at the start, not after the analysis | `agent/fresh.py:19` |
-| 5 | Our model calls use ONE forced tool as a structured answer (`ask_tool`). The model never chooses between tools | `api/tool_calls.py` |
+| 5 | Our model calls use ONE forced tool as a structured answer (`ask_tool`). (Corrected 2026-12-22: ONE tool is OFFERED, nothing forces it.) The model never chooses between tools | `api/tool_calls.py` |
 
 So LabPilot today is a **plan-and-execute workflow**: one model call (the planner) makes a plan, and code runs it. The
 model makes real choices (the planner's steps, the gate's stop), but all of them BEFORE it sees any evidence. The
@@ -138,6 +148,9 @@ redesign above (P5: "code keeps the order") keeps this; only step 7 (hypotheses,
 - "More context can make an agent dumber" (P2): an action adds a small, checked piece, not whole files by default.
 
 ### Candidate ideas (NOT decided; for the research and the talk)
+
+*UPDATE 2026-12-22: decided. A1, A2, A3, A4 and A7 became ONE loop, A5 is not needed, A6 stays rare ([D170](41-the-redesign.md)).
+The five research questions below are answered on the same page.*
 
 | # | idea | uses what we have |
 |---|---|---|
