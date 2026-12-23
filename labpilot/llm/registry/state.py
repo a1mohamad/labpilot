@@ -26,7 +26,6 @@ from __future__ import annotations
 NOT_TRUSTED: dict[str, str] = {
     "Gemma 4 31B": "2026-11-17: good in 1 of 3 sittings, 36 to 66 s a call",
     "GLM-5.3 Flash (OrcaRouter)": "2026-11-16: 429 'free model capacity is limited'",
-    "Qwen3.8 27B (LiteRouter)": "2026-12-23: new, 7 of 9 calls good",
     "DeepSeek Flash (Bazaarlink)": "2026-12-23: new, only one test call",
     "Beam Contributor (Bazaarlink)": "2026-12-23: new, only one test call",
     "Glyph Cluster (Bazaarlink)": "2026-12-23: new, only one test call",
