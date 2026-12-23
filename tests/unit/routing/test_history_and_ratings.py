@@ -1,0 +1,117 @@
+"""One bad evening must not move a model, and one call must not move a speed."""
+
+from __future__ import annotations
+
+import runpy
+
+from labpilot.llm.ratings import ALL, RATINGS, Rating
+from labpilot.llm.registry import CHAIN, KNOWN_DEAD
+from scripts.routing import history as H
+from scripts.routing import write_ratings as W
+from scripts.routing.calls import ACCOUNT, BROKEN, EMPTY, FULL, QUOTA, UNKNOWN
+from tests.unit.routing.fakes import empty, result, tier
+
+
+def sitting(day: int, good: int, bad: int = 0, seconds: float = 2.0) -> dict:
+    sizes = [*FULL][: good + bad]
+    values = [seconds] * good + [None] * bad
+    return {"day": f"2026-12-{day:02}", "calls": dict(zip(sizes, values, strict=True))}
+
+
+def past(*sittings) -> dict:
+    return {"sittings": {"A": list(sittings)}, "seen": {}}
+
+
+def test_one_bad_sitting_never_moves_a_trusted_model():
+    assert H.trust(past(sitting(1, 1), sitting(8, 1), sitting(15, 0, 2)), "A", True)
+
+
+def test_two_bad_sittings_of_three_do():
+    data = past(sitting(1, 0, 2), sitting(8, 1), sitting(15, 1, 2))
+    assert not H.trust(data, "A", True)
+
+
+def test_a_new_model_needs_two_full_good_sittings():
+    assert not H.trust(past(sitting(1, 5)), "A", False)
+    assert not H.trust(past(sitting(1, 1), sitting(8, 1), sitting(15, 1)), "A", False)
+    assert H.trust(past(sitting(1, 5), sitting(8, 4, 1)), "A", False)
+
+
+def test_four_good_calls_of_five_are_a_good_sitting_and_three_are_not():
+    assert H.is_good(sitting(1, 4, 1))
+    assert not H.is_good(sitting(1, 3, 2))
+
+
+def test_calls_that_say_nothing_about_the_model_leave_no_sitting():
+    results = [result("A", k) for k in (BROKEN, QUOTA, ACCOUNT, UNKNOWN)]
+    assert H.add_sitting(empty(), "A", "2026-12-23", results) == empty()
+
+
+def test_a_failed_call_is_kept_and_only_three_sittings_stay():
+    data = empty()
+    for day in ("2026-12-01", "2026-12-08", "2026-12-15", "2026-12-22"):
+        data = H.add_sitting(data, "A", day, [result("A", EMPTY)])
+    assert [s["day"][-2:] for s in data["sittings"]["A"]] == ["08", "15", "22"]
+    assert data["sittings"]["A"][0]["calls"] == {"100": None}
+
+
+def test_the_history_reads_back_what_it_wrote(tmp_path):
+    data = {**past(sitting(1, 4, 1)), "seen": {"kilo": ["a", "b"]}}
+    H.save(data, tmp_path / "h.json")
+    assert H.load(tmp_path / "h.json") == data
+
+
+def test_the_branch_of_the_job_gives_its_sittings_and_not_what_nobody_read():
+    main = {**past(sitting(1, 1)), "seen": {"kilo": ["old"]}}
+    branch = {**past(sitting(1, 1), sitting(8, 1)), "seen": {"kilo": ["old", "new"]}}
+    both = H.merge(main, branch)
+
+    assert len(both["sittings"]["A"]) == 2
+    assert both["seen"] == {"kilo": ["old"]}
+
+
+OLD = Rating("F", "kilo", 3, "low", 4.0, 5.0, 1.0, 100, False, 0.1)
+
+
+def test_fewer_than_three_good_calls_do_not_move_a_speed():
+    data = past(sitting(1, 1, seconds=50.0), sitting(8, 1, seconds=50.0))
+    assert W.measured(data, "A", OLD) == (4.0, 5.0, 1.0)
+
+
+def test_a_speed_moves_when_it_is_clearly_another_one():
+    assert W.measured(past(sitting(1, 5, seconds=9.0)), "A", OLD)[0] == 9.0
+    assert W.measured(past(sitting(1, 5, seconds=5.5)), "A", OLD)[0] == 4.0
+
+
+def test_a_model_without_calls_keeps_its_row():
+    assert W.measured(empty(), "A", OLD) == (4.0, 5.0, 1.0)
+
+
+def test_a_model_that_was_never_measured_takes_the_first_call_it_gets():
+    assert W.measured(past(sitting(1, 1, seconds=9.8)), "A", None) == (9.8, 9.8, 1.0)
+    assert W.measured(empty(), "A", None) == W.NEVER_MEASURED
+
+
+def test_two_accounts_without_a_pool_name_do_not_share_their_calls():
+    """Groq and Cloudflare name no pool: they were counted as one until 2026-12-23."""
+    names = {
+        "GPT-OSS 120B (Groq)": "GROQ_API_KEY",
+        "GPT-OSS 120B": "CLOUDFLARE_API_KEY",
+    }
+    chain = [tier(name, key=key) for name, key in names.items()]
+    table = W.rows(chain, set(), empty(), {})
+    assert [row.per_day for row in table.values()] == [1000, 40]
+
+
+def test_every_tier_has_a_row_and_only_the_live_ones_are_in_the_routes():
+    assert set(ALL) == {t.name for t in CHAIN}
+    assert set(RATINGS) == set(ALL) - set(KNOWN_DEAD)
+
+
+def test_the_file_that_the_script_writes_is_the_table_it_computed(tmp_path):
+    table = {name: row for name, row in ALL.items() if " (key " not in name}
+    W.write(tmp_path / "ratings.py", table)
+    written = runpy.run_path(str(tmp_path / "ratings.py"))["ALL"]
+    assert {n: repr(r) for n, r in written.items()} == {
+        n: repr(r) for n, r in ALL.items()
+    }
