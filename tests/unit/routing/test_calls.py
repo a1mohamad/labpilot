@@ -152,6 +152,16 @@ def test_a_refused_account_stops_the_provider_at_once():
     assert results["B"][0].kind == UNKNOWN
 
 
+def test_a_stopped_provider_does_not_rest_for_models_it_never_asks():
+    def ask(tier, size, stop, limits):
+        return Result(tier.name, size, ACCOUNT, 0.1)
+
+    run = Run(lambda t, r: None, FAST, ask=ask, gap=lambda t: 1.0)
+    started = time.monotonic()
+    run.go([Job(tier(str(i))) for i in range(30)])
+    assert time.monotonic() - started < 1.0
+
+
 def test_two_failed_sizes_end_the_test_of_a_model():
     _, asked = go([Job(tier("A"), calls.FULL)], lambda n, s: EMPTY)
     assert len(asked) == 2

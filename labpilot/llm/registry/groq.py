@@ -14,7 +14,8 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 # x-ratelimit-limit-requests 1000, x-ratelimit-limit-tokens 8000.
 #
 # So it can NEVER serve a report and _check_fits refuses it locally for free.
-# It is here for Step 2's small code jobs, where 1,000 requests a day and a
+# It is here for Step 2's small code jobs, where 1,000 requests a day (100 for this
+# model since December 2026, see below) and a
 # 0.6s round trip are worth more than a context it cannot fill.
 QWEN_3_8_27B_GROQ = OpenAICompatibleProvider(
     name="Qwen3.8 27B (Groq)",

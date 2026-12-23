@@ -350,7 +350,9 @@ class Run:
                 if before is not None:
                     result = before
                 else:
-                    if last_call:  # the account rests between two calls
+                    # The account rests between two calls, but not when it is stopped:
+                    # 30 rests of 9 s for models that are never asked are 5 minutes.
+                    if last_call and not provider.why_stopped():
                         time.sleep(max(0.0, min(self.gap(job.tier), provider.left())))
                     reason = provider.why_stopped()
                     if reason:
