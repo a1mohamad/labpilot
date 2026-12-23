@@ -1,0 +1,225 @@
+"""One pull request, only when there is something to merge, and never `main`."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+import yaml
+
+from labpilot.llm import routes
+from labpilot.llm.ratings import ALL
+from labpilot.llm.registry import state
+from scripts.routing import compare_routes, publish, weekly
+from scripts.routing._common import REPO
+from scripts.routing.decisions import BACK, NEW, NOT_KNOWN, REMOVED, Decision, Row
+from tests.unit.routing.fakes import empty
+
+DAY = "2026-12-23"
+WORKFLOW = REPO / ".github" / "workflows" / "model-update.yaml"
+
+
+# ------------------------------------------------------------- the text
+
+
+def test_the_table_comes_first_and_names_each_case():
+    rows = [
+        Row(NOT_KNOWN, "(all its models)", "GROQ", "its list could not be read"),
+        Row(NEW, "zeta-9:free", "KILO", "no rule knows this name"),
+        Row(REMOVED, "Hy3 (LiteRouter)", "LITEROUTER", "not listed", "0 of 1"),
+        Row(BACK, "GLM-5 (LiteRouter)", "LITEROUTER", "listed again", "5 of 5"),
+    ]
+    text = weekly.pull_request_text(Decision(rows=rows), [], [], DAY)
+    found = [x for x in text.splitlines() if x.startswith("| **")]
+
+    assert [x.split("**")[1] for x in found] == [REMOVED, BACK, NEW, NOT_KNOWN]
+    assert "state.py" in text
+
+
+def test_a_provider_cannot_write_into_the_pull_request(monkeypatch):
+    monkeypatch.setenv("KILO_API_KEY", "sk-very-secret-123")
+    text = weekly.clean(
+        "bad key sk-very-secret-123 | x |\n@everyone <img src=x> [a](https://evil.example)"
+        " `code` ${{ secrets.X }}"
+    )
+    assert "sk-very-secret-123" not in text
+    for sign in "|@<>[]`$\n{}":
+        assert sign not in text
+    assert "://" not in text
+
+
+def test_a_warning_is_on_top_of_the_text():
+    text = weekly.pull_request_text(Decision(warnings=["KILO: look"]), [], [], DAY)
+    assert text.index("WARNING") < text.index("| |")
+
+
+# ------------------------------------------------------------- is it a change?
+
+
+def test_sittings_alone_are_not_a_change():
+    table = {n: r for n, r in ALL.items() if " (key " not in n}
+    assert not weekly.has_change(Decision(data={"sittings": {"A": []}}), ALL, table)
+
+
+@pytest.mark.parametrize(
+    "decision",
+    [
+        Decision(to_dead={"A": "x"}),
+        Decision(to_not_trusted={"A": "x"}),
+        Decision(to_trusted=["A"]),
+        Decision(new_ids=True),
+    ],
+)
+def test_every_kind_of_change_is_one(decision):
+    assert weekly.has_change(decision, {}, {})
+
+
+def test_a_dry_run_writes_nothing_in_the_repository(tmp_path, monkeypatch):
+    monkeypatch.setattr(weekly, "OUT", tmp_path)
+    files = [REPO / f for f in publish.FILES if (REPO / f).exists()]
+    before = [f.read_bytes() for f in files]
+    victim = next(n for n in state.NOT_TRUSTED)
+
+    result = weekly.write_out(Decision(to_dead={victim: "test"}, data=empty()), DAY)
+
+    assert result["change"]
+    assert [f.read_bytes() for f in files] == before
+    assert f'"{victim}": "test"' in (tmp_path / "state.py").read_text(encoding="utf-8")
+
+
+def test_a_dead_model_leaves_the_routes_and_the_formula_is_put_back():
+    first = compare_routes.first_models()
+    leader = first["respond_two"][0]
+    table = {n: r for n, r in ALL.items() if " (key " not in n}
+    lines = compare_routes.changes(table, {leader, *routes.KNOWN_DEAD}, set())
+
+    new = [x for x in lines if x.startswith("  - new:")]
+    assert new and not any(leader in x for x in new)
+    assert compare_routes.first_models() == first
+
+
+# ------------------------------------------------------------- git and GitHub
+
+
+class Shell:
+    """Takes the place of git and gh, and writes down what was asked."""
+
+    def __init__(self, *, branch=False, author="", open_pr=None, dirty=True):
+        self.commands: list[str] = []
+        self.branch, self.author = branch, author
+        self.open_pr, self.dirty = open_pr, dirty
+
+    def __call__(self, *command: str) -> str:
+        text = " ".join(command)
+        self.commands.append(text)
+        if "ls-remote" in text:
+            return "abc refs/heads/auto/model-update" if self.branch else ""
+        if "--format=%ae" in text:
+            return self.author
+        if "pr list" in text:
+            return json.dumps([{"number": self.open_pr}] if self.open_pr else [])
+        if "status --porcelain" in text:
+            return " M x" if self.dirty else ""
+        return "https://github.com/x/y/pull/1" if "pr create" in text else ""
+
+    def did(self, part: str) -> int:
+        return sum(part in c for c in self.commands)
+
+
+CHANGE = {"change": True, "warnings": []}
+QUIET = {"change": False, "warnings": []}
+
+
+def test_a_change_opens_one_pull_request(tmp_path):
+    shell = Shell()
+    assert publish.publish(CHANGE, tmp_path, shell).startswith("opened")
+    assert shell.did("pr create --base main --head auto/model-update") == 1
+
+
+def test_an_open_pull_request_is_updated_and_no_second_one_is_opened(tmp_path):
+    shell = Shell(branch=True, author=publish.BOT_MAIL, open_pr=7)
+    assert publish.publish(CHANGE, tmp_path, shell) == "updated pull request 7"
+    assert shell.did("pr edit 7") == 1 and not shell.did("pr create")
+
+
+def test_no_change_opens_no_pull_request_but_keeps_the_sittings(tmp_path):
+    shell = Shell()
+    assert "no pull request" in publish.publish(QUIET, tmp_path, shell)
+    assert not shell.did("pr create") and shell.did("git push") == 1
+
+
+def test_a_correction_of_a_person_is_never_overwritten(tmp_path):
+    shell = Shell(branch=True, author="someone@example.com", open_pr=7)
+    assert "a person" in publish.publish(CHANGE, tmp_path, shell)
+    assert not (shell.did("push") or shell.did("pr edit") or shell.did("commit"))
+
+
+def test_the_branch_of_a_closed_pull_request_is_used_again(tmp_path):
+    shell = Shell(branch=True, author="someone@example.com", open_pr=None)
+    assert publish.publish(CHANGE, tmp_path, shell).startswith("opened")
+
+
+@pytest.mark.parametrize("branch", ["main", "master", "feat/x"])
+def test_it_never_writes_to_another_branch(branch):
+    shell = Shell()
+    with pytest.raises(SystemExit):
+        publish.push(shell, branch)
+    assert not shell.commands
+
+
+def test_every_push_names_its_own_branch_and_it_never_merges(tmp_path):
+    shell = Shell()
+    publish.publish(CHANGE, tmp_path, shell)
+    pushes = [c for c in shell.commands if c.startswith("git push")]
+
+    assert pushes == ["git push --force origin HEAD:refs/heads/auto/model-update"]
+    assert not shell.did("merge")
+
+
+def test_a_warning_that_no_pull_request_shows_makes_the_job_red():
+    warned = {"change": False, "warnings": ["KILO: look"]}
+    assert publish.exit_code(warned, "no change: no pull request") == 1
+    assert publish.exit_code(warned, "opened x") == 0
+    assert publish.exit_code(QUIET, "no change: no pull request") == 0
+
+
+def test_the_result_of_the_unit_tests_is_in_the_text(tmp_path):
+    log = tmp_path / "tests.txt"
+    log.write_text("...\n==== 3 failed, 9 passed ====\n", encoding="utf-8")
+    bad = publish.tests_text("failure", log)
+    assert "FAILED" in bad and "3 failed, 9 passed" in bad
+    assert "PASSED" in publish.tests_text("success", log)
+    assert "FAILED" in publish.tests_text("", tmp_path / "missing")
+
+
+# ------------------------------------------------------------- the workflow
+
+
+def workflow() -> dict:
+    return yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+
+
+def test_the_workflow_has_a_hard_end_and_only_two_permissions():
+    job = workflow()["jobs"]["update"]
+    assert job["timeout-minutes"] == 30
+    assert job["permissions"] == {"contents": "write", "pull-requests": "write"}
+    assert workflow()["permissions"] == {}
+
+
+def test_only_one_step_holds_the_keys_and_it_has_no_github_token():
+    steps = workflow()["jobs"]["update"]["steps"]
+    with_keys = [s for s in steps if "secrets." in str(s)]
+
+    assert len(with_keys) == 1
+    assert "GH_TOKEN" not in with_keys[0]["env"]
+    assert all(
+        name.endswith(("_API_KEY", "_ACCOUNT_ID")) for name in with_keys[0]["env"]
+    )
+
+
+def test_the_workflow_gives_the_key_of_every_provider():
+    steps = workflow()["jobs"]["update"]["steps"]
+    env = next(s for s in steps if "secrets." in str(s))["env"]
+    from scripts.routing.free_lists import SOURCES
+
+    assert {f"{s.provider}_API_KEY" for s in SOURCES} <= set(env)

@@ -1,0 +1,260 @@
+"""What the weekly job may change, and what it must leave alone."""
+
+from __future__ import annotations
+
+import runpy
+
+import pytest
+
+from labpilot.llm.registry import CHAIN, KNOWN_DEAD
+from scripts.routing import decisions as D
+from scripts.routing.calls import (
+    ACCOUNT,
+    BROKEN,
+    EMPTY,
+    FULL,
+    OK,
+    QUOTA,
+    REFUSED,
+    SLOW,
+    UNKNOWN,
+)
+from scripts.routing.speed_check import SCARCE, is_scarce
+from scripts.routing.weekly import STATE
+from tests.unit.routing.fakes import empty, report, result, tier
+
+DAY = "2026-12-23"
+# names that family_of knows
+SIX = [
+    tier(f"{name} (Kilo)")
+    for name in (
+        "Nemotron 3 Ultra",
+        "North Mini Code",
+        "GLM-5.2",
+        "Laguna S 2.1",
+        "Inkling Small",
+        "Step 3.7 Flash",
+    )
+]
+FIRST, SECOND, THIRD = (t.name for t in SIX[:3])
+
+
+def decide(reports, results, dead=(), not_trusted=(), data=None, chain=SIX):
+    return D.decide(reports, results, chain, dead, not_trusted, data or empty(), DAY)
+
+
+def labels(decision):
+    return [(r.label, r.model) for r in decision.rows]
+
+
+def test_a_model_is_removed_when_it_is_not_listed_and_a_call_is_refused():
+    out = decide([report(gone=(FIRST,))], {FIRST: [result(FIRST, REFUSED)]})
+    assert list(out.to_dead) == [FIRST]
+    assert labels(out) == [(D.REMOVED, FIRST)]
+
+
+@pytest.mark.parametrize("kind", [OK, BROKEN, QUOTA, ACCOUNT, UNKNOWN, SLOW, EMPTY])
+def test_not_listed_alone_removes_nothing(kind):
+    out = decide([report(gone=(FIRST,))], {FIRST: [result(FIRST, kind)]})
+    assert not out.to_dead
+    assert (D.NOT_KNOWN, FIRST) in labels(out)
+
+
+def test_a_refused_call_alone_removes_nothing():
+    out = decide([report()], {FIRST: [result(FIRST, REFUSED)]})
+    assert not out.to_dead
+
+
+def test_an_unknown_list_is_not_gone():
+    results = {t.name: [result(t.name, REFUSED)] for t in SIX}
+    out = decide([report(ids=None, why="no connection")], results)
+
+    assert not out.changes_state and not out.new_ids
+    assert [r.label for r in out.rows] == [D.NOT_KNOWN]
+
+
+def test_more_than_a_third_at_once_changes_nothing_and_warns():
+    gone = (FIRST, SECOND, THIRD)
+    out = decide([report(gone=gone)], {n: [result(n, REFUSED)] for n in gone})
+
+    assert not out.to_dead
+    assert len(out.warnings) == 1 and "more than a third" in out.warnings[0]
+
+
+def test_a_third_is_not_too_many():
+    gone = (FIRST, SECOND)  # 2 of 6
+    out = decide([report(gone=gone)], {n: [result(n, REFUSED)] for n in gone})
+    assert set(out.to_dead) == set(gone)
+
+
+def test_a_provider_with_one_model_can_lose_it():
+    out = decide(
+        [report(gone=(FIRST,))], {FIRST: [result(FIRST, REFUSED)]}, chain=SIX[:1]
+    )
+    assert list(out.to_dead) == [FIRST]
+
+
+def test_a_refused_account_warns_and_removes_nothing():
+    found = {FIRST: [result(FIRST, ACCOUNT, why="Account verification required")]}
+    out = decide([report(gone=(FIRST,))], found)
+
+    assert not out.to_dead
+    assert "Account verification required" in out.warnings[0]
+
+
+def test_a_dead_model_comes_back_as_not_trusted_after_four_good_calls_of_five():
+    good = [result(FIRST, OK, size) for size in FULL[:4]]
+    out = decide(
+        [report(back=(FIRST,))], {FIRST: [*good, result(FIRST, EMPTY)]}, dead=(FIRST,)
+    )
+    assert list(out.to_not_trusted) == [FIRST]
+    assert labels(out) == [(D.BACK, FIRST)]
+
+
+def test_a_dead_model_that_fails_its_test_stays_dead():
+    out = decide(
+        [report(back=(FIRST,))],
+        {FIRST: [result(FIRST), result(FIRST, EMPTY)]},
+        (FIRST,),
+    )
+    assert not out.changes_state
+
+
+def test_dead_models_that_could_not_be_tested_are_one_line():
+    names = (FIRST, SECOND, THIRD)
+    out = decide(
+        [report(back=names)], {n: [result(n, UNKNOWN)] for n in names}, dead=names
+    )
+    assert not out.changes_state
+    assert [r.model for r in out.rows] == ["3 dead models"]
+
+
+def test_one_bad_week_never_moves_an_old_model():
+    bad = {FIRST: [result(FIRST, SLOW, "100"), result(FIRST, SLOW, "200")]}
+    out = decide([report()], bad)
+    assert not out.changes_state
+
+
+def test_a_second_bad_week_makes_it_not_trusted():
+    week = {"day": "2026-12-16", "calls": {"100": None, "200": None}}
+    data = {"sittings": {FIRST: [week]}, "seen": {}}
+    out = decide([report()], {FIRST: [result(FIRST, SLOW)]}, data=data)
+    assert list(out.to_not_trusted) == [FIRST]
+
+
+def test_a_second_good_sitting_makes_a_new_model_trusted():
+    week = {"day": "2026-12-16", "calls": dict.fromkeys(FULL, 2.0)}
+    data = {"sittings": {FIRST: [week]}, "seen": {}}
+    found = {FIRST: [result(FIRST, OK, size) for size in FULL]}
+    out = decide([report()], found, not_trusted=(FIRST,), data=data)
+    assert out.to_trusted == [FIRST]
+
+
+def test_a_new_id_is_only_shown_once_and_never_added():
+    out = decide([report(new=("zeta-9:free",))], {})
+    row = out.rows[0]
+
+    assert row.label == D.NEW and "artificialanalysis.ai" in row.reason
+    assert "unknown name" in row.reason
+    assert not out.changes_state and out.new_ids
+
+    again = decide([report(new=("zeta-9:free",))], {}, data=out.data)
+    assert not again.rows and not again.new_ids
+
+
+def test_the_same_new_id_at_two_providers_has_two_tests():
+    chain = [tier("A"), tier("B", key="OPENROUTER_API_KEY")]
+    reports = [report("KILO", new=("z:free",)), report("OPENROUTER", new=("z:free",))]
+    jobs = planned(reports, chain, ())
+    names = [j.tier.name for j in jobs if j.tier.model == "z:free"]
+    assert len(set(names)) == 2
+
+    found = {names[0]: [result(names[0])], names[1]: [result(names[1], QUOTA)]}
+    rows = decide(reports, found, chain=chain).rows
+    assert ["good" in r.test for r in rows] == [True, False]
+
+
+def test_a_quiet_week_says_nothing():
+    out = decide([report()], {t.name: [result(t.name)] for t in SIX})
+    assert not (out.rows or out.warnings or out.changes_state or out.new_ids)
+
+
+# --------------------------------------------------------------- what is called
+
+
+def planned(reports, chain=CHAIN, dead=KNOWN_DEAD, not_trusted=(), data=None):
+    return D.plan(
+        reports, chain, dead, not_trusted, data or empty(), is_scarce=is_scarce
+    )
+
+
+def test_a_model_with_20_calls_a_day_is_never_called():
+    everything = [t.name for t in CHAIN if " (key " not in t.name]
+    jobs = planned([report("GOOGLE", gone=tuple(everything), new=("gemini-5",))])
+
+    assert not [j for j in jobs if j.tier.model in SCARCE]
+    assert {t.model for t in CHAIN if is_scarce(t)} == set(SCARCE)
+
+
+def test_the_other_google_keys_are_not_called():
+    assert not [j for j in planned([]) if " (key " in j.tier.name]
+
+
+def test_bazaarlink_gets_one_short_call_for_a_model():
+    jobs = [j for j in planned([]) if j.tier.api_key_env.startswith("BAZAAR")]
+    assert jobs and all(len(j.sizes) == 1 and not j.if_bad for j in jobs)
+
+
+def test_the_dead_are_called_only_when_they_are_listed_again():
+    dead = (FIRST, SECOND)
+    jobs = planned([report(back=(FIRST,))], SIX, dead)
+    names = [j.tier.name for j in jobs]
+    assert FIRST in names and SECOND not in names
+
+
+def test_the_model_that_waits_longest_comes_first():
+    data = empty()
+    data["sittings"] = {
+        t.name: [{"day": f"2026-12-0{9 - i}", "calls": {}}] for i, t in enumerate(SIX)
+    }
+    names = [j.tier.name for j in planned([], SIX, (), data=data)]
+    assert names == [t.name for t in reversed(SIX)]
+
+
+def test_a_new_id_without_a_price_gets_no_test_call():
+    jobs = planned([report("KILO", new=("zeta:free",), priced=False)], SIX, ())
+    assert not [j for j in jobs if j.tier.name.startswith("new:")]
+
+
+# -------------------------------------------------------------------- state.py
+
+
+def tables(text, tmp_path):
+    (tmp_path / "state.py").write_text(text, encoding="utf-8")
+    found = runpy.run_path(str(tmp_path / "state.py"))
+    return found["DEAD"], found["NOT_TRUSTED"]
+
+
+def test_the_new_state_file_moves_only_the_named_models(tmp_path):
+    text = STATE.read_text(encoding="utf-8")
+    dead, flaky = tables(text, tmp_path)
+    back, trusted = next(iter(dead)), next(iter(flaky))
+    decision = D.Decision(
+        to_dead={"New Dead": "why"},
+        to_not_trusted={back: "back"},
+        to_trusted=[trusted],
+    )
+    dead_now, flaky_now = tables(D.new_state(text, decision), tmp_path)
+
+    assert dead_now == {k: v for k, v in dead.items() if k != back} | {
+        "New Dead": "why"
+    }
+    assert flaky_now == {k: v for k, v in flaky.items() if k != trusted} | {
+        back: "back"
+    }
+
+
+@pytest.mark.parametrize("bad", ['a", "b": "c', "two\nlines", "back\\slash"])
+def test_no_strange_text_is_written_into_python_code(bad):
+    with pytest.raises(ValueError):
+        D.new_state(STATE.read_text(encoding="utf-8"), D.Decision(to_dead={"A": bad}))
