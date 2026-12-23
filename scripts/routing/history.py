@@ -102,15 +102,16 @@ def is_good(sitting: dict) -> bool:
     calls = sitting["calls"].values()
     if len(calls) < FULL_SITTING:
         return all(c is not None for c in calls)
-    return sum(c is not None for c in calls) >= GOOD_CALLS
+    # A share, because a sitting made by hand can hold more than five calls.
+    return sum(c is not None for c in calls) >= GOOD_CALLS / FULL_SITTING * len(calls)
 
 
 def trust(data: dict, name: str, trusted_now: bool) -> bool:
     """Trusted in 2 of the last 3 sittings; until they say so, nothing changes.
 
     A trusted model keeps its place with one good short call a week, and loses it
-    after two bad sittings of three. A model that is not trusted has to show two FULL
-    good sittings, because one short call proves too little.
+    after two bad sittings of three. A model that LOST its trust has to show two FULL
+    good sittings: it has a bad history. A new model does not come here (D189).
     """
     last = data["sittings"].get(name, [])[-KEEP:]
     if trusted_now:

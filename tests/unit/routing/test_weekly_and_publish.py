@@ -67,6 +67,7 @@ def test_sittings_alone_are_not_a_change():
         Decision(to_dead={"A": "x"}),
         Decision(to_not_trusted={"A": "x"}),
         Decision(to_trusted=["A"]),
+        Decision(to_live=["A"]),
         Decision(new_ids=True),
     ],
 )

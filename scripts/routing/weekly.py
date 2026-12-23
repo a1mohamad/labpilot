@@ -80,7 +80,7 @@ def clean(text: str, limit: int = 200) -> str:
 
 LABELS = {
     REMOVED: "its provider does not offer it any more; LabPilot stops asking it",
-    BACK: "it was dead and works again; LabPilot may use it, but asks it late",
+    BACK: "it works now (4 good calls of 5 or more); LabPilot uses it again",
     TRUSTED: "it worked in 2 of 3 weeks; it takes its normal place",
     NOT_TRUSTED: "it failed in 2 of 3 weeks; LabPilot asks it late",
     NEW: "a new free model; nothing is added, YOU decide",
@@ -155,7 +155,7 @@ def state_after(decision: Decision) -> tuple[set[str], set[str]]:
     """(dead, not trusted) with the changes, as tier names on every Google key."""
     dead = {**state.DEAD, **decision.to_dead}
     flaky = {**state.NOT_TRUSTED, **decision.to_not_trusted}
-    for name in decision.to_not_trusted:
+    for name in [*decision.to_not_trusted, *decision.to_live]:
         dead.pop(name, None)
     for name in [*decision.to_dead, *decision.to_trusted]:
         flaky.pop(name, None)

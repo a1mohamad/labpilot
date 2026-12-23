@@ -7,8 +7,8 @@ The rules (D185, D187):
   refused. A list that could not be read, a broken connection, a spent quota or a
   refused account say nothing: UNKNOWN, and nothing changes.
 - More than a third of a provider's models at once: change nothing there, warn.
-- BACK: a dead model that is listed again and gives 4 of 5 good calls. It starts in
-  NOT_TRUSTED, like every new model.
+- BACK: a dead or new model that is listed and gives 4 of 5 good calls. It is trusted
+  at once (D189): it has no bad history, and later weeks can still move it.
 - Trust moves with 2 of the last 3 sittings (history.py).
 - A NEW model is only shown to a person, once.
 - Models with about 20 calls a day are never called.
@@ -70,12 +70,15 @@ class Decision:
     to_dead: dict[str, str] = field(default_factory=dict)
     to_not_trusted: dict[str, str] = field(default_factory=dict)
     to_trusted: list[str] = field(default_factory=list)
+    to_live: list[str] = field(default_factory=list)  # out of DEAD, trusted
     data: dict = field(default_factory=dict)  # the new model_history.json
     new_ids: bool = False
 
     @property
     def changes_state(self) -> bool:
-        return bool(self.to_dead or self.to_not_trusted or self.to_trusted)
+        return bool(
+            self.to_dead or self.to_not_trusted or self.to_trusted or self.to_live
+        )
 
 
 MEANING = {
@@ -170,8 +173,11 @@ def _new_jobs(reports: list[Report], chain, data: dict) -> list[Job]:
 
 
 def _unseen(report: Report, data: dict) -> list[str]:
+    """New ids that nobody was shown, the names we do not know first: a strong new
+    model is one of those, and it must not stand under twenty old ones."""
     seen = set(data["seen"].get(report.provider.lower(), []))
-    return [i for i in report.new if i not in seen]
+    fresh = [i for i in report.new if i not in seen]
+    return sorted(fresh, key=lambda i: family_of_id(i) is not None)
 
 
 def decide(
@@ -264,8 +270,8 @@ def _back(r: Report, results, day: str, out: Decision) -> None:
             continue
         good = sum(x.ok for x in found)
         if good >= history.GOOD_CALLS:
-            out.to_not_trusted[name] = f"{day}: back, {good} of {len(found)} calls good"
-            why = "listed again and it answers; it starts as not trusted"
+            out.to_live.append(name)
+            why = "it is listed and it answers; LabPilot uses it again"
             out.rows.append(Row(BACK, name, r.provider, why, short(found)))
         else:
             why = "listed again, but the test did not pass: it stays dead"
@@ -337,6 +343,6 @@ def new_state(text: str, decision: Decision) -> str:
             if re.search(r'["\\\n]', name + reason):
                 raise ValueError(f"this cannot be written in state.py: {name!r}")
             text = _with(_without(text, name), table, name, reason)
-    for name in decision.to_trusted:
+    for name in [*decision.to_trusted, *decision.to_live]:
         text = _without(text, name)
     return text

@@ -31,7 +31,7 @@ def test_two_bad_sittings_of_three_do():
     assert not H.trust(data, "A", True)
 
 
-def test_a_new_model_needs_two_full_good_sittings():
+def test_a_model_that_lost_its_trust_needs_two_full_good_sittings():
     assert not H.trust(past(sitting(1, 5)), "A", False)
     assert not H.trust(past(sitting(1, 1), sitting(8, 1), sitting(15, 1)), "A", False)
     assert H.trust(past(sitting(1, 5), sitting(8, 4, 1)), "A", False)

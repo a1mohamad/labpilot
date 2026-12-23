@@ -102,13 +102,21 @@ def test_a_refused_account_warns_and_removes_nothing():
     assert "Account verification required" in out.warnings[0]
 
 
-def test_a_dead_model_comes_back_as_not_trusted_after_four_good_calls_of_five():
+def test_a_dead_or_new_model_is_trusted_at_once_after_four_good_calls_of_five():
     good = [result(FIRST, OK, size) for size in FULL[:4]]
     out = decide(
         [report(back=(FIRST,))], {FIRST: [*good, result(FIRST, EMPTY)]}, dead=(FIRST,)
     )
-    assert list(out.to_not_trusted) == [FIRST]
+    assert out.to_live == [FIRST] and not out.to_not_trusted
+    assert out.changes_state
     assert labels(out) == [(D.BACK, FIRST)]
+
+
+def test_three_good_calls_of_five_are_not_enough():
+    found = [result(FIRST, OK, s) for s in FULL[:3]]
+    found += [result(FIRST, SLOW, s) for s in FULL[3:]]
+    out = decide([report(back=(FIRST,))], {FIRST: found}, dead=(FIRST,))
+    assert not out.changes_state
 
 
 def test_a_dead_model_that_fails_its_test_stays_dead():
@@ -160,6 +168,15 @@ def test_a_new_id_is_only_shown_once_and_never_added():
 
     again = decide([report(new=("zeta-9:free",))], {}, data=out.data)
     assert not again.rows and not again.new_ids
+
+
+def test_an_unknown_name_is_shown_and_tested_before_the_known_ones():
+    known = tuple(f"x/{n}" for n in ("glm-5", "glm-5.1", "glm-5.2", "hy3", "hy4"))
+    reports = [report("KILO", new=(*known, "zeta-9"))]
+    jobs = [j.tier.model for j in planned(reports, SIX, ()) if "new:" in j.tier.name]
+
+    assert jobs[0] == "zeta-9" and len(jobs) == D.NEW_PER_PROVIDER
+    assert decide(reports, {}).rows[0].model == "zeta-9"
 
 
 def test_the_same_new_id_at_two_providers_has_two_tests():
@@ -238,15 +255,16 @@ def tables(text, tmp_path):
 def test_the_new_state_file_moves_only_the_named_models(tmp_path):
     text = STATE.read_text(encoding="utf-8")
     dead, flaky = tables(text, tmp_path)
-    back, trusted = next(iter(dead)), next(iter(flaky))
+    (back, live), trusted = list(dead)[:2], next(iter(flaky))
     decision = D.Decision(
         to_dead={"New Dead": "why"},
         to_not_trusted={back: "back"},
         to_trusted=[trusted],
+        to_live=[live],
     )
     dead_now, flaky_now = tables(D.new_state(text, decision), tmp_path)
 
-    assert dead_now == {k: v for k, v in dead.items() if k != back} | {
+    assert dead_now == {k: v for k, v in dead.items() if k not in (back, live)} | {
         "New Dead": "why"
     }
     assert flaky_now == {k: v for k, v in flaky.items() if k != trusted} | {

@@ -54,8 +54,9 @@ python -m pytest tests/unit/llm tests/unit/routing -q
 
 **Add a new model:** (1) a tier in `labpilot/llm/registry/<gateway>.py`, with the limits
 from its provider's page; (2) its place in `order.py` and its name in `__init__.py`;
-(3) a line in `FAMILY` and one in `IDS` of `names.py`; (4) a line in `NOT_TRUSTED` of
-`state.py`; (5) `speed_check --only`, then `write_ratings --apply`.
+(3) a line in `FAMILY` and one in `IDS` of `names.py`; (4) a line in `DEAD` of
+`state.py` ("new, not tested yet"); (5) `weekly --apply`, or wait for Saturday: after 4
+good calls of 5 it is trusted (D189).
 
 **A model is dead, or it is back:** move its line in `state.py`. Nothing else.
 
