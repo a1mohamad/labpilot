@@ -37,6 +37,7 @@ from scripts.routing._common import (
     today,
 )
 from scripts.routing.calls import (
+    ACCOUNT,
     BROKEN,
     FULL,
     QUICK,
@@ -67,8 +68,9 @@ class Log:
         self._lock = threading.Lock()
         self._known: dict[tuple[str, str], Result] = {}
         for row in [] if again else read_jsonl(path):
-            # A broken connection is asked again: it said nothing about the model.
-            if row.get("kind") in (None, "call", BROKEN, UNKNOWN):
+            # Asked again: a broken connection said nothing about the model, and a
+            # person may have repaired the account since then.
+            if row.get("kind") in (None, "call", BROKEN, ACCOUNT, UNKNOWN):
                 continue
             self._known[(row["name"], row["size"])] = Result(
                 row["name"],

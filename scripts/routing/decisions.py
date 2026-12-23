@@ -274,7 +274,8 @@ def _back(r: Report, results, day: str, out: Decision) -> None:
         names = ", ".join(n.removesuffix(")").split(" (")[0] for n in not_tested)
         why = f"listed again, but they could not be tested, so they stay dead: {names}"
         test = short(results.get(not_tested[0], []))
-        model = f"{len(not_tested)} dead models"
+        count = len(not_tested)
+        model = f"{count} dead model{'s' if count > 1 else ''}"
         out.rows.append(Row(NOT_KNOWN, model, r.provider, why, test))
 
 

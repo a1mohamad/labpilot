@@ -31,6 +31,7 @@ from scripts.routing.calls import (
     Result,
     Run,
 )
+from scripts.routing.speed_check import Log
 from tests.unit.routing.fakes import tier
 
 FAST = Limits(retry_wait=0.0)
@@ -182,6 +183,17 @@ def test_a_known_result_is_not_asked_again():
         [Job(tier("A"))], lambda n, s: ERROR, known=lambda t, size: before
     )
     assert not asked and results["A"] == [before]
+
+
+def test_a_second_run_repeats_only_what_said_nothing_and_can_change(tmp_path):
+    path = tmp_path / "log.jsonl"
+    first = Log(path)
+    for name, kind in (("A", OK), ("B", EMPTY), ("C", BROKEN), ("D", ACCOUNT)):
+        first.record(tier(name), Result(name, "100", kind, 1.0))
+    second = Log(path)
+
+    assert [bool(second.known(tier(n), "100")) for n in "ABCD"] == [1, 1, 0, 0]
+    assert not Log(path, again=True).known(tier("A"), "100")
 
 
 def test_a_provider_over_its_time_leaves_the_rest_unknown():
