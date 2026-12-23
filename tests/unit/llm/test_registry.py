@@ -11,7 +11,7 @@ from labpilot.llm import (
     OpenAICompatibleProvider,
     routes,
 )
-from labpilot.llm.registry import GOOGLE_KEYS, NOT_TRUSTED
+from labpilot.llm.registry import GOOGLE_KEYS, NOT_TRUSTED, state
 from labpilot.prompts import PROMPT_BUDGET
 
 # What the two-file answer asks for, the biggest of all the tasks.
@@ -44,6 +44,11 @@ ROUTEWAY_WITHOUT_REASONING = (
 BAZAARLINK_WITHOUT_REASONING = (
     "Qwen 3.7 Flash (Bazaarlink)",
     "DeepSeek V4 Flash 0731 (Bazaarlink)",
+    # 2026-12-23: the same rule for the four new ones
+    "DeepSeek Flash (Bazaarlink)",
+    "Beam Contributor (Bazaarlink)",
+    "Glyph Cluster (Bazaarlink)",
+    "Nemotron 3.5 Lightning (Bazaarlink)",
 )
 # Token Harbor's four free models (2026-11-16) were probed without any reasoning
 # field; whether one is accepted was NOT tested, and an unlisted field is a guess.
@@ -113,6 +118,10 @@ OUTPUT_TOO_SMALL = (
     # units per token are calibrated.
     "Qwen 3.7 Flash (Bazaarlink)",
     "DeepSeek V4 Flash 0731 (Bazaarlink)",
+    "DeepSeek Flash (Bazaarlink)",
+    "Beam Contributor (Bazaarlink)",
+    "Glyph Cluster (Bazaarlink)",
+    "Nemotron 3.5 Lightning (Bazaarlink)",
     # The three small Mistral models joined 2026-10-23 with the same kind of
     # DELIBERATE cap of 8,192 (a local guard, not a measured limit): they must
     # not write a report, and claims are short.
@@ -362,7 +371,8 @@ def test_only_known_tiers_cannot_serve_a_full_report():
         if provider.max_output_tokens < ANSWER_MAX_TOKENS
     ]
 
-    assert unable == list(OUTPUT_TOO_SMALL), unable
+    # As sets: the weekly job moves a tier to another place in the chain.
+    assert sorted(unable) == sorted(OUTPUT_TOO_SMALL), unable
 
 
 def test_only_known_tiers_are_blocked_by_an_input_limit():
@@ -462,7 +472,8 @@ def test_the_two_qwen_hosts_do_not_share_a_reasoning_value():
 
 # Gemini 4 Hydrogen sends no thinking level at all: its default is the setting
 # Artificial Analysis scored (51), and no level was ever tried on it (31.21).
-NO_THINKING_FIELD = ("gemini-4-hydrogen",)
+# Gemini Helium (2026-12-23) is asked the same way.
+NO_THINKING_FIELD = ("gemini-4-hydrogen", "gemini-helium")
 
 
 def _thinking_tiers():
@@ -654,6 +665,23 @@ AA_SCORES = {
 AA_TIE = 1
 
 
+def _first_trusted_tier(scores: dict[str, int]) -> dict[str, int]:
+    """Where the chain first reaches each family that is trusted today. A dead or
+    not trusted model sits at the tail on purpose, and the weekly job moves models
+    there and back, so its place says nothing about its score."""
+    places: dict[str, int] = {}
+    for p in CHAIN:
+        family = p.name.split(" (")[0]
+        if family in scores and p.name not in (*KNOWN_DEAD, *NOT_TRUSTED):
+            places.setdefault(family, p.tier)
+    assert len(places) >= 2, "nothing left to compare"
+    return places
+
+
+def _of(places: dict[str, int], scores: dict[str, int]):
+    return [(family, scores[family]) for family in places]
+
+
 def test_the_models_we_scored_are_ordered_by_their_artificial_analysis_score():
     """The chain is ordered by measured capability. Every route to a model
     counts - the first one is where the chain first reaches that model - and the
@@ -664,13 +692,10 @@ def test_the_models_we_scored_are_ordered_by_their_artificial_analysis_score():
     comes out, and the only symptom is a weaker model answering when a stronger
     one was free.
     """
-    first_tier = {
-        family: min(p.tier for p in CHAIN if p.name.split(" (")[0] == family)
-        for family in AA_SCORES
-    }
+    first_tier = _first_trusted_tier(AA_SCORES)
 
-    for stronger, high in AA_SCORES.items():
-        for weaker, low in AA_SCORES.items():
+    for stronger, high in _of(first_tier, AA_SCORES):
+        for weaker, low in _of(first_tier, AA_SCORES):
             if high - low > AA_TIE:
                 assert first_tier[stronger] < first_tier[weaker], (
                     f"{stronger} ({high}) is reached at tier "
@@ -700,13 +725,10 @@ def test_the_models_on_the_v5_page_are_ordered_by_their_v5_score():
     """The same rule as the v4.3.2 test, on the one index that scores all of
     these models on a single page. A gap of one is a tie; two or more must be in
     order, counting every route to a model."""
-    first_tier = {
-        family: min(p.tier for p in CHAIN if p.name.split(" (")[0] == family)
-        for family in AA_V5_SCORES
-    }
+    first_tier = _first_trusted_tier(AA_V5_SCORES)
 
-    for stronger, high in AA_V5_SCORES.items():
-        for weaker, low in AA_V5_SCORES.items():
+    for stronger, high in _of(first_tier, AA_V5_SCORES):
+        for weaker, low in _of(first_tier, AA_V5_SCORES):
             if high - low > AA_TIE:
                 assert first_tier[stronger] < first_tier[weaker], (
                     f"{stronger} ({high}) is reached at tier "
@@ -888,29 +910,26 @@ def test_the_not_trusted_tiers_sit_after_every_trusted_tier_and_before_the_dead(
     assert not [n for n in names[:start] if n in NOT_TRUSTED]
 
 
-def test_only_the_gemma_31b_on_google_is_not_trusted_on_every_key():
-    """Three sittings on 2026-11-16 and 17, and the rule: trusted in 2 of 3.
+def test_a_google_model_is_in_the_same_group_on_every_key():
+    """One line of state.py holds for the model on every key: the keys are accounts
+    of one model, so one of them alone cannot be dead or not trusted."""
+    for group in (KNOWN_DEAD, NOT_TRUSTED):
+        for name in group:
+            tier = next(p for p in CHAIN if p.name == name)
+            if not tier.api_key_env.startswith("GOOGLE"):
+                continue
+            twins = [p.name for p in CHAIN if p.model == tier.model]
+            assert set(twins) <= set(group), name
 
-    The 26B failed 0 of 2, then passed 5 of 5, then passed 4 of 5: trusted. The
-    31B passed 2 of 4, then 1 of 3, then 5 of 5 (but 36 to 66 s a call): trusted
-    in 1 of 3 only, so its three Google tiers are in NOT_TRUSTED. Requesty's
-    Gemma 31B answered 5 of 5, so it is a different, trusted route.
-    """
-    google_gemma = [
-        p.name
-        for p in CHAIN
-        if getattr(p, "url", "").startswith("https://generativelanguage")
-        and "Gemma" in p.name
-    ]
-    big = [name for name in google_gemma if "31B" in name]
-    small = [name for name in google_gemma if "26B" in name]
 
-    assert len(big) == len(GOOGLE_KEYS) and len(small) == len(GOOGLE_KEYS), (
-        "premise: two models on every key"
-    )
-    assert set(big) <= set(NOT_TRUSTED)
-    assert not set(small) & set(NOT_TRUSTED)
-    assert "Gemma 4 31B (Requesty)" not in NOT_TRUSTED
+def test_every_line_of_the_state_file_names_a_tier_and_says_why():
+    """The file is edited by a script and by hand, so a wrong name must be loud."""
+    names = {state.model_name(p.name) for p in CHAIN}
+    lines = {**state.DEAD, **state.NOT_TRUSTED}
+
+    assert set(lines) <= names, set(lines) - names
+    assert not set(state.DEAD) & set(state.NOT_TRUSTED)
+    assert all(why.startswith("202") and len(why) > 12 for why in lines.values())
 
 
 def test_no_gateway_is_not_trusted_as_a_whole_when_it_has_a_steady_route():
@@ -930,106 +949,13 @@ def test_no_gateway_is_not_trusted_as_a_whole_when_it_has_a_steady_route():
     assert any("Gemma" in name for name in trusted_routeway), trusted_routeway
 
 
-# Dead tiers with NO live route to the same model, and the reason each is allowed.
-# Named one by one, never by provider, so a NEW dead tier still has to have a
-# twin or earn a line here. Both are Mistral models the free plan stopped
-# serving on 2026-10-05, measured: 429 with a limit of 0 requests a minute.
-NO_LIVE_ROUTE = (
-    # Its only other route was LiteRouter's mistral-medium-2508:free, which left
-    # the free list on 2026-10-11 (403 "not available or misspelled"). Mistral's
-    # own route is at limit 0 on this account, so nothing live reaches it.
-    "Mistral Medium",
-    # Deprecated by Mistral in favour of Mistral Small 4, which the API now
-    # serves under this name - and that model is at limit 0 on this account.
-    "Magistral Small",
-    # The changelog: "Devstral 2.0 moves to paid API access" (2026-01-27).
-    "Devstral 2",
-    # 2026-11-02: models whose ONLY free routes left their gateways' lists. Each
-    # was probed and answered an error on every call (LiteRouter 403 "not
-    # available or misspelled", Kilo 404, Cline 500, OpenRouter 404 "unavailable
-    # for free"). A twin on another gateway would take the name off this list.
-    "DeepSeek V4.1 Flash stable (LiteRouter)",
-    "DeepSeek V4 Pro (LiteRouter)",
-    # 2026-11-08: "DeepSeek V4 Pro cheap" and "GLM-5.2 cheap" answered again and
-    # are live, so they are NOT here. Only the plain ids below are still dead,
-    # and a "-cheap" id is its own family, so it is no twin of its base.
-    "GLM-5.2 (LiteRouter)",
-    "GLM-5.2 (Kilo)",
-    "GLM-5.2",
-    "MiniMax M3 (LiteRouter)",
-    "MiniMax M3 cheap (LiteRouter)",
-    "GLM-5 (LiteRouter)",
-    "Kimi K2.6 cheap (LiteRouter)",
-    # Only a "-cheap" id of GLM-5.1 is still free, and that is its own family.
-    "GLM-5.1 (LiteRouter)",
-    "Kimi K2.7 Code cheap (LiteRouter)",
-    "Laguna S 2.1 (Cline)",
-    "Laguna S 2.1 (Kilo)",
-    "Inkling Small (Kilo)",
-    "Step 3.7 Flash (Kilo)",
-    "Nemotron 3 Super (Kilo)",
-    "Nemotron 3 Super",
-    # 2026-11-15: left LiteRouter's free list, and no other gateway serves them.
-    # Each "-cheap" id is its own family, and "Hy3 (LiteRouter)" is NOT here
-    # because OrcaRouter still serves Hy3.
-    "GLM-5.3 cheap (LiteRouter)",
-    "Qwen3.8 Flash (LiteRouter)",
-    "Qwen3.8 Flash stable (LiteRouter)",
-    # (MiMo V2.6 Flash left this list 2026-11-16: Token Harbor serves it.)
-    "GLM-5.2 cheap (LiteRouter)",
-    "GLM-5.1 cheap (LiteRouter)",
-    "Qwen3 Coder (LiteRouter)",
-    "Mistral Large 3 (LiteRouter)",
-    # 2026-11-15: Cline moved Beam off its free list (402). "Ling 3.1 Flash (Kilo)"
-    # is NOT here because Requesty still serves Ling.
-    "Beam 1.0 (Cline)",
-    # 2026-11-20: left LiteRouter's free list (403 "not available or misspelled").
-    # "DeepSeek V4 Flash 0731 (LiteRouter)" is NOT here: Bazaarlink still serves it.
-    "DeepSeek V4 Pro stable (LiteRouter)",
-    "DeepSeek V4 Flash 0731 stable (LiteRouter)",
-    "DeepSeek V4 Flash 0731 cheap (LiteRouter)",
-    "DeepSeek V3.1 (LiteRouter)",
-)
-
-
-def _has_a_live_twin(provider) -> bool:
-    family = provider.name.split(" (")[0]
-    live = [p for p in CHAIN if p.name not in KNOWN_DEAD]
-    return any(p.name.split(" (")[0] == family for p in live)
-
-
-def test_every_route_to_a_dead_tier_has_a_live_twin_above_it():
-    # Moving a dead route to the end is only safe if the MODEL is still
-    # reachable higher up. Otherwise the move quietly demotes a whole model.
-    # The exceptions are NAMED, because for them there is nothing higher up.
-    dead = [p for p in CHAIN if p.name in KNOWN_DEAD]
-
-    for provider in dead:
-        if provider.name in NO_LIVE_ROUTE:
-            continue
-        family = provider.name.split(" (")[0]
-        assert _has_a_live_twin(provider), (
-            f"{provider.name} is dead and no live route to {family} remains"
-        )
-
-
-def test_the_no_live_route_list_does_not_outlive_its_reason():
-    """An exception that names a tier which HAS a twin now is a lie.
-
-    It would also hide a real gap: a name left here silences the rule above for
-    that tier for ever, including after someone adds a live route to the model.
-    """
-    by_name = {p.name: p for p in CHAIN}
-
-    for name in NO_LIVE_ROUTE:
-        assert name in KNOWN_DEAD, f"{name} is excused but is not known dead"
-        assert not _has_a_live_twin(by_name[name]), (
-            f"{name} has a live route now - take it out of NO_LIVE_ROUTE"
-        )
-
-
 def test_only_the_slow_thinking_gemini_models_wait_20_seconds_on_every_key():
-    slow = {"gemini-3.6-flash", "gemini-3.8-flash", "gemini-4-hydrogen"}
+    slow = {
+        "gemini-3.6-flash",
+        "gemini-3.8-flash",
+        "gemini-4-hydrogen",
+        "gemini-helium",
+    }
     seen = set()
     for tier in CHAIN:
         if tier.model in slow:

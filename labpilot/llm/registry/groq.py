@@ -23,7 +23,10 @@ QWEN_3_8_27B_GROQ = OpenAICompatibleProvider(
     model="qwen/qwen3.8-27b",
     api_key_env="GROQ_API_KEY",
     context_window=8_000,
-    max_output_tokens=8_000,
+    # CHANGED BY GROQ, measured 2026-12-23. A call that may write 4,096 tokens gets 429
+    # "output tokens per minute (OTPM): Limit 1000, Requested 2425"; one of 2,000 was
+    # answered. The reply also says 100 requests a day now, not 1,000.
+    max_output_tokens=2_000,
     extra_body=OPENAI_REASONING,
 )
 

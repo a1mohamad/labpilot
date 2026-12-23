@@ -6,7 +6,7 @@ import pytest
 
 from labpilot.llm import routes
 from labpilot.llm.accuracy import ACCURACY
-from labpilot.llm.ratings import RATINGS
+from labpilot.llm.ratings import ALL, RATINGS
 from labpilot.llm.registry import CHAIN, KNOWN_DEAD, NOT_TRUSTED
 
 TASKS = sorted(routes.TASKS)
@@ -180,8 +180,10 @@ def test_the_keys_of_one_google_model_stand_together_in_key_order(task):
             assert names[i : i + 3] == [base, f"{base} (key 2)", f"{base} (key 3)"]
 
 
-def test_every_measured_family_is_the_family_of_a_live_tier():
-    families = {r.family for r in RATINGS.values()}
+def test_every_measured_family_is_the_family_of_a_tier():
+    # A dead tier too: the weekly job may move a model out and back, and its bench
+    # result waits for it. A family that is written wrong is still found.
+    families = {r.family for r in ALL.values()}
     for task, measured in ACCURACY.items():
         assert task in routes.TASKS
         assert set(measured) <= families, task

@@ -4,6 +4,7 @@ import pytest
 
 from labpilot.api.chains import for_task
 from labpilot.llm import CHAIN, LLMClient, LLMError, routes
+from labpilot.llm.routes import ROUTES
 from labpilot.prompts import GATE_MAX_TOKENS, SUMMARY_FINAL_TOKENS, SUMMARY_MAX_TOKENS
 
 
@@ -57,13 +58,13 @@ def test_every_summary_tier_takes_the_biggest_final_summary_prompt():
         provider._check_fits("x" * (3 * SUMMARY_FINAL_TOKENS), SUMMARY_MAX_TOKENS)
 
 
-def test_the_groq_qwen_is_refused_for_free_on_a_summary_but_takes_a_gate_prompt():
-    groq = next(
-        p
-        for p in for_task(LLMClient(chain=CHAIN), "gate").chain
-        if p.name == "Qwen3.8 27B (Groq)"
-    )
+def test_the_groq_qwen_only_takes_a_job_with_a_very_short_answer():
+    """Groq gives it 1,000 output tokens a minute since December 2026 (a 429 "OTPM"
+    said so), so a gate or a summary must not even be sent there."""
+    assert "Qwen3.8 27B (Groq)" not in ROUTES["gate"].tiers
+    groq = next(p for p in CHAIN if p.name == "Qwen3.8 27B (Groq)")
 
-    with pytest.raises(LLMError):
-        groq._check_fits("x" * 36_000, SUMMARY_MAX_TOKENS)
-    groq._check_fits("x" * 3_000, GATE_MAX_TOKENS)
+    for max_tokens in (SUMMARY_MAX_TOKENS, GATE_MAX_TOKENS):
+        with pytest.raises(LLMError):
+            groq._check_fits("x" * 3_000, max_tokens)
+    groq._check_fits("x" * 3_000, 1_000)

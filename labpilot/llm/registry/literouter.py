@@ -459,3 +459,38 @@ LITEROUTER_MIMO_V2_6_FLASH = _literouter(
     context_window=1_050_000,
     max_output_tokens=32_768,
 )
+
+
+# ADDED 2026-12-23 from LiteRouter's free list. Windows and output caps are the
+# catalogue's own numbers; for Kimi K3.2 Flash it states no output cap, so 65,536 is
+# a guess (the Kimi figure above).
+LITEROUTER_DEEPSEEK_V4_1_FLASH_1214 = _literouter(
+    name="DeepSeek V4.1 Flash 1214 (LiteRouter)",
+    model="deepseek-v4.1-flash-1214:free",
+    context_window=1_048_576,
+    max_output_tokens=393_216,
+)
+
+
+LITEROUTER_KIMI_K3_2_FLASH = _literouter(
+    name="Kimi K3.2 Flash (LiteRouter)",
+    model="kimi-k3.2-flash:free",
+    context_window=1_000_000,
+    max_output_tokens=65_536,
+)
+
+
+LITEROUTER_QWEN_3_8_MAX = _literouter(
+    name="Qwen3.8 Max (LiteRouter)",
+    model="qwen3.8-max:free",
+    context_window=1_000_000,
+    max_output_tokens=131_072,
+)
+
+
+LITEROUTER_HY4_FLASH = _literouter(
+    name="Hy4 Flash (LiteRouter)",
+    model="hy4-flash:free",
+    context_window=1_048_576,
+    max_output_tokens=65_536,
+)
