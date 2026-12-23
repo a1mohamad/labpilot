@@ -35,12 +35,19 @@ FAMILY = [
     ("DeepSeek V3.2", "DeepSeek V3.2", 2, "low"),
     ("DeepSeek V3.1", "DeepSeek V3.1", 1, "low"),
     ("DeepSeek Flash (", "DeepSeek Flash", 4, "low"),  # the build is not stated
+    ("GLM-5.4", "GLM-5.4", 5, "medium"),  # 42 at the highest effort, 36 at "high"
     ("GLM-5.3 Flash", "GLM-5.3 Flash", 4, "high"),
     ("GLM-5.3 cheap", "GLM-5.3", 4, "low"),  # "-cheap" is not proven the same
     ("GLM-5.3", "GLM-5.3", 5, "medium"),  # 32 on index v5, like V4.1 Flash 1017
     ("GLM-5.2", "GLM-5.2", 4, "low"),
     ("GLM-5.1", "GLM-5.1", 3, "low"),
     ("GLM-5", "GLM-5", 3, "low"),
+    ("Kimi K3.1 Pro", "Kimi K3.1 Pro", 5, "medium"),  # 43 to 47; "-cheap" unproven
+    ("Kimi K3 ", "Kimi K3", 5, "low"),  # only a score on an older index
+    ("Mistral 5 Flash", "Mistral 5 Flash", 5, "high"),  # 40
+    ("Mistral 5 Nano", "Mistral 5 Nano", 5, "medium"),  # 33 to 36
+    ("Ergo 1.0", "Ergo 1.0", 5, "high"),  # 38
+    ("Qwen4 35B A3B", "Qwen4 35B A3B", 4, "high"),  # 25
     ("Kimi K3.2 Flash", "Kimi K3.2 Flash", 4, "low"),  # no score found: a guess
     ("Kimi K2.7 Code", "Kimi K2.7 Code", 3, "low"),
     ("Kimi K2.6", "Kimi K2.6", 3, "low"),
@@ -122,6 +129,13 @@ IDS = [
     (r"glm-5\.2", "GLM-5.2"),
     (r"glm-5\.1", "GLM-5.1"),
     (r"glm-5", "GLM-5"),
+    (r"glm-5\.4", "GLM-5.4"),
+    (r"kimi-k3\.1-pro", "Kimi K3.1 Pro"),
+    (r"kimi-k3", "Kimi K3"),
+    (r"mistral-5-flash", "Mistral 5 Flash"),
+    (r"mistral-5-nano", "Mistral 5 Nano"),
+    (r"ergo-1\.0", "Ergo 1.0"),
+    (r"qwen4-35b-a3b", "Qwen4 35B A3B"),
     (r"kimi-k3\.2-flash", "Kimi K3.2 Flash"),
     (r"kimi-k2\.7-code", "Kimi K2.7 Code"),
     (r"kimi-k2\.6", "Kimi K2.6"),
@@ -223,9 +237,10 @@ SKIP = [
     (r"^(models/)?gemini-(2|3-|3\.1-pro)", "an older Gemini"),
     (r"^(models/)?gemini-3\.(5|7)-flash$", "Google sends it to a newer Flash"),
     (r"^(models/)?gemini-4-(argon|carbon|neon)$", "limit 0 on our free accounts"),
-    (r"(?<![a-z])(nano|tiny|micro|mini)\b", "too small"),
 ]
-SMALLEST = 13  # billions of parameters
+# Billions of parameters. Only a stated size counts, never a word like "nano" or "mini":
+# Mistral 5 Nano has 95 billion and was skipped for its name on 2026-12-23.
+SMALLEST = 13
 
 
 def why_skip(model_id: str) -> str | None:

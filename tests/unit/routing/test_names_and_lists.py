@@ -44,7 +44,13 @@ def test_the_names_of_one_model_are_joined(model_id):
 
 @pytest.mark.parametrize(
     "model_id",
-    ["deepseek-v5-flash:free", "glm-5.4:free", "gemini-4-helium", "new-thing"],
+    [
+        "deepseek-v5-flash:free",
+        "glm-5.9:free",
+        "mistral-6-nano:free",
+        "gemini-4-helium",
+        "new-thing",
+    ],
 )
 def test_a_name_that_no_rule_knows_is_never_guessed(model_id):
     assert family_of_id(model_id) is None

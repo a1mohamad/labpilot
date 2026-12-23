@@ -10,9 +10,10 @@ every Google key. The text beside it is the reason, for the person who reads it.
 NOT_TRUSTED (the user's rule, 2026-11-16): the model is not dead, because it does
 answer sometimes, but no route can count on it. The rule is about RELIABILITY and
 not about the size of the quota. A sitting is good when at least 4 of 5 calls are
-valid, and a model is trusted when 2 of its last 3 sittings were good. A new model,
-and a model that comes back, start here. A route uses these after its quick
-trusted tiers.
+valid. A NEW model, or one that comes back, is trusted after ONE good sitting: it has
+no bad history (D189, 2026-12-23). A trusted model comes here after 2 bad sittings of
+its last 3, and leaves after 2 good ones. A route uses these after its quick trusted
+tiers.
 
 DEAD: every call is refused. A dead tier is kept, because free models often come
 back, and it waits at the end of CHAIN, where no route uses it. A model goes here
@@ -25,24 +26,11 @@ from __future__ import annotations
 NOT_TRUSTED: dict[str, str] = {
     "Gemma 4 31B": "2026-11-17: good in 1 of 3 sittings, 36 to 66 s a call",
     "GLM-5.3 Flash (OrcaRouter)": "2026-11-16: 429 'free model capacity is limited'",
-    "Gemini Helium": "2026-12-23: new",
-    "DeepSeek V4.1 Flash 1214 (OrcaRouter)": "2026-12-23: new",
-    "DeepSeek Flash (Bazaarlink)": "2026-12-23: new",
-    "Beam Contributor (Bazaarlink)": "2026-12-23: new",
-    "Glyph Cluster (Bazaarlink)": "2026-12-23: new",
-    "Nemotron 3.5 Lightning (Bazaarlink)": "2026-12-23: new",
-    "DeepSeek V4.1 Flash 1214 (LiteRouter)": "2026-12-23: back, 4 of 5 calls good",
-    "GLM-5.3 cheap (LiteRouter)": "2026-12-23: back, 4 of 5 calls good",
-    "DeepSeek V4 Flash 0731 (LiteRouter)": "2026-12-23: back, 4 of 5 calls good",
-    "DeepSeek V4 Flash 0731 cheap (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
-    "Qwen3.8 Max (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
-    "Hy4 Flash (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
-    "GLM-5.2 cheap (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
-    "Qwen3.8 Flash (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
-    "GLM-5.1 cheap (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
-    "Qwen3 Coder (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
-    "DeepSeek V3.1 (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
-    "Mistral Large 3 (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
+    "Qwen3.8 27B (LiteRouter)": "2026-12-23: new, 7 of 9 calls good",
+    "DeepSeek Flash (Bazaarlink)": "2026-12-23: new, only one test call",
+    "Beam Contributor (Bazaarlink)": "2026-12-23: new, only one test call",
+    "Glyph Cluster (Bazaarlink)": "2026-12-23: new, only one test call",
+    "Nemotron 3.5 Lightning (Bazaarlink)": "2026-12-23: new, only one test call",
 }
 
 DEAD: dict[str, str] = {
@@ -91,13 +79,13 @@ DEAD: dict[str, str] = {
     "MiniMax M3.1 Flash (Routeway)": "2026-12-23: not listed, 404",
     "Muse Glimmer 30B (Routeway)": "2026-12-23: not listed, 404",
     "DeepSeek V4 Flash 0731 (Bazaarlink)": "2026-12-23: not listed, 410",
-    # New on 2026-12-23 and never tested. OpenRouter answered 429 twice for GLM-5.3; the
-    # weekly job tests it again. Kimi K3.2 Flash was on LiteRouter's free list in the
-    # afternoon and had left it in the evening.
-    "GLM-5.3 (OpenRouter)": "2026-12-23: new, not tested yet",
-    "Kimi K3.2 Flash (LiteRouter)": "2026-12-23: left the list before its test",
     "DeepSeek V4 Pro 0813 (LiteRouter)": "2026-12-23: not listed, a call was refused",
     "Hy3 (LiteRouter)": "2026-12-23: not listed, a call was refused",
+    # New on 2026-12-23. OpenRouter answered 429 twice for GLM-5.3. LiteRouter's free
+    # list changes within minutes: GLM-5.4 cheap gave 5 good calls of 5 at 18:44 and was
+    # refused at 18:51. The weekly job tests them again when they are listed.
+    "GLM-5.3 (OpenRouter)": "2026-12-23: new, not tested yet",
+    "GLM-5.4 cheap (LiteRouter)": "2026-12-23: not listed, a call was refused",
 }
 
 

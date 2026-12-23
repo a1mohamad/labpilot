@@ -69,6 +69,7 @@ from labpilot.llm.registry.literouter import (
     LITEROUTER_DEEPSEEK_V4_PRO_0813,
     LITEROUTER_DEEPSEEK_V4_PRO_CHEAP,
     LITEROUTER_DEEPSEEK_V4_PRO_STABLE,
+    LITEROUTER_ERGO_1_0,
     LITEROUTER_GLM_5,
     LITEROUTER_GLM_5_1,
     LITEROUTER_GLM_5_1_CHEAP,
@@ -77,21 +78,28 @@ from labpilot.llm.registry.literouter import (
     LITEROUTER_GLM_5_3_CHEAP,
     LITEROUTER_GLM_5_3_FLASH,
     LITEROUTER_GLM_5_3_FLASH_CHEAP,
+    LITEROUTER_GLM_5_4_CHEAP,
     LITEROUTER_GPT_OSS_120B,
     LITEROUTER_HY3,
     LITEROUTER_HY4_FLASH,
     LITEROUTER_KIMI_K2_6,
     LITEROUTER_KIMI_K2_7_CODE,
+    LITEROUTER_KIMI_K3_1_PRO_CHEAP,
     LITEROUTER_KIMI_K3_2_FLASH,
+    LITEROUTER_KIMI_K3_CHEAP,
     LITEROUTER_MIMO_V2_6_FLASH,
     LITEROUTER_MINIMAX_M2_7,
     LITEROUTER_MINIMAX_M3,
     LITEROUTER_MINIMAX_M3_1_FLASH,
     LITEROUTER_MINIMAX_M3_CHEAP,
+    LITEROUTER_MISTRAL_5_FLASH,
+    LITEROUTER_MISTRAL_5_NANO,
     LITEROUTER_MISTRAL_LARGE_3,
     LITEROUTER_QWEN3_CODER,
     LITEROUTER_QWEN3_CODER_NEXT,
     LITEROUTER_QWEN3_NEXT_80B,
+    LITEROUTER_QWEN4_35B,
+    LITEROUTER_QWEN_3_8_27B,
     LITEROUTER_QWEN_3_8_FLASH,
     LITEROUTER_QWEN_3_8_FLASH_STABLE,
     LITEROUTER_QWEN_3_8_MAX,
@@ -172,6 +180,13 @@ _BY_CAPABILITY = (
     # MOVED UP 2026-11-08 on AA v5.0.1 (one page, one index, read from a
     # screenshot of the live chart): DeepSeek V4.1 Flash 1017 = 33, ahead of
     # Gemini 3.8 Flash (31) by two points, so a real gap and not a tie.
+    # ADDED 2026-12-23, by the scores beside them in literouter.py.
+    LITEROUTER_KIMI_K3_1_PRO_CHEAP,
+    LITEROUTER_GLM_5_4_CHEAP,
+    LITEROUTER_MISTRAL_5_FLASH,
+    LITEROUTER_ERGO_1_0,
+    LITEROUTER_KIMI_K3_CHEAP,
+    LITEROUTER_MISTRAL_5_NANO,
     # ADDED 2026-12-23: the 1214 build. Artificial Analysis articles of December say
     # 38 (index v5.1) and 40.6 against 32.4 for the 1017 build (an older index), so
     # it goes before it. LiteRouter first: OrcaRouter allows 50 calls a day.
@@ -266,6 +281,8 @@ _BY_CAPABILITY = (
     # on Groq, not a weaker one. It can never serve a report (8,000 tokens a
     # MINUTE), and _check_fits refuses it locally for free.
     QWEN_3_8_27B_GROQ,
+    LITEROUTER_QWEN_3_8_27B,
+    LITEROUTER_QWEN4_35B,
     LITEROUTER_GLM_5_2_CHEAP,
     LITEROUTER_QWEN_3_8_FLASH,
     GEMINI_3_6_FLASH,

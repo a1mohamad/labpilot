@@ -96,7 +96,7 @@ ALL: dict[str, Rating] = {
         "Gemini 4 Hydrogen", "google", 5, "high", 60.0, 70.0, 0.6, 20, True, 0.4
     ),
     "Gemini Helium": Rating(
-        "Gemini Helium", "google", 5, "high", 9.8, 9.8, 1.0, 20, True, 0.2
+        "Gemini Helium", "google", 5, "high", 4.2, 9.8, 0.42, 20, True, 0.78
     ),
     "Gemma 4 26B A4B": Rating(
         "Gemma 4 26B", "google", 2, "medium", 2.5, 3.1, 0.9, 14400, False, 0.1
@@ -227,6 +227,9 @@ ALL: dict[str, Rating] = {
     "DeepSeek V4.1 Flash stable (LiteRouter)": Rating(
         "DeepSeek V4.1 Flash", "literouter", 5, "high", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
+    "Ergo 1.0 (LiteRouter)": Rating(
+        "Ergo 1.0", "literouter", 5, "high", 7.1, 5.6, 1.0, 100, False, 0.1
+    ),
     "GLM-5 (LiteRouter)": Rating(
         "GLM-5", "literouter", 3, "low", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
@@ -251,6 +254,9 @@ ALL: dict[str, Rating] = {
     "GLM-5.3 cheap (LiteRouter)": Rating(
         "GLM-5.3", "literouter", 4, "low", 8.2, 9.3, 0.8, 100, False, 0.3
     ),
+    "GLM-5.4 cheap (LiteRouter)": Rating(
+        "GLM-5.4", "literouter", 5, "medium", 3.2, 4.5, 1.0, 100, False, 0.1
+    ),
     "GPT-OSS 120B (LiteRouter)": Rating(
         "GPT-OSS 120B", "literouter", 1, "high", 5.6, 5.6, 1.0, 100, False, 0.1
     ),
@@ -266,8 +272,14 @@ ALL: dict[str, Rating] = {
     "Kimi K2.7 Code cheap (LiteRouter)": Rating(
         "Kimi K2.7 Code", "literouter", 3, "low", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
+    "Kimi K3 cheap (LiteRouter)": Rating(
+        "Kimi K3", "literouter", 5, "low", 3.5, 5.2, 1.0, 100, False, 0.1
+    ),
+    "Kimi K3.1 Pro cheap (LiteRouter)": Rating(
+        "Kimi K3.1 Pro", "literouter", 5, "medium", 4.7, 4.7, 0.8, 100, False, 0.3
+    ),
     "Kimi K3.2 Flash (LiteRouter)": Rating(
-        "Kimi K3.2 Flash", "literouter", 4, "low", 30.0, 30.0, 0.3, 100, False, 0.8
+        "Kimi K3.2 Flash", "literouter", 4, "low", 4.1, 4.3, 1.0, 100, False, 0.1
     ),
     "MiMo V2.6 Flash (LiteRouter)": Rating(
         "MiMo V2.6 Flash", "literouter", 4, "high", 30.0, 30.0, 0.3, 100, False, 0.8
@@ -284,6 +296,12 @@ ALL: dict[str, Rating] = {
     "MiniMax M3.1 Flash (LiteRouter)": Rating(
         "MiniMax M3.1 Flash", "literouter", 5, "high", 2.2, 2.5, 1.0, 100, False, 0.1
     ),
+    "Mistral 5 Flash (LiteRouter)": Rating(
+        "Mistral 5 Flash", "literouter", 5, "high", 5.7, 5.8, 1.0, 100, False, 0.1
+    ),
+    "Mistral 5 Nano (LiteRouter)": Rating(
+        "Mistral 5 Nano", "literouter", 5, "medium", 4.2, 4.6, 1.0, 100, False, 0.1
+    ),
     "Mistral Large 3 (LiteRouter)": Rating(
         "Mistral Large 3", "literouter", 1, "low", 3.0, 3.5, 1.0, 100, False, 0.1
     ),
@@ -296,6 +314,9 @@ ALL: dict[str, Rating] = {
     "Qwen3 Next 80B (LiteRouter)": Rating(
         "Qwen3 Next 80B", "literouter", 1, "low", 2.9, 3.2, 1.0, 100, False, 0.1
     ),
+    "Qwen3.8 27B (LiteRouter)": Rating(
+        "Qwen3.8 27B", "literouter", 4, "high", 11.9, 11.9, 0.78, 100, False, 0.32
+    ),
     "Qwen3.8 Flash (LiteRouter)": Rating(
         "Qwen3.8 Flash", "literouter", 4, "low", 13.9, 16.1, 1.0, 100, False, 0.1
     ),
@@ -304,6 +325,9 @@ ALL: dict[str, Rating] = {
     ),
     "Qwen3.8 Max (LiteRouter)": Rating(
         "Qwen3.8 Max", "literouter", 4, "low", 6.5, 6.5, 1.0, 100, False, 0.1
+    ),
+    "Qwen4 35B A3B (LiteRouter)": Rating(
+        "Qwen4 35B A3B", "literouter", 4, "high", 3.0, 3.5, 1.0, 100, False, 0.1
     ),
     "Codestral": Rating(
         "Codestral", "mistral", 1, "low", 1.8, 2.8, 1.0, 1000, False, 0.3
