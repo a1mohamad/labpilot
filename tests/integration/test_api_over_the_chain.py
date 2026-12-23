@@ -176,7 +176,7 @@ def test_a_healthy_first_tier_answers_and_no_other_tier_is_called(client):
 
 
 @responses.activate
-def test_a_503_goes_on_to_the_next_tier_at_once(client):
+def test_a_503_is_asked_once_more_and_then_the_next_tier_answers(client):
     responses.add(responses.POST, url("first"), json={}, status=503)
     responses.add(responses.POST, url("third"), json=answered("third-001"))
 
@@ -184,7 +184,7 @@ def test_a_503_goes_on_to_the_next_tier_at_once(client):
 
     asked = [call.request.url for call in responses.calls]
     assert body["tier"] == 3
-    assert asked.count(url("first")) == 1
+    assert asked.count(url("first")) == 2
 
 
 @responses.activate

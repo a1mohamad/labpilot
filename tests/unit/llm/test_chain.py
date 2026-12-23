@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from labpilot.llm import _pacing
+from labpilot.llm import _health, _pacing
 from labpilot.llm._failures import (
     model_is_unavailable,
     pool_is_exhausted,
@@ -110,7 +110,7 @@ def test_a_tier_that_answers_on_the_second_try_is_kept(no_sleep):
     assert no_sleep == [1.0]
 
 
-@pytest.mark.parametrize("status", [500, 502, 504])
+@pytest.mark.parametrize("status", [500, 502, 503, 504])
 def test_a_failing_server_is_asked_again(status, no_sleep):
     first = fails("First", 1, LLMError("x", status=status))
 
@@ -121,8 +121,21 @@ def test_a_failing_server_is_asked_again(status, no_sleep):
     assert no_sleep == [1.0]
 
 
-@pytest.mark.parametrize("status", [400, 401, 403, 404, 413, 422, 429, 503])
-def test_a_refusal_or_high_demand_is_not_asked_again(status, no_sleep):
+def test_a_busy_google_key_is_asked_twice_and_then_the_next_key(no_sleep):
+    """D190: 503 on key 1, 503 again after 1 s, then key 2 answers. Key 1 rests."""
+    busy = LLMError("high demand", status=503)
+    first = fails("Helium", 1, busy, key="KEY_A")
+    second = ok("Helium (key 2)", 2, key="KEY_B")
+
+    result = LLMClient(chain=(first, second)).generate("hello")
+
+    assert (first.calls, second.calls, result.tier) == (2, 1, 2)
+    assert no_sleep == [1.0]
+    assert 0 < _health.left("Helium") <= 10
+
+
+@pytest.mark.parametrize("status", [400, 401, 403, 404, 413, 422, 429])
+def test_a_refusal_is_not_asked_again(status, no_sleep):
     first = fails("First", 1, LLMError("x", status=status))
     second = ok("Second", 2, key="KEY_B")
 
@@ -357,7 +370,7 @@ def test_the_account_is_quiet_for_a_moment_after_a_call_ends(no_sleep):
 def test_worth_a_second_try():
     assert worth_a_second_try(LLMError("reset"))
     assert worth_a_second_try(LLMError("x", status=502))
-    assert not worth_a_second_try(LLMError("x", status=503))
+    assert worth_a_second_try(LLMError("x", status=503))
     assert not worth_a_second_try(LLMError("x", status=404))
     assert not worth_a_second_try(LLMError("x", retryable=False))
     daily = LLMError("x", status=429, reset_at=time.time() + 3600)

@@ -10,9 +10,10 @@ HTTP_SERVICE_UNAVAILABLE = 503
 
 # THE RETRY RULE (D129, decided 2026-11-23 on 497 streamed calls). A tier whose
 # call fails FAST is asked again once, after 1 second, and then the walk goes to
-# the NEXT tier. A 503 ("high demand") is not asked again: on an evening when
-# Google was overloaded the same key answered 22% of the first tries and 24% of
-# the retries, so a retry only spent time that the next key or model could use.
+# the NEXT tier. CHANGED 2026-12-23 (D190, the user): a 503 ("high demand") is asked
+# again once too, like the other 5xx. It was not before, because in November the same
+# key answered 22% of the first tries and 24% of the retries. On 2026-12-23 Gemini
+# Helium answered 5 of 11 retries (12 calls on 4 keys, a small sample).
 RETRY_DELAYS: tuple[float, ...] = (1.0,)
 # A failure later than this came from a slow or stuck tier, and is not retried.
 FAST_FAILURE_SECONDS = 10.0
@@ -20,11 +21,11 @@ FAST_FAILURE_SECONDS = 10.0
 RETRY_WAIT_MAX = 3.0
 
 # A tier is retried for the failures a second try can cure: no answer at all (a
-# reset connection, a stream that broke), and a failing gateway (500, 502,
-# 504). It is NOT retried for a 429 or a 503 (the tier rests, _health.py), or for
+# reset connection, a stream that broke), and a server that fails or is overloaded
+# (500, 502, 503, 504). It is NOT retried for a 429 (the tier rests, _health.py), or for
 # a refusal that cannot change: 400, 401, 403, 404, 413, 422, "not on this plan", a
 # call that was refused locally, or a hang that was cut off (DEFAULT_CALL_STOP).
-RETRYABLE_STATUSES = frozenset({408, 425, 500, 502, 504})
+RETRYABLE_STATUSES = frozenset({408, 425, 500, 502, 503, 504})
 
 # A call that has not answered after this many seconds is given up and the walk
 # goes on. It is NOT a timeout in the old sense: normal calls take 2 to 10

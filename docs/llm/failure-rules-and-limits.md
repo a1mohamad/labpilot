@@ -9,6 +9,8 @@ is RETRIED.** Each one arrived after a real failure the previous rule handled
 wrongly, and this one was costing the largest quota in the project — 57,600
 Gemma calls a day — over a fault that clears by itself in three seconds.*
 
+**UPDATE 2026-12-23 ([D190](../step3/daily-chain-update.md)): today a 503 is asked again ONCE, after 1 s, like 500, 502 and 504, and then the next key or model is asked.** (Between 2026-11-23, D129, and that day it was not retried.)
+
 | The failure | Response | Why |
 |---|---|---|
 | 429, resets in **seconds** | wait, **retry the same tier** | the tier is healthy, just busy |
