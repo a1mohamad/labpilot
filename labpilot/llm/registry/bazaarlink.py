@@ -77,3 +77,36 @@ BAZAARLINK_DEEPSEEK_V4_FLASH_0731 = _bazaarlink(
     model="deepseek/deepseek-v4-flash-0731free:free",
     context_window=1_048_576,
 )
+
+
+# ADDED 2026-12-23, windows from the catalogue. "DeepSeek Flash Free" does not say
+# which build it is, and Glyph Cluster is a "stealth" model: its maker is hidden.
+# "Contributor" and stealth models are free because the prompts may be kept and used
+# by the maker (an assumption, their page was not read): small jobs only, like all of
+# Bazaarlink.
+BAZAARLINK_DEEPSEEK_FLASH = _bazaarlink(
+    name="DeepSeek Flash (Bazaarlink)",
+    model="deepseek/deepseek-flash-free:free",
+    context_window=1_048_576,
+)
+
+
+BAZAARLINK_BEAM_CONTRIBUTOR = _bazaarlink(
+    name="Beam Contributor (Bazaarlink)",
+    model="reflection/beam-contributor:free",
+    context_window=1_048_576,
+)
+
+
+BAZAARLINK_GLYPH_CLUSTER = _bazaarlink(
+    name="Glyph Cluster (Bazaarlink)",
+    model="stealth/glyph-cluster:free",
+    context_window=256_000,
+)
+
+
+BAZAARLINK_NEMOTRON_3_5_LIGHTNING = _bazaarlink(
+    name="Nemotron 3.5 Lightning (Bazaarlink)",
+    model="nvidia/nemotron-3.5-lightning-free:free",
+    context_window=1_000_000,
+)

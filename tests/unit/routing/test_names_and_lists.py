@@ -1,0 +1,182 @@
+"""An unknown name is never guessed, and a list we cannot read never says GONE."""
+
+from __future__ import annotations
+
+import time
+
+import pytest
+import requests
+
+from labpilot.llm.registry import CHAIN
+from scripts.routing import free_lists as L
+from scripts.routing.names import clean, family_of, family_of_id, why_skip
+from tests.unit.routing.fakes import tier
+
+KILO = next(s for s in L.SOURCES if s.provider == "KILO")
+
+# These two names say "DeepSeek V4 Flash" and their id is the 0731 build.
+OLD_NAMES = ("DeepSeek V4 Flash (Kilo)", "DeepSeek V4 Flash")
+
+
+def test_the_name_and_the_id_of_every_tier_lead_to_the_same_family():
+    wrong = []
+    for t in CHAIN:
+        by_name, by_id = family_of(t.name), family_of_id(t.model)
+        if by_name is None or by_id is None:
+            wrong.append((t.name, t.model, by_name, by_id))
+        elif by_name[0].removesuffix(" Groq") != by_id and t.name not in OLD_NAMES:
+            wrong.append((t.name, t.model, by_name, by_id))
+    assert not wrong
+
+
+@pytest.mark.parametrize(
+    "model_id",
+    [
+        "deepseek/deepseek-v4.1-flash-1214-free",
+        "deepseek-v4.1-flash-1214:free",
+        "deepseek-v4.1-flash-cheap:free",
+        "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+    ],
+)
+def test_the_names_of_one_model_are_joined(model_id):
+    assert family_of_id(model_id) == "DeepSeek V4.1 Flash"
+
+
+@pytest.mark.parametrize(
+    "model_id",
+    [
+        "deepseek-v5-flash:free",
+        "glm-5.9:free",
+        "mistral-6-nano:free",
+        "gemini-4-helium",
+        "new-thing",
+    ],
+)
+def test_a_name_that_no_rule_knows_is_never_guessed(model_id):
+    assert family_of_id(model_id) is None
+    assert why_skip(model_id) is None, "a person has to see it"
+
+
+def test_clean_takes_away_only_what_a_provider_adds():
+    assert clean("z-ai/glm-5.3-flash-free") == "glm-5.3-flash"
+    assert clean("deepseek/deepseek-v4-flash-0731free:free") == "deepseek-v4-flash-0731"
+
+
+@pytest.mark.parametrize(
+    "model_id",
+    ["openai/whisper", "llama-3.2-3b-instruct:free", "openrouter/free", "x-image-2"],
+)
+def test_tiny_sound_picture_and_router_ids_are_skipped(model_id):
+    assert why_skip(model_id)
+
+
+def test_the_active_part_of_a_big_model_does_not_make_it_small():
+    assert why_skip("qwen4-35b-a3b:free") is None
+
+
+# ------------------------------------------------------------------ the lists
+
+
+class Reply:
+    def __init__(self, body, status=200):
+        self.status_code, self._body = status, body
+
+    def json(self):
+        if isinstance(self._body, Exception):
+            raise self._body
+        return self._body
+
+
+def answering(monkeypatch, *replies):
+    """requests.get gives these one after the other. Returns the count of calls."""
+    monkeypatch.setenv("KILO_API_KEY", "test")
+    monkeypatch.setattr(L.time, "sleep", lambda s: None)
+    left, asked = list(replies), []
+
+    def get(url, headers, timeout):
+        asked.append(timeout)
+        reply = left.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    monkeypatch.setattr(L.requests, "get", get)
+    return asked
+
+
+FREE = {"data": [{"id": "a:free", "pricing": {"prompt": "0"}}]}
+PAID = {"data": [{"id": "a", "pricing": {"prompt": "0.1"}}]}
+
+
+@pytest.mark.parametrize(
+    "replies, times",
+    [
+        ([requests.ConnectionError(), requests.ConnectionError()], 2),
+        ([Reply({}, 503), Reply({}, 503)], 2),
+        ([Reply({}, 401)], 1),
+        ([Reply(ValueError("not JSON"))], 1),
+        ([Reply({"other": []})], 1),
+        ([Reply({"data": []})], 1),
+        ([Reply(PAID)], 1),
+    ],
+    ids=["broken", "5xx", "401", "no JSON", "other shape", "empty", "nothing is free"],
+)
+def test_a_list_that_cannot_be_read_is_unknown(monkeypatch, replies, times):
+    asked = answering(monkeypatch, *replies)
+    ids, why = L.read_list(KILO)
+
+    assert ids is None and why
+    assert len(asked) == times
+
+
+def test_a_list_is_read_again_after_one_broken_connection(monkeypatch):
+    answering(monkeypatch, requests.ConnectionError(), Reply(FREE))
+    assert L.read_list(KILO) == ({"a:free"}, "")
+
+
+def test_an_unknown_list_takes_no_model_away():
+    ours = [tier("A", model="a:free")]
+    report = L.compare(KILO, None, "no connection", ours, ())
+
+    assert report.ids is None
+    assert report.gone == report.back == report.new == ()
+
+
+def test_gone_back_and_new():
+    ours = [tier("A", model="a"), tier("B", model="b"), tier("C", model="c")]
+    report = L.compare(KILO, {"a", "c", "zeta-9"}, "", ours, ("C",))
+
+    assert (report.gone, report.back, report.new) == (("B",), ("C",), ("zeta-9",))
+
+
+def test_a_list_that_never_comes_is_unknown_and_the_others_are_read():
+    def read(source):
+        if source.provider == "KILO":
+            time.sleep(30)
+        return {"x"}, ""
+
+    started = time.monotonic()
+    reports = {r.provider: r for r in L.read_all([], (), read=read, limit=0.5)}
+
+    assert time.monotonic() - started < 5
+    assert reports["KILO"].ids is None
+    assert reports["GROQ"].ids == {"x"}
+
+
+def test_every_provider_of_the_chain_has_a_list():
+    providers = {s.provider for s in L.SOURCES}
+    assert {L.provider_key(t) for t in CHAIN} <= providers
+
+
+def test_the_public_list_of_cline_gets_no_key(monkeypatch):
+    sent = []
+
+    def get(url, headers, timeout):
+        sent.append(headers)
+        return Reply({"free": [{"id": "x"}], "clinePass": [{"id": "paid"}]})
+
+    monkeypatch.setattr(L.requests, "get", get)
+    cline = next(s for s in L.SOURCES if s.provider == "CLINE")
+
+    assert L.read_list(cline) == ({"x"}, "")
+    assert sent == [{}]

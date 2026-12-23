@@ -27,7 +27,15 @@ workflow (clear? → decide → gate → start → LOOP → answer → save), se
 (chosen files are never sent whole on a big pair), links instead of added code, three memories, the Gemini decision
 models from now on, an answer shape for each situation, and speed as important as accuracy. **Nothing is built,
 nothing is measured.** Next session: build it all on a NEW branch, `refactor/redesign`, then improve it with the
-error-analysis cycle. Next free numbers: **D185, M91, V43**.
+error-analysis cycle. Next free numbers: **D191, M92, V43**.
+
+**UPDATE 2026-12-23: one session comes BEFORE the redesign: the model update, automated with GitHub Actions →
+[D185](../step3/daily-chain-update.md).** 14 live tiers left their free lists. The weekly smoke test gets a new form inside the
+redesign → [D186](../development/ci-and-smoke-tests.md) (not built yet).
+**The model update is BUILT the same day** on `feat/model-updates` (not merged, the workflow never ran on GitHub) →
+[what is built](../step3/daily-chain-update.md#what-is-built-2026-12-23) (D187, D188, M91). 14 models left, 22 new or
+returned ones are trusted (D189: one good sitting is enough for a new model), 4 are not. GLM-5.3 on OpenRouter waits for its first test. LiteRouter refused
+every call until the user verified the account the same evening; it works again.
 
 **UPDATE 2026-12-21: STOP and REDESIGN → [40, the system design](../step2/40-the-system-design.md).** The user and Claude
 agreed that LabPilot is not one system: one question reads the code three times on three separate paths (RAG for
@@ -315,7 +323,7 @@ M14, the audit answer "I need more context", and the rerun of `run_r23.py`.
 - **Live check of streaming** for Gemini 4 Hydrogen, Token Harbor and Cloudflare; one weekly smoke run.
 - The **fast mode** of `find_bugs` is built and NOT measured.
 - **The weekly Smoke run is red** and three database tests failed once with no known reason ([34](../step2/34-cleanup-before-slice-12.md#ci-after-the-merge-2026-11-24-to-26)).
-- The next free numbers are **D185**, **M91** and **V43** (UPDATE 2026-12-22: D170 to D184 are on [41](../step2/41-the-redesign.md); UPDATE 2026-12-21, later: V42 is on [40](../step2/40-the-system-design.md); UPDATE 2026-12-21: V38 to V41 are on [40](../step2/40-the-system-design.md); UPDATE 2026-12-20: D168, D169, M87 to M90 and V37 are on [39](../step2/39-slice-12-what-is-left.md); UPDATE 2026-12-16: M61 to M66 and V22 to V28 are on [38](../step2/38-slice-12-vague-to-clear-study.md); before that: **D168** and **M61**; UPDATE 2026-12-15: M56 to M60 are on [38](../step2/38-slice-12-vague-to-clear-study.md); D168 is kept for the vague-to-clear decision; before that update: **D168** and **M56**; D165 to D167 and M52 to M55 are on [37](../step2/37-slice-12-built.md), 2026-12-09; D156 to D164, M48 to M51 are on [37](../step2/37-slice-12-built.md), 2026-12-07; D145 to D151 and M37 to M41 are on [36](../step2/36-slice-12-second-look.md), D152 and M42 on [31e](../step2/31e-spreader.md), D153 to D155 and M43 to M47 on [35](../step2/35-slice-12-summary-study.md), 2026-12-06).
+- The next free numbers are **D191**, **M92** and **V43** (UPDATE 2026-12-23, later: D187 to D190 and M91 are on [the chain update](../step3/daily-chain-update.md); UPDATE 2026-12-23: D185 is on [the chain update](../step3/daily-chain-update.md), D186 on [CI and smoke](../development/ci-and-smoke-tests.md); UPDATE 2026-12-22: D170 to D184 are on [41](../step2/41-the-redesign.md); UPDATE 2026-12-21, later: V42 is on [40](../step2/40-the-system-design.md); UPDATE 2026-12-21: V38 to V41 are on [40](../step2/40-the-system-design.md); UPDATE 2026-12-20: D168, D169, M87 to M90 and V37 are on [39](../step2/39-slice-12-what-is-left.md); UPDATE 2026-12-16: M61 to M66 and V22 to V28 are on [38](../step2/38-slice-12-vague-to-clear-study.md); before that: **D168** and **M61**; UPDATE 2026-12-15: M56 to M60 are on [38](../step2/38-slice-12-vague-to-clear-study.md); D168 is kept for the vague-to-clear decision; before that update: **D168** and **M56**; D165 to D167 and M52 to M55 are on [37](../step2/37-slice-12-built.md), 2026-12-09; D156 to D164, M48 to M51 are on [37](../step2/37-slice-12-built.md), 2026-12-07; D145 to D151 and M37 to M41 are on [36](../step2/36-slice-12-second-look.md), D152 and M42 on [31e](../step2/31e-spreader.md), D153 to D155 and M43 to M47 on [35](../step2/35-slice-12-summary-study.md), 2026-12-06).
 - **Slice 13 owes** the measurement of the final answer with the new, longer summaries (D154).
 - **At the end of Step 2: make citations much better** (the user's plan), with the check that refuses an answer whose
   citations cannot be resolved ([29.20](../step2/29b-slice-9-followups.md)). Commit `63a0381` on `feat/agent-nodes` holds the old reminder.

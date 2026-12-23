@@ -66,3 +66,13 @@ ORCAROUTER_HY4_PREVIEW = _orcarouter(
     context_window=131_072,
     max_output_tokens=16_384,
 )
+
+
+# ADDED 2026-12-23: the 1214 build. OrcaRouter's catalogue gives no window, so these
+# are the figures of the same build on LiteRouter.
+ORCAROUTER_DEEPSEEK_V4_1_FLASH_1214 = _orcarouter(
+    name="DeepSeek V4.1 Flash 1214 (OrcaRouter)",
+    model="deepseek/deepseek-v4.1-flash-1214-free",
+    context_window=1_048_576,
+    max_output_tokens=393_216,
+)

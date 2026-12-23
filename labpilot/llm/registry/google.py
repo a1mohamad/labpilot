@@ -140,6 +140,20 @@ GEMINI_4_HYDROGEN = _gemini(
 )
 
 
+# Gemini Helium (2026-12-23). The user read its free limits on the AI Studio page: 5
+# requests and 250,000 input tokens a minute, 20 requests a day for each project.
+# The window and output cap are Google's own figures (GET /v1beta/models). No
+# thinking level is sent, as for Hydrogen.
+GEMINI_HELIUM = _gemini(
+    name="Gemini Helium",
+    model="gemini-helium",
+    requests_per_minute=5,
+    tokens_per_minute=250_000,
+    thinking=None,
+    first_piece_seconds=SLOW_START_SECONDS,
+)
+
+
 GEMINI_3_6_FLASH = _gemini(
     name="Gemini 3.6 Flash",
     model="gemini-3.6-flash",

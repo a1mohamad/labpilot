@@ -14,7 +14,8 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 # x-ratelimit-limit-requests 1000, x-ratelimit-limit-tokens 8000.
 #
 # So it can NEVER serve a report and _check_fits refuses it locally for free.
-# It is here for Step 2's small code jobs, where 1,000 requests a day and a
+# It is here for Step 2's small code jobs, where 1,000 requests a day (100 for this
+# model since December 2026, see below) and a
 # 0.6s round trip are worth more than a context it cannot fill.
 QWEN_3_8_27B_GROQ = OpenAICompatibleProvider(
     name="Qwen3.8 27B (Groq)",
@@ -23,7 +24,10 @@ QWEN_3_8_27B_GROQ = OpenAICompatibleProvider(
     model="qwen/qwen3.8-27b",
     api_key_env="GROQ_API_KEY",
     context_window=8_000,
-    max_output_tokens=8_000,
+    # CHANGED BY GROQ, measured 2026-12-23. A call that may write 4,096 tokens gets 429
+    # "output tokens per minute (OTPM): Limit 1000, Requested 2425"; one of 2,000 was
+    # answered. The reply also says 100 requests a day now, not 1,000.
+    max_output_tokens=2_000,
     extra_body=OPENAI_REASONING,
 )
 

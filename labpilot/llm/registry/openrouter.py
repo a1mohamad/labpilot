@@ -88,3 +88,18 @@ DEEPSEEK_V4_FLASH = OpenAICompatibleProvider(
     max_output_tokens=393_216,
     extra_body=OPENROUTER_REASONING,
 )
+
+
+# ADDED 2026-12-23. The catalogue gives a window of 1,048,576 and an output cap of
+# 943,718 (131,072 here, like the other GLM-5.3 routes), and says that the model
+# leaves on 2027-01-07.
+GLM_5_3 = OpenAICompatibleProvider(
+    name="GLM-5.3 (OpenRouter)",
+    tier=0,
+    url=OPENROUTER_URL,
+    model="z-ai/glm-5.3:free",
+    api_key_env="OPENROUTER_API_KEY",
+    context_window=1_048_576,
+    max_output_tokens=131_072,
+    extra_body=OPENROUTER_REASONING,
+)

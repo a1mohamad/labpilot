@@ -7,6 +7,11 @@
 *Investigated at the user's request, tested against the real API with the user's
 own key, and then built. `z-ai/glm-5.3-flash` now leads chain 1.*
 
+**UPDATE 2026-12-23:** its public free list (no key needed) has two models left, and one of them answers the API:
+`nvidia/nemotron-3.5-lightning-free` (28.7 s, one call). `cline-free/nemotron-3.5-super-vl` says 403 "only available via
+Cline product surfaces", `z-ai/glm-5.3-flash` says 402. The weekly job reads this list now
+([the model update](../step3/daily-chain-update.md#what-is-built-2026-12-23)).
+
 **The headline: Cline's free models do not consume credits at all.** This was
 proven with a control, because "the balance did not move" on its own could just
 mean billing is slow.

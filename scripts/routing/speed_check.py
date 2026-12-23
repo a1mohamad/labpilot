@@ -1,238 +1,171 @@
-"""Availability, speed and trust of every live tier (the test of section 31.19).
+"""Availability, speed and trust of the live tiers: one sitting (section 31.19).
 
     python -m scripts.routing.speed_check --quick            one short call each
     python -m scripts.routing.speed_check                    five calls each
     python -m scripts.routing.speed_check --only "DeepSeek" --providers literouter
+    python -m scripts.routing.speed_check --dead --only "Hy3 (LiteRouter)"
     python -m scripts.routing.speed_check --dry-run          print the plan only
 
-SPENDS REAL QUOTA. --quick is about 80 calls (one per live tier, a Google model on
-each key); the full test is about five calls per model. The Gemini models that
-allow 20 calls a day (3.6 Flash, 3.8 Flash, 4 Hydrogen) always get the quick
-test only, and so do the second and third Google keys.
+SPENDS REAL QUOTA. Every call sends real code between two random codes, so a cache
+cannot answer. Sizes: 100, 200, 500, 4,000 and 20,000 tokens. The models with about
+20 calls a day (SCARCE) get one call at most, and only when --only names them.
 
-Every call sends a real code prompt with two random codes, one at the start and
-one at the end, and asks the model to repeat them (so a cut prompt shows, and a
-cache cannot answer). Sizes: 100, 200, 500, 4,000 and 20,000 tokens. A call is
-VALID when the answer is not empty, ended by itself, and has no <think> text.
-A failed call is asked again after 1 s and 3 s (the product rule); 400, 403 and
-404 are not asked again. Two failed sizes end the test of a model. A call that
-does not end in --stop seconds is a hang.
+NO CALL CAN BLOCK IT: the limits are in calls.py (60 s for a short call, 120 s for a
+long one, 4 minutes for a provider, 20 minutes for all). One retry, only for a broken
+connection or a 5xx. Three failures in a row stop a provider; the rest is UNKNOWN.
 
-One JSON line per call goes to artifacts/routing-bench/logs/speed_<date>.jsonl.
-write_ratings.py reads those logs. Providers run at the same time, one call at a
-time inside each, paced by the provider's own limits.
+Each call is written at once to artifacts/routing-bench/logs/speed_<date>.jsonl, and
+a second run on the same day does not repeat it (--again starts a new sitting). The
+end of the run adds the sitting to model_history.json, which write_ratings.py reads
+(--no-save leaves it alone).
 """
 
 from __future__ import annotations
 
 import argparse
-import concurrent.futures as cf
-import random
-import string
 import threading
 import time
 
-from scripts.routing._common import LOGS, REPO, append, check_network, load_env, today
-
-load_env()
-
-from labpilot.llm import registry as R  # noqa: E402
-from labpilot.llm.errors import LLMError  # noqa: E402
-
-SIZES = [("100", 100), ("200", 200), ("500", 500), ("4k", 4_000), ("long", 20_000)]
-SCARCE = ("gemini-3.6-flash", "gemini-3.8-flash", "gemini-4-hydrogen")
-LONG_FOR = {"gemma": 13_000, "GROQ": 6_000, "CLOUDFLARE": 8_000, "BAZAARLINK": 8_000}
-SOURCE = "".join(
-    p.read_text(encoding="utf-8") for p in sorted((REPO / "labpilot").rglob("*.py"))
+from labpilot.llm import registry as R
+from scripts.routing import history
+from scripts.routing._common import (
+    LOGS,
+    append,
+    check_network,
+    load_env,
+    read_jsonl,
+    today,
+)
+from scripts.routing.calls import (
+    ACCOUNT,
+    BROKEN,
+    FULL,
+    QUICK,
+    UNKNOWN,
+    Job,
+    Result,
+    Run,
+    lane_key,
 )
 
-
-def _code() -> str:
-    return "ACCESS-" + "".join(
-        random.choices(string.ascii_uppercase + string.digits, k=6)
-    )
+# About 20 calls a day for each key: measured by hand, never by the weekly job.
+SCARCE = ("gemini-3.6-flash", "gemini-3.8-flash", "gemini-4-hydrogen", "gemini-helium")
 
 
-def _prompt(tokens: int) -> tuple[str, str, str]:
-    a, b = _code(), _code()
-    body = SOURCE[random.randint(0, 50_000) :][: int(tokens * 3.9)]
-    text = (
-        f"Code A is {a}.\n{body}\nCode B is {b}.\nReply with one line: A=<code A>; "
-        "B=<code B>; then one sentence about what the code above does."
-    )
-    return text, a, b
+def is_scarce(tier) -> bool:
+    return tier.model in SCARCE
 
 
-def _lane(tier) -> str:
-    """One provider account; Google and Mistral limit each (key, model) room."""
-    if tier.api_key_env.startswith(("GOOGLE", "MISTRAL")):
-        return tier.quota_pool
-    return tier.api_key_env
+def log_of(day: str):
+    return LOGS / f"speed_{day}.jsonl"
 
 
-def _gap(tier) -> float:
-    if tier.api_key_env.startswith("LITEROUTER"):
-        return 9.5  # one call at a time, 8 s between messages (31.19)
-    if tier.api_key_env.startswith("BAZAARLINK"):
-        return 20.0  # a burst gets the account blocked for minutes
-    rpm = getattr(tier, "requests_per_minute", None)
-    return 60.0 / rpm + 0.5 if rpm else 1.0
+class Log:
+    """Every result, written the moment it is known, and what is known already."""
 
+    def __init__(self, path, *, again: bool = False) -> None:
+        self.path = path
+        self._lock = threading.Lock()
+        self._known: dict[tuple[str, str], Result] = {}
+        for row in [] if again else read_jsonl(path):
+            # Asked again: a broken connection said nothing about the model, and a
+            # person may have repaired the account since then.
+            if row.get("kind") in (None, "call", BROKEN, ACCOUNT, UNKNOWN):
+                continue
+            self._known[(row["name"], row["size"])] = Result(
+                row["name"],
+                row["size"],
+                row["kind"],
+                row["seconds"],
+                row["why"],
+                row["served"],
+            )
 
-def _long_size(tier) -> int:
-    if "gemma" in getattr(tier, "model", "") and tier.api_key_env.startswith("GOOGLE"):
-        return LONG_FOR["gemma"]
-    for start, size in LONG_FOR.items():
-        if tier.api_key_env.startswith(start):
-            return size
-    return 20_000
+    def known(self, tier, size: str) -> Result | None:
+        return self._known.get((tier.name, size))
 
-
-def _call(tier, prompt: str, stop: float):
-    pool = cf.ThreadPoolExecutor(1)
-    try:
-        return pool.submit(tier.complete, prompt, max_tokens=4096).result(timeout=stop)
-    finally:
-        pool.shutdown(wait=False)  # a hung call is left behind, never waited for
-
-
-def one_size(tier, label: str, tokens: int, log, stop: float) -> bool:
-    prompt, a, b = _prompt(tokens)
-    for attempt, wait in enumerate((0, 1, 3), start=1):
-        time.sleep(wait)
-        start = time.monotonic()
-        result, error = None, None
-        try:
-            result = _call(tier, prompt, stop)
-        except cf.TimeoutError:
-            error = "hang"
-        except LLMError as exc:
-            error = str(exc)[:200]
-        seconds = round(time.monotonic() - start, 2)
-        valid = bool(
-            result is not None
-            and result.text.strip()
-            and str(result.finish_reason).lower() in ("stop", "end_turn")
-            and "<think>" not in result.text
-        )
-        append(
-            log,
-            {
-                "name": tier.name,
-                "model": tier.model,
-                "length": label,
-                "attempt": attempt,
-                "seconds": seconds,
-                "valid": valid,
-                "needle": bool(result and a in result.text and b in result.text),
-                "finish": result.finish_reason if result else None,
-                "error": error,
-                "text": result.text[:160] if result else None,
-                "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
-            },
-        )
-        why = str(error or (result and result.finish_reason))[:60]
-        verdict = "OK" if valid else f"FAIL {why}"
-        print(f"{tier.name:44s} {label:5s} {seconds:7.1f}s {verdict}", flush=True)
-        if valid:
-            return True
-        if error and any(
-            code in error for code in ("HTTP 400", "HTTP 403", "HTTP 404")
-        ):
-            return False
-    return False
-
-
-def measure(tier, *, quick: bool, log, stop: float) -> int:
-    sizes = SIZES[:1] if quick else SIZES
-    good = failed = 0
-    for label, tokens in sizes:
-        tokens = _long_size(tier) if label == "long" else tokens
-        if one_size(tier, label, tokens, log, stop):
-            good += 1
-        else:
-            failed += 1
-        if failed >= 2:
-            break
-        time.sleep(_gap(tier))
-    return good
+    def record(self, tier, result: Result) -> None:
+        with self._lock:
+            append(
+                self.path,
+                {
+                    "name": result.name,
+                    "model": tier.model,
+                    "size": result.size,
+                    "kind": result.kind,
+                    "seconds": result.seconds,
+                    "why": result.why,
+                    "served": result.served,
+                    "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+                },
+            )
+            print(
+                f"{result.name:44s} {result.size:5s} {result.seconds:6.1f}s "
+                f"{result.kind:8s} {result.why[:90]}",
+                flush=True,
+            )
 
 
 def chosen(args) -> list:
-    live = [t for t in R.CHAIN if t.name not in R.KNOWN_DEAD]
+    wanted = [t for t in R.CHAIN if args.dead or t.name not in R.KNOWN_DEAD]
+    # The other Google keys are other accounts of the same models (D113).
+    wanted = [t for t in wanted if " (key " not in t.name]
     if args.only:
-        live = [t for t in live if any(o.lower() in t.name.lower() for o in args.only)]
-    if args.providers:
-        live = [
-            t
-            for t in live
-            if any(t.api_key_env.lower().startswith(p.lower()) for p in args.providers)
+        wanted = [
+            t for t in wanted if any(o.lower() in t.name.lower() for o in args.only)
         ]
-    return live
+    else:
+        wanted = [t for t in wanted if not is_scarce(t)]
+    if args.providers:
+        starts = tuple(p.upper() for p in args.providers)
+        wanted = [t for t in wanted if t.api_key_env.startswith(starts)]
+    return wanted
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--quick", action="store_true", help="one short call per tier")
     ap.add_argument("--only", nargs="*", help="tier names that contain one of these")
-    ap.add_argument(
-        "--providers", nargs="*", help="key name starts, e.g. literouter groq"
-    )
-    ap.add_argument("--stop", type=float, default=300.0, help="seconds before a hang")
+    ap.add_argument("--providers", nargs="*", help="key name starts, e.g. literouter")
+    ap.add_argument("--dead", action="store_true", help="the known dead tiers too")
+    ap.add_argument("--again", action="store_true", help="repeat the calls of today")
+    ap.add_argument("--no-save", action="store_true", help="do not write the history")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-network-check", action="store_true")
     args = ap.parse_args()
+    load_env()
 
-    tiers = chosen(args)
-    lanes: dict[str, list] = {}
-    for tier in tiers:
-        lanes.setdefault(_lane(tier), []).append(tier)
-
-    def is_quick(tier) -> bool:
-        return (
-            args.quick
-            or getattr(tier, "model", "") in SCARCE
-            or tier.name.endswith(("(key 2)", "(key 3)"))
+    jobs = [
+        Job(
+            t,
+            QUICK if args.quick or is_scarce(t) else FULL,
+            expect_refusal=t.name in R.KNOWN_DEAD,
         )
-
-    full = sum(not is_quick(t) for t in tiers)
-    print(
-        f"{len(tiers)} tiers in {len(lanes)} lanes: {full} full tests, "
-        f"{len(tiers) - full} quick ones"
-    )
+        for t in chosen(args)
+    ]
+    lanes: dict[str, list[Job]] = {}
+    for job in jobs:
+        lanes.setdefault(lane_key(job.tier), []).append(job)
+    calls = sum(len(j.sizes) for j in jobs)
+    print(f"{len(jobs)} tiers in {len(lanes)} lanes, at most {calls} calls")
     if args.dry_run:
         for lane, members in lanes.items():
-            print(f"  {lane}: " + ", ".join(t.name for t in members))
+            print(f"  {lane}: " + ", ".join(j.tier.name for j in members))
         return
     if not args.no_network_check:
         check_network()
-    log = LOGS / f"speed_{today()}.jsonl"
-    lock = threading.Lock()
-    summary: dict[str, int] = {}
 
-    def run(members):
-        for tier in members:
-            good = measure(tier, quick=is_quick(tier), log=log, stop=args.stop)
-            with lock:
-                summary[tier.name] = good
-            time.sleep(_gap(tier))
-
-    threads = [
-        threading.Thread(target=run, args=(m,), daemon=True) for m in lanes.values()
-    ]
-    for th in threads:
-        th.start()
-    for th in threads:
-        th.join()
-    dead = sorted(name for name, good in summary.items() if good == 0)
-    print(f"\nlog: {log}")
-    print(f"answered at least once: {len(summary) - len(dead)} of {len(summary)}")
-    if dead:
-        print(
-            "NO valid answer (check them before moving any to KNOWN_DEAD):",
-            *dead,
-            sep="\n  ",
-        )
+    log = Log(log_of(today()), again=args.again)
+    results = Run(record=log.record, known=log.known).go(jobs)
+    if not args.no_save:
+        past = history.load()
+        for name, found in results.items():
+            past = history.add_sitting(past, name, today(), found)
+        history.save(past)
+    print(f"\nlog: {log.path}")
+    for name, found in results.items():
+        good = sum(r.ok for r in found)
+        print(f"  {name:44s} {good} of {len(found)}  {found[-1].kind}")
 
 
 if __name__ == "__main__":

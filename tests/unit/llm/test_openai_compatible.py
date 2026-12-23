@@ -289,14 +289,14 @@ def test_a_502_hidden_in_a_200_is_retried_on_the_same_tier_by_the_chain(
 
 
 @responses.activate
-def test_a_503_hidden_in_a_200_goes_to_the_next_tier(provider, no_sleep):
+def test_a_503_hidden_in_a_200_is_asked_once_more_and_then_left(provider, no_sleep):
     from labpilot.llm import AllFreeTiersExhausted, LLMClient
 
     responses.post(URL, json=HIDDEN_503)
 
     with pytest.raises(AllFreeTiersExhausted):
         LLMClient(chain=(provider,)).generate("hi")
-    assert len(responses.calls) == 1
+    assert len(responses.calls) == 2
 
 
 @responses.activate

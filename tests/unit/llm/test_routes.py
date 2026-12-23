@@ -6,7 +6,7 @@ import pytest
 
 from labpilot.llm import routes
 from labpilot.llm.accuracy import ACCURACY
-from labpilot.llm.ratings import RATINGS
+from labpilot.llm.ratings import ALL, RATINGS
 from labpilot.llm.registry import CHAIN, KNOWN_DEAD, NOT_TRUSTED
 
 TASKS = sorted(routes.TASKS)
@@ -180,8 +180,10 @@ def test_the_keys_of_one_google_model_stand_together_in_key_order(task):
             assert names[i : i + 3] == [base, f"{base} (key 2)", f"{base} (key 3)"]
 
 
-def test_every_measured_family_is_the_family_of_a_live_tier():
-    families = {r.family for r in RATINGS.values()}
+def test_every_measured_family_is_the_family_of_a_tier():
+    # A dead tier too: the weekly job may move a model out and back, and its bench
+    # result waits for it. A family that is written wrong is still found.
+    families = {r.family for r in ALL.values()}
     for task, measured in ACCURACY.items():
         assert task in routes.TASKS
         assert set(measured) <= families, task
@@ -214,13 +216,13 @@ def test_a_lot_more_accuracy_wins_in_the_long_report(monkeypatch):
 def test_why_not_refuses_a_prompt_over_the_input_cap_of_a_tier():
     gemma = BY_NAME["Gemma 4 26B A4B"]
     big = routes.Task("small", 1, 20_000, 1_000, 1, 90)
-    assert "input cap" in routes.why_not(RATINGS[gemma.name], gemma, big)
+    assert "input cap" in routes.why_not(ALL[gemma.name], gemma, big)
 
 
 def test_why_not_refuses_a_tier_whose_output_cap_is_below_the_answer():
     tier = BY_NAME["DeepSeek V4.1 Flash (Token Harbor)"]
     assert "output cap" in routes.why_not(
-        RATINGS[tier.name], tier, routes.TASKS["respond_two"]
+        ALL[tier.name], tier, routes.TASKS["respond_two"]
     )
 
 

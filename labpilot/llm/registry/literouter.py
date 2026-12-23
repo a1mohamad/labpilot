@@ -459,3 +459,109 @@ LITEROUTER_MIMO_V2_6_FLASH = _literouter(
     context_window=1_050_000,
     max_output_tokens=32_768,
 )
+
+
+# ADDED 2026-12-23 from LiteRouter's free list. Windows and output caps are the
+# catalogue's own numbers; for Kimi K3.2 Flash it states no output cap, so 65,536 is
+# a guess (the Kimi figure above).
+LITEROUTER_DEEPSEEK_V4_1_FLASH_1214 = _literouter(
+    name="DeepSeek V4.1 Flash 1214 (LiteRouter)",
+    model="deepseek-v4.1-flash-1214:free",
+    context_window=1_048_576,
+    max_output_tokens=393_216,
+)
+
+
+LITEROUTER_KIMI_K3_2_FLASH = _literouter(
+    name="Kimi K3.2 Flash (LiteRouter)",
+    model="kimi-k3.2-flash:free",
+    context_window=1_000_000,
+    max_output_tokens=65_536,
+)
+
+
+LITEROUTER_QWEN_3_8_MAX = _literouter(
+    name="Qwen3.8 Max (LiteRouter)",
+    model="qwen3.8-max:free",
+    context_window=1_000_000,
+    max_output_tokens=131_072,
+)
+
+
+LITEROUTER_HY4_FLASH = _literouter(
+    name="Hy4 Flash (LiteRouter)",
+    model="hy4-flash:free",
+    context_window=1_048_576,
+    max_output_tokens=65_536,
+)
+
+
+# ADDED 2026-12-23, in the evening, after the WHOLE free list was read again (the first
+# pass tested only the names it was given and missed the strongest ones). Artificial
+# Analysis, read in search results, the pages were not opened: Kimi K3.1 Pro 43 to 47,
+# GLM-5.4 42 at the highest effort and 36 at "high", Mistral 5 Flash 40, Ergo 1.0
+# (Amazon) 38, Mistral 5 Nano 33 to 36, Qwen4 35B A3B 25. For comparison: DeepSeek
+# V4.1 Flash 1214 38, the 1017 build 32. A "-cheap" id is not proven to be the same
+# model. Windows are the catalogue's; the output caps are its own or smaller.
+LITEROUTER_KIMI_K3_1_PRO_CHEAP = _literouter(
+    name="Kimi K3.1 Pro cheap (LiteRouter)",
+    model="kimi-k3.1-pro-cheap:free",
+    context_window=1_048_576,
+    max_output_tokens=131_072,
+)
+
+
+LITEROUTER_KIMI_K3_CHEAP = _literouter(
+    name="Kimi K3 cheap (LiteRouter)",
+    model="kimi-k3-cheap:free",
+    context_window=1_048_576,
+    max_output_tokens=131_072,
+)
+
+
+LITEROUTER_GLM_5_4_CHEAP = _literouter(
+    name="GLM-5.4 cheap (LiteRouter)",
+    model="glm-5.4-cheap:free",
+    context_window=1_048_576,
+    max_output_tokens=131_072,
+)
+
+
+LITEROUTER_MISTRAL_5_FLASH = _literouter(
+    name="Mistral 5 Flash (LiteRouter)",
+    model="mistral-5-flash:free",
+    context_window=1_048_576,
+    max_output_tokens=262_144,
+)
+
+
+LITEROUTER_MISTRAL_5_NANO = _literouter(
+    name="Mistral 5 Nano (LiteRouter)",
+    model="mistral-5-nano:free",
+    context_window=1_048_576,
+    max_output_tokens=262_144,
+)
+
+
+LITEROUTER_ERGO_1_0 = _literouter(
+    name="Ergo 1.0 (LiteRouter)",
+    model="ergo-1.0:free",
+    context_window=1_048_576,
+    max_output_tokens=131_072,
+)
+
+
+LITEROUTER_QWEN4_35B = _literouter(
+    name="Qwen4 35B A3B (LiteRouter)",
+    model="qwen4-35b-a3b:free",
+    context_window=1_048_576,
+    max_output_tokens=65_536,
+)
+
+
+LITEROUTER_QWEN_3_8_27B = _literouter(
+    name="Qwen3.8 27B (LiteRouter)",
+    model="qwen3.8-27b:free",
+    context_window=1_024_000,
+    max_output_tokens=131_072,
+)

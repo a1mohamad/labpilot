@@ -16,6 +16,7 @@ from labpilot.llm._http import error_from_response
 from labpilot.llm._rooms import with_margin
 from labpilot.llm._stream import (
     IDLE_SECONDS,
+    cancel_token,
     events,
     first_piece_at_least,
     first_piece_limit,
@@ -150,8 +151,16 @@ class HTTPProvider(ABC):
         if streamed:
             body = self._join(events(response, self.name, started=started))
         else:
+            token = cancel_token.get()
+            if token is not None:
+                token.hang_up_on(response)
             try:
                 body = response.json()
+            except (
+                requests.exceptions.ChunkedEncodingError,
+                requests.exceptions.ConnectionError,
+            ) as exc:
+                raise LLMError(f"{self.name}: the answer broke: {exc}") from exc
             except ValueError as exc:
                 raise LLMError(
                     f"{self.name}: response was not JSON: {truncate(response.text)}"

@@ -167,6 +167,7 @@ MAX_MODULE_LINES = 400
 # exceptions are named here with the reason. A new name needs a reason too.
 LONG_MODULES = {
     "llm/registry/order.py": "only data: the order of the tiers, and why",
+    "llm/ratings.py": "only data, written by a script: one row for each tier",
     "llm/registry/literouter.py": "only data: the tiers of one gateway",
     "llm/routes.py": "the TASKS table grows by one row a task (401 lines, 2026-12-09)",
 }

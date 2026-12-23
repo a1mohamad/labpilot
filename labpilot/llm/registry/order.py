@@ -1,4 +1,4 @@
-"""The order of every tier: CHAIN, and the two lists it keeps last."""
+"""The order of every tier: CHAIN. Which of them are dead is in state.py."""
 
 from __future__ import annotations
 
@@ -7,7 +7,11 @@ import dataclasses
 from labpilot.llm.gemini import GeminiProvider
 from labpilot.llm.openai_compatible import OpenAICompatibleProvider
 from labpilot.llm.registry.bazaarlink import (
+    BAZAARLINK_BEAM_CONTRIBUTOR,
+    BAZAARLINK_DEEPSEEK_FLASH,
     BAZAARLINK_DEEPSEEK_V4_FLASH_0731,
+    BAZAARLINK_GLYPH_CLUSTER,
+    BAZAARLINK_NEMOTRON_3_5_LIGHTNING,
     BAZAARLINK_QWEN_3_7_FLASH,
 )
 from labpilot.llm.registry.cline import (
@@ -23,6 +27,7 @@ from labpilot.llm.registry.google import (
     GEMINI_3_6_FLASH,
     GEMINI_3_8_FLASH,
     GEMINI_4_HYDROGEN,
+    GEMINI_HELIUM,
     GEMMA_4_26B,
     GEMMA_4_31B,
     _other_accounts,
@@ -52,6 +57,7 @@ from labpilot.llm.registry.literouter import (
     LITEROUTER_DEEPSEEK_V3_2,
     LITEROUTER_DEEPSEEK_V4_1_FLASH,
     LITEROUTER_DEEPSEEK_V4_1_FLASH_1017,
+    LITEROUTER_DEEPSEEK_V4_1_FLASH_1214,
     LITEROUTER_DEEPSEEK_V4_1_FLASH_CHEAP,
     LITEROUTER_DEEPSEEK_V4_1_FLASH_STABLE,
     LITEROUTER_DEEPSEEK_V4_FLASH,
@@ -63,6 +69,7 @@ from labpilot.llm.registry.literouter import (
     LITEROUTER_DEEPSEEK_V4_PRO_0813,
     LITEROUTER_DEEPSEEK_V4_PRO_CHEAP,
     LITEROUTER_DEEPSEEK_V4_PRO_STABLE,
+    LITEROUTER_ERGO_1_0,
     LITEROUTER_GLM_5,
     LITEROUTER_GLM_5_1,
     LITEROUTER_GLM_5_1_CHEAP,
@@ -71,21 +78,31 @@ from labpilot.llm.registry.literouter import (
     LITEROUTER_GLM_5_3_CHEAP,
     LITEROUTER_GLM_5_3_FLASH,
     LITEROUTER_GLM_5_3_FLASH_CHEAP,
+    LITEROUTER_GLM_5_4_CHEAP,
     LITEROUTER_GPT_OSS_120B,
     LITEROUTER_HY3,
+    LITEROUTER_HY4_FLASH,
     LITEROUTER_KIMI_K2_6,
     LITEROUTER_KIMI_K2_7_CODE,
+    LITEROUTER_KIMI_K3_1_PRO_CHEAP,
+    LITEROUTER_KIMI_K3_2_FLASH,
+    LITEROUTER_KIMI_K3_CHEAP,
     LITEROUTER_MIMO_V2_6_FLASH,
     LITEROUTER_MINIMAX_M2_7,
     LITEROUTER_MINIMAX_M3,
     LITEROUTER_MINIMAX_M3_1_FLASH,
     LITEROUTER_MINIMAX_M3_CHEAP,
+    LITEROUTER_MISTRAL_5_FLASH,
+    LITEROUTER_MISTRAL_5_NANO,
     LITEROUTER_MISTRAL_LARGE_3,
     LITEROUTER_QWEN3_CODER,
     LITEROUTER_QWEN3_CODER_NEXT,
     LITEROUTER_QWEN3_NEXT_80B,
+    LITEROUTER_QWEN4_35B,
+    LITEROUTER_QWEN_3_8_27B,
     LITEROUTER_QWEN_3_8_FLASH,
     LITEROUTER_QWEN_3_8_FLASH_STABLE,
+    LITEROUTER_QWEN_3_8_MAX,
 )
 from labpilot.llm.registry.mistral import (
     CODESTRAL,
@@ -99,12 +116,14 @@ from labpilot.llm.registry.mistral import (
 from labpilot.llm.registry.openrouter import (
     DEEPSEEK_V4_FLASH,
     GLM_5_2,
+    GLM_5_3,
     NEMOTRON_3_SUPER,
     NEMOTRON_3_ULTRA,
     NORTH_MINI_CODE,
 )
 from labpilot.llm.registry.orcarouter import (
     ORCAROUTER_DEEPSEEK_V4_1_FLASH,
+    ORCAROUTER_DEEPSEEK_V4_1_FLASH_1214,
     ORCAROUTER_DEEPSEEK_V4_FLASH,
     ORCAROUTER_GLM_5_3_FLASH,
     ORCAROUTER_HY3,
@@ -122,6 +141,8 @@ from labpilot.llm.registry.routeway import (
     ROUTEWAY_MINIMAX_M3_1_FLASH,
     ROUTEWAY_MUSE_GLIMMER,
 )
+from labpilot.llm.registry.state import DEAD, model_name
+from labpilot.llm.registry.state import NOT_TRUSTED as NOT_TRUSTED_
 from labpilot.llm.registry.token_harbor import (
     TOKEN_HARBOR_DEEPSEEK_V4_1_FLASH,
     TOKEN_HARBOR_DEEPSEEK_V4_FLASH,
@@ -151,7 +172,7 @@ def _ordered(*providers: GeminiProvider | OpenAICompatibleProvider):
 # still works and is the strongest available model when it does not. Ordering
 # by capability then means "the same model on another account" beats
 # "a weaker model on this one".
-CHAIN = _ordered(
+_BY_CAPABILITY = (
     # GLM-5.3 Flash on two gateways (its Cline route is KNOWN_DEAD since
     # 2026-11-03). OrcaRouter's route of it is in NOT_TRUSTED, at the tail.
     LITEROUTER_GLM_5_3_FLASH,
@@ -159,7 +180,22 @@ CHAIN = _ordered(
     # MOVED UP 2026-11-08 on AA v5.0.1 (one page, one index, read from a
     # screenshot of the live chart): DeepSeek V4.1 Flash 1017 = 33, ahead of
     # Gemini 3.8 Flash (31) by two points, so a real gap and not a tie.
+    # ADDED 2026-12-23, by the scores beside them in literouter.py.
+    LITEROUTER_KIMI_K3_1_PRO_CHEAP,
+    LITEROUTER_GLM_5_4_CHEAP,
+    LITEROUTER_MISTRAL_5_FLASH,
+    LITEROUTER_ERGO_1_0,
+    LITEROUTER_KIMI_K3_CHEAP,
+    LITEROUTER_MISTRAL_5_NANO,
+    # ADDED 2026-12-23: the 1214 build. Artificial Analysis articles of December say
+    # 38 (index v5.1) and 40.6 against 32.4 for the 1017 build (an older index), so
+    # it goes before it. LiteRouter first: OrcaRouter allows 50 calls a day.
+    LITEROUTER_DEEPSEEK_V4_1_FLASH_1214,
+    ORCAROUTER_DEEPSEEK_V4_1_FLASH_1214,
     LITEROUTER_DEEPSEEK_V4_1_FLASH_1017,
+    # GLM-5.3 is 32 on index v5, the same as the 1017 build above it.
+    GLM_5_3,
+    LITEROUTER_GLM_5_3_CHEAP,
     # ADDED 2026-11-16: Hy4 preview on OrcaRouter answered 5 of 5 probes in 5.8 to
     # 7.0 s, and it has its OWN OrcaRouter allowance (50 a minute, 250 a day).
     # Its score is NOT settled: the v5.0.1 chart read on 2026-11-08 showed a "Hy4"
@@ -168,6 +204,10 @@ CHAIN = _ordered(
     # scored on that page above it, and it is in no score table. Move it by the
     # live AA page.
     ORCAROUTER_HY4_PREVIEW,
+    # ADDED 2026-12-23: Gemini Helium, 55 at its highest effort and 50 at the default
+    # one on Artificial Analysis v5.1 (its article of 2026-12-18), like Hydrogen.
+    GEMINI_HELIUM,
+    *_other_accounts(GEMINI_HELIUM),
     GEMINI_4_HYDROGEN,
     *_other_accounts(GEMINI_4_HYDROGEN),
     GEMINI_3_8_FLASH,
@@ -220,6 +260,12 @@ CHAIN = _ordered(
     TOKEN_HARBOR_DEEPSEEK_V4_FLASH,
     LITEROUTER_DEEPSEEK_V4_FLASH,
     LITEROUTER_DEEPSEEK_V4_FLASH_CHEAP,
+    LITEROUTER_DEEPSEEK_V4_FLASH_0731,
+    LITEROUTER_DEEPSEEK_V4_FLASH_0731_CHEAP,
+    # ADDED 2026-12-23, UNSCORED (no Artificial Analysis number was found for them).
+    LITEROUTER_QWEN_3_8_MAX,
+    LITEROUTER_KIMI_K3_2_FLASH,
+    LITEROUTER_HY4_FLASH,
     # ADDED 2026-11-16: MiMo V2.6 Flash = 27 on the AA v5.0.1 chart, two points
     # under MiniMax M3.1 Flash (29) and seven over Qwen3.8 27B (20). Its LiteRouter
     # route left the free list on 2026-11-15, so this is its only route.
@@ -235,7 +281,10 @@ CHAIN = _ordered(
     # on Groq, not a weaker one. It can never serve a report (8,000 tokens a
     # MINUTE), and _check_fits refuses it locally for free.
     QWEN_3_8_27B_GROQ,
-    # (GLM-5.2 cheap, revived 2026-11-08, left the free list again 2026-11-15.)
+    LITEROUTER_QWEN_3_8_27B,
+    LITEROUTER_QWEN4_35B,
+    LITEROUTER_GLM_5_2_CHEAP,
+    LITEROUTER_QWEN_3_8_FLASH,
     GEMINI_3_6_FLASH,
     *_other_accounts(GEMINI_3_6_FLASH),
     # Gemini 3.5 Flash is NOT in the chain either: Google redirects it to 3.6
@@ -250,6 +299,9 @@ CHAIN = _ordered(
     # trusted route: LiteRouter's is dead and OrcaRouter's is in NOT_TRUSTED.)
     LITEROUTER_MINIMAX_M2_7,
     LITEROUTER_HY3,
+    LITEROUTER_KIMI_K2_6,
+    LITEROUTER_KIMI_K2_7_CODE,
+    LITEROUTER_GLM_5_1_CHEAP,
     # (Muse Glimmer has no trusted route: both Requesty's and Routeway's are in
     # NOT_TRUSTED, 2026-11-16.)
     # Gemma 4 26B A4B, AA 17. Moved to NOT_TRUSTED on 2026-11-17 and BACK to
@@ -268,6 +320,7 @@ CHAIN = _ordered(
     # published quota). Move it by the live AA page, not by this guess.
     KILO_NEMOTRON_3_5_LIGHTNING,
     CLINE_NEMOTRON_3_5_LIGHTNING,
+    BAZAARLINK_NEMOTRON_3_5_LIGHTNING,
     # (Gemma 4 31B on Google moved to NOT_TRUSTED on 2026-11-17. Requesty's route
     # of it answered 5 of 5 in 8 to 11 s, so it stays trusted.)
     REQUESTY_GEMMA_4_31B,
@@ -276,6 +329,11 @@ CHAIN = _ordered(
     # are all tested. Both serve small jobs only - see BAZAARLINK above.
     BAZAARLINK_QWEN_3_7_FLASH,
     BAZAARLINK_DEEPSEEK_V4_FLASH_0731,
+    # ADDED 2026-12-23, UNSCORED: Bazaarlink does not say which DeepSeek build it
+    # serves, nor who made Glyph Cluster.
+    BAZAARLINK_DEEPSEEK_FLASH,
+    BAZAARLINK_BEAM_CONTRIBUTOR,
+    BAZAARLINK_GLYPH_CLUSTER,
     # ADDED 2026-10-23, UNSCORED: see MINISTRAL_8B. Best recall first. Codestral
     # joined them 2026-11-02.
     MINISTRAL_8B,
@@ -285,7 +343,9 @@ CHAIN = _ordered(
     # ADDED 2026-11-02, UNSCORED: AA shows 6 to 24 for Nemotron 3.5 Lightning
     # depending on the page, and none of the Qwen3 Coder pages is on v4.3.2.
     LITEROUTER_QWEN3_CODER_NEXT,
+    LITEROUTER_QWEN3_CODER,
     LITEROUTER_QWEN3_NEXT_80B,
+    LITEROUTER_DEEPSEEK_V3_1,
     # ADDED 2026-11-16, UNSCORED (no AA page was found for MiMo V2.5).
     TOKEN_HARBOR_MIMO_V2_5,
     # ADDED 2026-12-02 at the user's request, UNSCORED (Kilo's free list of that
@@ -305,12 +365,7 @@ CHAIN = _ordered(
     # Unscored and the worst on the one question asked of it, so it goes
     # last of the unscored. Then the weakest scored tier we have (AA 9).
     # (Mistral Large 3 left LiteRouter's free list on 2026-11-15.)
-    # NOT TRUSTED - see NOT_TRUSTED below. They answer, but not every time: after
-    # every trusted tier and before every dead one.
-    # Gemma 4 31B on Google, all three keys, moved here 2026-11-17 (three
-    # sittings: it passed 2 of 4, then 1 of 3, then 5 of 5, but each call took 36
-    # to 66 s, with 500 and 503 "high demand" in the first two sittings). It is
-    # trusted in 1 of 3 sittings only. The 26B was trusted again in 2 of 3.
+    LITEROUTER_MISTRAL_LARGE_3,
     GEMMA_4_31B,
     *_other_accounts(GEMMA_4_31B),
     ORCAROUTER_GLM_5_3_FLASH,
@@ -319,19 +374,19 @@ CHAIN = _ordered(
     ORCAROUTER_HY3,
     REQUESTY_MUSE_GLIMMER,
     ROUTEWAY_MUSE_GLIMMER,
-    # KNOWN DEAD, KEPT ON PURPOSE - see KNOWN_DEAD below. Kilo before its
-    # OpenRouter twin even here, so the day one revives the order is right.
+    # Models that were dead when this order was last read by a person. Kilo before
+    # its OpenRouter twin, so the day one comes back the order is right.
     CLINE_GLM_5_3_FLASH,
     LITEROUTER_DEEPSEEK_V4_1_FLASH_STABLE,
     LITEROUTER_DEEPSEEK_V4_PRO,
+    LITEROUTER_DEEPSEEK_V4_PRO_STABLE,
     ROUTEWAY_DEEPSEEK_V4_FLASH,
+    LITEROUTER_DEEPSEEK_V4_FLASH_0731_STABLE,
     LITEROUTER_GLM_5_2,
     LITEROUTER_MINIMAX_M3,
     LITEROUTER_MINIMAX_M3_CHEAP,
     LITEROUTER_GLM_5,
-    LITEROUTER_KIMI_K2_6,
     LITEROUTER_GLM_5_1,
-    LITEROUTER_KIMI_K2_7_CODE,
     CLINE_LAGUNA_S_2_1,
     KILO_LAGUNA_S_2_1,
     KILO_QWEN_3_8_27B,
@@ -346,171 +401,25 @@ CHAIN = _ordered(
     MISTRAL_MEDIUM,
     MAGISTRAL_SMALL,
     DEVSTRAL_2,
-    # 2026-11-15: nine LiteRouter ids that left its free list.
-    LITEROUTER_GLM_5_3_CHEAP,
-    LITEROUTER_QWEN_3_8_FLASH,
     LITEROUTER_QWEN_3_8_FLASH_STABLE,
     LITEROUTER_MIMO_V2_6_FLASH,
-    LITEROUTER_GLM_5_2_CHEAP,
-    LITEROUTER_GLM_5_1_CHEAP,
-    LITEROUTER_QWEN3_CODER,
-    LITEROUTER_MISTRAL_LARGE_3,
     CLINE_BEAM_1_0,
     KILO_LING_3_1_FLASH,
-    LITEROUTER_DEEPSEEK_V4_PRO_STABLE,
-    LITEROUTER_DEEPSEEK_V4_FLASH_0731_STABLE,
-    LITEROUTER_DEEPSEEK_V4_FLASH_0731,
-    LITEROUTER_DEEPSEEK_V4_FLASH_0731_CHEAP,
-    LITEROUTER_DEEPSEEK_V3_1,
 )
 
 
-# NOT TRUSTED (defined by the user, 2026-11-16). A tier that is not dead, because
-# it DOES answer sometimes, but whose answers FLUCTUATE: it answers once and
-# refuses five times, so no route can count on it. Examples: Routeway's Muse
-# Glimmer (71 s once, a closed connection the next time) and OrcaRouter's four
-# capacity-limited models (429 "free model capacity is limited", Retry-After
-# about 3 hours, while the same key got a 200 from Hy4 in the same minute).
-#
-# The rule is about RELIABILITY, not about the size of the quota: a provider with
-# a small but steady allowance is trusted, and a big allowance that is often shut
-# is not. Trusted examples: Gemini Flash-Lite, LiteRouter's models, the Mistral
-# models, Groq, Cloudflare. A tier enters this list when it answered in some
-# calls and failed in others on the smoke test; it leaves after it answers
-# reliably on two different days (5 of 5, the way Hy4 did before it was added).
-#
-# A route uses these tiers LAST: after every trusted tier and before KNOWN_DEAD.
-# Never first. As of 2026-11-16, from one smoke test and some direct calls.
-NOT_TRUSTED = (
-    *(p.name for p in (GEMMA_4_31B, *_other_accounts(GEMMA_4_31B))),
-    ORCAROUTER_GLM_5_3_FLASH.name,
-    ORCAROUTER_DEEPSEEK_V4_1_FLASH.name,
-    ORCAROUTER_DEEPSEEK_V4_FLASH.name,
-    ORCAROUTER_HY3.name,
-    # Requesty's route answered 4 of 5 on 2026-11-16 but in 170, 101, 36 and 24 s,
-    # plus a 504 after 303 s (2.3 s on 2026-11-02): too uneven for any route.
-    REQUESTY_MUSE_GLIMMER.name,
-    ROUTEWAY_MUSE_GLIMMER.name,
-)
+def _in(names: dict[str, str]):
+    """The tiers of the order above that a list of state.py names, on every key."""
+    return tuple(p for p in _BY_CAPABILITY if model_name(p.name) in names)
 
 
-# Tiers that answer 404 on every call, KEPT so they can come back. Both free
-# routes to each model died the same way, and the error says why:
-#
-#   DeepSeek V4 Flash   2026-09-23   OpenRouter "unavailable for free. The paid
-#                                    version is available now"; Kilo "the
-#                                    requested model does not exist"
-#   GLM-5.2             2026-09-28   the same two answers, word for word
-#
-# A free model that disappears sometimes returns. A dead tier at the END costs
-# one fast 404, and only once every live tier above it has failed; near the TOP
-# it cost a request on EVERY report. Take a name out of this list only after
-# that tier answers again - that is a claim, and a test holds you to it.
-#
-# THE THREE MISTRAL CHAT TIERS WERE ADDED 2026-10-05, and they are not dead
-# the way the two above are. Mistral's own catalogue (GET /v1/models) says two
-# of them are the SAME MODEL, which is why the calls were fine and the names
-# were the problem:
-#
-#   mistral-medium-latest = Mistral Medium 3.5. Its aliases are mistral-medium,
-#       -3, -3-5, -2604, magistral-medium-latest and the two vibe-cli ids.
-#   mistral-small-latest  = Mistral Small 4 (mistral-small-2603). Its aliases
-#       include magistral-small-latest.
-#
-# The old pinned ids are gone: every dated magistral-* and devstral-* id except
-# devstral-2512 answers 400 "invalid model", and mistral-medium-2508 and
-# mistral-small-2506 answer the same limit-0 429 as the new names. Mistral's
-# changelog says it plainly:
-# Medium 3.5 came out 2026-04-28 and Small 4 on 2026-03-16, Magistral and
-# Devstral are listed as deprecated in favour of them, and "Devstral 2.0 moves
-# to paid API access" (2026-01-27).
-#
-# On this account both models answer 429 with x-ratelimit-limit-req-minute: 0,
-# on every one of the 40-odd calls made on 2026-10-05, while 11 other models
-# answered 200 through the same key, the same network and the same request.
-# reasoning_effort "none" does not change it, and the monthly allowance IS back
-# ($0 of $10 used) - so this is not a spent quota. The admin Limits page even
-# lists medium and small at 1 RPS; the API header is the truth, and the two
-# disagree (request id 01a10b8a-8a6c-7754-b703-02ae7ed7b7ba is one for Mistral
-# support).
-#
-# Moved to the END rather than deleted, like the two above, because Mistral may
-# change what the free plan includes. Devstral 2 and Magistral Small have NO live
-# route elsewhere, which test_registry names as an exception on purpose.
-# 2026-11-02: TWENTY MORE, found by probing every tier (one call, up to 2
-# retries) and re-reading each gateway's own free list. None of these ids is on
-# its gateway's free list any more, and each answered an error on every call:
-#
-#   LiteRouter  403 "model is not available or misspelled" for DeepSeek V4.1
-#               Flash stable, V4 Pro (+cheap), V4 Flash, GLM-5.2 (+cheap),
-#               MiniMax M3 (+cheap), GLM-5, GLM-5.1, Kimi K2.6 cheap and Kimi
-#               K2.7 Code cheap
-#   Routeway    400 "No model found: deepseek-v4-flash:free"
-#   Cline       Laguna S 2.1 answers HTTP 500 and is no longer on the free list
-#   Kilo        404 for Laguna S 2.1, Qwen3.8 27B, Inkling Small, Step 3.7
-#               Flash and Nemotron 3 Super
-#   OpenRouter  404 "unavailable for free" for Nemotron 3 Super
-#
-# Gemini 3.8, 3.7 and Gemma 31B were 503 or timeouts the same day; that is
-# Google's capacity, so they are NOT listed here.
-# 2026-11-03: GLM-5.3 Flash on Cline answers HTTP 402 "insufficient_credits"
-# (balance $0.01, total_spent 0). Cline moved it off its free list to Cline
-# Pass (cline-pass/glm-5.3-flash), so it now costs credits. The LiteRouter and
-# OrcaRouter routes above stay live.
-#
-# 2026-11-08: THREE REVIVED. LiteRouter's free list was re-read and DeepSeek V4
-# Pro cheap, DeepSeek V4 Flash and GLM-5.2 cheap answered a live call again
-# (6.4 s, 8.3 s, 6.1 s, first try), so they left this list and moved up the chain.
-KNOWN_DEAD = (
-    CLINE_GLM_5_3_FLASH.name,
-    LITEROUTER_DEEPSEEK_V4_1_FLASH_STABLE.name,
-    LITEROUTER_DEEPSEEK_V4_PRO.name,
-    ROUTEWAY_DEEPSEEK_V4_FLASH.name,
-    LITEROUTER_GLM_5_2.name,
-    LITEROUTER_MINIMAX_M3.name,
-    LITEROUTER_MINIMAX_M3_CHEAP.name,
-    LITEROUTER_GLM_5.name,
-    LITEROUTER_KIMI_K2_6.name,
-    LITEROUTER_GLM_5_1.name,
-    LITEROUTER_KIMI_K2_7_CODE.name,
-    CLINE_LAGUNA_S_2_1.name,
-    KILO_LAGUNA_S_2_1.name,
-    KILO_QWEN_3_8_27B.name,
-    KILO_INKLING_SMALL.name,
-    KILO_STEP_3_7_FLASH.name,
-    KILO_NEMOTRON_3_SUPER.name,
-    NEMOTRON_3_SUPER.name,
-    KILO_GLM_5_2.name,
-    GLM_5_2.name,
-    KILO_DEEPSEEK_V4_FLASH.name,
-    DEEPSEEK_V4_FLASH.name,
-    MISTRAL_MEDIUM.name,
-    MAGISTRAL_SMALL.name,
-    DEVSTRAL_2.name,
-    # 2026-11-15: LiteRouter's GET /v1/models lists 37 ":free" ids and none of
-    # these nine is among them (the dashboard agrees). Most were revived on
-    # 2026-11-02 or 2026-11-08 and have left again. Qwen3.8 Flash may have been
-    # renamed to "qwen-3.8-27b:free"; that id is not probed or added yet.
-    LITEROUTER_GLM_5_3_CHEAP.name,
-    LITEROUTER_QWEN_3_8_FLASH.name,
-    LITEROUTER_QWEN_3_8_FLASH_STABLE.name,
-    LITEROUTER_MIMO_V2_6_FLASH.name,
-    LITEROUTER_GLM_5_2_CHEAP.name,
-    LITEROUTER_GLM_5_1_CHEAP.name,
-    LITEROUTER_QWEN3_CODER.name,
-    LITEROUTER_MISTRAL_LARGE_3.name,
-    # 2026-11-15 (smoke test of every tier): Cline moved Beam 1.0 off its free
-    # list (402 insufficient_credits) and Kilo answers 404 for Ling 3.1 Flash.
-    # Ling still has a live route on Requesty; Beam has none we use (Kilo lists
-    # reflection/beam-free, which is NOT probed or added).
-    CLINE_BEAM_1_0.name,
-    KILO_LING_3_1_FLASH.name,
-    # 2026-11-20: LiteRouter's free list (33 ids) no longer lists these five,
-    # and each answered 403 "not available or misspelled". Hy3 is back on the
-    # list and answered, so it left this list the same day.
-    LITEROUTER_DEEPSEEK_V4_PRO_STABLE.name,
-    LITEROUTER_DEEPSEEK_V4_FLASH_0731_STABLE.name,
-    LITEROUTER_DEEPSEEK_V4_FLASH_0731.name,
-    LITEROUTER_DEEPSEEK_V4_FLASH_0731_CHEAP.name,
-    LITEROUTER_DEEPSEEK_V3_1.name,
+# Trusted tiers first, then the ones that answer sometimes, then the dead ones, each
+# group in the order above. Which tier is in which group is said in state.py ONLY:
+# a dead tier near the top would cost a request on every report.
+CHAIN = _ordered(
+    *(p for p in _BY_CAPABILITY if model_name(p.name) not in {**NOT_TRUSTED_, **DEAD}),
+    *_in(NOT_TRUSTED_),
+    *_in(DEAD),
 )
+NOT_TRUSTED = tuple(p.name for p in _in(NOT_TRUSTED_))
+KNOWN_DEAD = tuple(p.name for p in _in(DEAD))

@@ -67,6 +67,7 @@ class Cancel:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._doors: list[queue.Queue[tuple[str, object]]] = []
+        self._bodies: list[requests.Response] = []
         self.done = False
 
     def watch(self, door: queue.Queue[tuple[str, object]]) -> None:
@@ -75,11 +76,20 @@ class Cancel:
             if self.done:
                 door.put(("cancel", None))
 
+    def hang_up_on(self, response: requests.Response) -> None:
+        """For a body that is read whole: it has no door to knock on."""
+        with self._lock:
+            self._bodies.append(response)
+            if self.done:
+                _close(response)
+
     def cancel(self) -> None:
         with self._lock:
             self.done = True
             for door in self._doors:
                 door.put(("cancel", None))
+            for response in self._bodies:
+                _close(response)
 
 
 cancel_token: ContextVar[Cancel | None] = ContextVar("cancel_token", default=None)
@@ -166,9 +176,24 @@ def _pump(response: requests.Response, pieces: queue.Queue[tuple[str, object]]) 
         response.close()
 
 
+def _hang_up(response: requests.Response) -> None:
+    """End the call for real, also while another thread reads its body.
+
+    close() waits for that reader, and a server that sends a keep-alive line again
+    and again keeps the reader busy for ever: such a call stayed open after it was
+    cancelled (measured 2026-12-23 with a local server). So the socket is shut
+    first, and that ends the read.
+    """
+    try:
+        response.raw.shutdown()
+    except Exception:  # nothing to shut: it has ended already, or a test double
+        pass
+    response.close()
+
+
 def _close(response: requests.Response) -> None:
-    # In a thread: closing can wait for the reader that is blocked in a read.
-    threading.Thread(target=response.close, daemon=True).start()
+    # In a thread: closing can still wait for the reader for a moment.
+    threading.Thread(target=_hang_up, args=(response,), daemon=True).start()
 
 
 def events(
