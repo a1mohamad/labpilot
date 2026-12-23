@@ -252,6 +252,8 @@ No project was found that does exactly our job: two code bases with different re
 loop, the tools with a model, the answers, the memory, analyze results; then the old parts are removed; then the
 improvement cycle.
 
+**Before it** comes the model update in its own session ([D185](../step3/daily-chain-update.md)), so the redesign starts with models that answer. **Inside it** the weekly smoke test gets its new form ([D186](../development/ci-and-smoke-tests.md)). When a new task is ready, a SMALL test of the best candidates on it (new models included) gives its first rows in `accuracy.py`; the routes decide with their own rules, and the big test of all models is slice 13.
+
 **What goes away** (its tested wording is reused first): the planner and its schema, `fresh`, the finder paths (audit, scan,
 the 2K trace pieces), the choices on the edges that read the plan, +S as added code, the router as a separate idea.
 

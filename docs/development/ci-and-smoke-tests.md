@@ -1,5 +1,11 @@
 # CI and the smoke tests
 
+**UPDATE 2026-12-23: the weekly smoke run gets a new form in the redesign (D186). Not built yet.**
+
+| # | decision |
+|---|---|
+| **D186** | **The smoke test asks ONE question: does LabPilot still work with real models?** (the user, 2026-12-23). The run was red in all of its last 12 weeks. On 2026-12-21 it had 76 failures in 38 minutes: 74 were single models or free lists, and they hid 2 failures of the product itself (the summary; the claims, differences and bugs), whose cause is not known yet. So the tests that call every model and read every free list leave the weekly run: that is the job of the model update ([D185](../step3/daily-chain-update.md)). What stays is a few tests of the product: a stored pair gets an answer, its citations resolve, the summary and the gate work, one embedder and one reranker answer. One dead model must not make it red, because the routes take the next one. It is built inside the redesign, because the planner it tests goes away. The two jobs stay separate |
+
 [Docs home](../README.md)
 
 ### Linting, hooks, and CI — added 2026-08-10
