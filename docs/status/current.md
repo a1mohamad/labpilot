@@ -33,8 +33,9 @@ error-analysis cycle. Next free numbers: **D189, M92, V43**.
 [D185](../step3/daily-chain-update.md).** 14 live tiers left their free lists. The weekly smoke test gets a new form inside the
 redesign → [D186](../development/ci-and-smoke-tests.md) (not built yet).
 **The model update is BUILT the same day** on `feat/model-updates` (not merged, the workflow never ran on GitHub) →
-[what is built](../step3/daily-chain-update.md#what-is-built-2026-12-23) (D187, D188, M91). 12 models are dead, 6 new ones are
-not trusted yet, 5 wait for a first test. **LiteRouter refuses every call until the user verifies the account.**
+[what is built](../step3/daily-chain-update.md#what-is-built-2026-12-23) (D187, D188, M91). 14 models left, 18 new or
+returned ones are not trusted yet (they need a second good sitting), GLM-5.3 on OpenRouter waits for its first test. LiteRouter refused
+every call until the user verified the account the same evening; it works again.
 
 **UPDATE 2026-12-21: STOP and REDESIGN → [40, the system design](../step2/40-the-system-design.md).** The user and Claude
 agreed that LabPilot is not one system: one question reads the code three times on three separate paths (RAG for
