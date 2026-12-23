@@ -99,7 +99,7 @@ ALL: dict[str, Rating] = {
         "Gemini Helium", "google", 5, "high", 4.2, 9.8, 0.42, 20, True, 0.78
     ),
     "Gemma 4 26B A4B": Rating(
-        "Gemma 4 26B", "google", 2, "medium", 2.5, 3.1, 0.9, 14400, False, 0.1
+        "Gemma 4 26B", "google", 2, "medium", 2.5, 3.1, 0.5, 14400, False, 0.5
     ),
     "Gemma 4 31B": Rating(
         "Gemma 4 31B", "google", 1, "medium", 43.8, 43.8, 0.5, 14400, False, 0.5
@@ -162,16 +162,7 @@ ALL: dict[str, Rating] = {
         "DeepSeek V4 Flash", "literouter", 4, "medium", 4.1, 4.0, 1.0, 100, False, 0.1
     ),
     "DeepSeek V4 Flash 0731 (LiteRouter)": Rating(
-        "DeepSeek V4 Flash 0731",
-        "literouter",
-        4,
-        "low",
-        22.2,
-        7.2,
-        1.0,
-        100,
-        False,
-        0.1,
+        "DeepSeek V4 Flash 0731", "literouter", 4, "low", 9.9, 7.2, 1.0, 100, False, 0.1
     ),
     "DeepSeek V4 Flash 0731 cheap (LiteRouter)": Rating(
         "DeepSeek V4 Flash 0731",
@@ -228,7 +219,7 @@ ALL: dict[str, Rating] = {
         "DeepSeek V4.1 Flash", "literouter", 5, "high", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
     "Ergo 1.0 (LiteRouter)": Rating(
-        "Ergo 1.0", "literouter", 5, "high", 7.1, 5.6, 1.0, 100, False, 0.1
+        "Ergo 1.0", "literouter", 5, "high", 4.2, 5.6, 1.0, 100, False, 0.1
     ),
     "GLM-5 (LiteRouter)": Rating(
         "GLM-5", "literouter", 3, "low", 30.0, 30.0, 0.3, 100, False, 0.8
@@ -378,7 +369,7 @@ ALL: dict[str, Rating] = {
         "DeepSeek V4.1 Flash", "orcarouter", 5, "high", 3.8, 4.5, 1.0, 25, False, 0.05
     ),
     "GLM-5.3 Flash (OrcaRouter)": Rating(
-        "GLM-5.3 Flash", "orcarouter", 4, "high", 14.0, 13.5, 1.0, 25, False, 0.05
+        "GLM-5.3 Flash", "orcarouter", 4, "high", 14.0, 20.6, 1.0, 25, False, 0.05
     ),
     "Hy3 (OrcaRouter)": Rating(
         "Hy3", "orcarouter", 3, "low", 30.0, 30.0, 0.3, 17, False, 0.75
@@ -414,7 +405,7 @@ ALL: dict[str, Rating] = {
         "Gemma 26B MeroMero", "routeway", 2, "low", 6.4, 8.0, 1.0, 33, False, 0.2
     ),
     "Gemma 4 26B A4B Moonlight (Routeway)": Rating(
-        "Gemma 26B Moonlight", "routeway", 2, "low", 2.0, 2.7, 0.5, 33, False, 0.7
+        "Gemma 26B Moonlight", "routeway", 2, "low", 12.4, 2.7, 0.75, 33, False, 0.45
     ),
     "Gemma 4 26B A4B Musica (Routeway)": Rating(
         "Gemma 26B Musica", "routeway", 2, "low", 3.6, 26.6, 1.0, 33, False, 0.2
