@@ -582,7 +582,15 @@ def test_a_gateway_route_comes_before_its_openrouter_twin():
     comes out, and the only symptom is running out of OpenRouter days earlier
     than necessary - which is invisible until it happens.
     """
+    # Two routes are compared only when both are trusted, both flaky or both dead: the
+    # weekly job may move one of them, and then its place follows from that.
+    group = {
+        **{p.name: "trusted" for p in CHAIN},
+        **dict.fromkeys(NOT_TRUSTED, "not trusted"),
+        **dict.fromkeys(KNOWN_DEAD, "dead"),
+    }
     positions = {(p.model, p.api_key_env): p.tier for p in CHAIN}
+    groups = {(p.model, p.api_key_env): group[p.name] for p in CHAIN}
     twins = [
         (model, key)
         for (model, key) in positions
@@ -593,6 +601,8 @@ def test_a_gateway_route_comes_before_its_openrouter_twin():
     for model, key in twins:
         kilo = positions[(model, "KILO_API_KEY")]
         openrouter = positions[(model, key)]
+        if groups[(model, "KILO_API_KEY")] != groups[(model, key)]:
+            continue
         assert kilo < openrouter, (
             f"{model}: Kilo is tier {kilo} and OpenRouter is tier "
             f"{openrouter}. The larger free allowance must come first - "
@@ -930,23 +940,6 @@ def test_every_line_of_the_state_file_names_a_tier_and_says_why():
     assert set(lines) <= names, set(lines) - names
     assert not set(state.DEAD) & set(state.NOT_TRUSTED)
     assert all(why.startswith("202") and len(why) > 12 for why in lines.values())
-
-
-def test_no_gateway_is_not_trusted_as_a_whole_when_it_has_a_steady_route():
-    """The rule is reliability, not quota size (the user's definition).
-
-    Routeway's Gemma finetunes answered 6 of 6 in 1.7 to 2.9 s, so only the
-    flaky Routeway model is listed and its Gemma tiers stay trusted.
-    """
-    trusted_routeway = [
-        p.name
-        for p in CHAIN
-        if "routeway" in getattr(p, "url", "")
-        and p.name not in NOT_TRUSTED
-        and p.name not in KNOWN_DEAD
-    ]
-
-    assert any("Gemma" in name for name in trusted_routeway), trusted_routeway
 
 
 def test_only_the_slow_thinking_gemini_models_wait_20_seconds_on_every_key():

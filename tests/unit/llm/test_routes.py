@@ -216,13 +216,13 @@ def test_a_lot_more_accuracy_wins_in_the_long_report(monkeypatch):
 def test_why_not_refuses_a_prompt_over_the_input_cap_of_a_tier():
     gemma = BY_NAME["Gemma 4 26B A4B"]
     big = routes.Task("small", 1, 20_000, 1_000, 1, 90)
-    assert "input cap" in routes.why_not(RATINGS[gemma.name], gemma, big)
+    assert "input cap" in routes.why_not(ALL[gemma.name], gemma, big)
 
 
 def test_why_not_refuses_a_tier_whose_output_cap_is_below_the_answer():
     tier = BY_NAME["DeepSeek V4.1 Flash (Token Harbor)"]
     assert "output cap" in routes.why_not(
-        RATINGS[tier.name], tier, routes.TASKS["respond_two"]
+        ALL[tier.name], tier, routes.TASKS["respond_two"]
     )
 
 
