@@ -153,7 +153,7 @@ ALL: dict[str, Rating] = {
         "Step 3.7 Flash", "kilo", 2, "low", 30.0, 30.0, 0.3, 250, False, 0.8
     ),
     "DeepSeek V3.1 (LiteRouter)": Rating(
-        "DeepSeek V3.1", "literouter", 1, "low", 30.0, 30.0, 0.3, 100, False, 0.8
+        "DeepSeek V3.1", "literouter", 1, "low", 2.9, 2.8, 1.0, 100, False, 0.1
     ),
     "DeepSeek V3.2 (LiteRouter)": Rating(
         "DeepSeek V3.2", "literouter", 2, "low", 3.6, 5.2, 1.0, 100, False, 0.1
@@ -166,24 +166,24 @@ ALL: dict[str, Rating] = {
         "literouter",
         4,
         "low",
-        30.0,
-        30.0,
-        0.3,
+        22.2,
+        7.2,
+        1.0,
         100,
         False,
-        0.8,
+        0.1,
     ),
     "DeepSeek V4 Flash 0731 cheap (LiteRouter)": Rating(
         "DeepSeek V4 Flash 0731",
         "literouter",
         4,
         "low",
-        30.0,
-        30.0,
-        0.3,
+        12.4,
+        11.1,
+        1.0,
         100,
         False,
-        0.8,
+        0.1,
     ),
     "DeepSeek V4 Flash 0731 stable (LiteRouter)": Rating(
         "DeepSeek V4 Flash 0731",
@@ -219,7 +219,7 @@ ALL: dict[str, Rating] = {
         "DeepSeek V4.1 Flash", "literouter", 5, "high", 3.0, 2.9, 1.0, 100, False, 0.1
     ),
     "DeepSeek V4.1 Flash 1214 (LiteRouter)": Rating(
-        "DeepSeek V4.1 Flash", "literouter", 5, "high", 30.0, 30.0, 0.3, 100, False, 0.8
+        "DeepSeek V4.1 Flash", "literouter", 5, "high", 16.4, 16.6, 0.8, 100, False, 0.3
     ),
     "DeepSeek V4.1 Flash cheap (LiteRouter)": Rating(
         "DeepSeek V4.1 Flash", "literouter", 5, "high", 4.7, 7.0, 1.0, 100, False, 0.1
@@ -234,13 +234,13 @@ ALL: dict[str, Rating] = {
         "GLM-5.1", "literouter", 3, "low", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
     "GLM-5.1 cheap (LiteRouter)": Rating(
-        "GLM-5.1", "literouter", 3, "low", 30.0, 30.0, 0.3, 100, False, 0.8
+        "GLM-5.1", "literouter", 3, "low", 4.9, 4.6, 1.0, 100, False, 0.1
     ),
     "GLM-5.2 (LiteRouter)": Rating(
         "GLM-5.2", "literouter", 4, "low", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
     "GLM-5.2 cheap (LiteRouter)": Rating(
-        "GLM-5.2", "literouter", 4, "low", 30.0, 30.0, 0.3, 100, False, 0.8
+        "GLM-5.2", "literouter", 4, "low", 10.0, 17.6, 1.0, 100, False, 0.1
     ),
     "GLM-5.3 Flash (LiteRouter)": Rating(
         "GLM-5.3 Flash", "literouter", 4, "high", 4.0, 3.4, 1.0, 100, False, 0.1
@@ -249,7 +249,7 @@ ALL: dict[str, Rating] = {
         "GLM-5.3 Flash", "literouter", 4, "high", 3.0, 4.1, 1.0, 100, False, 0.1
     ),
     "GLM-5.3 cheap (LiteRouter)": Rating(
-        "GLM-5.3", "literouter", 4, "low", 30.0, 30.0, 0.3, 100, False, 0.8
+        "GLM-5.3", "literouter", 4, "low", 8.2, 9.3, 0.8, 100, False, 0.3
     ),
     "GPT-OSS 120B (LiteRouter)": Rating(
         "GPT-OSS 120B", "literouter", 1, "high", 5.6, 5.6, 1.0, 100, False, 0.1
@@ -258,7 +258,7 @@ ALL: dict[str, Rating] = {
         "Hy3", "literouter", 3, "low", 17.1, 17.1, 1.0, 100, False, 0.1
     ),
     "Hy4 Flash (LiteRouter)": Rating(
-        "Hy4 Flash", "literouter", 4, "low", 30.0, 30.0, 0.3, 100, False, 0.8
+        "Hy4 Flash", "literouter", 4, "low", 9.2, 13.3, 1.0, 100, False, 0.1
     ),
     "Kimi K2.6 cheap (LiteRouter)": Rating(
         "Kimi K2.6", "literouter", 3, "low", 30.0, 30.0, 0.3, 100, False, 0.8
@@ -285,10 +285,10 @@ ALL: dict[str, Rating] = {
         "MiniMax M3.1 Flash", "literouter", 5, "high", 2.2, 2.5, 1.0, 100, False, 0.1
     ),
     "Mistral Large 3 (LiteRouter)": Rating(
-        "Mistral Large 3", "literouter", 1, "low", 30.0, 30.0, 0.3, 100, False, 0.8
+        "Mistral Large 3", "literouter", 1, "low", 3.0, 3.5, 1.0, 100, False, 0.1
     ),
     "Qwen3 Coder (LiteRouter)": Rating(
-        "Qwen3 Coder", "literouter", 1, "low", 30.0, 30.0, 0.3, 100, False, 0.8
+        "Qwen3 Coder", "literouter", 1, "low", 4.3, 4.3, 1.0, 100, False, 0.1
     ),
     "Qwen3 Coder Next (LiteRouter)": Rating(
         "Qwen3 Coder Next", "literouter", 1, "low", 2.6, 2.7, 1.0, 100, False, 0.1
@@ -297,13 +297,13 @@ ALL: dict[str, Rating] = {
         "Qwen3 Next 80B", "literouter", 1, "low", 2.9, 3.2, 1.0, 100, False, 0.1
     ),
     "Qwen3.8 Flash (LiteRouter)": Rating(
-        "Qwen3.8 Flash", "literouter", 4, "low", 30.0, 30.0, 0.3, 100, False, 0.8
+        "Qwen3.8 Flash", "literouter", 4, "low", 13.9, 16.1, 1.0, 100, False, 0.1
     ),
     "Qwen3.8 Flash stable (LiteRouter)": Rating(
         "Qwen3.8 Flash", "literouter", 4, "low", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
     "Qwen3.8 Max (LiteRouter)": Rating(
-        "Qwen3.8 Max", "literouter", 4, "low", 30.0, 30.0, 0.3, 100, False, 0.8
+        "Qwen3.8 Max", "literouter", 4, "low", 6.5, 6.5, 1.0, 100, False, 0.1
     ),
     "Codestral": Rating(
         "Codestral", "mistral", 1, "low", 1.8, 2.8, 1.0, 1000, False, 0.3

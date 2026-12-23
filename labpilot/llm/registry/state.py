@@ -31,6 +31,18 @@ NOT_TRUSTED: dict[str, str] = {
     "Beam Contributor (Bazaarlink)": "2026-12-23: new",
     "Glyph Cluster (Bazaarlink)": "2026-12-23: new",
     "Nemotron 3.5 Lightning (Bazaarlink)": "2026-12-23: new",
+    "DeepSeek V4.1 Flash 1214 (LiteRouter)": "2026-12-23: back, 4 of 5 calls good",
+    "GLM-5.3 cheap (LiteRouter)": "2026-12-23: back, 4 of 5 calls good",
+    "DeepSeek V4 Flash 0731 (LiteRouter)": "2026-12-23: back, 4 of 5 calls good",
+    "DeepSeek V4 Flash 0731 cheap (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
+    "Qwen3.8 Max (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
+    "Hy4 Flash (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
+    "GLM-5.2 cheap (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
+    "Qwen3.8 Flash (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
+    "GLM-5.1 cheap (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
+    "Qwen3 Coder (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
+    "DeepSeek V3.1 (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
+    "Mistral Large 3 (LiteRouter)": "2026-12-23: back, 5 of 5 calls good",
 }
 
 DEAD: dict[str, str] = {
@@ -61,21 +73,12 @@ DEAD: dict[str, str] = {
     "Mistral Medium": "2026-10-05: 429, limit 0 on this account",
     "Magistral Small": "2026-10-05: 429, limit 0 on this account",
     "Devstral 2": "2026-10-05: Mistral moved it to paid access",
-    "GLM-5.3 cheap (LiteRouter)": "2026-11-15: not listed",
-    "Qwen3.8 Flash (LiteRouter)": "2026-11-15: not listed",
     "Qwen3.8 Flash stable (LiteRouter)": "2026-11-15: not listed",
     "MiMo V2.6 Flash (LiteRouter)": "2026-11-15: not listed",
-    "GLM-5.2 cheap (LiteRouter)": "2026-11-15: not listed",
-    "GLM-5.1 cheap (LiteRouter)": "2026-11-15: not listed",
-    "Qwen3 Coder (LiteRouter)": "2026-11-15: not listed",
-    "Mistral Large 3 (LiteRouter)": "2026-11-15: not listed",
     "Beam 1.0 (Cline)": "2026-11-15: 402, it left the free list",
     "Ling 3.1 Flash (Kilo)": "2026-11-15: 404",
     "DeepSeek V4 Pro stable (LiteRouter)": "2026-11-20: not listed, 403",
     "DeepSeek V4 Flash 0731 stable (LiteRouter)": "2026-11-20: not listed, 403",
-    "DeepSeek V4 Flash 0731 (LiteRouter)": "2026-11-20: not listed, 403",
-    "DeepSeek V4 Flash 0731 cheap (LiteRouter)": "2026-11-20: not listed, 403",
-    "DeepSeek V3.1 (LiteRouter)": "2026-11-20: not listed, 403",
     "ERNIE 5.5 Flash Preview (Kilo)": "2026-12-23: not listed, 404",
     "North Mini Code (Kilo)": "2026-12-23: not listed, 404",
     "North Mini Code": "2026-12-23: not listed, 404",
@@ -88,14 +91,13 @@ DEAD: dict[str, str] = {
     "MiniMax M3.1 Flash (Routeway)": "2026-12-23: not listed, 404",
     "Muse Glimmer 30B (Routeway)": "2026-12-23: not listed, 404",
     "DeepSeek V4 Flash 0731 (Bazaarlink)": "2026-12-23: not listed, 410",
-    # New on 2026-12-23 and never tested, but on the free lists: LiteRouter answered 403
-    # "Account verification required" to every call that day, OpenRouter 429. The
-    # weekly job tests them again and moves them to NOT_TRUSTED when they answer.
+    # New on 2026-12-23 and never tested. OpenRouter answered 429 twice for GLM-5.3; the
+    # weekly job tests it again. Kimi K3.2 Flash was on LiteRouter's free list in the
+    # afternoon and had left it in the evening.
     "GLM-5.3 (OpenRouter)": "2026-12-23: new, not tested yet",
-    "DeepSeek V4.1 Flash 1214 (LiteRouter)": "2026-12-23: new, not tested yet",
-    "Kimi K3.2 Flash (LiteRouter)": "2026-12-23: new, not tested yet",
-    "Qwen3.8 Max (LiteRouter)": "2026-12-23: new, not tested yet",
-    "Hy4 Flash (LiteRouter)": "2026-12-23: new, not tested yet",
+    "Kimi K3.2 Flash (LiteRouter)": "2026-12-23: left the list before its test",
+    "DeepSeek V4 Pro 0813 (LiteRouter)": "2026-12-23: not listed, a call was refused",
+    "Hy3 (LiteRouter)": "2026-12-23: not listed, a call was refused",
 }
 
 
