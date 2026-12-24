@@ -4,8 +4,9 @@
     python -m scripts.routing.weekly --apply    also writes the files of the repository
 
 SPENDS QUOTA: about one short call for each live model, five for a model that is not
-trusted or came back. Hard end after 20 minutes (calls.py). It needs no git and no
-GitHub: publish.py does that part, in a step of its own that holds no model keys.
+trusted or came back and for the strong Gemini models, each call on another Google
+key. Hard end after 50 minutes (calls.py). It needs no git and no GitHub: publish.py
+does that part, in a step of its own that holds no model keys.
 
 It writes to artifacts/routing-bench/weekly/:
 
@@ -28,6 +29,7 @@ import os
 import re
 import shutil
 import sys
+from datetime import date
 from pathlib import Path
 
 from labpilot.llm import registry as R
@@ -82,7 +84,7 @@ LABELS = {
     REMOVED: "its provider does not offer it any more; LabPilot stops asking it",
     BACK: "it works now (4 good calls of 5 or more); LabPilot uses it again",
     TRUSTED: "it worked in 2 of 3 weeks; it takes its normal place",
-    NOT_TRUSTED: "it failed in 2 of 3 weeks; LabPilot asks it late",
+    NOT_TRUSTED: "it failed in 2 of 3 weeks (strong Gemini 3 of 4); it is asked late",
     NEW: "a new free model; nothing is added, YOU decide",
     NOT_KNOWN: "we could not find out; nothing was changed",
 }
@@ -216,12 +218,27 @@ def main() -> int:
     for r in reports:
         print(f"{r.provider:13s} {'UNKNOWN ' + r.why if r.ids is None else len(r.ids)}")
     jobs = plan(
-        reports, R.CHAIN, R.KNOWN_DEAD, R.NOT_TRUSTED, data, is_scarce=is_scarce
+        reports,
+        R.CHAIN,
+        R.KNOWN_DEAD,
+        R.NOT_TRUSTED,
+        data,
+        is_scarce=is_scarce,
+        turn=date.fromisoformat(day).toordinal() // 7,
     )
     print(f"{len(jobs)} models to ask")
     log = Log(log_of(day))
     results = Run(record=log.record, known=log.known).go(jobs)
-    decision = decide(reports, results, R.CHAIN, R.KNOWN_DEAD, R.NOT_TRUSTED, data, day)
+    decision = decide(
+        reports,
+        results,
+        R.CHAIN,
+        R.KNOWN_DEAD,
+        R.NOT_TRUSTED,
+        data,
+        day,
+        is_scarce=is_scarce,
+    )
     result = write_out(decision, day)
     if args.apply:
         apply()

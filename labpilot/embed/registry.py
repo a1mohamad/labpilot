@@ -224,6 +224,16 @@ GEMINI_EMBED_2_KEY3 = dataclasses.replace(
     api_key_env="GOOGLE_API_KEY_3",
 )
 
+# Keys 4 (a chat account since 2026-12-06, forgotten here), 5 and 6 (2026-12-24).
+GEMINI_EMBED_2_MORE_KEYS = tuple(
+    dataclasses.replace(
+        GEMINI_EMBED_2,
+        name=f"Gemini Embedding 2 (key {number})",
+        api_key_env=f"GOOGLE_API_KEY_{number}",
+    )
+    for number in (4, 5, 6)
+)
+
 # Proven live 2026-08-27: 200, dim 3072 observed. PROMOTED ABOVE embedding-2 on
 # 2026-09-18, because it beats it on our own fixture on 3 of the 4 corpora where
 # both ran - see the note on GEMINI_EMBED_2. It is also the only model with
@@ -256,6 +266,15 @@ GEMINI_EMBED_001_KEY3 = dataclasses.replace(
     GEMINI_EMBED_001,
     name="Gemini Embedding 001 (key 3)",
     api_key_env="GOOGLE_API_KEY_3",
+)
+
+GEMINI_EMBED_001_MORE_KEYS = tuple(
+    dataclasses.replace(
+        GEMINI_EMBED_001,
+        name=f"Gemini Embedding 001 (key {number})",
+        api_key_env=f"GOOGLE_API_KEY_{number}",
+    )
+    for number in (4, 5, 6)
 )
 
 # LAST IN THE STRENGTH ORDER, and not because it is weak. Cohere's 1,000 calls
@@ -324,10 +343,12 @@ MIGRATION = (
     GEMINI_EMBED_001,
     GEMINI_EMBED_001_KEY2,
     GEMINI_EMBED_001_KEY3,
+    *GEMINI_EMBED_001_MORE_KEYS,
     COHERE_EMBED,
     GEMINI_EMBED_2,
     GEMINI_EMBED_2_KEY2,
     GEMINI_EMBED_2_KEY3,
+    *GEMINI_EMBED_2_MORE_KEYS,
     MISTRAL_EMBED,
     BGE_BASE,
 )

@@ -78,6 +78,7 @@ from labpilot.llm.registry.literouter import (
     LITEROUTER_GLM_5_3_CHEAP,
     LITEROUTER_GLM_5_3_FLASH,
     LITEROUTER_GLM_5_3_FLASH_CHEAP,
+    LITEROUTER_GLM_5_4,
     LITEROUTER_GLM_5_4_CHEAP,
     LITEROUTER_GPT_OSS_120B,
     LITEROUTER_HY3,
@@ -166,7 +167,7 @@ def _ordered(*providers: GeminiProvider | OpenAICompatibleProvider):
     )
 
 
-# Each Google model appears THREE times, on three accounts, adjacent. Adjacency
+# Each Google model appears once on EVERY account (GOOGLE_KEYS), adjacent. Adjacency
 # is right here for the same reason the 2026-08-16 rewrite made it harmless: a
 # spent pool is skipped for free, so a twin costs nothing when the first key
 # still works and is the strongest available model when it does not. Ordering
@@ -182,6 +183,7 @@ _BY_CAPABILITY = (
     # Gemini 3.8 Flash (31) by two points, so a real gap and not a tie.
     # ADDED 2026-12-23, by the scores beside them in literouter.py.
     LITEROUTER_KIMI_K3_1_PRO_CHEAP,
+    LITEROUTER_GLM_5_4,
     LITEROUTER_GLM_5_4_CHEAP,
     LITEROUTER_MISTRAL_5_FLASH,
     LITEROUTER_ERGO_1_0,

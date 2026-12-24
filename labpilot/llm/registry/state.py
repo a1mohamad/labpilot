@@ -41,9 +41,7 @@ DEAD: dict[str, str] = {
     "MiniMax M3 (LiteRouter)": "2026-11-02: not listed, 403",
     "MiniMax M3 cheap (LiteRouter)": "2026-11-02: not listed, 403",
     "GLM-5 (LiteRouter)": "2026-11-02: not listed, 403",
-    "Kimi K2.6 cheap (LiteRouter)": "2026-11-02: not listed, 403",
     "GLM-5.1 (LiteRouter)": "2026-11-02: not listed, 403",
-    "Kimi K2.7 Code cheap (LiteRouter)": "2026-11-02: not listed, 403",
     "Laguna S 2.1 (Cline)": "2026-11-02: not listed, 500 on every call",
     "Laguna S 2.1 (Kilo)": "2026-11-02: 404",
     "Qwen3.8 27B (Kilo)": "2026-11-02: 404",
@@ -81,10 +79,8 @@ DEAD: dict[str, str] = {
     "DeepSeek V4 Pro 0813 (LiteRouter)": "2026-12-23: not listed, a call was refused",
     "Hy3 (LiteRouter)": "2026-12-23: not listed, a call was refused",
     # New on 2026-12-23. OpenRouter answered 429 twice for GLM-5.3. LiteRouter's free
-    # list changes within minutes: GLM-5.4 cheap gave 5 good calls of 5 at 18:44 and was
-    # refused at 18:51. The weekly job tests them again when they are listed.
+    # list changes within minutes. The weekly job tests them again when they are listed.
     "GLM-5.3 (OpenRouter)": "2026-12-23: new, not tested yet",
-    "GLM-5.4 cheap (LiteRouter)": "2026-12-23: not listed, a call was refused",
 }
 
 

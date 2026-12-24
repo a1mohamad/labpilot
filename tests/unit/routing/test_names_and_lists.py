@@ -48,6 +48,7 @@ def test_the_names_of_one_model_are_joined(model_id):
         "deepseek-v5-flash:free",
         "glm-5.9:free",
         "mistral-6-nano:free",
+        "thinkingmachines/inkling-3-small:free",
         "gemini-4-helium",
         "new-thing",
     ],
@@ -55,6 +56,12 @@ def test_the_names_of_one_model_are_joined(model_id):
 def test_a_name_that_no_rule_knows_is_never_guessed(model_id):
     assert family_of_id(model_id) is None
     assert why_skip(model_id) is None, "a person has to see it"
+
+
+def test_a_model_that_cloudflare_sells_only_on_the_paid_plan_is_skipped():
+    for name in ("deepseek-ai/deepseek-v4.1-flash-1214", "zai-org/glm-5.3"):
+        assert "paid" in why_skip(f"@cf/{name}")
+    assert why_skip("z-ai/glm-5.3:free") is None, "OpenRouter gives it for free"
 
 
 def test_clean_takes_away_only_what_a_provider_adds():

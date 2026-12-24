@@ -23,7 +23,8 @@ from pathlib import Path
 from scripts.routing.calls import SAYS_NOTHING, Result
 
 FILE = Path(__file__).with_name("model_history.json")
-KEEP = 3
+KEEP = 4  # stored; most rules look at the last RECENT of them
+RECENT = 3
 FULL_SITTING = 5
 GOOD_CALLS = 4  # of 5
 ENOUGH_CALLS = 3  # fewer good calls do not move a speed: one call is noise
@@ -106,16 +107,20 @@ def is_good(sitting: dict) -> bool:
     return sum(c is not None for c in calls) >= GOOD_CALLS / FULL_SITTING * len(calls)
 
 
-def trust(data: dict, name: str, trusted_now: bool) -> bool:
+def trust(data: dict, name: str, trusted_now: bool, strong: bool = False) -> bool:
     """Trusted in 2 of the last 3 sittings; until they say so, nothing changes.
 
     A trusted model keeps its place with one good short call a week, and loses it
     after two bad sittings of three. A model that LOST its trust has to show two FULL
     good sittings: it has a bad history. A new model does not come here (D189).
+
+    `strong`: the Gemini models with 20 calls a day lose their trust after 3 bad
+    sittings of 4 (D193). They fail because Google is busy, and they are kept for the
+    hard tasks.
     """
-    last = data["sittings"].get(name, [])[-KEEP:]
+    last = data["sittings"].get(name, [])[-(KEEP if strong else RECENT) :]
     if trusted_now:
-        return sum(not is_good(s) for s in last) < 2
+        return sum(not is_good(s) for s in last) < (3 if strong else 2)
     return sum(is_good(s) and is_full(s) for s in last) >= 2
 
 
@@ -129,7 +134,7 @@ class Speed:
 def speed(data: dict, name: str, enough: int = ENOUGH_CALLS) -> Speed:
     calls = [
         (size, seconds)
-        for sitting in data["sittings"].get(name, [])
+        for sitting in data["sittings"].get(name, [])[-RECENT:]
         for size, seconds in sitting["calls"].items()
     ]
     good = [(size, s) for size, s in calls if s is not None]

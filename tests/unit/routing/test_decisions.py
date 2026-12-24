@@ -6,7 +6,7 @@ import runpy
 
 import pytest
 
-from labpilot.llm.registry import CHAIN, KNOWN_DEAD
+from labpilot.llm.registry import CHAIN, GOOGLE_KEYS, KNOWN_DEAD
 from scripts.routing import decisions as D
 from scripts.routing.calls import (
     ACCOUNT,
@@ -150,6 +150,20 @@ def test_a_second_bad_week_makes_it_not_trusted():
     assert list(out.to_not_trusted) == [FIRST]
 
 
+def test_the_job_gives_a_strong_gemini_model_one_more_bad_week():
+    chain = [tier("Gemini Helium", key="GOOGLE_API_KEY", model="gemini-helium")]
+    bad = {"calls": {"100": None, "200": None}}
+
+    def after(*days):
+        weeks = {"Gemini Helium": [{"day": d, **bad} for d in days]}
+        data = {"sittings": weeks, "seen": {}}
+        found = {"Gemini Helium": [result("Gemini Helium", SLOW)]}
+        return D.decide([], found, chain, (), (), data, DAY, is_scarce=is_scarce)
+
+    assert not after("2026-12-16").to_not_trusted
+    assert list(after("2026-12-09", "2026-12-16").to_not_trusted) == ["Gemini Helium"]
+
+
 def test_a_second_good_sitting_makes_a_new_model_trusted():
     week = {"day": "2026-12-16", "calls": dict.fromkeys(FULL, 2.0)}
     data = {"sittings": {FIRST: [week]}, "seen": {}}
@@ -205,15 +219,58 @@ def planned(reports, chain=CHAIN, dead=KNOWN_DEAD, not_trusted=(), data=None):
     )
 
 
-def test_a_model_with_20_calls_a_day_is_never_called():
-    everything = [t.name for t in CHAIN if " (key " not in t.name]
-    jobs = planned([report("GOOGLE", gone=tuple(everything), new=("gemini-5",))])
-
-    assert not [j for j in jobs if j.tier.model in SCARCE]
-    assert {t.model for t in CHAIN if is_scarce(t)} == set(SCARCE)
+def google_jobs(turn=0):
+    jobs = D.plan([], CHAIN, KNOWN_DEAD, (), empty(), is_scarce=is_scarce, turn=turn)
+    return [j for j in jobs if j.tier.api_key_env.startswith("GOOGLE")]
 
 
-def test_the_other_google_keys_are_not_called():
+def test_a_strong_gemini_model_gets_five_calls_on_five_different_keys():
+    """D192: 20 calls a day for each key, so the test takes at most one of them."""
+    strong = [j for j in google_jobs() if is_scarce(j.tier)]
+
+    assert {j.tier.model for j in strong} == set(SCARCE)
+    for job in strong:
+        asked = [job.on(call).api_key_env for call in range(len(job.sizes))]
+        assert len(job.sizes) == len(FULL) == 5
+        assert len(set(asked)) == 5, asked
+        assert {job.on(call).model for call in range(5)} == {job.tier.model}
+        assert job.patient
+
+
+def test_every_google_key_is_asked_by_the_job_of_one_week():
+    asked = {
+        job.on(call).api_key_env
+        for job in google_jobs(turn=3)
+        for call in range(len(job.sizes))
+    }
+    assert asked == set(GOOGLE_KEYS)
+
+
+def test_the_key_that_is_left_out_is_another_one_next_week():
+    def left_out(turn):
+        job = next(j for j in google_jobs(turn) if j.tier.model == "gemini-helium")
+        return set(GOOGLE_KEYS) - {job.on(call).api_key_env for call in range(5)}
+
+    assert len(set().union(*(left_out(week) for week in range(6)))) == 6
+
+
+def test_a_provider_with_one_account_spreads_nothing():
+    jobs = D.plan([], CHAIN, KNOWN_DEAD, (), empty(), is_scarce=is_scarce)
+    others = [j for j in jobs if not j.tier.api_key_env.startswith("GOOGLE")]
+    assert others and not any(j.keys for j in others)
+
+
+def test_one_refused_google_key_is_a_warning_and_removes_nothing():
+    chain = [tier("Gemini Helium", key="GOOGLE_API_KEY")]
+    bad = result("Gemini Helium", ACCOUNT, why="Gemini Helium (key 5) HTTP 403")
+    found = {"Gemini Helium": [result("Gemini Helium"), bad]}
+    out = decide([report("GOOGLE")], found, chain=chain)
+
+    assert "one of our keys" in out.warnings[0] and "(key 5)" in out.warnings[0]
+    assert not out.changes_state
+
+
+def test_the_other_google_keys_have_no_job_of_their_own():
     assert not [j for j in planned([]) if " (key " in j.tier.name]
 
 

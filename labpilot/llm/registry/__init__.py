@@ -101,6 +101,7 @@ from labpilot.llm.registry.literouter import (
     LITEROUTER_GLM_5_3_CHEAP,
     LITEROUTER_GLM_5_3_FLASH,
     LITEROUTER_GLM_5_3_FLASH_CHEAP,
+    LITEROUTER_GLM_5_4,
     LITEROUTER_GLM_5_4_CHEAP,
     LITEROUTER_GPT_OSS_120B,
     LITEROUTER_HY3,
@@ -201,6 +202,7 @@ from labpilot.llm.registry.token_harbor import (
 )
 
 __all__ = [
+    "LITEROUTER_GLM_5_4",
     "LITEROUTER_KIMI_K3_1_PRO_CHEAP",
     "LITEROUTER_KIMI_K3_CHEAP",
     "LITEROUTER_GLM_5_4_CHEAP",

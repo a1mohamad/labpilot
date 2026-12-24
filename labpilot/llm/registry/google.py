@@ -32,13 +32,18 @@ GOOGLE_OUTPUT = 65_536
 # the pattern that got an account flagged on 2026-08-11.
 #
 # A FOURTH account was added 2026-12-06, the user's decision, knowing that risk.
+# A FIFTH and a SIXTH were added 2026-12-24, his decision too; both answered a real
+# call the same day.
 # Every tier on a second key is made from this tuple (_other_accounts), and its
-# rating is copied from key 1 (ratings.py), so a key is added HERE only.
+# rating is copied from key 1 (ratings.py), so for the chat models a key is added
+# HERE only. The other places: embed/registry.py, .env.example, the two workflows.
 GOOGLE_KEYS = (
     "GOOGLE_API_KEY",
     "GOOGLE_API_KEY_2",
     "GOOGLE_API_KEY_3",
     "GOOGLE_API_KEY_4",
+    "GOOGLE_API_KEY_5",
+    "GOOGLE_API_KEY_6",
 )
 
 
@@ -106,7 +111,9 @@ def _other_accounts(provider: GeminiProvider) -> tuple[GeminiProvider, ...]:
 # The three Gemini models that think for long before the first piece of the
 # answer. 20 s, asked for on 2026-12-04, after 3.6 Flash and 3.8 Flash were given
 # up at 10 s while their quota was back.
-SLOW_START_SECONDS = 20.0
+# 25 s since 2026-12-24 (D193): that day 7 of 20 calls of these models gave nothing in
+# 20 s, on a busy evening.
+SLOW_START_SECONDS = 25.0
 
 
 # ADDED 2026-09-19. AA v4.3 = 41 at 297.8 tok/s, which puts it SECOND -

@@ -31,6 +31,15 @@ def test_two_bad_sittings_of_three_do():
     assert not H.trust(data, "A", True)
 
 
+def test_a_strong_gemini_model_loses_its_trust_after_three_bad_sittings_of_four():
+    bad = [sitting(d, 1, 4) for d in (1, 8, 15)]
+    good = sitting(22, 5)
+
+    assert H.trust(past(*bad[:2], good), "A", True, strong=True)
+    assert not H.trust(past(*bad, good), "A", True, strong=True)
+    assert not H.trust(past(*bad[:2]), "A", True), "the others: 2 of 3"
+
+
 def test_a_model_that_lost_its_trust_needs_two_full_good_sittings():
     assert not H.trust(past(sitting(1, 5)), "A", False)
     assert not H.trust(past(sitting(1, 1), sitting(8, 1), sitting(15, 1)), "A", False)
@@ -47,11 +56,11 @@ def test_calls_that_say_nothing_about_the_model_leave_no_sitting():
     assert H.add_sitting(empty(), "A", "2026-12-23", results) == empty()
 
 
-def test_a_failed_call_is_kept_and_only_three_sittings_stay():
+def test_a_failed_call_is_kept_and_only_four_sittings_stay():
     data = empty()
-    for day in ("2026-12-01", "2026-12-08", "2026-12-15", "2026-12-22"):
+    for day in ("2026-11-24", "2026-12-01", "2026-12-08", "2026-12-15", "2026-12-22"):
         data = H.add_sitting(data, "A", day, [result("A", EMPTY)])
-    assert [s["day"][-2:] for s in data["sittings"]["A"]] == ["08", "15", "22"]
+    assert [s["day"][-2:] for s in data["sittings"]["A"]] == ["01", "08", "15", "22"]
     assert data["sittings"]["A"][0]["calls"] == {"100": None}
 
 

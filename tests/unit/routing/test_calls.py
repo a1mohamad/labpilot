@@ -163,6 +163,62 @@ def test_a_stopped_provider_does_not_rest_for_models_it_never_asks():
     assert time.monotonic() - started < 1.0
 
 
+def google(name, n, model="gemini-x"):
+    key = "GOOGLE_API_KEY" + (f"_{n}" if n > 1 else "")
+    return tier(name, key=key, model=model, quota_pool=f"{key}:{model}")
+
+
+def spread(kinds, model="gemini-x"):
+    """A job on six keys whose calls give `kinds`. Returns (results, keys asked)."""
+    keys = [google(f"G (key {n})" if n > 1 else "G", n, model) for n in range(1, 7)]
+    left, asked = list(kinds), []
+
+    def ask(tier, size, stop, limits):
+        asked.append(tier.api_key_env)
+        return Result(tier.name, size, left.pop(0), 1.0)
+
+    run = Run(lambda t, r: None, FAST, ask=ask, gap=lambda t: 0.0)
+    job = Job(keys[0], calls.FULL, keys=calls.on_every_key(keys[0], keys, 2))
+    return run.go([job])["G"], asked
+
+
+def test_each_call_of_a_google_model_goes_to_the_next_key():
+    results, asked = spread([OK] * 5)
+
+    assert asked == [f"GOOGLE_API_KEY_{n}" for n in (3, 4, 5, 6)] + ["GOOGLE_API_KEY"]
+    assert {r.name for r in results} == {"G"}, "the sitting belongs to the model"
+
+
+def test_all_five_calls_of_a_google_model_are_made_also_when_it_is_busy():
+    results, asked = spread([SLOW] * 5)
+    assert len(results) == 5 and len(set(asked)) == 5
+
+
+@pytest.mark.parametrize("kind", [QUOTA, ACCOUNT])
+def test_a_spent_or_refused_key_does_not_end_the_test_of_the_model(kind):
+    results, asked = spread([kind, OK, OK, OK, OK])
+    assert len(set(asked)) == 5
+    assert [r.kind for r in results] == [kind, OK, OK, OK, OK]
+
+
+def test_a_busy_gemini_model_does_not_stop_the_other_google_models():
+    jobs = [Job(google(n, 1, model=n.lower()), calls.QUICK) for n in "ABCDEF"]
+    _, asked = go(jobs, lambda n, s: SLOW)
+    assert len(asked) == 6
+
+
+def test_a_strong_gemini_model_gets_more_time_for_a_short_call():
+    stops = []
+
+    def ask(tier, size, stop, limits):
+        stops.append(round(stop))
+        return Result(tier.name, size, OK, 0.0)
+
+    jobs = [Job(tier("A")), Job(google("G", 1), patient=True)]
+    Run(lambda t, r: None, ask=ask).go(jobs)
+    assert sorted(stops) == [60, 120]
+
+
 def test_two_failed_sizes_end_the_test_of_a_model():
     _, asked = go([Job(tier("A"), calls.FULL)], lambda n, s: EMPTY)
     assert len(asked) == 2
@@ -196,12 +252,12 @@ def test_a_second_run_repeats_only_what_said_nothing_and_can_change(tmp_path):
     assert not Log(path, again=True).known(tier("A"), "100")
 
 
-def test_a_provider_over_its_time_leaves_the_rest_unknown():
+def test_a_job_over_its_time_leaves_the_rest_unknown():
     def slow_call(tier, size, stop, limits):
         time.sleep(0.4)
         return Result(tier.name, size, OK, 0.4)
 
-    limits = Limits(provider=1.5, retry_wait=0)
+    limits = Limits(job=1.5, retry_wait=0)
     run = Run(lambda t, r: None, limits, ask=slow_call, gap=lambda t: 0.0)
     started = time.monotonic()
     results = run.go([Job(tier(f"{i}")) for i in range(20)])
@@ -211,24 +267,30 @@ def test_a_provider_over_its_time_leaves_the_rest_unknown():
     assert results["19"][0].kind == UNKNOWN
 
 
-def test_no_call_starts_in_the_last_second_of_a_provider():
-    results, asked = go([Job(tier("A"))], lambda n, s: OK, Limits(provider=0.9))
+def test_no_provider_has_a_time_limit_of_its_own():
+    """D191: each provider may use the whole job, LiteRouter and the others alike."""
+    clocks = [calls.Provider(n, Limits(), 0.0).ends for n in ("LITEROUTER", "GROQ")]
+    assert clocks == [Limits().job] * 2
+
+
+def test_no_call_starts_in_the_last_second_of_the_job():
+    results, asked = go([Job(tier("A"))], lambda n, s: OK, Limits(job=0.9))
     assert not asked and results["A"][0].kind == UNKNOWN
 
 
-def test_no_call_gets_more_time_than_its_provider_has_left():
+def test_no_call_gets_more_time_than_the_job_has_left():
     stops = []
 
     def ask(tier, size, stop, limits):
         stops.append(stop)
         return Result(tier.name, size, OK, 0.0)
 
-    Run(lambda t, r: None, Limits(provider=7), ask=ask).go([Job(tier("A"))])
+    Run(lambda t, r: None, Limits(job=7), ask=ask).go([Job(tier("A"))])
     assert stops[0] <= 7
 
 
-def test_a_call_cut_by_the_clock_of_the_provider_is_not_the_fault_of_the_model():
-    limits = Limits(provider=7, retry_wait=0)
+def test_a_call_cut_by_the_clock_of_the_job_is_not_the_fault_of_the_model():
+    limits = Limits(job=7, retry_wait=0)
     results, _ = go([Job(tier("A"))], lambda n, s: SLOW, limits)
     assert results["A"][0].kind == UNKNOWN
 

@@ -565,3 +565,13 @@ LITEROUTER_QWEN_3_8_27B = _literouter(
     context_window=1_024_000,
     max_output_tokens=131_072,
 )
+
+
+# ADDED 2026-12-24: the plain id beside the "-cheap" one, 5 good calls of 5. Both ids
+# leave the free list and come back within hours.
+LITEROUTER_GLM_5_4 = _literouter(
+    name="GLM-5.4 (LiteRouter)",
+    model="glm-5.4:free",
+    context_window=1_048_576,
+    max_output_tokens=131_072,
+)

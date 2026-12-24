@@ -11,7 +11,8 @@ The rules (D185, D187):
   at once (D189): it has no bad history, and later weeks can still move it.
 - Trust moves with 2 of the last 3 sittings (history.py).
 - A NEW model is only shown to a person, once.
-- Models with about 20 calls a day are never called.
+- A Google model is spread over our keys (D192): each call goes to another key, so a
+  strong model with 20 calls a day gives at most one call of each key to the test.
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ from scripts.routing.calls import (
     UNKNOWN,
     Job,
     Result,
+    on_every_key,
     provider_key,
 )
 from scripts.routing.free_lists import Report
@@ -128,12 +130,20 @@ def candidate(sibling, model_id: str):
 
 
 def plan(
-    reports: Iterable[Report], chain, dead, not_trusted, data: dict, *, is_scarce
+    reports: Iterable[Report],
+    chain,
+    dead,
+    not_trusted,
+    data: dict,
+    *,
+    is_scarce,
+    turn: int = 0,
 ) -> list[Job]:
     """The calls of this week, the most important first in each lane.
 
-    A provider has a few minutes only, so the order says what is left for next week:
-    the models that wait longest for a test come first in their group.
+    The order says what is left for next week when a provider or the job is stopped:
+    the models that wait longest for a test come first in their group. `turn` is the
+    number of the week: it moves the Google key that begins.
     """
     reports = list(reports)
     gone = {name for r in reports for name in r.gone}
@@ -141,21 +151,22 @@ def plan(
     first: list[Job] = []
     steady: list[Job] = []
     waiting: list[Job] = []
-    for t in _first_keys(chain):
+    for place, t in enumerate(_first_keys(chain)):
         one_call = t.api_key_env.startswith(ONE_CALL_ONLY)
-        if is_scarce(t):
-            continue
+        keys = on_every_key(t, chain, turn + place)
+        strong = is_scarce(t)
         if t.name in gone:
-            first.append(Job(t, QUICK, expect_refusal=True))
+            job = Job(t, QUICK, expect_refusal=True, keys=keys, patient=strong)
+            first.append(job)
         elif t.name in back:
-            waiting.append(Job(t, FULL))
+            waiting.append(Job(t, FULL, keys=keys, patient=strong))
         elif t.name in dead:
             continue
-        elif t.name in not_trusted and not one_call:
-            waiting.append(Job(t, FULL))
+        elif strong or (t.name in not_trusted and not one_call):
+            waiting.append(Job(t, FULL, keys=keys, patient=strong))
         else:
             more = () if one_call else tuple(s for s in FULL if s not in QUICK)
-            steady.append(Job(t, QUICK, if_bad=more))
+            steady.append(Job(t, QUICK, if_bad=more, keys=keys))
     for group in (steady, waiting):
         group.sort(key=lambda job: _last_day(data, job.tier.name))
     return [*first, *steady, *waiting, *_new_jobs(reports, chain, data)]
@@ -188,6 +199,8 @@ def decide(
     not_trusted,
     data: dict,
     day: str,
+    *,
+    is_scarce=lambda tier: False,
 ) -> Decision:
     """Everything that follows from the lists and the calls of one day."""
     reports = list(reports)
@@ -206,7 +219,8 @@ def decide(
         _back(r, results, day, out)
         data = _new(r, results, data, out)
 
-    _trust(chain, dead, not_trusted, data, day, results, out)
+    strong = {t.name for t in chain if is_scarce(t)}
+    _trust(chain, dead, not_trusted, data, day, results, out, strong)
     out.data = data
     return out
 
@@ -215,7 +229,11 @@ def _account_warning(provider: str, results, chain, out: Decision) -> None:
     for t in chain:
         if provider_key(t) != provider:
             continue
-        refused = [r for r in results.get(t.name, []) if r.kind == ACCOUNT]
+        found = results.get(t.name, [])
+        refused = [r for r in found if r.kind == ACCOUNT]
+        if refused and provider == "GOOGLE":  # one of several accounts
+            out.warnings.append(f"GOOGLE refuses one of our keys: {refused[0].why}")
+            return
         if refused:
             out.warnings.append(
                 f"{provider}: {ACCOUNT_REFUSED}. None of its models could be tested, "
@@ -302,13 +320,15 @@ def _new(r: Report, results, data: dict, out: Decision) -> dict:
     return {**data, "seen": {**data["seen"], key: seen}}
 
 
-def _trust(chain, dead, not_trusted, data, day, results, out: Decision) -> None:
+def _trust(
+    chain, dead, not_trusted, data, day, results, out: Decision, strong: set[str]
+) -> None:
     for t in chain:
         name = t.name
         if name in dead or name in out.to_dead or not results.get(name):
             continue
         now = name not in not_trusted
-        then = history.trust(data, name, now)
+        then = history.trust(data, name, now, strong=name in strong)
         if then == now:
             continue
         test = short(results[name])
@@ -317,8 +337,9 @@ def _trust(chain, dead, not_trusted, data, day, results, out: Decision) -> None:
             why = "good in 2 of its last 3 sittings"
             out.rows.append(Row(TRUSTED, name, provider_key(t), why, test))
         else:
-            out.to_not_trusted[name] = f"{day}: bad in 2 of its last 3 sittings"
-            why = "bad in 2 of its last 3 sittings; it is asked last"
+            bad = "3 of its last 4" if name in strong else "2 of its last 3"
+            out.to_not_trusted[name] = f"{day}: bad in {bad} sittings"
+            why = f"bad in {bad} sittings; it is asked last"
             out.rows.append(Row(NOT_TRUSTED, name, provider_key(t), why, test))
 
 

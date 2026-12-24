@@ -160,7 +160,7 @@ def seconds(rating: Rating, task_name: str) -> float:
     The bench time of the model FAMILY on this task (accuracy.py), scaled by this
     tier's speed test against the median of its family's tiers (ratings.py), the
     scale held inside PROVIDER_FACTOR. Each PROVIDER has one vote in that median
-    (its own tiers are joined first), so a provider with three keys or ids of one
+    (its own tiers are joined first), so a provider with several keys or ids of one
     model cannot move the others' scale. So the same model on a slower provider
     ranks a little lower, and a task's real length (a whole audit, not one line)
     still comes from the bench. A family the bench did not measure takes the
