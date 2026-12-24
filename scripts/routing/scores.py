@@ -9,8 +9,9 @@ their opinion. Without ARTIFICIAL_ANALYSIS_API_KEY the job works on without this
     100 requests in 24 hours; the job needs one a page, about 5 a week.
 
 `null` means "not measured", never 0. The effort (how long a model thinks) stands in the
-name, "GLM-5.3 (Max)", and moves the score a lot, so the row nearest to the effort that
-WE send is taken.
+name, "GLM-5.3 (Max)", and moves the score a lot. So the row of the effort that WE send
+is taken. Many models have only a "Max" row: that number is too good for us, and it is
+made smaller first (TOO_GOOD).
 """
 
 from __future__ import annotations
@@ -30,12 +31,17 @@ SOURCE = "based on Artificial Analysis"
 INDEX = "artificial_analysis_intelligence_index"
 MOST_PAGES = 20
 
-# The borders between our strengths, set on 2026-12-24 for ONE version of their index:
-# halfway between the models of names.py that we know well (confidence "high", and
-# "medium" for 1 and 2). When the version changes, all scores move, so nothing is read
-# from them until a person has set the borders again and written the new version here.
+# The borders between our strengths, set on 2026-12-24 for ONE version of their index.
+# Between 5 and 4: halfway between the models of names.py that we know well, after
+# TOO_GOOD. The three lower ones are less sure: few of our weak models have a number in
+# this version, so older numbers were moved down a little by hand. When the version
+# changes, all scores move, so nothing is read from them until a person has set the
+# borders again and written the new version here.
 BORDERS_FOR = "5.1"
-BORDERS = ((28.5, 5), (13.5, 4), (7.5, 3), (4.5, 2))
+BORDERS = ((26.0, 5), (13.5, 4), (7.5, 3), (4.5, 2))
+# A model at "max" or "xhigh" against the same model at "high": the median of the 14 and
+# 15 models that they measured at both (2026-12-24).
+TOO_GOOD = {"max": 0.92, "xhigh": 0.94}
 
 EFFORTS = {
     "max",
@@ -101,7 +107,10 @@ class Scores:
                 continue
             for wanted in NEAREST[effort]:
                 if wanted in efforts:
-                    return _to_strength(efforts[wanted])
+                    higher = wanted != effort and wanted in TOO_GOOD
+                    return _to_strength(
+                        efforts[wanted] * (TOO_GOOD[wanted] if higher else 1.0)
+                    )
         return None
 
 

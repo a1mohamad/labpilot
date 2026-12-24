@@ -2,9 +2,9 @@
 
 The production code already gives up on a silent model (labpilot/llm/_stream.py:
 the first piece, a silence in the middle) and can cancel a call for real. This
-module adds what a TEST needs around it: a stop for the whole call, one retry for a
-broken connection only, a stop for a provider that keeps failing, and a stop for the
-job. It knows nothing about lists, trust or files.
+module adds what a TEST needs around it: a stop for the whole call, the app's own retry
+(once, after 1 s, for the same failures), a stop for a provider that keeps failing, and
+a stop for the job. It knows nothing about lists, trust or files.
 
 What a result means (Result.kind):
 
@@ -39,7 +39,9 @@ import requests
 
 from labpilot.llm import _health
 from labpilot.llm._allowance import allowance_key
+from labpilot.llm._failures import wait_before_retry, worth_a_second_try
 from labpilot.llm._stream import Cancel, cancel_token, first_piece_limit
+from labpilot.llm.defaults import FAST_FAILURE_SECONDS, RETRY_DELAYS
 from labpilot.llm.errors import LLMError
 from scripts.routing._common import REPO
 
@@ -76,7 +78,7 @@ class Limits:
     # about 45 LiteRouter models, one call at a time, need 10 to 25 minutes.
     job: float = 3000.0
     failures_in_a_row: int = 3
-    retry_wait: float = 1.0
+    retry_wait: float = RETRY_DELAYS[0]
 
 
 ACCOUNT_REFUSED = "the provider refuses our account"
@@ -90,6 +92,8 @@ class Result:
     seconds: float = 0.0
     why: str = ""
     served: str = ""
+    # Would the app ask this model again after 1 s? (its rule, not one of ours)
+    again: bool = False
 
     @property
     def ok(self) -> bool:
@@ -222,6 +226,17 @@ def tokens_for(tier, size: str) -> int:
     return max(50, min(tokens, room))
 
 
+def the_app_asks_again(error: LLMError, seconds: float) -> bool:
+    """The retry rule of the app (llm/_race.py): a fast failure that a second try can
+    change, for example a 503 or an empty answer. So a call of the test is good when the
+    app would have had its answer. Never a 429, a 403 or a slow model."""
+    return (
+        seconds <= FAST_FAILURE_SECONDS
+        and worth_a_second_try(error)
+        and wait_before_retry(error, 0) is not None
+    )
+
+
 def ask(tier, size: str, stop: float, limits: Limits) -> Result:
     """One call, ended for real after `stop` seconds whatever the server does."""
     token = Cancel()
@@ -241,9 +256,10 @@ def ask(tier, size: str, stop: float, limits: Limits) -> Result:
     except LLMError as exc:
         kind = SLOW if token.done else kind_of(exc)
         why = f"over {stop:.0f} s" if token.done else str(exc)
-        return Result(
-            tier.name, size, kind, _since(started), " ".join(why.split())[:300]
-        )
+        seconds = _since(started)
+        again = the_app_asks_again(exc, seconds)
+        why = " ".join(why.split())[:300]
+        return Result(tier.name, size, kind, seconds, why, again=again)
     finally:
         timer.cancel()
     seconds = _since(started)
@@ -433,7 +449,7 @@ class Run:
                 # It was our clock that ended, not its time.
                 result = _never_asked(job, "no time left for this job", size)
             self.record(tier, result)
-            if result.kind not in (BROKEN, OVERLOAD):
+            if result.kind != BROKEN and not result.again:
                 break
         return result
 

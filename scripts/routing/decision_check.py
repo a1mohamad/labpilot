@@ -38,12 +38,12 @@ from scripts.routing.calls import (
     BROKEN,
     EMPTY,
     OK,
-    OVERLOAD,
     REFUSED,
     SAYS_NOTHING,
     UNKNOWN,
     Result,
     kind_of,
+    the_app_asks_again,
 )
 from scripts.routing.decisions import SHARE, short
 from scripts.routing.free_lists import Report
@@ -112,7 +112,9 @@ def ask(model: DecisionModel, case: int) -> Result:
     except LLMError as exc:
         seconds = round(time.monotonic() - started, 2)
         kind = EMPTY if "missing or not allowed" in str(exc) else kind_of(exc)
-        return Result(model.name, size, kind, seconds, " ".join(str(exc).split())[:300])
+        why = " ".join(str(exc).split())[:300]
+        again = the_app_asks_again(exc, seconds)
+        return Result(model.name, size, kind, seconds, why, again=again)
     seconds = round(time.monotonic() - started, 2)
     wrong = [k for k, right in wanted.items() if not _is_right(answers[k].value, right)]
     if wrong:
@@ -149,7 +151,7 @@ def ask_all(
                 key = GOOGLE_KEYS[(turn + place + case) % len(GOOGLE_KEYS)]
                 asked = on_key(model, key)
             result = ask(asked, case)
-            if result.kind in (BROKEN, OVERLOAD):  # once more, as in calls.py
+            if result.kind == BROKEN or result.again:  # once more, as in calls.py
                 time.sleep(wait)
                 result = ask(asked, case)
             results[model.name].append(result)

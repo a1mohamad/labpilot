@@ -239,3 +239,30 @@ def test_a_corrected_strength_counts_only_where_ours_is_a_guess():
     assert strength_of_family(low[1], other) == (other[low[1]], "medium")
     assert strength_of_family(high[1], other) == (high[2], "high")
     assert family_of(f"{low[0]} (Kilo)", other)[1] == other[low[1]]
+
+
+# ------------------------------------------------------- the level of thinking
+
+
+def test_a_number_for_more_thinking_than_we_send_is_made_smaller():
+    """D198: many models are measured only at "max", and we send "high"."""
+    border = SC.BORDERS[0][0]
+    only_max = table(**{"Quux 7 (Max)": border + 1})
+    assert only_max.strength_of("quux-7", "high") == 4
+    assert table(**{"Quux 7 (High)": border + 1}).strength_of("quux-7", "high") == 5
+    assert table(**{"Quux 7": border + 1}).strength_of("quux-7", "high") == 5
+    assert table(**{"Quux 7 (Max)": border / 0.9}).strength_of("quux-7", "high") == 5
+    # we send xhigh to Cloudflare: its own row needs no correction
+    same = table(**{"Quux 7 (Xhigh)": border + 1})
+    assert same.strength_of("quux-7", "xhigh") == 5
+
+
+# ---------------------------------------------------------- the latest DeepSeek
+
+
+def test_deepseek_flash_is_the_latest_one_except_at_bazaarlink():
+    for model_id in ("deepseek-flash:free", "deepseek-flash-cheap:free"):
+        assert ST.strength_of(model_id).value == 5
+        assert ST.strength_of(model_id).family == "DeepSeek V4.1 Flash"
+    old = ST.strength_of("deepseek/deepseek-flash-free:free", corrected={})
+    assert (old.family, old.value) == ("DeepSeek Flash", 4)

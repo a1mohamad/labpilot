@@ -34,7 +34,7 @@ import requests
 from labpilot.llm import registry as R
 from scripts.routing._common import LOGS, load_env, today
 from scripts.routing.calls import provider_key
-from scripts.routing.names import DECISION, why_skip
+from scripts.routing.names import DECISION, normal_ids, why_skip
 
 CONNECT, READ = 10.0, 20.0
 ALL_LISTS = 75.0  # seconds for all of them; they are read at the same time
@@ -309,6 +309,8 @@ def compare(source: Source, found: Listing | None, why: str, chain, dead) -> Rep
         reason = why_skip(model_id)
         if _is_ours(model_id, found.facts.get(model_id, Facts()), used):
             reason = "another name of a model that we have"
+        if not reason and normal_ids(model_id) & ids:
+            reason = "its normal version is free here too, and it thinks as well"
         if reason:
             skipped[model_id] = reason
         else:

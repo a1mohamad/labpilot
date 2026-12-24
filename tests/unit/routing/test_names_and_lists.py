@@ -221,3 +221,34 @@ def test_a_priced_decision_model_is_not_offered():
     free = {"id": "x/decider-2", "pricing": {"prompt": "0"}}
     found = L.listing({"data": [paid, free]}, L.free_ids)
     assert found.decisions == {"x/decider-2"} and not found.ids
+
+
+@pytest.mark.parametrize(
+    "listed, new",
+    [
+        (("zeta-9:free", "zeta-9-thinking:free"), ("zeta-9:free",)),
+        (("zeta-9-thinking:free",), ("zeta-9-thinking:free",)),
+        (("zeta-9:free", "zeta-9-thinking-cheap:free"), ("zeta-9:free",)),
+        (("zeta-9-cheap:free", "zeta-9-thinking-cheap:free"), ("zeta-9-cheap:free",)),
+        (("x/zeta-9", "x/zeta-9-thinking"), ("x/zeta-9",)),
+        (
+            ("zeta-8:free", "zeta-9-thinking:free"),
+            ("zeta-8:free", "zeta-9-thinking:free"),
+        ),
+        (("zeta-9-unrestricted-thinking:free",), ()),
+        (("zeta-9-abliterated:free",), ()),
+    ],
+)
+def test_a_thinking_model_is_skipped_only_beside_its_normal_version(listed, new):
+    """D198, a rule of the user: no strong model may be hidden by its name."""
+    assert L.compare(KILO, listing(*listed), "", [], ()).new == new
+
+
+def test_a_thinking_model_whose_normal_version_we_only_had_is_new():
+    ours = [tier("A", model="zeta-9:free")]
+    report = L.compare(KILO, listing("zeta-9-thinking:free"), "", ours, ())
+    assert report.new == ("zeta-9-thinking:free",) and report.gone == ("A",)
+
+
+def test_a_thinking_model_has_the_family_of_its_normal_version():
+    assert family_of_id("glm-5.4-thinking-cheap:free") == "GLM-5.4"

@@ -41,7 +41,9 @@ FAMILY = [
     ("DeepSeek V4 Pro", "DeepSeek V4 Pro", 4, "medium"),
     ("DeepSeek V3.2", "DeepSeek V3.2", 2, "low"),
     ("DeepSeek V3.1", "DeepSeek V3.1", 1, "low"),
-    ("DeepSeek Flash (", "DeepSeek Flash", 4, "low"),  # the build is not stated
+    # Only Bazaarlink's: it says "v4-flash-0731 and v4.1-flash-1017, depending on
+    # availability". Everywhere else "deepseek-flash" is the latest one (IDS).
+    ("DeepSeek Flash (", "DeepSeek Flash", 4, "low"),
     ("GLM-5.4", "GLM-5.4", 5, "medium"),  # 42 at the highest effort, 36 at "high"
     ("GLM-5.3 Flash", "GLM-5.3 Flash", 4, "high"),
     ("GLM-5.3 cheap", "GLM-5.3", 4, "low"),  # "-cheap" is not proven the same
@@ -176,7 +178,9 @@ IDS = [
     (r"deepseek-v4-pro", "DeepSeek V4 Pro"),
     (r"deepseek-v3\.2", "DeepSeek V3.2"),
     (r"deepseek-v3\.1", "DeepSeek V3.1"),
-    (r"deepseek-flash", "DeepSeek Flash"),
+    # DeepSeek's own name for its latest model: "simply use deepseek-flash to access the
+    # latest model", V4.1 Flash 1214 (api-docs.deepseek.com/updates, 2026-12-14).
+    (r"deepseek-flash", "DeepSeek V4.1 Flash"),
     (r"glm-5\.3-flash", "GLM-5.3 Flash"),
     (r"glm-5\.3", "GLM-5.3"),
     (r"glm-5\.2", "GLM-5.2"),
@@ -254,6 +258,8 @@ _FINETUNE = re.compile(
     r"gemma-4-26b-a4b-it-(darksoul|moonlight|musica|luminous|chimerax|meromero)"
 )
 _FINETUNE_NAMES = {"meromero": "MeroMero"}
+# Ids whose meaning is hidden in a part that clean() takes away.
+_WHOLE_IDS = {"deepseek-flash-free": "DeepSeek Flash"}  # Bazaarlink
 
 
 def clean(model_id: str) -> str:
@@ -261,7 +267,7 @@ def clean(model_id: str) -> str:
     text = model_id.lower().rsplit("/", 1)[-1].removesuffix(":free")
     text = re.sub(r"(?<=\d)free$", "", text)  # Bazaarlink writes "0731free"
     while True:
-        shorter = re.sub(r"-(free|cheap|stable|latest)$", "", text)
+        shorter = re.sub(r"-(free|cheap|stable|latest|thinking)$", "", text)
         if shorter == text:
             return text
         text = shorter
@@ -279,6 +285,9 @@ def without_date(name: str) -> str:
 
 def family_of_id(model_id: str) -> str | None:
     """The family of a provider's id, or None: then a person has to look at it."""
+    whole = model_id.lower().rsplit("/", 1)[-1].removesuffix(":free")
+    if whole in _WHOLE_IDS:
+        return _WHOLE_IDS[whole]
     name = clean(model_id)
     finetune = _FINETUNE.fullmatch(name)
     if finetune:
@@ -318,11 +327,8 @@ SKIP = [
         "made for another job",
     ),
     (r"^auto(:free)?$|/free$|-auto/|^~|-latest$", "it chooses the model itself"),
-    # "-thinking", not "thinking": Thinking Machines is the maker of Inkling.
-    (
-        r"-thinking|abliterated|uncensored|unrestricted|-lora",
-        "a variant of another model",
-    ),
+    # "-thinking" is not here: free_lists.py skips it only beside its normal version.
+    (r"abliterated|uncensored|unrestricted|-lora", "a changed copy of another model"),
     # Read 2026-12-24 from real calls: 403 "not available on the Workers Free plan".
     (
         r"^@cf/(deepseek-ai/deepseek-v4\.1-flash-|zai-org/glm-5\.3$|"
@@ -338,6 +344,18 @@ SKIP = [
 # Billions of parameters. Only a stated size counts, never a word like "nano" or "mini":
 # Mistral 5 Nano has 95 billion and was skipped for its name on 2026-12-23.
 SMALLEST = 13
+
+
+def normal_ids(model_id: str) -> set[str]:
+    """The ids that the normal version of a "-thinking" id can have, or nothing.
+
+    "x-thinking-cheap:free" -> "x-cheap:free" and "x:free". We send every model the wish
+    to think, so both do the same (measured 2026-12-24 on DeepSeek V4.1 Flash 1214: 149
+    to 168 thinking tokens with either id)."""
+    if "-thinking" not in model_id.lower():
+        return set()
+    normal = re.sub(r"-thinking", "", model_id, flags=re.IGNORECASE)
+    return {normal, re.sub(r"-(cheap|stable)(?=:|$)", "", normal)}
 
 
 def why_skip(model_id: str) -> str | None:
