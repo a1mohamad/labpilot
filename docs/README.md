@@ -27,14 +27,14 @@ every measurement, and the rules of the project.
 
 ## How to read a page
 
-Pages keep the words and the dates of the day they were written. When a later result
-changed something, the newest dated note wins. Where two pages disagree, this order wins:
+Until 2026-12-25 pages kept the words and the dates of the day they were written, and a later
+result was only added as a dated note. In those texts the newest dated note wins. Where two pages disagree, this order wins:
 [current status](status/current.md), then the newer section number, then the older one.
 
 ## How to change the docs
 
-One truth: each fact is on one page. The rules are in the repository's
-[CLAUDE.md](../CLAUDE.md). After a change:
+One truth: each fact is on one page. Revise a page, do not only add to it, and lose no fact.
+The rules are in the repository's [CLAUDE.md](../CLAUDE.md). After a change:
 
 ```bash
 python -m scripts.repo.build_docs_index

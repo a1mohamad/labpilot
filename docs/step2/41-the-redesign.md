@@ -80,6 +80,38 @@ This keeps V41 (one flow for every size): "read it whole" is now one way to fill
 | **D182** | **Gemini Decision 1 and 2 are used now, in this redesign** (the user). They are the first choice for a job whose answer is a fixed list; a normal model does the job when they are unsure or fail. The jobs are listed below. Jev stays in slice 14 (the rule of D73); its question types are the same (`noul`, `choice`, `score`), so one small client can serve all three |
 | **D183** | **Speed counts as much as accuracy.** For every job: code first, then a decision model, then a fast model, and a strong model only where a test shows it is needed. The start for each job: Flash-Lite for the rewrite, the agent's turns, compare and the answer (12 to 16 s a comparison call, M84); a strong model for the bug check, at most 1 or 2 a question, at the same time. A strong model writes the answer only if a test shows it is clearly better. Actions that do not depend on each other run at the same time, and the first turn chooses the files AND writes the searches. Saved results are used first |
 | **D184** | **The routes follow the design:** new tasks (`investigate`, `bug_check`, the decision jobs), a changed `compare`, and the tasks nobody uses any more are removed from `TASKS`. Old results in `accuracy.py` stay only for tasks that do not change. `ratings.py` needs one new fact: can this model work in a loop. The keys, limits, race and health memory do not change |
+| **D199** | **LabPilot is an honest investigator, not a machine that must find something** (the user, 2026-12-25; it stands above every other row, and where another row says less, this one wins). It says what is true, also when nothing is wrong. It may miss something; it may not invent something. "Nothing important found" is a full result of every tool, of the loop and of the answer. The right answer for each situation and what this means for the design are [below](#the-honest-investigator-d199) |
+| **D200** | **The docs are revised, not only added to** (the user, 2026-12-25; changes "old text is corrected with a dated UPDATE note"). A page says what is true today, once. No fact may get lost: text that is taken out stands on another page or goes to `docs/archive/` with its date. The rule itself is in the repository's `CLAUDE.md`, "Docs rules" |
+
+### The honest investigator (D199)
+
+*The user, 2026-12-25: "finding fewer things that are real and important is better than a long list with invented ones."*
+
+| situation | the right answer |
+|---|---|
+| one file, no real bug | "I found no real bug", then what was checked and what could not be checked |
+| two files that do the same, or give the same results | say that first; the small differences do not matter here, in one short line or not at all |
+| one big cause and some small differences | the big cause first, with its proof and how it changes the result; the small ones short, marked as small |
+| the results are the same, but a real hidden bug is there | both: the results are the same, AND this is wrong, and why the results do not show it |
+| the code runs, but the idea is wrong | the hardest and most valuable kind: a wrong algorithm, a wrong concept, a logic fault, a wrong way of measuring. The check looks for these first. Example: mean and std for the normalization are calculated on all data, also on the test data |
+| the question contains something that is not true ("why is B worse?", but the numbers say it is not) | say that first, with the numbers, and do not explain a problem that does not exist |
+| no proof in the files | "I am not sure" or "not found": what was checked, what is missing. Never a probable-sounding reason as a fact |
+| "list EVERY difference" or "find ALL bugs" | the whole list, small ones too, but sorted and marked as small |
+| a simple question, an explanation, chat | a direct answer. No list of bugs that nobody asked for |
+
+What this means for the design:
+
+- **An empty list is a good result.** The first round must RUN (D179); it does not have to find something. No prompt asks for a number of
+  findings, and no code treats an empty list as a failure or asks again until something comes.
+- **Every finding says what it changes:** the place, what the code does there, and how that changes the result (changes it, may change it,
+  changes nothing). Without a named effect it is small. "Changes nothing" is left out, except when the user asked for everything.
+- **Wide search, strict judge.** A search step may collect suspects that are not sure. Only findings with a proof in the real code reach the
+  answer. A suspect is never shown as a bug.
+- **The answer says how sure it is:** proven in the code, probable, or not known. LabPilot does not run the code, so it never says that a run
+  proved a cause.
+- **Hidden causes need their own questions** in the prompts: what should this method compute, and does it? is data used twice? is the metric the
+  right one? do the settings really take effect?
+- **It is measured** on clean cases, where every finding is an invented one. A version that finds more but also invents more is not better.
 
 ### Where each job of the planner goes (D172)
 

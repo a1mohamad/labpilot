@@ -50,13 +50,19 @@ A question about existing code gets a plain walk-through, not a lesson.
   Both without being asked.
 - **Secrets** never in code, docs or git. `.env` is never committed.
 
-## Docs rules (since 2026-11-24)
+## Docs rules (since 2026-11-24, the second one since 2026-12-25)
 
 - **One truth:** each fact is on ONE page of `docs/`. There is no DETAILS.md any more.
+- **"Write it in the docs" means REVISE, not only add** (the user). Before you write: read the whole
+  page and search `docs/` for the same subject. Then change the old sentence, join what is said
+  twice, take out what is not true any more, and add only what is new. A page says what is true
+  TODAY; it is not a diary. **But no fact may get lost.** Text that you take out must stand on
+  another page, or it goes to `docs/archive/` with its date and what replaced it. A measurement is
+  always kept, also a bad one. A row D.., M.. or V.. is never deleted: it gets "replaced by D..".
+  When you are not sure, keep it. In the report say what you removed and where it stands now.
 - New work: write it on the page of its slice (`docs/step2/`), then update
   [current status](docs/status/current.md) and the row in
-  [Step 2 progress](docs/status/step2-progress.md). Old text is corrected with a dated UPDATE
-  note, not deleted.
+  [Step 2 progress](docs/status/step2-progress.md).
 - New decisions are table rows `| **D134** | ... |`, new measurements `| **M35** | ... |`, and
   numbers already used are never reused. After a docs change run
   `python -m scripts.repo.build_docs_index`, then `python -m pytest tests/unit/test_docs.py -q`.

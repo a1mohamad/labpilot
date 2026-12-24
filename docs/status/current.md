@@ -42,7 +42,7 @@ every call until the user verified the account the same evening; it works again.
 a line that the user deletes never comes back. It also checks the decision models, which have a small client now
 (`labpilot/llm/decisions/`, not connected to any step). The weekly work of the user: read the pull request, delete a
 line if a model is not wanted, merge. Measured: M92. **Next: the user revises the redesign prompt, then the redesign.**
-Next free numbers: **D199, M93, V43**.
+Next free numbers: **D201, M93, V43** (D199, the honest investigator, and D200, the docs are revised, are on [41](../step2/41-the-redesign.md)).
 
 **UPDATE 2026-12-21: STOP and REDESIGN → [40, the system design](../step2/40-the-system-design.md).** The user and Claude
 agreed that LabPilot is not one system: one question reads the code three times on three separate paths (RAG for
