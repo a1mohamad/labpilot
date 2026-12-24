@@ -13,11 +13,19 @@ from functools import cached_property
 from labpilot.agent._quote import has_quote
 from labpilot.agent.action import Action
 from labpilot.agent.place import Place
-from labpilot.ingest import Chunk, Side, file_texts, is_text_side, without_outputs
+from labpilot.ingest import (
+    Chunk,
+    Side,
+    file_texts,
+    is_text_side,
+    missing_lines,
+    without_outputs,
+)
 from labpilot.retrieval import (
     Link,
     SideLinks,
     Unit,
+    blocks_of,
     find_unit,
     lines_of,
     unit_at,
@@ -27,19 +35,33 @@ from labpilot.tokens import estimate_tokens
 
 # How a model names a place: "train.py::Trainer.fit".
 SEPARATOR = "::"
+# About how big one part of an answer is: a function or two.
+PART_TOKENS = 700
 
 
 class Work:
-    def __init__(self, side: Side, artifact_id: str, chunks: Sequence[Chunk]) -> None:
+    def __init__(
+        self,
+        side: Side,
+        artifact_id: str,
+        chunks: Sequence[Chunk],
+        texts: Mapping[str, str] | None = None,
+    ) -> None:
+        """`texts` are the whole files. A work that was stored before they were kept has
+        none: its files are rebuilt from the chunks, and may have holes."""
         self.side = side
         self.artifact_id = artifact_id
         self.chunks = tuple(chunks)
+        self.rebuilt = not texts
+        # Lines that are missing for sure. A step may not say "it never does it" then.
+        self.lines_missing = missing_lines(self.chunks) if self.rebuilt else 0
         # With the outputs of a notebook: only the results tool reads them.
-        self.full_files = file_texts(self.chunks)
+        self.full_files = dict(texts) if texts else file_texts(self.chunks)
         self.files: Mapping[str, str] = {
             source: without_outputs(text) for source, text in self.full_files.items()
         }
         self._units_of: dict[str, tuple[Unit, ...]] = {}
+        self._blocks_of: dict[str, tuple[Unit, ...]] = {}
 
     @cached_property
     def is_text(self) -> bool:
@@ -126,30 +148,23 @@ class Work:
 
     def quoted(self, quote: str, near: Sequence[Place] = ()) -> Place | None:
         """Where a quoted line really stands: in the places the model read first, then
-        anywhere on this side. None means that the quote was made up."""
-        spots = [(p.source, p.start, p.end) for p in near if p.source in self.files]
-        spots += [(source, 1, text.count("\n") + 1) for source, text in self._texts()]
+        in the same files, then anywhere on this side (many scripts of one repository
+        share their lines). None means that the quote was made up."""
+        mine = [place for place in near if place.source in self.files]
+        spots = [(p.source, p.start, p.end) for p in mine]
+        others = dict.fromkeys([*(p.source for p in mine), *self.files])
+        spots += [(s, 1, self.files[s].count("\n") + 1) for s in others]
         for source, start, end in spots:
             lines = self.files[source].split("\n")[start - 1 : end]
             if not has_quote("\n".join(lines), quote):
                 continue
-            first = next(
-                (n for n, line in enumerate(lines, start) if has_quote(line, quote)),
-                None,
-            )
-            if first is not None:
-                return self.around(source, first, first)
-            # A quote that runs over several lines: place it by its first line.
-            head = quote.strip().split("\n")[0]
-            at = next(
-                (n for n, line in enumerate(lines, start) if has_quote(line, head)),
-                start,
-            )
-            return self.around(source, at, at)
+            # A quote that runs over several lines is placed by its first line.
+            for wanted in (quote, quote.strip().split("\n")[0]):
+                for number, line in enumerate(lines, start):
+                    if has_quote(line, wanted):
+                        return self.around(source, number, number)
+            return self.around(source, start, start)
         return None
-
-    def _texts(self) -> list[tuple[str, str]]:
-        return list(self.files.items())
 
     # ---- code
 
@@ -181,20 +196,50 @@ class Work:
         """Every function, class, cell or section of a file, as places."""
         return tuple(self._place(source, unit) for unit in self._units(source))
 
-    def chunks_at(self, places: Iterable[Place]) -> tuple[Chunk, ...]:
-        """The stored parts that hold these places, in their stored order. The answer
-        cites parts, and the page resolves a citation against the same parts."""
-        spots = [p for p in places if p.side == self.side]
+    def inside(self, place: Place) -> tuple[Place, ...]:
+        """The functions, classes, cells or sections that lie in a bigger place."""
+        units = self.units_in(place.source)
+        return tuple(unit for unit in units if place.covers(unit) and unit != place)
+
+    # ---- the parts an answer cites
+
+    def _blocks(self, source: str) -> tuple[Unit, ...]:
+        if source not in self._blocks_of:
+            text = self.full_files[source]
+            units = self._units(source)
+            self._blocks_of[source] = blocks_of(units, text, limit=PART_TOKENS)
+        return self._blocks_of[source]
+
+    def parts_at(self, places: Iterable[Place]) -> tuple[Chunk, ...]:
+        """The parts that hold these places, whole and verbatim, in the order of the
+        files. An answer cites them, and the page resolves a citation against them."""
+        spots: dict[str, list[Place]] = {}
+        for place in places:
+            if place.side == self.side and place.source in self.files:
+                spots.setdefault(place.source, []).append(place)
+        parts = [
+            (source, block)
+            for source in self.files
+            for block in (self._blocks(source) if source in spots else ())
+            if any(p.start <= block.end and block.start <= p.end for p in spots[source])
+        ]
         return tuple(
-            chunk
-            for chunk in self.chunks
-            if any(
-                chunk.source == p.source
-                and chunk.start_line <= p.end
-                and p.start <= chunk.end_line
-                for p in spots
+            Chunk(
+                text=lines_of(self.full_files[source], block.start, block.end),
+                source=source,
+                start_line=block.start,
+                end_line=block.end,
+                side=self.side,
+                artifact_id=self.artifact_id,
+                chunk_index=number,
+                header=f"[{source}{f' · {block.name}' if block.name else ''}]",
             )
+            for number, (source, block) in enumerate(parts)
         )
+
+    @cached_property
+    def part_count(self) -> int:
+        return sum(len(self._blocks(source)) for source in self.files)
 
 
 Works = Mapping[Side, Work]

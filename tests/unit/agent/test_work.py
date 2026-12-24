@@ -46,9 +46,29 @@ def test_a_quote_is_placed_where_it_stands_and_a_made_up_one_is_not():
     assert b.quoted("return x * SPEED") is None
 
 
-def test_a_place_gives_back_the_stored_parts_that_hold_it():
-    b = work()
-    assert [c.chunk_index for c in b.chunks_at([b.find("train")])] == [101]
+def test_the_parts_of_an_answer_are_verbatim_and_hold_the_place():
+    b = Work("B", "B-1", [], {"src/net.py": CODE, "other.py": "x = 1"})
+    (part,) = b.parts_at([b.find("train")])
+    assert part.source == "src/net.py" and "def train():\n    return Net()" in part.text
+    assert part.text == "\n".join(CODE.split("\n")[part.start_line - 1 : part.end_line])
+    assert b.part_count == 2
+
+
+def test_a_work_with_its_whole_texts_reads_them_and_not_the_chunks():
+    # A piece that stands in two files is stored once, so chunks alone have holes.
+    held = chunk(100, "RATE = 0.1", 1)
+    whole = Work("B", "B-1", [held], {"src/net.py": CODE})
+    assert whole.files["src/net.py"] == CODE and whole.lines_missing == 0
+    old = Work("B", "B-1", [held, chunk(101, "def train():", 9)])
+    assert old.lines_missing == 7
+
+
+def test_a_line_that_many_files_share_is_placed_in_the_file_that_was_read():
+    same = {f"run{n}.py": "RATE = 0.1\n" for n in range(4)}
+    b = Work("B", "B-1", [], same)
+    near = (b.find("run2.py"),)
+    assert b.quoted("RATE = 0.1", near).source == "run2.py"
+    assert b.quoted("RATE = 0.1").source == "run0.py"
 
 
 def test_a_notebook_is_read_without_its_outputs_but_keeps_them_apart():

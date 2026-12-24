@@ -19,7 +19,7 @@ from labpilot.api.ingestion import ingest_source
 from labpilot.embed import MAX_BATCH_SIZE
 from labpilot.embed.contracts import EmbeddingBatch
 from labpilot.sources import open_folder
-from labpilot.store import search
+from labpilot.store import read_files, search
 
 pytestmark = pytest.mark.database
 
@@ -177,3 +177,18 @@ def test_a_repository_with_nothing_readable_is_refused_not_stored_empty(
     with db.cursor() as cur:
         cur.execute("select count(*) from artifacts")
         assert cur.fetchone()[0] == 0
+
+
+def test_a_file_that_repeats_a_piece_of_another_keeps_its_whole_text(
+    db, only_fake, tmp_path
+):
+    """A repeated piece is stored once for the SEARCH, so the chunks of the second file
+    have a hole. "B never does it" was then wrong for 23% of the lines of one work."""
+    shared = a_file_of(3, "shared")
+    files = {"a.py": shared, "b.py": f"import os\n\n\n{shared}"}
+    build(tmp_path / "repo", files)
+
+    with open_folder(tmp_path / "repo") as source:
+        stored = ingest_source(db, source, side="B").artifact.id
+
+    assert read_files(db, stored) == files

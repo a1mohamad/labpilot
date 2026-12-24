@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Sequence
+from dataclasses import replace
 from functools import partial
 
 from labpilot.agent import (
@@ -25,7 +26,7 @@ from labpilot.agent import (
     without_repeats,
 )
 from labpilot.api.tool_calls import ask_tool, at_once
-from labpilot.api.tools.showing import part_of, within
+from labpilot.api.tools.showing import not_read, part_of, within
 from labpilot.llm import LLMClient, Tool
 from labpilot.prompts import (
     BUG_CHECK_MAX_TOKENS,
@@ -73,10 +74,13 @@ class BugCheckTool:
         if not places:
             return Look(f"bug_check: a place was not found: {action.line}")
         whole = work.is_whole(places) and work.tokens <= CHECK_TOKENS
-        shown = places if whole else within(case.works, places, CHECK_TOKENS)[0]
+        shown, left = places, ()
+        if not whole:
+            shown, left = within(case.works, places, CHECK_TOKENS)
         if not shown:
             return Look("bug_check: the pieces are too big to read; name a function")
-        return self._check(case, work, shown, whole)
+        look = self._check(case, work, shown, whole)
+        return replace(look, line=look.line + not_read(left))
 
     def _check(
         self, case: Case, work: Work, places: Sequence[Place], whole: bool

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from labpilot.agent import CHECK, EXPLAIN, Case, Load, Notes, Place, State, case_of
 from labpilot.api.chains import for_task
@@ -14,7 +14,7 @@ from labpilot.api.start_facts import StartFacts
 from labpilot.api.tools.showing import within
 from labpilot.ingest import Chunk
 from labpilot.llm import AllFreeTiersExhausted, LLMClient, LLMResult, routes
-from labpilot.prompts import build_answer_prompt, build_chat_prompt
+from labpilot.prompts import build_answer_prompt, build_chat_prompt, repaired
 
 logger = logging.getLogger(__name__)
 
@@ -72,11 +72,12 @@ def make_answerer(
         else:
             shown.prompt = _with_files(state, last_answer)
         task = answer_task(need.sides if need.files else (), need.wants)
-        return generate(
+        result = generate(
             for_task(client, task),
             shown.prompt,
             max_tokens=routes.TASKS[task].max_tokens,
         )
+        return replace(result, text=repaired(result.text, shown.chunks))
 
     def _with_files(state: State, last_answer: str) -> str:
         case, need = case_of(state, load), state["need"]
@@ -86,15 +87,15 @@ def make_answerer(
         places = [p for work in works for p in work.whole()]
         if not whole:
             places = list(answer_places(case, notes))
-        shown.chunks = tuple(c for work in works for c in work.chunks_at(places))
-        shown.totals = {side: len(w.chunks) for side, w in case.works.items()}
+        shown.chunks = tuple(c for work in works for c in work.parts_at(places))
+        shown.totals = {side: w.part_count for side, w in case.works.items()}
         return build_answer_prompt(
             case.question,
             sides=need.sides,
             wants=need.wants,
             everything=need.everything,
             notes=notes_text(notes),
-            facts=facts.for_answer(case),
+            facts=facts.for_answer(case, notes),
             chunks=shown.chunks,
             whole=whole,
             last_answer=last_answer if state.get("history") else "",

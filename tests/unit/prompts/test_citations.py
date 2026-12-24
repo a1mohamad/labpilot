@@ -1,7 +1,9 @@
 import re
 
+import pytest
+
 from labpilot.ingest import Chunk
-from labpilot.prompts import find_citations, instructions_for, resolve
+from labpilot.prompts import find_citations, instructions_for, repaired, resolve
 from labpilot.prompts.citations import unescape
 
 BODY = "def fit():\n    loss.backward()\n    step()"
@@ -142,3 +144,32 @@ def test_two_citations_joined_by_and_in_one_bracket_are_both_found():
         ("A-2", "return total / len(relevant)"),
         ("B-7", "return x / len(good)"),
     ]
+
+
+@pytest.mark.parametrize(
+    "written",
+    [
+        "B calls `loss.backward()` [B-0].",
+        "B calls `loss.backward()` (B-0).",
+        "B calls [B-0 loss.backward()].",
+        "B calls [B-0 `loss.backward()`].",
+        "B calls [B-0: loss.backward()].",
+    ],
+)
+def test_a_citation_in_another_form_is_put_right(written):
+    # Seen in real answers on 2026-12-25: 0 citations of a whole answer resolved.
+    assert repaired(written, _chunks()) == 'B calls [B-0 "loss.backward()"].'
+
+
+@pytest.mark.parametrize(
+    "written",
+    [
+        'B calls [B-0 "loss.backward()"].',
+        "B calls `loss.sum()` [B-0].",
+        "B calls `loss.backward()` [B-7].",
+        "See [B-0] and the list [1, 2].",
+    ],
+    ids=["right already", "no such line", "no such part", "no line"],
+)
+def test_a_citation_that_is_right_or_wrong_stays_as_it_is(written):
+    assert repaired(written, _chunks()) == written

@@ -20,8 +20,13 @@ from labpilot.tokens import estimate_tokens
 
 # A unit bigger than this is not sent whole: its smaller parts are used.
 UNIT_TOKENS = 2_500
-# Lines around a place that lies in no unit (a script's top level).
+# Lines around a place that lies in no unit.
 AROUND_LINES = 20
+# Code that stands in no function: the main block of a script often IS the training
+# loop, so it gets a name that a model can ask for.
+MAIN = "__main__"
+TOP_LEVEL = "top level"
+TOP_LEVEL_LINES = 4  # a shorter run of such lines is only imports and constants
 
 _DEFINITION = (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
 _CODE_START = re.compile(
@@ -84,7 +89,31 @@ def _python_units(code: str, shift: int = 0) -> tuple[Unit, ...]:
                 visit(node.body, name)
 
     visit(tree.body, "")
-    return tuple(found)
+    found += [
+        Unit(name, first + shift, last + shift)
+        for name, first, last in _outside_functions(tree.body)
+    ]
+    return tuple(sorted(found, key=lambda unit: (unit.start, -unit.end)))
+
+
+def _outside_functions(body: Sequence[ast.stmt]) -> list[tuple[str, int, int]]:
+    """The code of a module that stands in no function or class: the main block, and
+    every other run of statements that is not only imports."""
+    runs: list[list[ast.stmt]] = [[]]
+    found: list[tuple[str, int, int]] = []
+    for node in body:
+        if isinstance(node, ast.If) and "__name__" in ast.unparse(node.test):
+            found.append((MAIN, node.lineno, node.end_lineno or node.lineno))
+            runs.append([])
+        elif isinstance(node, (*_DEFINITION, ast.Import, ast.ImportFrom)):
+            runs.append([])
+        else:
+            runs[-1].append(node)
+    for run in filter(None, runs):
+        first, last = run[0].lineno, run[-1].end_lineno or run[-1].lineno
+        if last - first + 1 >= TOP_LEVEL_LINES:
+            found.append((TOP_LEVEL, first, last))
+    return found
 
 
 def _notebook_units(text: str) -> tuple[Unit, ...]:
@@ -166,7 +195,7 @@ def find_unit(units: Sequence[Unit], name: str) -> Unit | None:
     """The unit with this name: the full name first, then its last part.
 
     "Trainer.fit" is found as itself; "fit" finds it when no unit is called just
-    "fit"; a section is found by a part of its title.
+    "fit"; a section is found by a part of its title, and the main block by "main".
     """
     wanted = name.strip().strip("()").lower()
     if not wanted:
@@ -181,3 +210,36 @@ def find_unit(units: Sequence[Unit], name: str) -> Unit | None:
         if hit is not None:
             return hit
     return None
+
+
+def blocks_of(units: Sequence[Unit], text: str, *, limit: int) -> tuple[Unit, ...]:
+    """A whole file cut into blocks of about `limit` tokens, every line in exactly one.
+
+    A cut falls at the start of a function or a class when there is one in reach, so a
+    block is readable by itself. These are the parts an answer cites.
+    """
+    lines = text.split("\n")
+    starts = {unit.start for unit in units}
+    blocks: list[Unit] = []
+    first, used, cut = 1, 0, 0
+    for number, line in enumerate(lines, start=1):
+        cost = estimate_tokens(line + "\n")
+        if used + cost > limit and number > first:
+            last = cut - 1 if cut > first else number - 1
+            blocks.append(_block(units, first, last))
+            first, cut = last + 1, 0
+            used = estimate_tokens("\n".join(lines[first - 1 : number - 1]) + "\n")
+        if number in starts and number > first:
+            cut = number
+        used += cost
+    blocks.append(_block(units, first, len(lines)))
+    return tuple(blocks)
+
+
+def _block(units: Sequence[Unit], first: int, last: int) -> Unit:
+    """A block with the name of what starts in it, else of what it is a part of."""
+    inside = [u.name for u in units if first <= u.start <= last and "." not in u.name]
+    around = [u.name for u in units if u.start < first and u.end >= first]
+    names = [*around[-1:], *inside]
+    shown = ", ".join(dict.fromkeys(names[:3])) + (", ..." if len(names) > 3 else "")
+    return Unit(shown, first, last)

@@ -1,4 +1,5 @@
 from labpilot.retrieval import find_unit, lines_of, unit_at, units_of
+from labpilot.retrieval.units import blocks_of
 
 PY = """\
 import os
@@ -91,3 +92,51 @@ def test_broken_python_still_gives_its_functions():
         "ok",
         "broken",
     ]
+
+
+SCRIPT = """\
+import os
+
+lr = 0.1
+steps = 5
+size = 3
+seed = 1
+
+
+def net():
+    return 1
+
+
+if __name__ == "__main__":
+    for step in range(steps):
+        net()
+"""
+
+
+def test_the_main_block_and_the_top_level_of_a_script_have_a_name():
+    # The training loop of a script often stands in no function.
+    units = units_of("run.py", SCRIPT)
+    assert [unit.name for unit in units] == ["top level", "net", "__main__"]
+    assert find_unit(units, "main").name == "__main__"
+    assert unit_at(units, SCRIPT, 14, 14).name == "__main__"
+
+
+def test_a_file_that_only_imports_and_sets_one_value_has_no_top_level_unit():
+    assert names("a.py", "import os\n\nRATE = 1\n") == []
+
+
+def test_the_blocks_of_a_file_hold_every_line_once_and_start_at_functions():
+    code = "\n".join(f"def f{n}():\n    return {n}\n" for n in range(40))
+    units = units_of("a.py", code)
+    blocks = blocks_of(units, code, limit=60)
+    assert "\n".join(lines_of(code, b.start, b.end) for b in blocks) == code
+    starts = {unit.start for unit in units}
+    assert len(blocks) > 5 and all(block.start in starts for block in blocks)
+    assert blocks[0].name.startswith("f0, f1")
+
+
+def test_a_block_is_cut_inside_a_function_that_is_bigger_than_the_limit():
+    code = "def f():\n" + "\n".join(f"    x{n} = {n}" for n in range(99))
+    blocks = blocks_of(units_of("a.py", code), code, limit=60)
+    assert "\n".join(lines_of(code, b.start, b.end) for b in blocks) == code
+    assert len(blocks) > 3 and {block.name for block in blocks} == {"f"}

@@ -9,7 +9,7 @@ from labpilot.agent.need import DIFFER
 from labpilot.agent.notes import Notes
 from labpilot.agent.place import Place
 from labpilot.agent.state import State
-from labpilot.agent.work import Works
+from labpilot.agent.work import Work, Works
 
 COPY_CHECK = "copy check"
 
@@ -29,6 +29,18 @@ Known = Callable[[State], Notes]
 CheckCopies = Callable[[Works], Copied]
 
 
+def _has_hole(work: Work) -> bool:
+    return work.lines_missing > 0
+
+
+def _hole(work: Work) -> str:
+    return (
+        f"{work.side} was stored by an older version, and about {work.lines_missing} "
+        "of its lines are missing (pieces that are a copy of another file). So never "
+        f"say that {work.side} does not do something. Uploading it again repairs it."
+    )
+
+
 def make_start_node(
     load: Load,
     check_copies: CheckCopies | None = None,
@@ -43,6 +55,8 @@ def make_start_node(
     def start_node(state: State) -> dict[str, Any]:
         case, need = case_of(state, load), state["need"]
         notes = known(state) if known is not None else Notes()
+        holes = tuple(map(_hole, filter(_has_hole, case.works.values())))
+        notes = replace(notes, failed=(*notes.failed, *holes))
         copies = Copied()
         if check_copies is not None and len(case.works) == 2:
             copies = check_copies(case.works)

@@ -11,6 +11,7 @@ from labpilot.ingest import (
     NotUtf8Text,
     Side,
     chunk_file,
+    read_text,
 )
 from labpilot.sources import Source, walk
 
@@ -103,3 +104,18 @@ def chunk_source(source: Source, *, side: Side) -> Iterator[Chunk]:
             # even without a database two files would both claim B-0.
             yield replace(piece, chunk_index=index)
             index += 1
+
+
+def source_texts(source: Source) -> dict[str, str]:
+    """The whole text of every file that is read, a copy of another file too.
+
+    The chunks leave a repeated piece out, because a search needs it only once. A step
+    that says "this file never does it" needs the whole file.
+    """
+    texts: dict[str, str] = {}
+    for found in walk(source):
+        try:
+            texts[found.relpath] = read_text(found.path.read_bytes(), found.relpath)
+        except (LoaderError, OSError):
+            continue  # chunk_source has counted it as skipped
+    return texts

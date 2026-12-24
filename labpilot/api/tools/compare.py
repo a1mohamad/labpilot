@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from dataclasses import replace
 from functools import partial
 
 from labpilot.agent import (
@@ -26,7 +27,7 @@ from labpilot.agent import (
     read_differences,
 )
 from labpilot.api.tool_calls import ask_tool, at_once
-from labpilot.api.tools.showing import part_of, within
+from labpilot.api.tools.showing import not_read, part_of, within
 from labpilot.llm import LLMClient, Tool
 from labpilot.prompts import (
     COMPARE_MAX_TOKENS,
@@ -70,12 +71,13 @@ class CompareTool:
         # The agent may name every file of a big work: that is still not read whole.
         named_all = all(work.is_whole(places[side]) for side, work in works.items())
         whole = named_all and fits_whole(works)
+        left: tuple[Place, ...] = ()
         if not whole:
-            places = {
-                side: within(works, shown, SIDE_TOKENS)[0]
-                for side, shown in places.items()
-            }
-        return self._compare(case, places, whole)
+            for side, named in places.items():
+                places[side], too_big = within(works, named, SIDE_TOKENS)
+                left += too_big
+        look = self._compare(case, places, whole)
+        return replace(look, line=look.line + not_read(left))
 
     def _compare(
         self, case: Case, places: dict[str, tuple[Place, ...]], whole: bool

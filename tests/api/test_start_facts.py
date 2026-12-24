@@ -1,6 +1,6 @@
 """What code knows before a model reads code (D174, D176, D199)."""
 
-from labpilot.agent import Case
+from labpilot.agent import Case, Notes
 from labpilot.api.pieces import QuestionPieces, place_claims
 from labpilot.api.start_facts import StartFacts, copied
 from labpilot.api.tools.showing import within
@@ -15,7 +15,8 @@ def pair(a, b):
 
 
 def facts(works, wants="differ"):
-    return StartFacts(QuestionPieces(None)).for_answer(Case("?", works, wants))
+    start = StartFacts(QuestionPieces(None))
+    return start.for_answer(Case("?", works, wants), Notes())
 
 
 def test_a_pair_of_identical_files_is_the_same():
@@ -62,6 +63,21 @@ def test_only_the_files_of_the_places_are_compared_by_their_settings():
     assert "RATE" not in start.for_compare(works, places).split("ONLY ON ONE SIDE")[0]
 
 
+def test_the_functions_of_a_big_class_are_shown_once_and_after_what_fits():
+    body = "".join(
+        f"    def f{n}(self):\n        return {'9' * 90}\n" for n in range(9)
+    )
+    works = pair(
+        {"net.py": f"class Net:\n{body}", "rate.py": "RATE = 1"}, {"b.py": "z"}
+    )
+    a = works["A"]
+    kept, left = within(works, (a.find("Net"), a.find("rate.py")), 120)
+    assert [p.label for p in left] == ["A net.py · Net"]
+    assert [p.label for p in kept][:2] == ["A rate.py", "A net.py · Net.f0"]
+    assert sum(a.cost(p) for p in kept) <= 120
+    assert len(kept) == len(set(kept)) > 2
+
+
 def test_what_does_not_fit_is_left_out_and_a_smaller_piece_after_it_still_fits():
     works = pair({"big.py": "x" * 900, "small.py": "y"}, {"b.py": "z"})
     kept, left = within(works, works["A"].whole(), 50)
@@ -79,3 +95,21 @@ def test_a_claim_is_placed_by_the_first_words_of_its_quote():
         Claim("other file", "[q.md · part 1]", "We use Adam"),
     ]
     assert place_claims(claims, files) == (("Adam", "p.md", 3, 3),)
+
+
+def test_the_facts_of_a_big_pair_are_about_the_files_under_investigation():
+    a = {"dqn.py": "RATE = 1", "ppo.py": "CLIP = 1"}
+    works = pair(a, {"dqn.py": "RATE = 2", "ppo.py": "CLIP = 2"})
+    start, case = StartFacts(QuestionPieces(None)), Case("?", works, "differ")
+    notes = Notes(open=(works["A"].find("dqn.py"), works["B"].find("dqn.py")))
+    text = start.for_answer(case, notes)
+    assert "RATE = 1" in text and "CLIP" not in text
+    assert "CLIP" in start.for_answer(case, Notes())
+
+
+def test_the_agent_sees_the_names_inside_the_files_under_investigation():
+    code = {"net.py": "class Net:\n    pass", "other.py": "class Other:\n    pass"}
+    works = pair({"a.py": "x = 1"}, code)
+    notes = Notes(open=(works["B"].find("net.py"),))
+    text = StartFacts(QuestionPieces(None)).for_turns(Case("?", works), notes)
+    assert "net.py: Net" in text and "Other" not in text and "other.py" in text

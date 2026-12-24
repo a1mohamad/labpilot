@@ -7,6 +7,7 @@ import pytest
 
 from labpilot.agent import (
     BUG,
+    BUG_CHECK,
     CHANGES,
     COMPARE,
     NOTHING,
@@ -18,10 +19,14 @@ from labpilot.agent import (
     Need,
     Place,
     Proof,
+    Work,
 )
 from labpilot.api import saved as saved_module
+from labpilot.api import saved_looks
 from labpilot.api.saved import SavedResults
 from labpilot.api.saved_looks import KNOWN_FINDINGS, SavedTool, known_findings
+from labpilot.ingest import Chunk
+from labpilot.prompts import JUDGE_BUGS_VERSION
 from tests.fakes import FakeTool, work
 
 WORKS = {"A": work("A", {"a.py": "x = 1"}), "B": work("B", {"b.py": "x = 2\ny = 3"})}
@@ -68,9 +73,9 @@ def store(monkeypatch):
     return Store(monkeypatch)
 
 
-def run(tool, saved=None, action=WHOLE, case=CASE, version=1):
+def run(tool, saved=None, action=WHOLE, case=CASE):
     saved = saved or SavedResults("conn")
-    return SavedTool(tool, saved, version).run(action, case), saved
+    return SavedTool(tool, saved).run(action, case), saved
 
 
 def test_the_same_check_of_the_same_code_runs_once(store):
@@ -99,13 +104,12 @@ def test_a_check_with_a_failed_call_is_never_saved(store):
 @pytest.mark.parametrize(
     "other",
     [
-        {"version": 2},
         {"case": Case("another question", WORKS)},
         {"action": Action(COMPARE, a=("a.py",), b=("b.py::y",))},
     ],
-    ids=["another wording", "another question", "another place"],
+    ids=["another question", "another place"],
 )
-def test_another_wording_question_or_place_is_another_result(store, other):
+def test_another_question_or_place_is_another_result(store, other):
     if "action" in other:
         place = Place("B", "b.py", 2, 2, "y")
         other = {"action": Action(COMPARE, places=(*WORKS["A"].whole(), place))}
@@ -113,6 +117,31 @@ def test_another_wording_question_or_place_is_another_result(store, other):
     run(tool)
     run(tool, **other)
     assert len(tool.actions) == 2
+
+
+def test_a_new_wording_makes_a_new_result_and_the_old_findings_are_not_known(
+    store, monkeypatch
+):
+    # The old judge found a "bug" that does not exist. It must not come back.
+    tool = FakeTool(COMPARE, Look("one", findings=(finding(),)), Look("nothing"))
+    run(tool)
+    assert known().findings
+    monkeypatch.setitem(saved_looks.VERSIONS, COMPARE, "99")
+    assert known().findings == ()
+    assert run(tool)[0].line == "nothing" and len(tool.actions) == 2
+
+
+def test_the_version_of_the_judge_is_a_part_of_the_wording_of_the_bug_check():
+    assert str(JUDGE_BUGS_VERSION) in saved_looks.VERSIONS[BUG_CHECK].split(".")[1]
+
+
+def test_a_check_of_a_rebuilt_work_is_not_saved(store):
+    # Its text may have lost lines, and a new upload keeps the id of the work.
+    chunks = [Chunk("x = 2", "b.py", 1, 1, "B", "B-1", 0)]
+    case = Case("why?", {**WORKS, "B": Work("B", "B-1", chunks)})
+    tool = FakeTool(COMPARE, Look("one"), Look("two"))
+    assert [run(tool, case=case)[0].line for _ in range(2)] == ["one", "two"]
+    assert store.rows == {}
 
 
 def test_a_place_that_does_not_exist_is_answered_by_the_tool_and_not_saved(store):

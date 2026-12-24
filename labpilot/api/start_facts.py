@@ -2,11 +2,22 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
-from labpilot.agent import CHECK, EXPLAIN, Case, Copied, Place, Works, without_repeats
+from labpilot.agent import (
+    CHECK,
+    EXPLAIN,
+    Case,
+    Copied,
+    Notes,
+    Place,
+    Work,
+    Works,
+    fits_whole,
+    without_repeats,
+)
 from labpilot.api.pieces import QuestionPieces
-from labpilot.prompts import cut, match_table, one_side_lists
+from labpilot.prompts import cut, match_table
 from labpilot.retrieval import (
     CHANGED,
     IDENTICAL,
@@ -19,7 +30,8 @@ from labpilot.retrieval import (
 SUMMARY_TOKENS = 500
 SETTINGS_TOKENS = 1_500
 ONE_SIDE_TOKENS = 700
-FILES_TOKENS = 500
+FILES_TOKENS = 900
+NAMES_SHOWN = 25
 CHANGES_TOKENS = 4_000
 # Lines of one changed place that are shown, on each side.
 CHANGE_LINES = 14
@@ -111,25 +123,42 @@ def numbers_text(works: Works) -> str:
     return "\n".join([head, *lines])
 
 
+def files_in(notes: Notes, side: str) -> set[str]:
+    """The files of one side that this investigation is about."""
+    found = [place for finding in notes.findings for place in finding.places]
+    return {place.source for place in (*notes.open, *found) if place.side == side}
+
+
 class StartFacts:
-    """The start part as text: once for the agent's turns, once for a comparison."""
+    """The start part as text: once for the agent's turns, once for a comparison, once
+    for the answer. On a big pair only the files under investigation count."""
 
     def __init__(self, pieces: QuestionPieces) -> None:
         self._pieces = pieces
 
-    def for_turns(self, case: Case) -> str:
+    def _settings(self, works: Works, files: Mapping[str, set[str]]) -> str:
+        """The settings that differ, in these files (all files when none is named)."""
+        a, b = works["A"], works["B"]
+        if a.is_text or b.is_text:
+            return ""
+        shown = [
+            {name: text for name, text in work.files.items() if name in files[side]}
+            or work.files
+            for side, work in (("A", a), ("B", b))
+        ]
+        return cut(match_table(*shown), SETTINGS_TOKENS)
+
+    def for_turns(self, case: Case, notes: Notes) -> str:
         blocks = []
+        about = {side: files_in(notes, side) for side in case.works}
         for side, work in case.works.items():
             summary = case.summaries.get(side, "").strip()
             if summary:
                 blocks.append(f"What {side} is:\n{cut(summary, SUMMARY_TOKENS)}")
-            files = cut("\n".join(work.files), FILES_TOKENS)
-            blocks.append(f"The files of {side}:\n{files}")
+            blocks.append(f"The files of {side}:\n{_file_list(work, about[side])}")
         if len(case.works) == 2:
-            copies = copied(self._pieces, case.works).line
-            settings = cut(self._pieces.settings(case.works), SETTINGS_TOKENS)
-            one_side = cut(self._pieces.one_side(case.works), ONE_SIDE_TOKENS)
-            blocks += [copies, settings, one_side]
+            blocks.append(copied(self._pieces, case.works).line)
+            blocks.append(self._settings(case.works, about))
         blocks.append(numbers_text(case.works))
         return "\n\n".join(text for text in blocks if text.strip())
 
@@ -140,23 +169,12 @@ class StartFacts:
         changes = changes_text(self._pieces.copies(works), works, files["B"])
         if changes:
             return changes
-        a, b = works["A"], works["B"]
-        if a.is_text or b.is_text:
-            return ""
-        shown = [
-            {
-                source: work.files[source]
-                for source in work.files
-                if source in files[side]
-            }
-            for side, work in (("A", a), ("B", b))
-        ]
-        settings = cut(match_table(*shown), SETTINGS_TOKENS)
         # A name counts as missing only when the WHOLE other side does not have it.
-        names = cut(one_side_lists(a.files, b.files), ONE_SIDE_TOKENS)
-        return "\n\n".join(text for text in (settings, names) if text.strip())
+        names = cut(self._pieces.one_side(works), ONE_SIDE_TOKENS)
+        blocks = (self._settings(works, files), names if fits_whole(works) else "")
+        return "\n\n".join(text for text in blocks if text.strip())
 
-    def for_answer(self, case: Case) -> str:
+    def for_answer(self, case: Case, notes: Notes) -> str:
         """The table of the settings and the reported numbers: code writes them, so no
         value in the answer is made up. A fact or an explanation needs neither."""
         if case.wants in (CHECK, EXPLAIN):
@@ -164,5 +182,20 @@ class StartFacts:
         blocks = [numbers_text(case.works)]
         if len(case.works) == 2:
             blocks.append(copied(self._pieces, case.works).line)
-            blocks.append(self._pieces.settings(case.works))
+            files = {side: files_in(notes, side) for side in case.works}
+            blocks.append(self._settings(case.works, files))
         return "\n\n".join(text for text in blocks if text.strip())
+
+
+def _file_list(work: Work, about: set[str]) -> str:
+    """The names of the files; for those under investigation also what is in them, so
+    the agent can name a place."""
+    lines = []
+    for source in sorted(work.files, key=lambda name: name not in about):
+        inside = ""
+        if source in about:
+            names = [place.name for place in work.units_in(source)]
+            more = ", ..." if len(names) > NAMES_SHOWN else ""
+            inside = f": {', '.join(names[:NAMES_SHOWN])}{more}" if names else ""
+        lines.append(f"{source}{inside}")
+    return cut("\n".join(lines), FILES_TOKENS)

@@ -28,6 +28,7 @@ from labpilot.api.followups import last_answer_text
 from labpilot.api.gate import halt_answer, make_gate
 from labpilot.api.investigating import make_chooser, make_turn_taker
 from labpilot.api.pieces import QuestionPieces
+from labpilot.api.reranking import rank
 from labpilot.api.saved import SavedResults, saved_claims, saved_gate, saved_summary
 from labpilot.api.saved_looks import SavedTool, known_findings
 from labpilot.api.side_search import search_side
@@ -41,7 +42,6 @@ from labpilot.api.summaries import (
 from labpilot.api.tools import BugCheckTool, CompareTool, ResultsTool, SearchTool
 from labpilot.api.works import LoadedWorks
 from labpilot.llm import LLMClient
-from labpilot.prompts import BUG_CHECK_VERSION, COMPARE_VERSION
 
 logger = logging.getLogger(__name__)
 
@@ -172,12 +172,10 @@ def _parts(
             SavedTool(
                 CompareTool(for_task(client, "compare"), facts.for_compare),
                 saved,
-                COMPARE_VERSION,
             ),
             SavedTool(
                 BugCheckTool(for_task(client, "bug_check"), for_task(client, "judge")),
                 saved,
-                BUG_CHECK_VERSION,
             ),
             ResultsTool(for_task(client, "investigate")),
         )
@@ -203,7 +201,7 @@ def _parts(
         check_copies=partial(copied, pieces),
         choose=make_chooser(for_task(client, "investigate"), pieces),
         search=lambda work, queries, files: search_side(
-            conn, work, queries, sources=files, limit=FIRST_CHUNKS
+            conn, work, queries, sources=files, limit=FIRST_CHUNKS, rank=rank
         ),
         tools=tools,
         take_turn=make_turn_taker(for_task(client, "investigate"), facts, tuple(tools)),

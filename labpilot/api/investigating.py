@@ -110,7 +110,7 @@ def make_turn_taker(
             case.question,
             WANTS[case.wants],
             sides=tuple(case.works),
-            start=facts.for_turns(case),
+            start=facts.for_turns(case, notes),
             notes=notes_text(notes),
             a=parts.get("A", ()),
             b=parts.get("B", ()),

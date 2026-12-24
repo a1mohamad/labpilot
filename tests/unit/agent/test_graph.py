@@ -21,6 +21,7 @@ from labpilot.agent.start import Copied
 from labpilot.agent.stop_rules import MAX_TURNS, MODEL_FAILED, TURN_LIMIT
 from labpilot.agent.tools import Look
 from labpilot.agent.turn_schema import Turn
+from labpilot.ingest import Chunk
 from tests.fakes import FakeTool, Graph, work
 
 A_PLACE, B_PLACE = Place("A", "a.py", 1, 1), Place("B", "b.py", 1, 1)
@@ -132,6 +133,27 @@ def test_a_big_pair_first_chooses_places_and_searches_inside_them():
     ]
     (action,) = graph.compare.actions
     assert {place.name for place in action.on("B")} == {"f3"}
+
+
+def test_a_big_file_that_was_chosen_only_says_where_to_search():
+    # As a place it would swallow the pieces that the search found in it, and then be
+    # too big to show: a comparison of two notebooks read nothing (2026-12-25).
+    b = work("B", BIG)
+    at = b.find("big.py::f3")
+    graph = Graph(b=b)
+    graph.choice = graph.choice.__class__(("a.py",), ("big.py",), (), ())
+    graph.found = (Chunk("def f3():", "big.py", at.start, at.start, "B", "B-1", 7),)
+    run(graph)
+    (action,) = graph.compare.actions
+    assert [place.name for place in action.on("B")] == ["f3"]
+    assert [place.source for place in action.on("A")] == ["a.py"]
+
+
+def test_the_first_round_still_runs_when_the_search_finds_nothing():
+    graph = Graph(b=work("B", BIG))
+    graph.choice = graph.choice.__class__(("a.py",), ("big.py",), (), ())
+    run(graph)
+    assert [place.source for place in graph.compare.actions[0].on("B")] == ["big.py"]
 
 
 def test_everything_asked_for_goes_over_all_files_without_the_agent():
@@ -409,3 +431,11 @@ def test_every_node_of_the_graph_runs_in_some_situation(caplog):
     ran = {r.timing["name"] for r in caplog.records if r.timing["kind"] == "step"}
     nodes = set(build_graph(Graph().parts()).get_graph().nodes)
     assert nodes - {"__start__", "__end__"} == ran
+
+
+def test_a_work_with_holes_is_told_to_the_answer_as_not_checked():
+    from labpilot.agent import Work
+
+    chunks = [Chunk("x = 1", "b.py", 40, 40, "B", "B-1", 100)]
+    notes = run(Graph(b=Work("B", "B-1", chunks)))["notes"]
+    assert "about 39 of its lines are missing" in notes.failed[0]

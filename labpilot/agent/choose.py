@@ -17,6 +17,9 @@ from labpilot.timing import in_this_context
 
 logger = logging.getLogger(__name__)
 
+# A chosen file of at most this size (a config, a short module) is read as it is.
+SMALL_FILE_TOKENS = 2_000
+
 Choose = Callable[[State, Case], Choice]
 # (the side, the queries, only these files or None) -> its best chunks.
 SearchInside = Callable[
@@ -61,5 +64,9 @@ def _look(
     words = [text for of, text in choice.searches if of == side]
     files = {place.source for place in named} or None
     chunks = search(work, [case.question, *words], files)
-    # What the model named comes first: it read the map of the whole work.
-    return (*named, *(work.of_chunk(chunk) for chunk in chunks))
+    # What the model named comes first: it read the map of the whole work. A big file
+    # only says WHERE to search: as a place it would swallow the pieces found in it.
+    opened = [p for p in named if p.name or work.cost(p) <= SMALL_FILE_TOKENS]
+    found = [work.of_chunk(chunk) for chunk in chunks]
+    # A search that finds nothing must not leave the first round without code.
+    return (*opened, *found) or named

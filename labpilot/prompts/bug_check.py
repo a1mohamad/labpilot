@@ -16,7 +16,7 @@ from labpilot.prompts.parts import Part, parts_text
 # The wording below is FIXED: change it only together with this number. It is in the
 # key of the saved findings.
 BUG_CHECK_VERSION = 4
-JUDGE_BUGS_VERSION = 2
+JUDGE_BUGS_VERSION = 3
 
 BUG_CHECK_MAX_TOKENS = 14_000
 JUDGE_BUGS_MAX_TOKENS = 8_000
@@ -83,13 +83,22 @@ suspect and decide:
   wrong;
 - "unclear": the code that you see is not enough to decide.
 
-Before you say "real", try to DISPROVE the suspect: look for the line that handles the
-case, the caller that never passes such a value, the documentation that defines it so.
-When it survives, it is real. A defect of the idea or of the experiment (data used
-twice, a choice made on the data that is reported, information thrown away that the task
-needs) is real even when the code runs without an error; "it is common practice" is no
-reason for "intended". A suspect that repeats an EARLIER one (the same cause) gets the
-verdict of a repeat: "false", with the reason "repeat of N".
+FOR EACH SUSPECT, in this order:
+1. "example": work ONE tiny example by hand. Take a small input that triggers the
+   suspect, with real numbers when the code calculates something, and follow it to the
+   LAST value that the work reports, not only to the suspicious line: what does the code
+   give, and what would be right? A later step often repairs a strange one: an index
+   that starts one too low is harmless when the caller adds one.
+2. "reason": try to DISPROVE the suspect. Are the two results of your example the same?
+   Is there a line that handles the case, a caller that never passes such a value, a
+   documentation that defines it so? Then it is not real.
+3. "verdict": "real" only when the code's result and the right result differ in your
+   example. A defect of the idea or of the experiment (data used twice, a choice made on
+   the data that is reported, information thrown away that the task needs) is real even
+   when the code runs without an error; its example is what the reported number then
+   means. "It is common practice" is no reason for "intended".
+A suspect that repeats an EARLIER one (the same cause) is "false", with the reason
+"repeat of N".
 {purpose}
 The person asks: {question}
 
@@ -99,9 +108,8 @@ The person asks: {question}
 === THE SUSPECTS ===
 {suspects}
 
-Judge every suspect by its number. Give the reason first, in one sentence, then the
-verdict, and
-for a real one say in "how" what goes wrong in the result."""
+Judge every suspect by its number, and for a real one say in "how" what goes wrong in
+the result."""
 
 WHOLE_WORK = "Below is the WHOLE work."
 PART_OF_WORK = (

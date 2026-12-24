@@ -66,6 +66,9 @@ def stored(monkeypatch):
         rows[key] = (kind, payload)
 
     monkeypatch.setattr(works, "read_chunks", read_chunks)
+    monkeypatch.setattr(
+        works, "read_files", lambda conn, artifact_id: files[artifact_id]
+    )
     monkeypatch.setattr("labpilot.api.file_parts.read_chunks", read_chunks)
     monkeypatch.setattr(saved, "read_saved", lambda conn, key: rows.get(key))
     monkeypatch.setattr(

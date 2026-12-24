@@ -131,3 +131,27 @@ def test_a_work_stored_again_in_the_middle_is_a_conflict(world):
 
 def test_blank_queries_ask_nobody(world):
     assert found([" ", ""]) == [] and world.embedder.calls == []
+
+
+class Ranked:
+    def __init__(self, order):
+        self.order = order
+
+
+def test_a_reranker_orders_what_is_left_by_the_first_query(world):
+    asked = []
+
+    def rank(query, texts):
+        asked.append((query, len(texts)))
+        return Ranked(tuple(reversed(range(len(texts)))))
+
+    plain = found(["one", "two"])
+    assert found(["one", "two"], limit=2, rank=rank) == plain[::-1][:2]
+    assert asked == [("one", 4)]
+
+
+def test_a_reranker_is_not_asked_when_everything_is_kept(world):
+    def rank(query, texts):
+        raise AssertionError("nothing to choose")
+
+    assert len(found(["one", "two"], rank=rank)) == 4

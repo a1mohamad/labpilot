@@ -82,3 +82,16 @@ create table if not exists saved_results (
     created_at timestamptz not null default now()
 );
 alter table saved_results enable row level security;
+
+-- The whole text of every file of an artifact, exactly as it was read (2026-12-25).
+-- The chunks are made for the SEARCH: a piece that stands in two files is stored once,
+-- so the files cannot be rebuilt from them (23% of the lines of one repository were
+-- missing, and "B never does it" was wrong for a file whose piece was the copy). Every
+-- step that reads code reads this table; the search reads the chunks.
+create table if not exists files (
+    artifact_id text not null references artifacts (id) on delete cascade,
+    source      text not null,
+    text        text not null,
+    primary key (artifact_id, source)
+);
+alter table files enable row level security;

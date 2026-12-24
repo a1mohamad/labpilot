@@ -4,7 +4,14 @@ from labpilot.retrieval.links import Link, SideLinks, link_line
 from labpilot.retrieval.reported import reported_numbers
 from labpilot.retrieval.settings import is_config, names_of, settings_of
 from labpilot.retrieval.text_search import text_search
-from labpilot.retrieval.units import Unit, find_unit, lines_of, unit_at, units_of
+from labpilot.retrieval.units import (
+    Unit,
+    blocks_of,
+    find_unit,
+    lines_of,
+    unit_at,
+    units_of,
+)
 
 __all__ = [
     "CHANGED",
@@ -15,6 +22,7 @@ __all__ = [
     "SCORE_ALPHA",
     "SideLinks",
     "Unit",
+    "blocks_of",
     "check_copies",
     "find_unit",
     "is_config",

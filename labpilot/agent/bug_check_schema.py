@@ -106,11 +106,17 @@ def verdicts_schema() -> dict[str, object]:
         "type": "object",
         "properties": {
             "n": {"type": "integer"},
+            # Before the verdict on purpose: two judges agreed on a "bug" that one
+            # small calculation disproves (2026-12-25).
+            "example": {
+                **text,
+                "description": "a tiny input, what the code gives, what is right",
+            },
             "reason": text,
             "verdict": {"type": "string", "enum": list(VERDICTS)},
             "how": text,
         },
-        "required": ["n", "reason", "verdict"],
+        "required": ["n", "example", "reason", "verdict"],
     }
     return {
         "type": "object",

@@ -23,6 +23,7 @@ from labpilot.store.errors import (
     StoreError,
     UnknownArtifact,
 )
+from labpilot.store.files import read_files, write_files
 from labpilot.store.keyword import bm25_search
 from labpilot.store.reader import measure, read_chunks, read_headers
 from labpilot.store.saved import read_saved, read_saved_like, write_saved
@@ -40,6 +41,7 @@ __all__ = [
     "POOL_SIZE",
     "PooledConnection",
     "read_chunks",
+    "read_files",
     "read_saved",
     "read_saved_like",
     "write_saved",
@@ -60,4 +62,5 @@ __all__ = [
     "make_pool",
     "search",
     "write_artifact",
+    "write_files",
 ]

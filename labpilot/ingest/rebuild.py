@@ -12,7 +12,7 @@ not the outputs: one notebook pair was ~174,000 tokens with its outputs (M47).
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
 from labpilot.ingest._notebook import CELL_MARK, OUTPUT_SEPARATOR
 from labpilot.ingest.contracts import Chunk
@@ -27,20 +27,76 @@ def is_code(source: str) -> bool:
 
 
 def file_texts(chunks: Iterable[Chunk]) -> dict[str, str]:
-    """Each source's text, rebuilt line by line from its chunks, in first-seen order."""
+    """Each source's text, rebuilt line by line from its chunks, in first-seen order.
+
+    Only for a work that was stored before its whole texts were kept. The splitter cuts
+    the spaces off the first line of a piece (and sometimes the end off its last line),
+    so a line that two chunks hold is taken from the one that has more of it.
+    """
     lines: dict[str, dict[int, str]] = {}
     for chunk in chunks:
         own = lines.setdefault(chunk.source, {})
-        for offset, line in enumerate(chunk.text.split("\n")):
+        texts = chunk.text.split("\n")
+        if chunk.source.lower().endswith(".py"):
+            texts[0] = " " * _lost_indent(texts) + texts[0]
+        for offset, line in enumerate(texts):
             number = chunk.start_line + offset
             if number > chunk.end_line:
                 break
-            own.setdefault(number, line)
+            if len(line) > len(own.get(number, "")) or number not in own:
+                own[number] = line
     return {
         source: "\n".join(numbered.get(n, "") for n in range(1, max(numbered) + 1))
         for source, numbered in lines.items()
         if numbered
     }
+
+
+def _lost_indent(lines: Sequence[str]) -> int:
+    """How many spaces the first line of a Python chunk has lost: read from the lines
+    after it. Without this a method starts at column 0, the file does not parse, and a
+    model reported exactly that as a bug (2026-12-25)."""
+    first, rest = lines[0], [line for line in lines[1:] if line.strip()]
+    if not first.strip() or first[0].isspace() or not rest:
+        return 0
+    after = _indent(rest[0])
+    code = first.split("  #")[0].rstrip()
+    if code.endswith(("(", "[", "{", ",")):  # it ends where its bracket closes
+        for line in rest:
+            if _indent(line) < after:
+                return _indent(line)
+    if code.endswith((":", "(", "[", "{", ",")):
+        return max(after - INDENT, 0)
+    return after
+
+
+def _indent(line: str) -> int:
+    return len(line) - len(line.lstrip(" "))
+
+
+# One level of Python code.
+INDENT = 4
+# More empty lines than this between two chunks of a file are not a gap of style.
+STYLE_GAP = 4
+
+
+def missing_lines(chunks: Iterable[Chunk]) -> int:
+    """How many lines of these files no chunk holds, small gaps not counted.
+
+    An upload stores a piece that stands in two files once, so the other file has a
+    hole. The first line of a file may be missing in the same way.
+    """
+    spans: dict[str, list[tuple[int, int]]] = {}
+    for chunk in chunks:
+        spans.setdefault(chunk.source, []).append((chunk.start_line, chunk.end_line))
+    missing = 0
+    for held in spans.values():
+        reached = 0
+        for start, end in sorted(held):
+            gap = start - reached - 1
+            missing += gap if gap > STYLE_GAP else 0
+            reached = max(reached, end)
+    return missing
 
 
 def without_outputs(text: str) -> str:

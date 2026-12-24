@@ -45,10 +45,12 @@ CLEAR_TOOL = Tool(
 )
 IS_CLEAR = {"clear": yes_no(CLEAR, yes=CLEAR_YES, no=CLEAR_NO)}
 
-# From this probability on, a question is taken as clear. It belongs to ONE model and
-# ONE wording (CLEAR_VERSION), and it is high on purpose: a rewrite of a clear question
-# costs some seconds, a vague question misleads every step after it.
-CLEAR_FROM = {"gemini-decision-2": 0.8, "gemini-decision-1": 0.8}
+# From this probability on, a question is taken as clear. Each number belongs to ONE
+# model and ONE wording (CLEAR_VERSION). Measured on the 167 frozen questions, one run
+# (M94): Decision 2 at 0.7 sends 110 of 121 vague ones to the rewrite and keeps 38 of 46
+# clear ones; Decision 1 at 0.6 sends 102 of 108 and keeps 34 of 46. A vague question
+# costs more than a needless rewrite, so the limit is above the middle.
+CLEAR_FROM = {"gemini-decision-2": 0.7, "gemini-decision-1": 0.6}
 CLEAR_MODELS = tuple(DecisionModel("GOOGLE", name) for name in CLEAR_FROM)
 
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Collection, Sequence
+from collections.abc import Callable, Collection, Sequence
 
 import psycopg
 import requests
@@ -19,6 +19,7 @@ from labpilot.agent import Work
 from labpilot.api.errors import ArtifactChanged
 from labpilot.embed import MIGRATION, EmbeddingError
 from labpilot.ingest import Chunk
+from labpilot.rerank import Ranking
 from labpilot.retrieval import score_fusion
 from labpilot.store import (
     SEARCH_LIMIT,
@@ -32,6 +33,10 @@ from labpilot.store import (
 logger = logging.getLogger(__name__)
 
 Vector = tuple[float, ...]
+# (the question, the texts) -> their order, best first.
+Rank = Callable[[str, Sequence[str]], Ranking]
+# How many chunks the reranker reads: measured in slice 8, 10 to 30 are equally good.
+RERANK_WINDOW = 20
 
 # One more try for the embedder: a query is one short text, and a person waits. After
 # that the words alone do the search.
@@ -48,10 +53,13 @@ def search_side(
     *,
     sources: Collection[str] | None = None,
     limit: int,
+    rank: Rank | None = None,
 ) -> tuple[Chunk, ...]:
     """The best chunks of `work` for these queries together, at most `limit`.
 
-    A chunk that several queries find stands before one that a single query finds.
+    A chunk that several queries find stands before one that a single query finds. With
+    `rank`, a reranker reads the first RERANK_WINDOW of them against the first query (26
+    instead of 23 of 39 key lines on one big pair, for 2 s, 2026-12-25).
     """
     asked = [query.strip() for query in queries if query.strip()]
     if not asked:
@@ -66,7 +74,14 @@ def search_side(
             scores[index] = scores.get(index, 0.0) + score
     by_index = {chunk.chunk_index: chunk for chunk in work.chunks}
     best = sorted(scores, key=lambda index: (-scores[index], index))
-    return tuple(by_index[index] for index in best if index in by_index)[:limit]
+    found = tuple(by_index[index] for index in best if index in by_index)
+    if rank is not None and len(found) > limit:
+        window = found[:RERANK_WINDOW]
+        ranking = rank(asked[0], [chunk.text for chunk in window])
+        # Ranking.order holds POSITIONS in the window, never ids. With no reranker it is
+        # the order that came in.
+        found = tuple(window[position] for position in ranking.order)
+    return found[:limit]
 
 
 def _ranked(

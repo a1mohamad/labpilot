@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from labpilot.store import ArtifactRecord, ChunkRecord, write_artifact
+from labpilot.store import ArtifactRecord, ChunkRecord, read_files, write_artifact
 from labpilot.store.defaults import INSERT_BATCH_SIZE
 
 pytestmark = pytest.mark.database
@@ -107,3 +107,22 @@ def test_the_vectors_survive_only_to_float4_precision(db):
 
     assert back == pytest.approx(sent, rel=1e-6)
     assert back != list(sent)  # float4, measured: NOT exact. Do not "fix" this.
+
+
+def test_the_whole_texts_of_the_files_come_back_and_are_replaced_with_the_work(db):
+    files = {"b.py": "x = 1\n\n\ny = 2\n", "a.py": "one"}
+    write_artifact(db, artifact(id="texts"), [chunk(0)], files)
+    assert read_files(db, "texts") == files
+
+    write_artifact(db, artifact(id="texts"), [chunk(0)], {"c.py": "new\x00"})
+    assert read_files(db, "texts") == {"c.py": "new"}
+
+
+def test_a_work_that_was_stored_without_its_texts_has_none(db):
+    write_artifact(db, artifact(id="old"), [chunk(0)])
+    assert read_files(db, "old") == {}
+
+
+def test_a_database_that_does_not_have_the_table_yet_still_answers(db):
+    db.execute("drop table files")
+    assert read_files(db, "old") == {}

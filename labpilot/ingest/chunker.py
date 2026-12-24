@@ -86,6 +86,18 @@ def chunk_file(
     )
 
 
+def read_text(raw: bytes, source: str) -> str:
+    """The text of a file as every step reads it: a notebook as marked cells, a paper
+    as plain text, code as it is. The same refusals as for its chunks.
+
+    The line ends are always "\\n": a file from Windows would keep a "\\r" at the end of
+    every line, and a line that a model quotes never has it.
+    """
+    text = _load(raw, Path(source).suffix.lower())
+    _refuse_machine_written(text, source)
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def _load(raw: bytes, suffix: str) -> str:
     return LOADERS.get(suffix, load_text)(raw)
 

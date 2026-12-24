@@ -9,10 +9,11 @@ from labpilot.prompts.bug_check import (
     BUG_CHECK_MAX_TOKENS,
     BUG_CHECK_VERSION,
     JUDGE_BUGS_MAX_TOKENS,
+    JUDGE_BUGS_VERSION,
     build_bug_check_prompt,
     build_judge_bugs_prompt,
 )
-from labpilot.prompts.citations import find_citations, resolve
+from labpilot.prompts.citations import find_citations, repaired, resolve
 from labpilot.prompts.claims import (
     CLAIMS,
     CLAIMS_BUDGET,
@@ -123,6 +124,7 @@ __all__ = [
     "GATE_MAX_TOKENS",
     "GATE_VERSION",
     "JUDGE_BUGS_MAX_TOKENS",
+    "JUDGE_BUGS_VERSION",
     "NEEDS_FILES",
     "NEEDS_FILES_NO",
     "NEEDS_FILES_YES",
@@ -178,6 +180,7 @@ __all__ = [
     "one_side_lists",
     "parts_text",
     "readings_for",
+    "repaired",
     "resolve",
     "saved_text",
     "summary_groups",

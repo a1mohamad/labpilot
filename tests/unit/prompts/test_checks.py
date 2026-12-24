@@ -3,6 +3,7 @@
 import pytest
 
 from labpilot.agent.action import TOOLS
+from labpilot.agent.bug_check_schema import verdicts_schema
 from labpilot.prompts import (
     Part,
     build_bug_check_prompt,
@@ -86,6 +87,16 @@ def test_what_code_found_is_a_candidate_and_not_a_finding():
 def test_the_judge_must_try_to_disprove_and_gets_the_suspects_numbered():
     text = build_judge_bugs_prompt("ok?", B, ["one", "two"])
     assert "try to DISPROVE" in text and "1. one\n2. two" in text
+
+
+def test_the_judge_works_an_example_before_it_gives_its_verdict():
+    # A model that writes the verdict first only defends it afterwards.
+    verdict = verdicts_schema()["properties"]["verdicts"]["items"]
+    fields = list(verdict["properties"])
+    assert fields.index("example") < fields.index("reason") < fields.index("verdict")
+    assert "example" in verdict["required"]
+    text = build_judge_bugs_prompt("ok?", B, ["one"])
+    assert text.index('"example":') < text.index('"verdict": "real" only')
 
 
 def test_a_check_without_code_or_a_judge_without_a_suspect_is_a_caller_bug():

@@ -75,15 +75,30 @@ def test_a_small_pair_is_said_to_be_shown_whole():
 
 
 def test_chosen_files_of_a_big_work_are_never_sent_whole():
-    # D174, an invariant: what does not fit the limit of a side stays out.
+    # D174, an invariant: a side never costs more than its limit.
     big = "\n".join(f"def f{n}():\n    return '{'x' * 900}'" for n in range(200))
     works = {"A": A, "B": work("B", {"big.py": big, "small.py": "x = 1\n"})}
     model = FakeModel(list_differences={"differences": []})
     action = Action(COMPARE, places=(*A.whole(), *works["B"].whole()))
-    compare(model, action, Case("why?", works))
+    look = compare(model, action, Case("why?", works))
     for _, prompt in model.prompts:
-        assert "x = 1" in prompt and "def f7()" not in prompt
+        assert "x = 1" in prompt and "def f199()" not in prompt
         assert estimate_tokens(prompt) < 2 * SIDE_TOKENS
+    assert "not read whole, too big: big.py" in look.line
+
+
+def test_a_place_that_is_too_big_is_opened_from_the_inside():
+    # A model named a whole notebook, and the first round compared nothing at all.
+    big = "\n".join(f"def f{n}():\n    return '{'x' * 900}'" for n in range(200))
+    works = {"A": A, "B": work("B", {"big.py": big})}
+    action = Action(COMPARE, places=(*A.whole(), *works["B"].whole()))
+    model = FakeModel(
+        list_differences={"differences": []}, list_suspects={"suspects": []}
+    )
+    compare(model, action, Case("why?", works))
+    check(model, Action(BUG_CHECK, places=works["B"].whole()), Case("ok?", works))
+    assert len(model.prompts) == 3
+    assert all("def f0()" in prompt for _, prompt in model.prompts)
 
 
 def test_the_agent_names_places_and_a_wrong_name_costs_no_call():

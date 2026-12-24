@@ -25,7 +25,7 @@ def work(side: str, files: dict[str, str]) -> Work:
         Chunk(text, source, 1, text.count("\n") + 1, side, f"{side}-1", 100 + n)
         for n, (source, text) in enumerate(files.items())
     ]
-    return Work(side, f"{side}-1", chunks)
+    return Work(side, f"{side}-1", chunks, files)
 
 
 class FakeTool:

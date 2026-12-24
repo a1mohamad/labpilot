@@ -77,3 +77,27 @@ def _wrapped_line(lines: list[str], wanted: str) -> list[int]:
         return []
 
     return [max(index for index, start in enumerate(starts) if start <= at)]
+
+
+# Forms that a model writes instead of [B-14 "line"]: the line in backticks before the
+# id, or inside the brackets without quotes.
+_CODE_THEN_ID = re.compile(r"`([^`\n]{4,240})`\s*[\[(]([AB]-\d+)[\])]")
+_ID_THEN_TEXT = re.compile(
+    r"\[([AB]-\d+)[\s:]+(?!\")`?([^\n]{4,240}?)`?\](?=[^\w\]]|$)"
+)
+
+
+def repaired(answer: str, chunks: tuple[Chunk, ...]) -> str:
+    """The answer with every citation in the one form that the page can open.
+
+    Only a line that really stands in the named part is rewritten, so a wrong citation
+    stays as it is and is counted as wrong.
+    """
+
+    def written(chunk_id: str, quote: str, as_it_was: str) -> str:
+        line = quote.strip()
+        found = resolve(chunk_id, line, chunks)
+        return as_it_was if found is None else f'[{chunk_id} "{line}"]'
+
+    answer = _CODE_THEN_ID.sub(lambda m: written(m[2], m[1], m[0]), answer)
+    return _ID_THEN_TEXT.sub(lambda m: written(m[1], m[2], m[0]), answer)

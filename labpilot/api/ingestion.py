@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import math
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 
 import psycopg
 
@@ -12,7 +12,7 @@ from labpilot.api.errors import (
     EmptyArtifact,
     UnreadableUpload,
 )
-from labpilot.api.source_chunks import chunk_source
+from labpilot.api.source_chunks import chunk_source, source_texts
 from labpilot.embed import (
     MIGRATION,
     EmbeddingError,
@@ -25,6 +25,7 @@ from labpilot.ingest import (
     LoaderError,
     Side,
     chunk_bytes,
+    read_text,
 )
 from labpilot.sources import Source
 from labpilot.store import (
@@ -143,7 +144,8 @@ def ingest_artifact(
     artifact_id = _artifact_id(raw, side)
     chunks = _cut_bytes(raw, name=name, side=side, artifact_id=artifact_id, field=field)
 
-    return _store(conn, chunks, artifact_id=artifact_id, name=name, side=side)
+    files = {name: read_text(raw, name)}
+    return _store(conn, chunks, files, artifact_id=artifact_id, name=name, side=side)
 
 
 def ingest_source(conn: psycopg.Connection, source: Source, *, side: Side) -> Ingested:
@@ -158,12 +160,20 @@ def ingest_source(conn: psycopg.Connection, source: Source, *, side: Side) -> In
         raise EmptyArtifact(f"{source.name} holds no text we can read")
 
     artifact_id = _source_id(chunks, side)
-    return _store(conn, chunks, artifact_id=artifact_id, name=source.name, side=side)
+    return _store(
+        conn,
+        chunks,
+        source_texts(source),
+        artifact_id=artifact_id,
+        name=source.name,
+        side=side,
+    )
 
 
 def _store(
     conn: psycopg.Connection,
     chunks: Sequence[Chunk],
+    files: Mapping[str, str],
     *,
     artifact_id: str,
     name: str,
@@ -186,7 +196,8 @@ def _store(
     )
 
     try:
-        written = write_artifact(conn, artifact, _records(embedder, chunks))
+        records = _records(embedder, chunks)
+        written = write_artifact(conn, artifact, records, files)
     except EmbeddingError as exc:
         raise EmbeddingUnavailable(f"{embedder.name}: {exc}") from exc
 

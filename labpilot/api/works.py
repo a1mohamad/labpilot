@@ -10,7 +10,7 @@ from labpilot.agent import Work, Works
 from labpilot.api.errors import UnknownArtifactId
 from labpilot.api.file_parts import as_chunk
 from labpilot.ingest import SIDES, Side
-from labpilot.store import UnknownArtifact, read_chunks
+from labpilot.store import UnknownArtifact, read_chunks, read_files
 
 
 class LoadedWorks:
@@ -32,8 +32,9 @@ class LoadedWorks:
             if artifact_id not in self._loaded:
                 try:
                     stored = read_chunks(self._conn, artifact_id)
+                    texts = read_files(self._conn, artifact_id)
                 except UnknownArtifact as exc:
                     raise UnknownArtifactId(str(exc)) from exc
                 chunks = [as_chunk(part, side, artifact_id) for part in stored]
-                self._loaded[artifact_id] = Work(side, artifact_id, chunks)
+                self._loaded[artifact_id] = Work(side, artifact_id, chunks, texts)
             return self._loaded[artifact_id]
