@@ -196,12 +196,12 @@ def test_a_second_run_repeats_only_what_said_nothing_and_can_change(tmp_path):
     assert not Log(path, again=True).known(tier("A"), "100")
 
 
-def test_a_provider_over_its_time_leaves_the_rest_unknown():
+def test_a_job_over_its_time_leaves_the_rest_unknown():
     def slow_call(tier, size, stop, limits):
         time.sleep(0.4)
         return Result(tier.name, size, OK, 0.4)
 
-    limits = Limits(provider=1.5, retry_wait=0)
+    limits = Limits(job=1.5, retry_wait=0)
     run = Run(lambda t, r: None, limits, ask=slow_call, gap=lambda t: 0.0)
     started = time.monotonic()
     results = run.go([Job(tier(f"{i}")) for i in range(20)])
@@ -211,24 +211,30 @@ def test_a_provider_over_its_time_leaves_the_rest_unknown():
     assert results["19"][0].kind == UNKNOWN
 
 
-def test_no_call_starts_in_the_last_second_of_a_provider():
-    results, asked = go([Job(tier("A"))], lambda n, s: OK, Limits(provider=0.9))
+def test_no_provider_has_a_time_limit_of_its_own():
+    """D191: each provider may use the whole job, LiteRouter and the others alike."""
+    clocks = [calls.Provider(n, Limits(), 0.0).ends for n in ("LITEROUTER", "GROQ")]
+    assert clocks == [Limits().job] * 2
+
+
+def test_no_call_starts_in_the_last_second_of_the_job():
+    results, asked = go([Job(tier("A"))], lambda n, s: OK, Limits(job=0.9))
     assert not asked and results["A"][0].kind == UNKNOWN
 
 
-def test_no_call_gets_more_time_than_its_provider_has_left():
+def test_no_call_gets_more_time_than_the_job_has_left():
     stops = []
 
     def ask(tier, size, stop, limits):
         stops.append(stop)
         return Result(tier.name, size, OK, 0.0)
 
-    Run(lambda t, r: None, Limits(provider=7), ask=ask).go([Job(tier("A"))])
+    Run(lambda t, r: None, Limits(job=7), ask=ask).go([Job(tier("A"))])
     assert stops[0] <= 7
 
 
-def test_a_call_cut_by_the_clock_of_the_provider_is_not_the_fault_of_the_model():
-    limits = Limits(provider=7, retry_wait=0)
+def test_a_call_cut_by_the_clock_of_the_job_is_not_the_fault_of_the_model():
+    limits = Limits(job=7, retry_wait=0)
     results, _ = go([Job(tier("A"))], lambda n, s: SLOW, limits)
     assert results["A"][0].kind == UNKNOWN
 

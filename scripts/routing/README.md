@@ -24,7 +24,7 @@ python -m scripts.routing.publish --dry-run      # what it would do on GitHub
 ```
 
 The dry run spends quota (about 60 short calls), takes about 5 minutes and never more
-than 20. Read `artifacts/routing-bench/weekly/pull_request.md`. A second run on the
+than 50. Read `artifacts/routing-bench/weekly/pull_request.md`. A second run on the
 same day does not repeat a call.
 
 | script | what it does | quota |
@@ -61,8 +61,8 @@ good calls of 5 it is trusted (D189).
 **A model is dead, or it is back:** move its line in `state.py`. Nothing else.
 
 **No call can block you.** The limits are at the top of `calls.py`: 20 s for the first
-piece, 60 s for a short call, 120 s for a long one, 4 minutes for a provider (LiteRouter
-10), 20 minutes for all. One retry, only for a broken connection or a 5xx. Three
+piece, 60 s for a short call, 120 s for a long one, no limit for one
+provider, 50 minutes for the whole job. One retry, only for a broken connection or a 5xx. Three
 failures in a row stop a provider, and its other models are UNKNOWN, never dead.
 
 ## When a model, a prompt or a task changes (accuracy)

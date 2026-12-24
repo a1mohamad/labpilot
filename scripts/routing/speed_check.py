@@ -11,7 +11,7 @@ cannot answer. Sizes: 100, 200, 500, 4,000 and 20,000 tokens. The models with ab
 20 calls a day (SCARCE) get one call at most, and only when --only names them.
 
 NO CALL CAN BLOCK IT: the limits are in calls.py (60 s for a short call, 120 s for a
-long one, 4 minutes for a provider, 20 minutes for all). One retry, only for a broken
+long one, 50 minutes for all). One retry, only for a broken
 connection or a 5xx. Three failures in a row stop a provider; the rest is UNKNOWN.
 
 Each call is written at once to artifacts/routing-bench/logs/speed_<date>.jsonl, and

@@ -132,7 +132,7 @@ def plan(
 ) -> list[Job]:
     """The calls of this week, the most important first in each lane.
 
-    A provider has a few minutes only, so the order says what is left for next week:
+    The order says what is left for next week when a provider or the job is stopped:
     the models that wait longest for a test come first in their group.
     """
     reports = list(reports)

@@ -4,7 +4,7 @@
     python -m scripts.routing.weekly --apply    also writes the files of the repository
 
 SPENDS QUOTA: about one short call for each live model, five for a model that is not
-trusted or came back. Hard end after 20 minutes (calls.py). It needs no git and no
+trusted or came back. Hard end after 50 minutes (calls.py). It needs no git and no
 GitHub: publish.py does that part, in a step of its own that holds no model keys.
 
 It writes to artifacts/routing-bench/weekly/:

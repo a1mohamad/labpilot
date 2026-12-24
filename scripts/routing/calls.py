@@ -67,16 +67,14 @@ class Limits:
     first_piece: float = 20.0
     short_call: float = 60.0
     long_call: float = 120.0
-    provider: float = 240.0
-    # LiteRouter takes ONE call at a time and rests 8 s after it, so 4 minutes are
-    # about 20 calls, and it serves a third of our models. The others keep 4.
-    slow_provider: float = 600.0
-    job: float = 1200.0
+    # No limit for ONE provider (D191, the user): every call has its own end, and three
+    # failures in a row stop a provider. This is only the net under a fault of our own:
+    # about 45 LiteRouter models, one call at a time, need 10 to 25 minutes.
+    job: float = 3000.0
     failures_in_a_row: int = 3
     retry_wait: float = 1.0
 
 
-SLOW_PROVIDERS = ("LITEROUTER",)
 ACCOUNT_REFUSED = "the provider refuses our account"
 
 
@@ -242,9 +240,7 @@ class Provider:
     """The clock and the failures of one provider, shared by its lanes."""
 
     def __init__(self, name: str, limits: Limits, started: float) -> None:
-        slow = name.startswith(SLOW_PROVIDERS)
-        seconds = limits.slow_provider if slow else limits.provider
-        self.ends = started + min(seconds, limits.job)
+        self.ends = started + limits.job
         self.limits = limits
         self.stopped = ""
         self._row = 0
@@ -255,7 +251,7 @@ class Provider:
 
     def why_stopped(self) -> str:
         if not self.stopped and self.left() <= 1.0:
-            self.stopped = "no time left for this provider"
+            self.stopped = "no time left for this job"
         return self.stopped
 
     def note(self, result: Result, expected: bool) -> None:
@@ -384,7 +380,7 @@ class Run:
             result = self.ask(job.tier, size, stop, self.limits)
             if result.kind == SLOW and stop < most:
                 # It was our clock that ended, not its time.
-                result = _never_asked(job, "no time left for this provider", size)
+                result = _never_asked(job, "no time left for this job", size)
             self.record(job.tier, result)
             if result.kind not in (BROKEN, OVERLOAD):
                 break

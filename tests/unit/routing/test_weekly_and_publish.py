@@ -202,7 +202,7 @@ def workflow() -> dict:
 
 def test_the_workflow_has_a_hard_end_and_only_two_permissions():
     job = workflow()["jobs"]["update"]
-    assert job["timeout-minutes"] == 30
+    assert job["timeout-minutes"] == 70
     assert job["permissions"] == {"contents": "write", "pull-requests": "write"}
     assert workflow()["permissions"] == {}
 
