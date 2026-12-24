@@ -19,6 +19,7 @@ from labpilot.ingest import (
     file_texts,
     is_text_side,
     missing_lines,
+    readable_outputs,
     without_outputs,
 )
 from labpilot.retrieval import (
@@ -58,7 +59,11 @@ class Work:
         # Lines that are missing for sure. A step may not say "it never does it" then.
         self.lines_missing = missing_lines(self.chunks) if self.rebuilt else 0
         # With the outputs of a notebook: only the results tool reads them.
-        self.full_files = dict(texts) if texts else file_texts(self.chunks)
+        held = texts or file_texts(self.chunks)
+        self.full_files = {
+            source: readable_outputs(text) if source.endswith(".ipynb") else text
+            for source, text in held.items()
+        }
         self.files: Mapping[str, str] = {
             source: without_outputs(text) for source, text in self.full_files.items()
         }

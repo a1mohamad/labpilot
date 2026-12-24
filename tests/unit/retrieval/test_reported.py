@@ -1,4 +1,4 @@
-from labpilot.retrieval import reported_numbers
+from labpilot.retrieval import reported_numbers, tells_nothing
 from labpilot.retrieval.reported import CUT, LINE_CHARS, LINES_SHOWN
 
 
@@ -43,7 +43,7 @@ def test_a_work_without_numbers_reports_nothing():
 def test_a_long_line_of_a_log_is_never_cut_inside_a_value():
     # "val_AUC: 0.9" was read as the result; the value was 0.9853.
     seen = " - ".join(f"metric{n}: 0.{n}{n}{n}4" for n in range(20))
-    log = f"Epoch 7/10 \x1b[1m{'\u2501' * 40}\x1b[0m {seen} - val_AUC: 0.9853"
+    log = f"Epoch 7/10 {seen} - val_AUC: 0.9853"
     text = "# %% cell 1 [code]\nfit()\n# --- output ---\n" + log
     (found,) = lines({"n.ipynb": text})
     assert found.startswith("Epoch 7/10 metric0: 0.0004")
@@ -51,9 +51,13 @@ def test_a_long_line_of_a_log_is_never_cut_inside_a_value():
     assert set(found.split(" ")) <= {*log.split(" "), CUT}
 
 
-def test_an_old_progress_bar_is_left_out():
-    text = "# %% cell 1 [code]\n# --- output ---\n10/10 [====>...] - loss: 0.51"
-    assert lines({"n.ipynb": text}) == ["10/10 - loss: 0.51"]
+def test_what_stands_between_two_results_of_a_log_tells_nothing():
+    warning = (
+        "2026-01-22 01:06:39.331904: W external/tsl/bfc.cc:382] Garbage collection"
+    )
+    assert tells_nothing(warning) and tells_nothing("  ")
+    assert tells_nothing("23/24 0s - auc: 0.97")
+    assert not tells_nothing("| metric | value |") and not tells_nothing("Epoch 3/10")
 
 
 def test_the_numbers_of_the_training_are_no_result_beside_those_of_the_validation():

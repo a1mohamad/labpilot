@@ -193,6 +193,23 @@ def test_the_results_name_the_side_that_reports_nothing():
     assert "F1 = 0.85 on test data" in look.findings[0].what
 
 
+def test_the_log_of_a_notebook_is_sent_without_its_noise():
+    log = "\n".join(
+        f"Epoch {n}/20\n\x1b[1m9/9\x1b[0m \u2501\u2501 1s - auc: 0.9{n}\n"
+        f"2026-01-22 01:06:39.331904: W tsl/bfc.cc:382] Garbage collection\n\n"
+        f"9/9 2s - auc: 0.9{n} - val_auc: 0.8{n}"
+        for n in range(20)
+    )
+    b = work(
+        "B", {"n.ipynb": f"# %% cell 1 [code] run 1\nfit()\n# --- output ---\n{log}"}
+    )
+    model = FakeModel(list_numbers={"numbers": []})
+    ResultsTool(model).run(Action(ANALYZE), Case("which is better?", {"B": b}))
+    (prompt,) = model.prompts_of("list_numbers")
+    assert "Epoch 19/20\n9/9 2s - auc: 0.919 - val_auc: 0.819" in prompt
+    assert "Garbage" not in prompt and "\x1b" not in prompt and "\u2501" not in prompt
+
+
 def test_works_without_numbers_cost_no_model_call():
     model = FakeModel()
     look = ResultsTool(model).run(Action(ANALYZE), CASE)

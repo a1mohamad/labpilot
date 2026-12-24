@@ -12,6 +12,7 @@ not the outputs: one notebook pair was ~174,000 tokens with its outputs (M47).
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 
 from labpilot.ingest._notebook import CELL_MARK, OUTPUT_SEPARATOR
@@ -97,6 +98,26 @@ def missing_lines(chunks: Iterable[Chunk]) -> int:
             missing += gap if gap > STYLE_GAP else 0
             reached = max(reached, end)
     return missing
+
+
+# The colours of a terminal, and the bar of a progress line.
+_COLOUR = re.compile(r"\x1b\[[\d;]*[A-Za-z]")
+_BAR = re.compile(r"[\u2500-\u259f]{2,} ?|\[?=+>?\.*\] ?")
+
+
+def readable_outputs(text: str) -> str:
+    """The text of a notebook without the colour codes and the progress bars of its
+    outputs. The lines keep their numbers. (A model that had to list the numbers of such
+    a log gave an empty answer after a minute, two times, 2026-12-25.)"""
+    lines, in_output = text.split("\n"), False
+    for n, line in enumerate(lines):
+        if CELL_MARK.match(line):
+            in_output = False
+        elif line.strip() == OUTPUT_SEPARATOR:
+            in_output = True
+        elif in_output:
+            lines[n] = _BAR.sub("", _COLOUR.sub("", line))
+    return "\n".join(lines)
 
 
 def without_outputs(text: str) -> str:

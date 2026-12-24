@@ -8,6 +8,7 @@ from labpilot.ingest import (
     chunk_bytes,
     file_texts,
     is_code,
+    readable_outputs,
     without_outputs,
 )
 
@@ -139,3 +140,15 @@ def test_a_file_that_starts_at_the_first_column_stays_there():
     code = "import os\n\n\ndef f(\n    a,\n):\n    return a\n"
     chunks = chunk_bytes(code.encode(), source="r.py", side="B", artifact_id="B-1")
     assert file_texts(chunks)["r.py"] == code.rstrip("\n")
+
+
+def test_the_outputs_of_a_notebook_lose_their_bars_and_colours_and_keep_their_lines():
+    text = (
+        "# %% cell 1 [code] run 1\nprint('[==>...] stays')\n# --- output ---\n"
+        "\x1b[1m24/24\x1b[0m \u2501\u2501\u2501\u2501 \x1b[1m2s\x1b[0m - auc: 0.9\n"
+        "10/10 [====>...] - loss: 0.5\n# %% cell 2 [markdown]\n\u2501\u2501 a title"
+    )
+    lines = readable_outputs(text).split("\n")
+    assert lines[3:5] == ["24/24 2s - auc: 0.9", "10/10 - loss: 0.5"]
+    assert lines[1] == "print('[==>...] stays')" and lines[6] == "\u2501\u2501 a title"
+    assert len(lines) == len(text.split("\n"))

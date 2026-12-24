@@ -28,8 +28,8 @@ _METRIC = re.compile(
 _VALUE = re.compile(r"(?<![\w.])\d+\.\d+|(?<![\w.])\d+(?:\.\d+)?\s*%|[:=|]\s*\d{2,}\b")
 # A value on data that the model did not learn from.
 _HELD_OUT = re.compile(r"(?i)(?<![a-z])(?:val|valid|validation|test|eval|dev)(?![a-z])")
-# The bar of a progress line and the colour codes of a terminal.
-_BAR = re.compile(r"\x1b\[[\d;]*m|[\u2500-\u259f]{2,}|\[?=+>?\.*\]")
+# A line that a framework logs about itself: "2026-01-22 01:06:38.034208: W ...".
+_FRAMEWORK = re.compile(r"^\s*\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+: [IWEF] ")
 # Code that only sets or computes something reports nothing.
 _CODE = re.compile(
     r"^\s*(?:def|class|if|for|while|return|import|from|self\.|[\w.\[\]]+\s*=[^=])"
@@ -89,10 +89,10 @@ def reported_numbers(files: Mapping[str, str]) -> tuple[Reported, ...]:
 
 
 def _short(line: str) -> str:
-    """One line without its progress bar, cut only between words: a value cut in the
-    middle ("val_auc: 0.9") was read as the result (2026-12-25). The end of a long
-    line is kept: a log writes the values of the validation last."""
-    words = " ".join(_BAR.sub(" ", line).split()).split(" ")
+    """One line, cut only between words: a value cut in the middle ("val_auc: 0.9") was
+    read as the result (2026-12-25). The end of a long line is kept: a log writes the
+    values of the validation last."""
+    words = line.split()
     text = " ".join(words)
     if len(text) <= LINE_CHARS:
         return text
@@ -103,3 +103,13 @@ def _short(line: str) -> str:
     while words and len(" ".join([*head, words[0]])) <= HEAD_CHARS:
         head.append(words.pop(0))
     return " ".join([*head, CUT, *tail])
+
+
+def tells_nothing(line: str) -> bool:
+    """A line between two results that only costs room: an empty one, a message of the
+    framework, or the numbers of a step that is still running."""
+    return (
+        not line.strip()
+        or bool(_FRAMEWORK.match(line))
+        or bool(_METRIC.search(line) and _VALUE.search(line))
+    )

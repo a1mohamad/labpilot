@@ -7,6 +7,7 @@ from labpilot.ingest.rebuild import (
     file_texts,
     is_code,
     missing_lines,
+    readable_outputs,
     without_outputs,
 )
 from labpilot.ingest.side_kind import TEXT_SIDE_SHARE, is_text_side, text_share
@@ -30,6 +31,7 @@ __all__ = [
     "is_text_side",
     "missing_lines",
     "read_text",
+    "readable_outputs",
     "text_share",
     "without_outputs",
 ]
