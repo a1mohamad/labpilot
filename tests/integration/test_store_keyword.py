@@ -293,3 +293,11 @@ def test_the_two_channels_rank_the_same_id_space_and_fuse(db):
     assert sparse == [100, 101], "only the two chunks holding `alpha` may match"
     assert set(fused) == set(places), "fusion must not invent or drop an id"
     assert fused[0] == 100, "the chunk both channels put first must come first"
+
+
+def test_words_are_searched_only_in_the_named_files(db):
+    stored(db, "k-files", ["clip the gradient", "clip the reward"], headers=["", ""])
+
+    assert set(scores(bm25_search(db, "k-files", "clip"))) == {0, 1}
+    assert len(bm25_search(db, "k-files", "clip", sources=["train.py"])) == 2
+    assert bm25_search(db, "k-files", "clip", sources=["other.py"]) == ()

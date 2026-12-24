@@ -1,3 +1,4 @@
+from labpilot.agent.action import TOOLS, Action
 from labpilot.agent.ask_user import ask_the_user
 from labpilot.agent.bug import BUG_KINDS, SKEPTIC_VERDICTS, Bug
 from labpilot.agent.bug_schema import (
@@ -62,9 +63,25 @@ from labpilot.agent.errors import (
     PlanError,
 )
 from labpilot.agent.final_merge import LINE_CHARS
+from labpilot.agent.finding import (
+    BUG,
+    CHANGES,
+    DIFFERENCE,
+    EFFECTS,
+    MAY_CHANGE,
+    NOTHING,
+    PROBABLE,
+    PROVEN,
+    Finding,
+    Proof,
+    honest,
+)
 from labpilot.agent.fresh import FreshCheck
 from labpilot.agent.gate_schema import GATE_TOOL_NAME, gate_schema, read_correspondence
 from labpilot.agent.graph import build_graph
+from labpilot.agent.guess import Guess
+from labpilot.agent.notes import Notes
+from labpilot.agent.place import Place
 from labpilot.agent.plan import Plan, Query
 from labpilot.agent.plan_check import (
     MAX_QUERIES,
@@ -81,8 +98,27 @@ from labpilot.agent.skeptic_schema import (
     skeptic_schema,
 )
 from labpilot.agent.state import State
+from labpilot.agent.work import Work, Works
 
 __all__ = [
+    "BUG",
+    "CHANGES",
+    "DIFFERENCE",
+    "EFFECTS",
+    "MAY_CHANGE",
+    "NOTHING",
+    "PROBABLE",
+    "PROVEN",
+    "TOOLS",
+    "Action",
+    "Finding",
+    "Guess",
+    "Notes",
+    "Place",
+    "Proof",
+    "Work",
+    "Works",
+    "honest",
     "COMPARE",
     "NOTHING_CHOSEN",
     "Chosen",

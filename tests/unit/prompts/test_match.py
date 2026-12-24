@@ -1,7 +1,7 @@
 """The match table and the one-side lists of a pair, made by code (D153, D155)."""
 
 from labpilot.prompts import build_candidates, build_match, match_table, one_side_lists
-from labpilot.prompts._code_facts import settings_of
+from labpilot.retrieval import settings_of
 
 A_DQN = """\
 class DQN:

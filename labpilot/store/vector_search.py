@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Collection
+
 import psycopg
 
 from labpilot.store.contracts import SearchHit, Vector
@@ -29,7 +31,7 @@ _SEARCH = """
     select chunk_index, text, header, source, start_line, end_line,
            1 - (v <=> %s::vector) as score
     from chunks
-    where artifact_id = %s
+    where artifact_id = %s and (%s::text[] is null or source = any(%s::text[]))
     order by v <=> %s::vector
     limit %s
 """
@@ -57,13 +59,16 @@ def search(
     *,
     model: str,
     limit: int = SEARCH_LIMIT,
+    sources: Collection[str] | None = None,
 ) -> tuple[SearchHit, ...]:
+    """The nearest chunks; with `sources`, only those of these files (D173)."""
     if limit < 1:
         raise ValueError(f"limit must be positive, got {limit}")
 
+    only = None if sources is None else list(sources)
     with conn.cursor() as cur:
         vector = _checked(cur, artifact_id, query, model=model)
-        cur.execute(_SEARCH, (vector, artifact_id, vector, limit))
+        cur.execute(_SEARCH, (vector, artifact_id, only, only, vector, limit))
         rows = cur.fetchall()
 
     return tuple(

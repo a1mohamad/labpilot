@@ -24,10 +24,10 @@ from bisect import bisect_left
 from collections.abc import Iterable, Mapping
 
 from labpilot.ingest import is_code
-from labpilot.prompts._code_facts import names_of, settings_of
+from labpilot.retrieval import is_config, names_of, settings_of
 from labpilot.tokens import estimate_tokens
 
-MATCH_VERSION = 1
+MATCH_VERSION = 2  # 2: config files (YAML, TOML, INI, JSON) are read too
 
 MAX_FILE_PAIRS = 12
 MAX_DIFFS = 14
@@ -38,6 +38,10 @@ MAX_LONE_FILES = 10
 MAX_ONLY_TOKENS = 1_400
 GENERIC = {"py", "go", "rs", "ipynb", "init", "main", "src", "lib", "utils", "util"}
 GENERIC |= {"common", "test", "tests"}
+
+
+def _has_settings(source: str) -> bool:
+    return is_code(source) or is_config(source)
 
 
 def _norm(name: str) -> str:
@@ -153,8 +157,8 @@ def _pairs(
 
 def match_table(files_a: Mapping[str, str], files_b: Mapping[str, str]) -> str:
     """Settings with the same name and a different value, by pair of files."""
-    a = {f: settings_of(f, t) for f, t in files_a.items() if is_code(f)}
-    b = {f: settings_of(f, t) for f, t in files_b.items() if is_code(f)}
+    a = {f: settings_of(f, t) for f, t in files_a.items() if _has_settings(f)}
+    b = {f: settings_of(f, t) for f, t in files_b.items() if _has_settings(f)}
     a, b = {f: s for f, s in a.items() if s}, {f: s for f, s in b.items() if s}
     a_names = {f: [_norm(n) for _, n, _, _ in s] for f, s in a.items()}
     b_names = {f: [_norm(n) for _, n, _, _ in s] for f, s in b.items()}

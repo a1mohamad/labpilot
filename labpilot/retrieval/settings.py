@@ -1,9 +1,11 @@
-"""What a code file holds, read by code: its settings and its public names.
+"""What the files of a work SET and DEFINE, read by code: settings and public names.
 
-The match table and the one-side lists (match.py) compare these between A and
-B. Python and notebooks (cell by cell, magic lines and outputs removed) are read
-with `ast`; Go and Rust with patterns. A setting is a literal value only (a
-number, a string, a boolean, a small tuple): a name or a call is not a value.
+The match table and the one-side lists (prompts/match.py) compare them between A and
+B, and the links (links.py) show the value of a setting that a piece uses. Python and
+notebooks (cell by cell, magic lines and outputs removed) are read with `ast`, Go and
+Rust with patterns, and config files (YAML, TOML, INI, JSON) line by line. A setting
+is a literal value only (a number, a string, a boolean, a small tuple): a name or a
+call is not a value.
 """
 
 from __future__ import annotations
@@ -15,6 +17,8 @@ from labpilot.ingest import CELL_MARK, without_outputs
 
 # (owner, name, value, line)
 Setting = tuple[str, str, str, int]
+
+CONFIG_SUFFIXES = (".yaml", ".yml", ".toml", ".ini", ".cfg", ".json")
 
 _LITERAL = (
     ast.Constant,
@@ -135,8 +139,56 @@ def _go_settings(text: str) -> list[Setting]:
     return out
 
 
+_CONFIG_LINE = re.compile(
+    r"""^(\s*)(?:-\s+)?["']?([A-Za-z_][\w.\-]*)["']?\s*[:=]\s*(.*?)\s*,?\s*$"""
+)
+_SECTION = re.compile(r"^\s*\[+([^\]]+)\]+\s*$")
+
+
+def is_config(source: str) -> bool:
+    return source.lower().endswith(CONFIG_SUFFIXES)
+
+
+def _config_value(raw: str) -> str | None:
+    """One value on one line, without its comment; None for a block that opens."""
+    value = re.split(r"\s#", raw)[0].strip()
+    if not value or value[0] in "{[&*|>" and value[-1] not in "}]":
+        return None
+    return value if len(value) <= 40 else None
+
+
+def _config_settings(text: str) -> list[Setting]:
+    """`key: value` and `key = value` lines, each owned by the key or the [section]
+    above it. A small reader on purpose: no YAML package, and a half-valid file
+    still gives its settings."""
+    out: list[Setting] = []
+    owners: list[tuple[int, str]] = []
+    section = ""
+    for number, line in enumerate(text.split("\n"), start=1):
+        if not line.strip() or line.lstrip().startswith(("#", ";", "//")):
+            continue
+        found = _SECTION.match(line)
+        if found:
+            section = found[1].strip()
+            continue
+        hit = _CONFIG_LINE.match(line)
+        if hit is None:
+            continue
+        indent = len(hit[1])
+        owners = [owner for owner in owners if owner[0] < indent]
+        value = _config_value(hit[3])
+        if value is None:
+            owners.append((indent, hit[2]))
+        else:
+            owner = owners[-1][1] if owners else section or "module"
+            out.append((owner, hit[2], value, number))
+    return out
+
+
 def settings_of(source: str, text: str) -> list[Setting]:
     lower = source.lower()
+    if is_config(source):
+        return _config_settings(text)
     if lower.endswith(".py"):
         return _python_settings(text)
     if lower.endswith(".ipynb"):

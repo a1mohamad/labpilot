@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from labpilot.store import (
@@ -137,3 +139,18 @@ def test_an_unknown_artifact_is_refused_rather_than_returning_nothing(db):
     # was never stored reads as "nothing matched", and the corpus is missing.
     with pytest.raises(UnknownArtifact, match="nope"):
         search(db, "nope", QUERY, model=MODEL)
+
+
+def test_a_search_in_some_files_returns_only_their_chunks(db):
+    record = artifact(id="s2")
+    chunks = [chunk(0, PLACES[0]), chunk(1, PLACES[1])]
+    chunks[1] = replace(chunks[1], source="config.py")
+    write_artifact(db, record, chunks)
+
+    def found(**only):
+        hits = search(db, "s2", QUERY, model=MODEL, **only)
+        return [hit.chunk_index for hit in hits]
+
+    assert found() == [0, 1]
+    assert found(sources=["config.py"]) == [1]
+    assert found(sources=[]) == []

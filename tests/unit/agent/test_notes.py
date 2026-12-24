@@ -1,0 +1,118 @@
+import pytest
+
+from labpilot.agent import (
+    CHANGES,
+    DIFFERENCE,
+    MAY_CHANGE,
+    NOTHING,
+    PROVEN,
+    Finding,
+    Guess,
+    Notes,
+    Place,
+    Proof,
+    honest,
+)
+from labpilot.agent.action import COMPARE, READ, Action
+from labpilot.agent.finding import BUG, NOT_KNOWN, PROBABLE
+from labpilot.agent.guess import SUPPORTED
+from labpilot.agent.stop_rules import (
+    DONE,
+    LOOP_SECONDS,
+    MAX_TURNS,
+    NO_ACTIONS,
+    TIME_LIMIT,
+    TURN_LIMIT,
+    why_stop,
+)
+
+
+def proof(side="B", quote="x = 1", start=1):
+    return Proof(Place(side, "a.py", start, start + 5, f"f{start}"), quote)
+
+
+def difference(what="batch size", **given):
+    fields = {"effect": CHANGES, "how": "it learns slower", "sure": PROVEN}
+    return Finding(DIFFERENCE, what, **{**fields, **given})
+
+
+def test_a_finding_without_a_proof_is_never_proven():
+    assert honest(difference()).sure == NOT_KNOWN
+
+
+def test_a_difference_shown_on_one_side_only_is_not_proven():
+    assert honest(difference(b=proof())).sure == PROBABLE
+    assert honest(difference(a=proof("A"), b=proof())).sure == PROVEN
+
+
+def test_a_missing_side_needs_no_proof_there():
+    assert honest(difference(a=proof("A"), missing="B")).sure == PROVEN
+
+
+def test_without_a_named_effect_nothing_changes_the_result_for_sure():
+    found = honest(difference(a=proof("A"), b=proof(), how=" "))
+    assert found.effect == MAY_CHANGE and found.small
+
+
+def test_the_notes_make_every_finding_honest():
+    assert Notes().with_findings([difference()]).findings[0].sure == NOT_KNOWN
+
+
+def test_a_repeat_is_left_out_and_the_numbers_do_not_move():
+    notes = Notes().with_findings([difference(b=proof())])
+    notes = notes.with_findings(
+        [
+            difference("Batch-size!"),
+            difference("the same line", b=proof()),
+            difference("loss"),
+        ]
+    )
+    assert [f.what for f in notes.findings] == ["batch size", "loss"]
+
+
+def test_what_supports_a_guess_comes_first_and_the_small_things_last():
+    found = [
+        difference("small", effect=NOTHING, a=proof("A"), b=proof(quote="a")),
+        difference("big", a=proof("A"), b=proof(quote="b")),
+        difference("the cause", effect=MAY_CHANGE, a=proof("A"), b=proof(quote="c")),
+    ]
+    notes = Notes(guesses=(Guess("g", SUPPORTED, findings=(2,)),)).with_findings(found)
+    assert [f.what for _, f in notes.ordered] == ["the cause", "big", "small"]
+
+
+def test_a_place_inside_an_open_place_is_not_opened_again():
+    outer, inner = Place("B", "a.py", 1, 50), Place("B", "a.py", 5, 9)
+    assert Notes().with_open([inner, outer]).open == (outer,)
+    assert Notes().with_open([outer]).with_open([inner]).open == (outer,)
+
+
+def test_the_same_check_of_the_same_code_has_one_key_whatever_the_words():
+    one = Action(COMPARE, a=("x.py", "y.py"), b=("z.py",), text="loss")
+    two = Action(COMPARE, a=("y.py", "x.py"), b=("z.py",), text="settings")
+    assert one.key == two.key
+    assert Action(READ, a=("x.py",)).key != Action(READ, b=("x.py",)).key
+
+
+@pytest.mark.parametrize(
+    ("given", "reason"),
+    [
+        ({"turn": MAX_TURNS}, TURN_LIMIT),
+        ({"seconds": LOOP_SECONDS}, TIME_LIMIT),
+        ({"done": True}, DONE),
+        ({"actions": 0}, NO_ACTIONS),
+        ({}, ""),
+    ],
+)
+def test_the_loop_stops_for_a_named_reason(given, reason):
+    state = {"turn": 1, "seconds": 1.0, "done": False, "actions": 1, **given}
+    assert why_stop(Notes(checked=True), **state) == reason
+
+
+def test_the_agent_may_not_be_done_before_the_first_round():
+    state = {"turn": 1, "seconds": 1.0, "done": True, "actions": 1}
+    assert why_stop(Notes(checked=False), **state) == ""
+
+
+def test_a_bug_needs_its_own_side_only():
+    bug = Finding(BUG, "b", CHANGES, "crash", b=proof(), sure=PROVEN)
+    assert honest(bug).sure == PROVEN
