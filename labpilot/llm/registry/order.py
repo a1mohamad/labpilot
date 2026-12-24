@@ -1,11 +1,18 @@
-"""The order of every tier: CHAIN. Which of them are dead is in state.py."""
+"""The order of every tier: CHAIN. Which of them are dead is in state.py.
+
+The order below is written by hand. The models that the weekly job added stand at the
+Place of their strength.
+"""
 
 from __future__ import annotations
 
 import dataclasses
+from collections.abc import Iterable
+from typing import NamedTuple
 
 from labpilot.llm.gemini import GeminiProvider
 from labpilot.llm.openai_compatible import OpenAICompatibleProvider
+from labpilot.llm.registry.added import ADDED, AddedModel, tiers_of
 from labpilot.llm.registry.bazaarlink import (
     BAZAARLINK_BEAM_CONTRIBUTOR,
     BAZAARLINK_DEEPSEEK_FLASH,
@@ -167,6 +174,12 @@ def _ordered(*providers: GeminiProvider | OpenAICompatibleProvider):
     )
 
 
+class Place(NamedTuple):
+    """Here come the models of added_models.jsonl with this strength (D195)."""
+
+    strength: int
+
+
 # Each Google model appears once on EVERY account (GOOGLE_KEYS), adjacent. Adjacency
 # is right here for the same reason the 2026-08-16 rewrite made it harmless: a
 # spent pool is skipped for free, so a twin costs nothing when the first key
@@ -235,6 +248,7 @@ _BY_CAPABILITY = (
     # (The stable id, V4 Pro and the plain V4 Flash left the free list on
     # 2026-11-02 and wait in KNOWN_DEAD.) OrcaRouter's V4.1 Flash is in
     # NOT_TRUSTED.
+    Place(5),
     # ADDED 2026-11-16: Token Harbor's route first. The same model (AA 39), 2.8 to
     # 3.8 s on 5 of 5, 60 requests a minute and no concurrency limit, where
     # LiteRouter takes one request at a time and waits 8 s between calls.
@@ -287,6 +301,7 @@ _BY_CAPABILITY = (
     LITEROUTER_QWEN4_35B,
     LITEROUTER_GLM_5_2_CHEAP,
     LITEROUTER_QWEN_3_8_FLASH,
+    Place(4),
     GEMINI_3_6_FLASH,
     *_other_accounts(GEMINI_3_6_FLASH),
     # Gemini 3.5 Flash is NOT in the chain either: Google redirects it to 3.6
@@ -304,6 +319,7 @@ _BY_CAPABILITY = (
     LITEROUTER_KIMI_K2_6,
     LITEROUTER_KIMI_K2_7_CODE,
     LITEROUTER_GLM_5_1_CHEAP,
+    Place(3),
     # (Muse Glimmer has no trusted route: both Requesty's and Routeway's are in
     # NOT_TRUSTED, 2026-11-16.)
     # Gemma 4 26B A4B, AA 17. Moved to NOT_TRUSTED on 2026-11-17 and BACK to
@@ -336,6 +352,8 @@ _BY_CAPABILITY = (
     BAZAARLINK_DEEPSEEK_FLASH,
     BAZAARLINK_BEAM_CONTRIBUTOR,
     BAZAARLINK_GLYPH_CLUSTER,
+    # The job adds nothing below 3; a person may lower a strength in the file.
+    Place(2),
     # ADDED 2026-10-23, UNSCORED: see MINISTRAL_8B. Best recall first. Codestral
     # joined them 2026-11-02.
     MINISTRAL_8B,
@@ -364,6 +382,7 @@ _BY_CAPABILITY = (
     GPT_OSS_20B_GROQ,
     GEMINI_3_1_FLASH_LITE,
     *_other_accounts(GEMINI_3_1_FLASH_LITE),
+    Place(1),
     # Unscored and the worst on the one question asked of it, so it goes
     # last of the unscored. Then the weakest scored tier we have (AA 9).
     # (Mistral Large 3 left LiteRouter's free list on 2026-11-15.)
@@ -410,18 +429,50 @@ _BY_CAPABILITY = (
 )
 
 
-def _in(names: dict[str, str]):
-    """The tiers of the order above that a list of state.py names, on every key."""
-    return tuple(p for p in _BY_CAPABILITY if model_name(p.name) in names)
+# The larger free allowance first, for two routes of one model: Kilo gives 200 calls an
+# hour and OpenRouter 50 a day.
+_LATE = ("OPENROUTER",)
 
 
-# Trusted tiers first, then the ones that answer sometimes, then the dead ones, each
-# group in the order above. Which tier is in which group is said in state.py ONLY:
-# a dead tier near the top would cost a request on every report.
-CHAIN = _ordered(
-    *(p for p in _BY_CAPABILITY if model_name(p.name) not in {**NOT_TRUSTED_, **DEAD}),
-    *_in(NOT_TRUSTED_),
-    *_in(DEAD),
-)
-NOT_TRUSTED = tuple(p.name for p in _in(NOT_TRUSTED_))
-KNOWN_DEAD = tuple(p.name for p in _in(DEAD))
+def _with_added(models: Iterable[AddedModel]) -> tuple:
+    """The order above, with each added model at the Place of its strength."""
+    models = sorted(models, key=lambda m: m.provider in _LATE)
+    tiers: list = []
+    for item in _BY_CAPABILITY:
+        if isinstance(item, Place):
+            for model in models:
+                if model.strength == item.strength:
+                    tiers += tiers_of(model)
+        else:
+            tiers.append(item)
+    return tuple(tiers)
+
+
+def _in(tiers: tuple, names: Iterable[str]) -> tuple:
+    """The tiers that a list of state.py names, on every key."""
+    return tuple(p for p in tiers if model_name(p.name) in names)
+
+
+def chain_of(
+    models: Iterable[AddedModel], not_trusted: Iterable[str], dead: Iterable[str]
+) -> tuple[tuple, tuple[str, ...], tuple[str, ...]]:
+    """(CHAIN, NOT_TRUSTED, KNOWN_DEAD) for these added models and these states.
+
+    Trusted tiers first, then the ones that answer sometimes, then the dead ones, each
+    group in the order above. Which tier is in which group is said in state.py ONLY: a
+    dead tier near the top would cost a request on every report. The weekly job calls
+    this with the state it proposes.
+    """
+    tiers = _with_added(models)
+    flaky, gone = _in(tiers, not_trusted), _in(tiers, dead)
+    left_out = {*not_trusted, *dead}
+    return (
+        _ordered(
+            *(p for p in tiers if model_name(p.name) not in left_out), *flaky, *gone
+        ),
+        tuple(p.name for p in flaky),
+        tuple(p.name for p in gone),
+    )
+
+
+CHAIN, NOT_TRUSTED, KNOWN_DEAD = chain_of(ADDED, NOT_TRUSTED_, DEAD)
