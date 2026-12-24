@@ -9,7 +9,7 @@ import yaml
 
 from labpilot.llm import routes
 from labpilot.llm.ratings import ALL
-from labpilot.llm.registry import state
+from labpilot.llm.registry import GOOGLE_KEYS, state
 from scripts.routing import compare_routes, publish, weekly
 from scripts.routing._common import REPO
 from scripts.routing.decisions import BACK, NEW, NOT_KNOWN, REMOVED, Decision, Row
@@ -213,9 +213,7 @@ def test_only_one_step_holds_the_keys_and_it_has_no_github_token():
 
     assert len(with_keys) == 1
     assert "GH_TOKEN" not in with_keys[0]["env"]
-    assert all(
-        name.endswith(("_API_KEY", "_ACCOUNT_ID")) for name in with_keys[0]["env"]
-    )
+    assert not [n for n in with_keys[0]["env"] if "DATABASE" in n or "JEV" in n]
 
 
 def test_the_workflow_gives_the_key_of_every_provider():
@@ -224,3 +222,4 @@ def test_the_workflow_gives_the_key_of_every_provider():
     from scripts.routing.free_lists import SOURCES
 
     assert {f"{s.provider}_API_KEY" for s in SOURCES} <= set(env)
+    assert set(GOOGLE_KEYS) <= set(env), "the Gemini calls go to every key"

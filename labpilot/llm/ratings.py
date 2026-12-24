@@ -87,16 +87,16 @@ ALL: dict[str, Rating] = {
         "Gemini 3.5 Flash-Lite", "google", 3, "high", 2.9, 3.2, 1.0, 500, False, 0.0
     ),
     "Gemini 3.6 Flash": Rating(
-        "Gemini 3.6 Flash", "google", 4, "medium", 4.0, 7.1, 1.0, 20, True, 0.0
+        "Gemini 3.6 Flash", "google", 4, "medium", 18.4, 18.4, 1.0, 20, True, 0.0
     ),
     "Gemini 3.8 Flash": Rating(
-        "Gemini 3.8 Flash", "google", 5, "high", 257.0, 367.0, 0.6, 20, True, 0.4
+        "Gemini 3.8 Flash", "google", 5, "high", 257.0, 367.0, 0.2, 20, True, 0.8
     ),
     "Gemini 4 Hydrogen": Rating(
-        "Gemini 4 Hydrogen", "google", 5, "high", 60.0, 70.0, 0.6, 20, True, 0.4
+        "Gemini 4 Hydrogen", "google", 5, "high", 4.7, 5.8, 0.6, 20, True, 0.4
     ),
     "Gemini Helium": Rating(
-        "Gemini Helium", "google", 5, "high", 4.2, 9.8, 0.42, 20, True, 0.78
+        "Gemini Helium", "google", 5, "high", 4.2, 9.8, 0.71, 20, True, 0.49
     ),
     "Gemma 4 26B A4B": Rating(
         "Gemma 4 26B", "google", 2, "medium", 2.5, 3.1, 0.5, 14400, False, 0.5

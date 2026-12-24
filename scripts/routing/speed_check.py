@@ -7,8 +7,9 @@
     python -m scripts.routing.speed_check --dry-run          print the plan only
 
 SPENDS REAL QUOTA. Every call sends real code between two random codes, so a cache
-cannot answer. Sizes: 100, 200, 500, 4,000 and 20,000 tokens. The models with about
-20 calls a day (SCARCE) get one call at most, and only when --only names them.
+cannot answer. Sizes: 100, 200, 500, 4,000 and 20,000 tokens. The calls of a Google
+model go to our keys in turn. The models with about 20 calls a day (SCARCE) are asked
+only when --only names them.
 
 NO CALL CAN BLOCK IT: the limits are in calls.py (60 s for a short call, 120 s for a
 long one, 50 minutes for all). One retry, only for a broken
@@ -25,6 +26,7 @@ from __future__ import annotations
 import argparse
 import threading
 import time
+from datetime import date
 
 from labpilot.llm import registry as R
 from scripts.routing import history
@@ -46,9 +48,11 @@ from scripts.routing.calls import (
     Result,
     Run,
     lane_key,
+    on_every_key,
 )
 
-# About 20 calls a day for each key: measured by hand, never by the weekly job.
+# About 20 calls a day for each key. The weekly job gives each of them five calls on
+# five different keys (D192).
 SCARCE = ("gemini-3.6-flash", "gemini-3.8-flash", "gemini-4-hydrogen", "gemini-helium")
 
 
@@ -91,6 +95,7 @@ class Log:
                 {
                     "name": result.name,
                     "model": tier.model,
+                    "key": tier.api_key_env,  # the name of the variable, no secret
                     "size": result.size,
                     "kind": result.kind,
                     "seconds": result.seconds,
@@ -138,8 +143,10 @@ def main() -> None:
     jobs = [
         Job(
             t,
-            QUICK if args.quick or is_scarce(t) else FULL,
+            QUICK if args.quick else FULL,
             expect_refusal=t.name in R.KNOWN_DEAD,
+            keys=on_every_key(t, R.CHAIN, date.today().toordinal()),
+            patient=is_scarce(t),
         )
         for t in chosen(args)
     ]

@@ -26,6 +26,7 @@ What a result means (Result.kind):
 from __future__ import annotations
 
 import contextvars
+import dataclasses
 import random
 import re
 import string
@@ -67,6 +68,9 @@ class Limits:
     first_piece: float = 20.0
     short_call: float = 60.0
     long_call: float = 120.0
+    # The strong Gemini models think for long: Hydrogen took 29 to 117 s for one line.
+    # The routes give them 100 to 180 s too.
+    patient_call: float = 120.0
     # No limit for ONE provider (D191, the user): every call has its own end, and three
     # failures in a row stop a provider. This is only the net under a fault of our own:
     # about 45 LiteRouter models, one call at a time, need 10 to 25 minutes.
@@ -102,6 +106,28 @@ class Job:
     # Its gateway does not list it any more, so a refusal is the expected answer
     # and not a sign that the provider is broken.
     expect_refusal: bool = False
+    # The same model on several accounts (D192): each call goes to the next one, so a
+    # sitting of 5 calls takes at most ONE call from the day of each Google key.
+    keys: tuple = ()
+    patient: bool = False
+
+    def on(self, call: int):
+        """The tier for call number `call` of this job (0 is the first)."""
+        return self.keys[call % len(self.keys)] if self.keys else self.tier
+
+
+def on_every_key(tier, chain, start: int = 0) -> tuple:
+    """This Google model on all its accounts, beginning with key number `start`.
+
+    Five calls and six keys: the key that is left out is another one when `start`
+    moves, so every key is asked again after a week or two. Other providers have one
+    account: nothing to spread.
+    """
+    if not tier.api_key_env.startswith("GOOGLE"):
+        return ()
+    twins = [t for t in chain if t.model == tier.model and provider_key(t) == "GOOGLE"]
+    first = start % len(twins)
+    return (*twins[first:], *twins[:first])
 
 
 # --------------------------------------------------------------------- one call
@@ -254,14 +280,18 @@ class Provider:
             self.stopped = "no time left for this job"
         return self.stopped
 
-    def note(self, result: Result, expected: bool) -> None:
+    def note(self, result: Result, expected: bool, one_of_many: bool = False) -> None:
         with self._lock:
-            if result.kind == ACCOUNT:  # every model there gets the same answer
+            # Every model there gets the same answer, except when the next call goes
+            # to another account.
+            if result.kind == ACCOUNT and not one_of_many:
                 self.stopped = f"{ACCOUNT_REFUSED}: {result.why}"
             if result.ok or result.kind == LOCAL:
                 self._row = 0
             elif not (expected and result.kind == REFUSED):
                 self._row += 1
+            if one_of_many:
+                return  # five calls at most, and each one tries another key
             if self._row >= self.limits.failures_in_a_row and not self.stopped:
                 self.stopped = f"{self._row} failures in a row at this provider"
 
@@ -272,6 +302,16 @@ class Provider:
 def provider_key(tier) -> str:
     """GOOGLE_API_KEY_2 is the same provider as GOOGLE_API_KEY."""
     return re.sub(r"_API_KEY.*$", "", tier.api_key_env)
+
+
+def clock_key(tier) -> str:
+    """Whose failures are counted together.
+
+    A Google model that is overloaded (503) says nothing about the other Google models,
+    so each has its own count; elsewhere three failures speak for the provider.
+    """
+    name = provider_key(tier)
+    return f"{name}:{tier.model}" if name == "GOOGLE" else name
 
 
 def lane_key(tier) -> str:
@@ -311,13 +351,13 @@ class Run:
         providers: dict[str, Provider] = {}
         lanes: dict[str, list[Job]] = {}
         for job in jobs:
-            name = provider_key(job.tier)
+            name = clock_key(job.tier)
             providers.setdefault(name, Provider(name, self.limits, started))
             lanes.setdefault(lane_key(job.tier), []).append(job)
         threads = [
             threading.Thread(
                 target=self._lane,
-                args=(lane, providers[provider_key(lane[0].tier)], results),
+                args=(lane, providers[clock_key(lane[0].tier)], results),
                 daemon=True,
             )
             for lane in lanes.values()
@@ -349,27 +389,34 @@ class Run:
                     # The account rests between two calls, but not when it is stopped:
                     # 30 rests of 9 s for models that are never asked are 5 minutes.
                     if last_call and not provider.why_stopped():
-                        time.sleep(max(0.0, min(self.gap(job.tier), provider.left())))
+                        rest = self.gap(job.tier)
+                        if job.keys:  # the next call goes to another account
+                            rest = min(rest, 2.0)
+                        time.sleep(max(0.0, min(rest, provider.left())))
                     reason = provider.why_stopped()
                     if reason:
                         out.append(_never_asked(job, reason, size))
                         break
-                    result = self._one(job, size, provider)
+                    result = self._one(job, size, provider, job.on(len(out)))
                     last_call = True
-                    provider.note(result, job.expect_refusal)
+                    provider.note(result, job.expect_refusal, bool(job.keys))
                     if _health.left(allowance_key(job.tier.pool)) > 0:
                         provider.spent(job.tier.pool)
                 out.append(result)
-                if result.kind in (REFUSED, QUOTA, ACCOUNT, LOCAL):
+                if result.kind in (REFUSED, LOCAL):
                     break  # the next size gets the same answer
+                if result.kind in (QUOTA, ACCOUNT) and not job.keys:
+                    break  # so does this one, but not on another account
                 if not result.ok:
                     failed += 1
                     sizes, more = [*sizes, *more], []
-                if failed >= 2:
-                    break  # 4 of 5 is out of reach
+                if failed >= 2 and not job.keys:
+                    break  # 4 of 5 is out of reach. With keys: every key is asked
 
-    def _one(self, job: Job, size: str, provider: Provider) -> Result:
+    def _one(self, job: Job, size: str, provider: Provider, tier) -> Result:
         most = self.limits.long_call if size == "long" else self.limits.short_call
+        if job.patient:
+            most = max(most, self.limits.patient_call)
         result = _never_asked(job, "not asked", size)
         for attempt in range(2):
             if attempt:
@@ -377,11 +424,13 @@ class Run:
             stop = min(most, provider.left())
             if stop <= 0:
                 break
-            result = self.ask(job.tier, size, stop, self.limits)
+            result = self.ask(tier, size, stop, self.limits)
+            # A sitting belongs to the MODEL, whatever account answered.
+            result = dataclasses.replace(result, name=job.tier.name)
             if result.kind == SLOW and stop < most:
                 # It was our clock that ended, not its time.
                 result = _never_asked(job, "no time left for this job", size)
-            self.record(job.tier, result)
+            self.record(tier, result)
             if result.kind not in (BROKEN, OVERLOAD):
                 break
         return result

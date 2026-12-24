@@ -163,6 +163,62 @@ def test_a_stopped_provider_does_not_rest_for_models_it_never_asks():
     assert time.monotonic() - started < 1.0
 
 
+def google(name, n, model="gemini-x"):
+    key = "GOOGLE_API_KEY" + (f"_{n}" if n > 1 else "")
+    return tier(name, key=key, model=model, quota_pool=f"{key}:{model}")
+
+
+def spread(kinds, model="gemini-x"):
+    """A job on six keys whose calls give `kinds`. Returns (results, keys asked)."""
+    keys = [google(f"G (key {n})" if n > 1 else "G", n, model) for n in range(1, 7)]
+    left, asked = list(kinds), []
+
+    def ask(tier, size, stop, limits):
+        asked.append(tier.api_key_env)
+        return Result(tier.name, size, left.pop(0), 1.0)
+
+    run = Run(lambda t, r: None, FAST, ask=ask, gap=lambda t: 0.0)
+    job = Job(keys[0], calls.FULL, keys=calls.on_every_key(keys[0], keys, 2))
+    return run.go([job])["G"], asked
+
+
+def test_each_call_of_a_google_model_goes_to_the_next_key():
+    results, asked = spread([OK] * 5)
+
+    assert asked == [f"GOOGLE_API_KEY_{n}" for n in (3, 4, 5, 6)] + ["GOOGLE_API_KEY"]
+    assert {r.name for r in results} == {"G"}, "the sitting belongs to the model"
+
+
+def test_all_five_calls_of_a_google_model_are_made_also_when_it_is_busy():
+    results, asked = spread([SLOW] * 5)
+    assert len(results) == 5 and len(set(asked)) == 5
+
+
+@pytest.mark.parametrize("kind", [QUOTA, ACCOUNT])
+def test_a_spent_or_refused_key_does_not_end_the_test_of_the_model(kind):
+    results, asked = spread([kind, OK, OK, OK, OK])
+    assert len(set(asked)) == 5
+    assert [r.kind for r in results] == [kind, OK, OK, OK, OK]
+
+
+def test_a_busy_gemini_model_does_not_stop_the_other_google_models():
+    jobs = [Job(google(n, 1, model=n.lower()), calls.QUICK) for n in "ABCDEF"]
+    _, asked = go(jobs, lambda n, s: SLOW)
+    assert len(asked) == 6
+
+
+def test_a_strong_gemini_model_gets_more_time_for_a_short_call():
+    stops = []
+
+    def ask(tier, size, stop, limits):
+        stops.append(round(stop))
+        return Result(tier.name, size, OK, 0.0)
+
+    jobs = [Job(tier("A")), Job(google("G", 1), patient=True)]
+    Run(lambda t, r: None, ask=ask).go(jobs)
+    assert sorted(stops) == [60, 120]
+
+
 def test_two_failed_sizes_end_the_test_of_a_model():
     _, asked = go([Job(tier("A"), calls.FULL)], lambda n, s: EMPTY)
     assert len(asked) == 2

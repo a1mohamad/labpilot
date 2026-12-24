@@ -23,13 +23,13 @@ python -m scripts.routing.weekly                 # a dry run on your own machine
 python -m scripts.routing.publish --dry-run      # what it would do on GitHub
 ```
 
-The dry run spends quota (about 60 short calls), takes about 5 minutes and never more
+The dry run spends quota (about 100 short calls), takes about 5 minutes and never more
 than 50. Read `artifacts/routing-bench/weekly/pull_request.md`. A second run on the
 same day does not repeat a call.
 
 | script | what it does | quota |
 |---|---|---|
-| `weekly.py` | the steps in order, the new files, the text of the pull request | about 60 calls |
+| `weekly.py` | the steps in order, the new files, the text of the pull request | about 100 calls |
 | `publish.py` | the branch `auto/model-update` and its pull request | none |
 | `decisions.py` | which models to call, and what follows from the answers (no network) | none |
 | `free_lists.py` | the lists of all 13 providers: GONE, BACK, NEW, UNKNOWN | none |
@@ -60,7 +60,7 @@ good calls of 5 it is trusted (D189).
 
 **A model is dead, or it is back:** move its line in `state.py`. Nothing else.
 
-**No call can block you.** The limits are at the top of `calls.py`: 20 s for the first
+**No call can block you.** The limits are at the top of `calls.py`: 20 s (strong Gemini 25) for the first
 piece, 60 s for a short call, 120 s for a long one, no limit for one
 provider, 50 minutes for the whole job. One retry, only for a broken connection or a 5xx. Three
 failures in a row stop a provider, and its other models are UNKNOWN, never dead.
