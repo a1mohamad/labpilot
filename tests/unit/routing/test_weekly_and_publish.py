@@ -270,3 +270,13 @@ def test_equal_unknown_rows_are_one_line_and_other_rows_stay_alone():
         "X (Groq)",
     ]
     assert "M0, M1, M2, M3, M4" in found[0].reason and found[0].test == "slow"
+
+
+def test_no_model_id_of_cloudflare_calls_a_person_on_github():
+    text = report.pull_request_text(
+        week(rows=[Row(REMOVED, "@cf/x/zeta (Cloudflare)", "CLOUDFLARE", "gone")]),
+        ["- @cf/x/zeta (Cloudflare): 1 s -> 2 s"],
+        ["  - new: @cf/x/zeta (Cloudflare)"],
+        DAY,
+    )
+    assert "@" not in text and text.count("cf/x/zeta") == 3

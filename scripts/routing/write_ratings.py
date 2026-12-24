@@ -239,7 +239,9 @@ def as_text(table: dict[str, Rating]) -> str:
 
 def write(target, table: dict[str, Rating]) -> None:
     target.write_text(as_text(table), encoding="utf-8", newline="\n")
-    subprocess.run(["ruff", "format", "--quiet", str(target)], check=False, timeout=60)
+    # The ruff of this Python: a virtual environment that is not active has no "ruff".
+    command = [sys.executable, "-m", "ruff", "format", "--quiet", str(target)]
+    subprocess.run(command, check=False, timeout=60)
 
 
 def main():

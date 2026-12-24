@@ -218,8 +218,12 @@ def pull_request_text(
             "again, delete its line in `scripts/routing/refused_models.txt`.",
         ]
     lines += ["", "### The first 3 models of each task", ""]
-    lines += routes or ["No task changes in its first 3 models."]
+    # "@cf/..." is the id of a model at Cloudflare, but GitHub would call a person.
+    lines += [x.replace("@", "") for x in routes] or [
+        "No task changes in its first 3 models."
+    ]
     if speeds:
+        speeds = [x.replace("@", "") for x in speeds]
         lines += ["", "### Speeds that clearly changed", "", *speeds]
     if scores.SOURCE in "\n".join(lines):
         lines += ["", CREDIT]
