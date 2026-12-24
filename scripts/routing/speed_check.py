@@ -56,8 +56,18 @@ from scripts.routing.calls import (
 SCARCE = ("gemini-3.6-flash", "gemini-3.8-flash", "gemini-4-hydrogen", "gemini-helium")
 
 
+# The Google models that give more. Every OTHER Google model counts as one with 20 calls
+# a day, also a new one that nobody has measured (D195).
+PLENTY = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemma-4-26b-a4b-it",
+    "gemma-4-31b-it",
+)
+
+
 def is_scarce(tier) -> bool:
-    return tier.model in SCARCE
+    return tier.api_key_env.startswith("GOOGLE") and tier.model not in PLENTY
 
 
 def log_of(day: str):

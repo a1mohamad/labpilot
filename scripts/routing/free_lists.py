@@ -13,7 +13,11 @@ Calls no model: the lists are metadata and cost no quota. For each provider:
 
 Gateways state their prices, so their list is a FREE list. Google, Mistral, Groq and
 Cloudflare have a free allowance on normal models and state no free price: their list
-only says that a model exists (`priced=False`). Cline has a public free list.
+only says that a model exists (`priced=False`), and only a real call says more. Cline
+has a public free list.
+
+A list also states the LIMITS of a model (each provider with other words) and the
+decision models, which are kept apart: they never are a chat model.
 """
 
 from __future__ import annotations
@@ -22,7 +26,7 @@ import json
 import os
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
 import requests
@@ -30,7 +34,7 @@ import requests
 from labpilot.llm import registry as R
 from scripts.routing._common import LOGS, load_env, today
 from scripts.routing.calls import provider_key
-from scripts.routing.names import why_skip
+from scripts.routing.names import DECISION, why_skip
 
 CONNECT, READ = 10.0, 20.0
 ALL_LISTS = 75.0  # seconds for all of them; they are read at the same time
@@ -64,6 +68,100 @@ def costs_nothing(model: dict) -> bool:
 
 def _items(body) -> list[dict]:
     return body["data"] if isinstance(body, dict) else body
+
+
+@dataclass(frozen=True, slots=True)
+class Facts:
+    """What a list says about one model. None: it says nothing."""
+
+    context: int | None = None
+    output: int | None = None
+    aliases: tuple[str, ...] = ()  # other ids of the same model (Mistral)
+
+
+@dataclass(frozen=True, slots=True)
+class Listing:
+    """One list as it was read: the ids that may be free, and what stands beside."""
+
+    ids: frozenset[str]
+    facts: dict[str, Facts] = field(default_factory=dict)
+    decisions: frozenset[str] = frozenset()
+
+
+def _size(*values) -> int | None:
+    """The smallest size that is stated. "0" and None state nothing."""
+    known = []
+    for value in values:
+        try:
+            number = int(value)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if number > 0:
+            known.append(number)
+    return min(known, default=None)
+
+
+def facts_of(item: dict) -> Facts:
+    """The limits of one model, in the words of every provider."""
+    top = item.get("top_provider")
+    top = top if isinstance(top, dict) else {}
+    properties = item.get("properties")  # Cloudflare
+    stated = {
+        p.get("property_id"): p.get("value")
+        for p in (properties if isinstance(properties, list) else [])
+        if isinstance(p, dict)
+    }
+    aliases = item.get("aliases")
+    return Facts(
+        context=_size(
+            item.get("context_window"),
+            item.get("context_length"),
+            item.get("max_context_length"),
+            item.get("inputTokenLimit"),
+            top.get("context_length"),
+            stated.get("context_window"),
+        ),
+        output=_size(
+            item.get("max_output_tokens"),
+            item.get("max_completion_tokens"),
+            item.get("max_output_length"),
+            item.get("outputTokenLimit"),
+            top.get("max_completion_tokens"),
+            stated.get("max_output_tokens"),
+        ),
+        aliases=tuple(map(str, aliases)) if isinstance(aliases, list) else (),
+    )
+
+
+def _all_items(body) -> list[dict]:
+    if isinstance(body, list):
+        return body
+    for key in ("data", "models", "result", "free"):
+        if isinstance(body.get(key), list):
+            return body[key]
+    return []
+
+
+def _id_of(item: dict) -> str:
+    """Google has only a `name`, and Cloudflare keeps the id in it."""
+    cloudflare = isinstance(item.get("task"), dict)
+    name = item["name"] if cloudflare or "id" not in item else item["id"]
+    return str(name).removeprefix("models/")
+
+
+def listing(body, read: Callable[[object], set[str]]) -> Listing:
+    """Everything that is used of one list."""
+    ids = read(body)
+    facts, decisions = {}, set()
+    for item in _all_items(body):
+        name = _id_of(item)
+        if name in ids:
+            facts[name] = facts_of(item)
+        # Google says it with a method, the others only with the name of the model.
+        by_method = "createDecision" in (item.get("supportedGenerationMethods") or [])
+        if by_method or (name in ids and DECISION.search(name.lower())):
+            decisions.add(name)
+    return Listing(frozenset(ids - decisions), facts, frozenset(decisions))
 
 
 def free_ids(body) -> set[str]:
@@ -138,8 +236,8 @@ SOURCES = (
 )
 
 
-def read_list(source: Source) -> tuple[set[str] | None, str]:
-    """(the ids, "") or (None, why): None is UNKNOWN and never an empty list."""
+def read_list(source: Source) -> tuple[Listing | None, str]:
+    """(the list, "") or (None, why): None is UNKNOWN and never an empty list."""
     headers = {}
     if source.header:
         key = os.environ.get(f"{source.provider}_API_KEY", "").strip()
@@ -167,10 +265,10 @@ def read_list(source: Source) -> tuple[set[str] | None, str]:
         if response.status_code != 200:
             return None, f"HTTP {response.status_code}"
         try:
-            ids = source.read(response.json())
+            found = listing(response.json(), source.read)
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
             return None, f"the list has another shape ({exc.__class__.__name__})"
-        return (ids, "") if ids else (None, "the list came back empty")
+        return (found, "") if found.ids else (None, "the list came back empty")
     return None, why
 
 
@@ -186,12 +284,19 @@ class Report:
     back: tuple[str, ...] = ()  # tier names
     new: tuple[str, ...] = ()  # provider ids
     skipped: dict[str, str] = field(default_factory=dict)  # id -> why
+    facts: dict[str, Facts] = field(default_factory=dict)
+    decisions: frozenset[str] = frozenset()
 
 
-def compare(source: Source, ids: set[str] | None, why: str, chain, dead) -> Report:
+def _is_ours(model_id: str, facts: Facts, used: Iterable[str]) -> bool:
+    return any(name in used for name in (model_id, *facts.aliases))
+
+
+def compare(source: Source, found: Listing | None, why: str, chain, dead) -> Report:
     """Our tiers of one provider against its list."""
-    if ids is None:
+    if found is None:
         return Report(source.provider, None, why, source.priced)
+    ids = found.ids
     # The other Google keys hold the same models, so key 1 stands for them.
     ours = [
         t
@@ -202,25 +307,29 @@ def compare(source: Source, ids: set[str] | None, why: str, chain, dead) -> Repo
     new, skipped = [], {}
     for model_id in sorted(ids - used):
         reason = why_skip(model_id)
+        if _is_ours(model_id, found.facts.get(model_id, Facts()), used):
+            reason = "another name of a model that we have"
         if reason:
             skipped[model_id] = reason
         else:
             new.append(model_id)
     return Report(
         source.provider,
-        frozenset(ids),
+        ids,
         "",
         source.priced,
         gone=tuple(t.name for t in ours if t.name not in dead and t.model not in ids),
         back=tuple(t.name for t in ours if t.name in dead and t.model in ids),
         new=tuple(new),
         skipped=skipped,
+        facts=found.facts,
+        decisions=found.decisions,
     )
 
 
 def read_all(chain, dead, *, read=read_list, limit: float = ALL_LISTS) -> list[Report]:
     """Every provider at the same time. A list that is late is UNKNOWN."""
-    found: dict[str, tuple[set[str] | None, str]] = {}
+    found: dict[str, tuple[Listing | None, str]] = {}
 
     def one(source: Source) -> None:
         try:
@@ -249,7 +358,13 @@ def main() -> None:
             continue
         kind = "free ids" if r.priced else "ids (no price stated)"
         print(f"\n{r.provider}: {len(r.ids)} {kind}, {len(r.skipped)} skipped")
-        for label, names in (("GONE", r.gone), ("BACK", r.back), ("NEW", r.new)):
+        groups = (
+            ("GONE", r.gone),
+            ("BACK", r.back),
+            ("NEW", r.new),
+            ("DECISION", tuple(sorted(r.decisions))),
+        )
+        for label, names in groups:
             if names:
                 print(f"  {label}: " + ", ".join(names))
         out[r.provider] = {

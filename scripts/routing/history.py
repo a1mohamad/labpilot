@@ -6,11 +6,14 @@ memory that outlives one run, and the weekly job runs on a new machine every tim
 
     {"sittings": {"Hy4 Flash (LiteRouter)": [{"day": "2026-12-23",
                                               "calls": {"100": 3.1, "4k": null}}]},
-     "seen": {"literouter": ["some-new-model:free"]}}
+     "seen": {"literouter": ["some-new-model:free"]},
+     "offered": {"LITEROUTER glm-5.5:free": 5}}
 
 A number is the seconds of a good call, null is a call the MODEL failed. Calls that
 say nothing about the model (a broken connection, a spent quota, never asked) are not
 written at all. `seen` holds the ids that a pull request already showed to a person.
+`offered` holds every line that the job wrote in a data file (refused.py): when the line
+is gone later, a person has deleted it.
 """
 
 from __future__ import annotations
@@ -32,9 +35,9 @@ ENOUGH_CALLS = 3  # fewer good calls do not move a speed: one call is noise
 
 def load(path: Path = FILE) -> dict:
     if not path.exists():
-        return {"sittings": {}, "seen": {}}
+        return {"sittings": {}, "seen": {}, "offered": {}}
     data = json.loads(path.read_text(encoding="utf-8"))
-    return {"sittings": data.get("sittings", {}), "seen": data.get("seen", {})}
+    return {key: data.get(key, {}) for key in ("sittings", "seen", "offered")}
 
 
 def as_text(data: dict) -> str:
@@ -52,6 +55,12 @@ def as_text(data: dict) -> str:
         f"{',' if i < len(seen) - 1 else ''}"
         for i, (name, ids) in enumerate(seen)
     ]
+    lines += [" },", ' "offered": {']
+    offered = sorted(data["offered"].items())
+    lines += [
+        f"  {json.dumps(key)}: {json.dumps(value)}{',' if i < len(offered) - 1 else ''}"
+        for i, (key, value) in enumerate(offered)
+    ]
     return "\n".join([*lines, " }", "}"]) + "\n"
 
 
@@ -62,8 +71,8 @@ def save(data: dict, path: Path = FILE) -> None:
 def merge(mine: dict, other: dict) -> dict:
     """The sittings of both (the job's own branch may know newer ones than main).
 
-    `seen` is taken from `mine` only: an id that waits in a pull request which nobody
-    merged has not been read by a person.
+    `seen` and `offered` are taken from `mine` only: what waits in a pull request that
+    nobody merged has not been read by a person.
     """
     sittings = {}
     for name in {**mine["sittings"], **other["sittings"]}:
@@ -73,7 +82,7 @@ def merge(mine: dict, other: dict) -> dict:
             for s in source["sittings"].get(name, [])
         }
         sittings[name] = [days[d] for d in sorted(days)][-KEEP:]
-    return {"sittings": sittings, "seen": mine["seen"]}
+    return {**mine, "sittings": sittings}
 
 
 def add_sitting(data: dict, name: str, day: str, results: list[Result]) -> dict:

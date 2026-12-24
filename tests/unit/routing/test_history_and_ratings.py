@@ -21,7 +21,7 @@ def sitting(day: int, good: int, bad: int = 0, seconds: float = 2.0) -> dict:
 
 
 def past(*sittings) -> dict:
-    return {"sittings": {"A": list(sittings)}, "seen": {}}
+    return {**empty(), "sittings": {"A": list(sittings)}}
 
 
 def test_one_bad_sitting_never_moves_a_trusted_model():
@@ -74,7 +74,8 @@ def test_what_a_sitting_of_every_size_says(good, bad, says):
 
 def test_a_sitting_that_decides_nothing_is_not_one_of_the_three():
     nothing = sitting(15, 1, 1)
-    assert not H.trust(past(sitting(1, 0, 2), sitting(8, 0, 2), nothing), "A", True)
+    twice = past(sitting(1, 0, 2), sitting(8, 0, 2), nothing, sitting(22, 1, 1))
+    assert not H.trust(twice, "A", True)
     assert H.trust(past(sitting(1, 0, 2), nothing), "A", True)
     assert H.trust(past(sitting(1, 5), nothing, sitting(22, 4, 1)), "A", False)
 
@@ -98,7 +99,11 @@ def test_a_failed_call_is_kept_and_only_four_sittings_stay():
 
 
 def test_the_history_reads_back_what_it_wrote(tmp_path):
-    data = {**past(sitting(1, 4, 1)), "seen": {"kilo": ["a", "b"]}}
+    data = {
+        **past(sitting(1, 4, 1)),
+        "seen": {"kilo": ["a", "b"]},
+        "offered": {"KILO a:free": 4, "KILO b": 3},
+    }
     H.save(data, tmp_path / "h.json")
     assert H.load(tmp_path / "h.json") == data
 

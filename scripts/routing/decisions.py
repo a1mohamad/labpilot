@@ -1,4 +1,4 @@
-"""What the weekly job may change, decided from the lists and the test calls.
+"""What the weekly job may change about the models that we HAVE.
 
 No network and no files here: `plan` says what to call, `decide` says what follows.
 The rules (D185, D187):
@@ -10,18 +10,18 @@ The rules (D185, D187):
 - BACK: a dead or new model that is listed and gives 4 of 5 good calls. It is trusted
   at once (D189): it has no bad history, and later weeks can still move it.
 - Trust moves with 2 of the last 3 sittings (history.py).
-- A NEW model is only shown to a person, once.
+- New models are in new_models.py, decision models in decision_check.py.
 - A Google model is spread over our keys (D192): each call goes to another key, so a
   strong model with 20 calls a day gives at most one call of each key to the test.
 """
 
 from __future__ import annotations
 
-import dataclasses
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from labpilot.llm.registry.added import ADDED as ADDED_MODELS
 from scripts.routing import history
 from scripts.routing.calls import (
     ACCOUNT,
@@ -40,17 +40,16 @@ from scripts.routing.calls import (
     provider_key,
 )
 from scripts.routing.free_lists import Report
-from scripts.routing.names import family_of, family_of_id
+from scripts.routing.names import family_of
 
-REMOVED, BACK, NEW = "REMOVED", "BACK", "NEW TO CHECK"
+ADDED, REMOVED, BACK = "ADDED", "REMOVED", "BACK"
 TRUSTED, NOT_TRUSTED, NOT_KNOWN = "TRUSTED", "NOT TRUSTED", "UNKNOWN"
+STRENGTH, TOO_WEAK = "STRENGTH", "TOO WEAK"
 
 # About 60 units a day for the whole account, and a burst blocks it for minutes: one
 # short call each. So the job never makes one of its models trusted: a person does.
 ONE_CALL_ONLY = ("BAZAARLINK",)
-NEW_PER_PROVIDER = 5  # test calls to new ids; the others are shown without one
 SHARE = 1 / 3
-SCORE = "score: check artificialanalysis.ai"
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,7 +73,6 @@ class Decision:
     to_trusted: list[str] = field(default_factory=list)
     to_live: list[str] = field(default_factory=list)  # out of DEAD, trusted
     data: dict = field(default_factory=dict)  # the new model_history.json
-    new_ids: bool = False
 
     @property
     def changes_state(self) -> bool:
@@ -118,17 +116,6 @@ def _last_day(data: dict, name: str) -> str:
     return sittings[-1]["day"] if sittings else ""
 
 
-def _candidate_name(provider: str, model_id: str) -> str:
-    # Two providers can offer the same id, and each has its own test.
-    return f"new: {provider} {model_id}"
-
-
-def candidate(sibling, model_id: str):
-    """A tier for a new id, made from another model of the same provider."""
-    name = _candidate_name(provider_key(sibling), model_id)
-    return dataclasses.replace(sibling, name=name, model=model_id)
-
-
 def plan(
     reports: Iterable[Report],
     chain,
@@ -169,26 +156,7 @@ def plan(
             steady.append(Job(t, QUICK, if_bad=more, keys=keys))
     for group in (steady, waiting):
         group.sort(key=lambda job: _last_day(data, job.tier.name))
-    return [*first, *steady, *waiting, *_new_jobs(reports, chain, data)]
-
-
-def _new_jobs(reports: list[Report], chain, data: dict) -> list[Job]:
-    jobs = []
-    for r in reports:
-        ours = [t for t in _first_keys(chain) if provider_key(t) == r.provider]
-        if not r.priced or not ours or r.provider in ONE_CALL_ONLY:
-            continue  # not known to be free, or too small an allowance: no call
-        for model_id in _unseen(r, data)[:NEW_PER_PROVIDER]:
-            jobs.append(Job(candidate(ours[0], model_id), QUICK))
-    return jobs
-
-
-def _unseen(report: Report, data: dict) -> list[str]:
-    """New ids that nobody was shown, the names we do not know first: a strong new
-    model is one of those, and it must not stand under twenty old ones."""
-    seen = set(data["seen"].get(report.provider.lower(), []))
-    fresh = [i for i in report.new if i not in seen]
-    return sorted(fresh, key=lambda i: family_of_id(i) is not None)
+    return [*first, *steady, *waiting]
 
 
 def decide(
@@ -217,7 +185,6 @@ def decide(
             continue
         _removed(r, results, chain, dead, day, out)
         _back(r, results, day, out)
-        data = _new(r, results, data, out)
 
     strong = {t.name for t in chain if is_scarce(t)}
     _trust(chain, dead, not_trusted, data, day, results, out, strong)
@@ -242,6 +209,12 @@ def _account_warning(provider: str, results, chain, out: Decision) -> None:
             return
 
 
+def _family(name: str) -> str | None:
+    added = {m.name: m.family for m in ADDED_MODELS}
+    known = family_of(name)
+    return added.get(name) or (known[0] if known else None)
+
+
 def _removed(r: Report, results, chain, dead, day: str, out: Decision) -> None:
     ours = {t.name: t for t in chain if provider_key(t) == r.provider}
     live = [name for name in ours if name not in dead]
@@ -264,14 +237,14 @@ def _removed(r: Report, results, chain, dead, day: str, out: Decision) -> None:
             out.rows.append(Row(NOT_KNOWN, name, r.provider, why, test))
         else:
             out.to_dead[name] = f"{day}: not listed, a call was refused"
-            family = family_of(name)
+            family = _family(name)
             others = [
                 n
                 for n in (t.name for t in chain)
                 if n != name
                 and n not in dead
                 and n not in out.to_dead
-                and family_of(n) == family
+                and _family(n) == family
             ]
             why = "not listed any more, and a call was refused"
             if not others:
@@ -301,23 +274,6 @@ def _back(r: Report, results, day: str, out: Decision) -> None:
         count = len(not_tested)
         model = f"{count} dead model{'s' if count > 1 else ''}"
         out.rows.append(Row(NOT_KNOWN, model, r.provider, why, test))
-
-
-def _new(r: Report, results, data: dict, out: Decision) -> dict:
-    fresh = _unseen(r, data)
-    for model_id in fresh:
-        family = family_of_id(model_id)
-        why = f"we know it: {family}" if family else f"unknown name; {SCORE}"
-        if not r.priced:
-            why += "; the list states no price"
-        test = short(results.get(_candidate_name(r.provider, model_id), []))
-        out.rows.append(Row(NEW, model_id, r.provider, why, test))
-    if not fresh:
-        return data
-    out.new_ids = True
-    key = r.provider.lower()
-    seen = sorted({*data["seen"].get(key, []), *fresh})
-    return {**data, "seen": {**data["seen"], key: seen}}
 
 
 def _trust(

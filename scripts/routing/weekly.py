@@ -3,204 +3,280 @@
     python -m scripts.routing.weekly            a dry run: the repository is not touched
     python -m scripts.routing.weekly --apply    also writes the files of the repository
 
-SPENDS QUOTA: about one short call for each live model, five for a model that is not
-trusted or came back and for the strong Gemini models, each call on another Google
-key. Hard end after 50 minutes (calls.py). It needs no git and no GitHub: publish.py
-does that part, in a step of its own that holds no model keys.
+SPENDS QUOTA: about one short call for each live model, five for a model that is new,
+not trusted or came back and for the strong Gemini models, each call on another Google
+key, and three for each decision model. Hard end after 50 minutes (calls.py). It needs
+no git and no GitHub: publish.py does that part, in a step of its own that holds no
+model keys.
 
 It writes to artifacts/routing-bench/weekly/:
 
-    state.py, ratings.py, model_history.json   the new files (--apply copies them)
+    state.py, ratings.py, model_history.json   the new files (--apply copies them),
+    added_models.jsonl, strengths.jsonl,       see job_files.py
+    decision_models.jsonl, refused_models.txt
     pull_request.md                            what a person reads
     result.json                                {"change": ..., "warnings": [...]}
 
-LATER, in slice 13 (D185), two steps come between the calls and the files:
-  * the Artificial Analysis score of each new family (D118, D119), one request;
-  * the accuracy test of new models on every task (bench.py, analyze_bench.py), which
-    proposes accuracy.py the way write_ratings proposes ratings.py.
-Until then the strength of a new model and its limits need a person.
+LATER, in slice 13 (D185): the accuracy test of new models on every task (bench.py,
+analyze_bench.py), which proposes accuracy.py the way write_ratings proposes ratings.py.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
-import re
 import shutil
 import sys
 from datetime import date
+from functools import partial
 from pathlib import Path
 
 from labpilot.llm import registry as R
-from labpilot.llm.ratings import ALL, Rating
-from labpilot.llm.registry import state
-from scripts.routing import compare_routes, history, write_ratings
-from scripts.routing._common import BENCH, LLM, check_network, load_env, today
+from labpilot.llm.decisions import models as decision_models
+from labpilot.llm.ratings import ALL
+from labpilot.llm.registry import added, order, state
+from scripts.routing import (
+    compare_routes,
+    decision_check,
+    history,
+    names,
+    new_models,
+    refused,
+    scores,
+    strength,
+    write_ratings,
+)
+from scripts.routing._common import BENCH, check_network, load_env, today
 from scripts.routing.calls import Run
 from scripts.routing.decisions import (
-    BACK,
-    NEW,
-    NOT_KNOWN,
-    NOT_TRUSTED,
-    REMOVED,
-    TRUSTED,
+    STRENGTH,
     Decision,
+    Row,
     decide,
     new_state,
     plan,
+    short,
 )
 from scripts.routing.free_lists import read_all
+from scripts.routing.job_files import (
+    FILES,
+    STATE,
+    Files,
+    files_here,
+    files_of_branch,
+    remember_deleted,
+)
+from scripts.routing.report import Week, clean, pull_request_text, speed_changes
 from scripts.routing.speed_check import Log, is_scarce, log_of
 
 OUT = BENCH / "weekly"
-STATE = LLM / "registry" / "state.py"
-RATINGS = LLM / "ratings.py"
-
-
-# ------------------------------------------------------------- text of a provider
-
-
-def secrets() -> list[str]:
-    """Every key we hold: a provider may repeat one in its error text."""
-    names = ("KEY", "SECRET", "TOKEN", "ACCOUNT_ID", "DATABASE_URL")
-    values = [v for k, v in os.environ.items() if any(n in k for n in names)]
-    return sorted({v.strip() for v in values if len(v.strip()) >= 8}, key=len)[::-1]
-
-
-def clean(text: str, limit: int = 200) -> str:
-    """A text from outside, safe in a table of a pull request: no key of ours, no
-    link, no mention, no HTML, no broken table."""
-    for secret in secrets():
-        text = text.replace(secret, "***")
-    text = re.sub(r"https?://", "", text)
-    text = re.sub(r"[^\w\s.,:;()'%/+=~?-]", " ", text)
-    return re.sub(r"\s+", " ", text).strip()[:limit]
-
-
-# ------------------------------------------------------------------ what changed
-
-LABELS = {
-    REMOVED: "its provider does not offer it any more; LabPilot stops asking it",
-    BACK: "it works now (4 good calls of 5 or more); LabPilot uses it again",
-    TRUSTED: "it worked in 2 of 3 weeks; it takes its normal place",
-    NOT_TRUSTED: "it failed in 2 of 3 weeks (strong Gemini 3 of 4); it is asked late",
-    NEW: "a new free model; nothing is added, YOU decide",
-    NOT_KNOWN: "we could not find out; nothing was changed",
-}
-
-
-def speed_changes(old: dict[str, Rating], new: dict[str, Rating]) -> list[str]:
-    lines = []
-    for name, row in new.items():
-        before = old.get(name)
-        if before is None or before.seconds == row.seconds:
-            continue
-        lines.append(f"- {name}: {before.seconds:g} s -> {row.seconds:g} s")
-    return lines
-
-
-def has_change(decision: Decision, old: dict, new: dict) -> bool:
-    """Is there something for a person to merge? New sittings alone are not."""
-    return (
-        decision.changes_state
-        or decision.new_ids
-        or any(old.get(name) != row for name, row in new.items())
-    )
-
-
-def pull_request_text(
-    decision: Decision, speeds: list[str], routes: list[str], day: str
-) -> str:
-    counts = {label: 0 for label in LABELS}
-    for row in decision.rows:
-        counts[row.label] += 1
-    lines = [f"## Models, week of {day}", ""]
-    for warning in decision.warnings:
-        lines += [f"> **WARNING.** {clean(warning, 500)}", ""]
-    lines += [
-        "**What to do:** read the table. If it is right, merge. If one line is wrong, "
-        "change that ONE line in `labpilot/llm/registry/state.py` on this branch, then "
-        "merge. If you close this pull request, nothing changes.",
-        "",
-        "| | model | provider | why | test today |",
-        "|---|---|---|---|---|",
-    ]
-    order = list(LABELS)
-    for row in sorted(decision.rows, key=lambda r: order.index(r.label)):
-        cells = (row.model, row.provider, row.reason, row.test)
-        lines.append(
-            f"| **{row.label}** | " + " | ".join(clean(c, 600) for c in cells) + " |"
-        )
-    if not decision.rows:
-        lines.append("| | | | nothing to say | |")
-    lines += ["", "What the words mean:", ""]
-    lines += [f"- **{k}**: {text}" for k, text in LABELS.items() if counts[k]]
-    if counts[NEW]:
-        lines += [
-            "",
-            "To add a new model: a tier in `labpilot/llm/registry/`, its place in "
-            "`order.py`, its lines in `scripts/routing/names.py`, and its limits read "
-            "on the page of its provider. It is shown here only once.",
-        ]
-    lines += ["", "### The first 3 models of each task", ""]
-    lines += routes or ["No task changes in its first 3 models."]
-    if speeds:
-        lines += ["", "### Speeds that clearly changed", "", *speeds]
-    return "\n".join(lines) + "\n"
 
 
 # --------------------------------------------------------------------- the steps
 
 
-def state_after(decision: Decision) -> tuple[set[str], set[str]]:
-    """(dead, not trusted) with the changes, as tier names on every Google key."""
+def has_change(week: Week, old: dict, new: dict) -> bool:
+    """Is there something for a person to merge? New sittings alone are not."""
+    return bool(
+        week.decision.changes_state
+        or week.news.added
+        or week.news.first_time
+        or week.strengths_changed
+        or week.outcome.changed
+        or any(old.get(name) != row for name, row in new.items())
+    )
+
+
+def states_after(decision: Decision) -> tuple[dict[str, str], dict[str, str]]:
+    """(DEAD, NOT_TRUSTED) of state.py with the changes."""
     dead = {**state.DEAD, **decision.to_dead}
     flaky = {**state.NOT_TRUSTED, **decision.to_not_trusted}
     for name in [*decision.to_not_trusted, *decision.to_live]:
         dead.pop(name, None)
-    for name in [*decision.to_dead, *decision.to_trusted]:
+    for name in [*decision.to_dead, *decision.to_trusted, *decision.to_live]:
         flaky.pop(name, None)
-    names = [(t.name, state.model_name(t.name)) for t in R.CHAIN]
-    return {n for n, m in names if m in dead}, {n for n, m in names if m in flaky}
+    return dead, flaky
 
 
-def write_out(decision: Decision, day: str) -> dict:
+def write_out(week: Week, day: str) -> dict:
     """The new files and the text, in OUT. Returns result.json."""
     OUT.mkdir(parents=True, exist_ok=True)
-    dead, flaky = state_after(decision)
-    table = write_ratings.rows(R.CHAIN, dead, decision.data, ALL)
-    routes = compare_routes.changes(table, dead, flaky)
+    decision, files = week.decision, week.files
+    dead, flaky = states_after(decision)
+    chain, not_trusted, known_dead = order.chain_of(files.added, flaky, dead)
+    corrected = {f: row["strength"] for f, row in files.strengths.items()}
+    table = write_ratings.rows(
+        chain,
+        set(known_dead),
+        files.data,
+        ALL,
+        added=files.added,
+        corrected=corrected,
+    )
+    routes = compare_routes.changes(table, set(known_dead), set(not_trusted), chain)
     result = {
-        "change": has_change(decision, ALL, table),
+        "change": has_change(week, ALL, table),
         "warnings": [clean(w, 500) for w in decision.warnings],
     }
-    text = new_state(STATE.read_text(encoding="utf-8"), decision)
-    (OUT / "state.py").write_text(text, encoding="utf-8", newline="\n")
+    strengths = "".join(json.dumps(row) + "\n" for row in files.strengths.values())
+    texts = {
+        "state.py": new_state(STATE.read_text(encoding="utf-8"), decision),
+        "model_history.json": history.as_text(files.data),
+        "added_models.jsonl": added.as_text(files.added),
+        "strengths.jsonl": strengths,
+        "decision_models.jsonl": decision_models.as_text(files.decisions),
+        "refused_models.txt": refused.as_text(files.refused),
+        "pull_request.md": pull_request_text(
+            week, speed_changes(ALL, table), routes, day
+        ),
+        "result.json": json.dumps(result, indent=1),
+    }
+    for name, text in texts.items():
+        (OUT / name).write_text(text, encoding="utf-8", newline="\n")
     write_ratings.write(OUT / "ratings.py", table)
-    history.save(decision.data, OUT / "model_history.json")
-    (OUT / "pull_request.md").write_text(
-        pull_request_text(decision, speed_changes(ALL, table), routes, day),
-        encoding="utf-8",
-        newline="\n",
-    )
-    (OUT / "result.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
     return result
 
 
 def apply() -> None:
-    shutil.copyfile(OUT / "state.py", STATE)
-    shutil.copyfile(OUT / "ratings.py", RATINGS)
-    shutil.copyfile(OUT / "model_history.json", history.FILE)
+    for name, target in FILES.items():
+        shutil.copyfile(OUT / name, target)
+
+
+def correct_strengths(week: Week, found: scores.Scores | None, chain, dead, day: str):
+    """The strengths that are only a guess (confidence "low"), from their scores. A line
+    that a person changed, or deleted, stays as it is."""
+    files, offered = week.files, dict(week.files.data["offered"])
+    for t in chain if found else ():
+        by_hand = names.family_of(t.name, {})
+        if by_hand is None or by_hand[2] != "low" or t.name in dead:
+            continue
+        family, guess, _ = by_hand
+        key = refused.strength_key(family)
+        line = files.strengths.get(family)
+        now = line["strength"] if line else guess
+        by_person = line is not None and offered.get(key) != now
+        value = found.strength_of(t.model, scores.effort_of(t))
+        if value is None or value == now or by_person or key in files.refused:
+            continue
+        files.strengths[family] = {
+            "family": family,
+            "strength": value,
+            "from": scores.SOURCE,
+            "day": day,
+        }
+        offered[key] = value
+        week.strengths_changed = True
+        why = f"{now} -> {value}: {scores.SOURCE}"
+        week.decision.rows.append(Row(STRENGTH, family, "", why))
+    files.data = {**files.data, "offered": offered}
+
+
+def _strength_rule(found: scores.Scores | None, files: Files):
+    corrected = {f: row["strength"] for f, row in files.strengths.items()}
+    return partial(strength.strength_of, scores=found, corrected=corrected)
+
+
+def correct_added(week: Week, found: scores.Scores | None) -> None:
+    """The guessed strengths of the models that the job added before."""
+    files = week.files
+    offered = files.data["offered"]
+    rule = _strength_rule(found, files)
+    lines, changed = new_models.better_strengths(files.added, offered, rule)
+    files.added = tuple(lines)
+    for old, new in changed:
+        why = f"{old.strength} -> {new.strength}: {new.strength_from}"
+        week.decision.rows.append(Row(STRENGTH, new.name, "", why))
+        week.strengths_changed = True
+        key = refused.model_key(new.provider, new.model)
+        offered = {**offered, key: new.strength}
+    files.data = {**files.data, "offered": offered}
+
+
+def score_warning(found: scores.Scores | None, why: str) -> list[str]:
+    """What a person has to know. No key is no fault: the job works without it."""
+    if found is None:
+        if scores.KEY in why:
+            return []
+        return [
+            f"Artificial Analysis could not be read: {why}. New strengths are guesses."
+        ]
+    if not found.usable:
+        return [
+            f"Artificial Analysis has a new version of its index ({found.version}, our "
+            f"borders are for {scores.BORDERS_FOR}). No strength was taken from it. A "
+            "person has to set BORDERS in scripts/routing/scores.py again."
+        ]
+    return []
+
+
+def run_week(
+    reports,
+    files: Files,
+    day: str,
+    *,
+    ask,
+    ask_decisions,
+    found_scores: scores.Scores | None = None,
+    why_no_scores: str = scores.KEY,
+    refused_now: list[str] | None = None,
+) -> Week:
+    """All the decisions of one week. `ask` takes the jobs and gives their results, and
+    `ask_decisions` the same for decision models, so a test needs no network."""
+    turn = date.fromisoformat(day).toordinal() // 7
+    week = Week(Decision(), files, refused_now=refused_now or [])
+    correct_strengths(week, found_scores, R.CHAIN, R.KNOWN_DEAD, day)
+    correct_added(week, found_scores)
+    first = week.decision.rows
+
+    rule = _strength_rule(found_scores, files)
+    found = new_models.find(reports, R.CHAIN, files.refused, rule, files.data, day)
+    have = plan(
+        reports,
+        R.CHAIN,
+        R.KNOWN_DEAD,
+        R.NOT_TRUSTED,
+        files.data,
+        is_scarce=is_scarce,
+        turn=turn,
+    )
+    results = ask([*have, *new_models.jobs(found, turn)])
+    week.decision = decide(
+        reports,
+        results,
+        R.CHAIN,
+        R.KNOWN_DEAD,
+        R.NOT_TRUSTED,
+        files.data,
+        day,
+        is_scarce=is_scarce,
+    )
+    week.decision.rows += first
+    week.decision.warnings += score_warning(found_scores, why_no_scores)
+    if found.strange:
+        names_ = ", ".join(found.strange)
+        week.decision.warnings.append(f"ids with strange characters: {names_}")
+    week.weak = found.weak
+    week.news = new_models.decide(found, results, week.decision.data, day, short)
+    files.data = week.news.data
+    files.added = (*files.added, *(a.model for a in week.news.added))
+
+    asked = ask_decisions(
+        decision_check.to_ask(reports, files.refused, files.decisions), turn
+    )
+    week.outcome = decision_check.conclude(
+        reports, asked, files.data, day, files.refused, files.decisions
+    )
+    files.data, files.decisions = week.outcome.data, week.outcome.models
+    return week
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--apply", action="store_true", help="write the repository files")
     ap.add_argument(
-        "--also-history",
+        "--branch-files",
         type=Path,
-        help="the model_history.json of the job's own branch, if there is one",
+        help="a folder with the data files of the job's own branch, if there is one",
     )
     args = ap.parse_args()
     load_env()
@@ -208,38 +284,33 @@ def main() -> int:
     day = today()
     # Only said, never a reason to stop: a broken connection is UNKNOWN everywhere.
     check_network(required=False)
-    data = history.load()
-    if args.also_history and args.also_history.exists():
-        try:
-            data = history.merge(data, history.load(args.also_history))
-        except ValueError:
-            print("the other history could not be read; going on without it")
+    files = files_here()
+    branch = files_of_branch(args.branch_files) if args.branch_files else None
+    refused_now = remember_deleted(files, branch)
+    if branch:
+        files.data = history.merge(files.data, branch.data)
     reports = read_all(R.CHAIN, R.KNOWN_DEAD)
     for r in reports:
         print(f"{r.provider:13s} {'UNKNOWN ' + r.why if r.ids is None else len(r.ids)}")
-    jobs = plan(
-        reports,
-        R.CHAIN,
-        R.KNOWN_DEAD,
-        R.NOT_TRUSTED,
-        data,
-        is_scarce=is_scarce,
-        turn=date.fromisoformat(day).toordinal() // 7,
-    )
-    print(f"{len(jobs)} models to ask")
+    found_scores, why = scores.read()
+    print(f"scores: {why or 'read'}")
     log = Log(log_of(day))
-    results = Run(record=log.record, known=log.known).go(jobs)
-    decision = decide(
+
+    def ask(jobs):
+        print(f"{len(jobs)} models to ask")
+        return Run(record=log.record, known=log.known).go(jobs)
+
+    week = run_week(
         reports,
-        results,
-        R.CHAIN,
-        R.KNOWN_DEAD,
-        R.NOT_TRUSTED,
-        data,
+        files,
         day,
-        is_scarce=is_scarce,
+        ask=ask,
+        ask_decisions=lambda models, turn: decision_check.ask_all(models, turn=turn),
+        found_scores=found_scores,
+        why_no_scores=why,
+        refused_now=refused_now,
     )
-    result = write_out(decision, day)
+    result = write_out(week, day)
     if args.apply:
         apply()
     print((OUT / "pull_request.md").read_text(encoding="utf-8"))

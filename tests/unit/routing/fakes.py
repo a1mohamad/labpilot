@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from labpilot.llm.openai_compatible import OpenAICompatibleProvider
 from scripts.routing.calls import OK, Result
-from scripts.routing.free_lists import Report
+from scripts.routing.free_lists import Facts, Listing, Report
 
 
 def tier(name: str, *, key: str = "KILO_API_KEY", model: str = "", **kwargs):
@@ -29,4 +29,9 @@ def report(provider: str = "KILO", ids=("x",), **kwargs) -> Report:
 
 
 def empty() -> dict:
-    return {"sittings": {}, "seen": {}}
+    return {"sittings": {}, "seen": {}, "offered": {}}
+
+
+def listing(*ids: str, decisions=()) -> Listing:
+    """A list of a provider that states only ids."""
+    return Listing(frozenset(ids), {i: Facts() for i in ids}, frozenset(decisions))

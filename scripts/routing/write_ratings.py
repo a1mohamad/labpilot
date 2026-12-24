@@ -19,12 +19,15 @@ from __future__ import annotations
 import shutil
 import subprocess
 import sys
+from collections.abc import Iterable, Mapping
 
 from labpilot.llm import registry as R
 from labpilot.llm.ratings import ALL, Rating
+from labpilot.llm.registry.added import ADDED, AddedModel
 from scripts.routing import history
 from scripts.routing._common import LLM, PROPOSED
 from scripts.routing.names import family_of
+from scripts.routing.speed_check import is_scarce
 
 PROVIDERS = (
     "GOOGLE",
@@ -47,9 +50,10 @@ def provider_of(t):
     return next(p.lower() for p in PROVIDERS if t.api_key_env.startswith(p))
 
 
-def per_day(p, name):  # calls a day of the POOL (31.18 B, 31.19 table 2)
+def per_day(p, t):  # calls a day of the POOL (31.18 B, 31.19 table 2)
+    name = t.name
     if p == "google":
-        return 500 if "Flash-Lite" in name else (14_400 if "Gemma" in name else 20)
+        return 20 if is_scarce(t) else 14_400 if "Gemma" in name else 500
     return {
         "literouter": 100,
         "token_harbor": 130,
@@ -108,8 +112,18 @@ def measured(data: dict, name: str, old: Rating | None) -> tuple[float, float, f
     return moved(small, new.seconds), moved(big, new.big_seconds), valid
 
 
-def rows(chain, dead, data: dict, old: dict[str, Rating]) -> dict[str, Rating]:
-    """One rating for each tier, in chain order, without the other Google keys."""
+def rows(
+    chain,
+    dead,
+    data: dict,
+    old: dict[str, Rating],
+    *,
+    added: Iterable[AddedModel] = ADDED,
+    corrected: Mapping[str, int] | None = None,
+) -> dict[str, Rating]:
+    """One rating for each tier, in chain order, without the other Google keys. An added
+    model has its family and strength in its own line, the others in names.py."""
+    lines = {m.name: (m.family, m.strength, m.confidence) for m in added}
     live_in_pool: dict[str, int] = {}
     for t in chain:
         if t.name not in dead:
@@ -118,7 +132,7 @@ def rows(chain, dead, data: dict, old: dict[str, Rating]) -> dict[str, Rating]:
     for t in chain:
         if " (key " in t.name:
             continue
-        found = family_of(t.name)
+        found = lines.get(t.name) or family_of(t.name, corrected)
         if found is None:
             raise SystemExit(
                 f"{t.name!r} has no family. Add a line to FAMILY in names.py: "
@@ -128,7 +142,7 @@ def rows(chain, dead, data: dict, old: dict[str, Rating]) -> dict[str, Rating]:
         small, big, valid = measured(data, t.name, old.get(t.name))
         p = provider_of(t)
         sharing = live_in_pool.get(t.pool, 0) + (t.name in dead)
-        day = per_day(p, t.name)
+        day = per_day(p, t)
         out[t.name] = Rating(
             family,
             p,
@@ -149,7 +163,8 @@ HEAD = '''"""One row per tier: what the routes need to know about it (section 33
 WRITTEN BY A SCRIPT (scripts/routing/write_ratings.py) from the registry and the last
 sittings; to add a tier, add its family in scripts/routing/names.py. `family` is the
 name the bench measures it under.
-strength 1-5: Artificial Analysis v5.0.1, older scores moved to that scale (31.19).
+strength 1-5: our own number (names.py, added_models.jsonl), in part based on
+Artificial Analysis (https://artificialanalysis.ai), which does not endorse it.
 seconds: the median of the valid calls; big_seconds: of the 4,000 and 20,000-token
 calls. valid: the share of valid calls (30.0, 30.0, 0.3 = never measured). per_day:
 calls a day of its quota pool, shared by the tiers on that pool. penalty 0..1: failed
@@ -162,7 +177,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from labpilot.llm.registry.google import GOOGLE_KEYS
-from labpilot.llm.registry.order import KNOWN_DEAD
+from labpilot.llm.registry.order import CHAIN, KNOWN_DEAD
 
 
 @dataclass(frozen=True, slots=True)
@@ -183,6 +198,11 @@ class Rating:
 ALL: dict[str, Rating] = {
 '''
 FOOT = """}
+
+# A model whose line a person deleted from added_models.jsonl has no tier any more: its
+# row says nothing until the job writes this file again.
+_NAMES = {t.name for t in CHAIN}
+ALL = {name: row for name, row in ALL.items() if name in _NAMES}
 
 # The same Google model on another key is ANOTHER ACCOUNT of the same model (its own
 # quota, D113), not another model, so its rating is copied, never written again. A

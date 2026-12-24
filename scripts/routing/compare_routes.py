@@ -63,14 +63,20 @@ def difference(before: dict, after: dict) -> list[str]:
     return lines
 
 
-def changes(table: dict, dead: set[str], not_trusted: set[str]) -> list[str]:
-    """The tasks whose first 3 models change. `table`: rows without the other keys."""
+def changes(
+    table: dict, dead: set[str], not_trusted: set[str], chain: tuple = ()
+) -> list[str]:
+    """The tasks whose first 3 models change. `table`: rows without the other keys.
+    `chain`: the tiers of tomorrow, when models are added; else those of today."""
+    chain = chain or routes.CHAIN
     rows = dict(table)
-    for t in routes.CHAIN:  # the other Google keys copy the row of the first
+    for t in chain:  # the other Google keys copy the row of the first
         rows.setdefault(t.name, table.get(t.name.split(" (key ")[0]))
     live = {name: row for name, row in rows.items() if row and name not in dead}
     before = first_models()
-    with _other_tables(RATINGS=live, KNOWN_DEAD=dead, NOT_TRUSTED=not_trusted):
+    with _other_tables(
+        RATINGS=live, KNOWN_DEAD=dead, NOT_TRUSTED=not_trusted, CHAIN=chain
+    ):
         after = first_models()
     return difference(before, after)
 
