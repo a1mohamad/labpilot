@@ -91,5 +91,14 @@
   "mistral": ["mistral-medium", "mistral-medium-2604", "mistral-medium-3", "mistral-medium-3-5", "mistral-medium-3.5", "mistral-small-2603"],
   "openrouter": ["google/gemma-4-26b-a4b-it:free", "google/gemma-4-31b-it:free", "nvidia/nemotron-3.5-lightning:free", "particle-ai/particle-1:free", "prime-intellect/intellect-4:free", "recursive/flint-v1.1:free"],
   "requesty": ["nvidia/nemotron-3.5-lightning-30b-a3b"]
- }
+ },
+ "offered": {
+  "DECISION CLOUDFLARE @cf/cloudflare/clef": 1,
+  "DECISION CLOUDFLARE @cf/cloudflare/clef-2": 1,
+  "DECISION CLOUDFLARE @cf/cloudflare/clef-flash": 1,
+  "DECISION CLOUDFLARE @cf/cloudflare/clef-omni": 1,
+  "DECISION GOOGLE gemini-decision-1": 1,
+  "DECISION GOOGLE gemini-decision-2": 1
+ },
+ "refused": []
 }

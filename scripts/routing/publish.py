@@ -24,20 +24,16 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
+from scripts.routing import job_files, weekly
 from scripts.routing._common import REPO
-from scripts.routing.weekly import OUT
 
 BRANCH = "auto/model-update"
 PROTECTED = ("main", "master")
 BOT = "github-actions[bot]"
 BOT_MAIL = "41898282+github-actions[bot]@users.noreply.github.com"
-FILES = (
-    "labpilot/llm/registry/state.py",
-    "labpilot/llm/ratings.py",
-    "scripts/routing/model_history.json",
-)
+FILES = tuple(path.relative_to(REPO).as_posix() for path in job_files.FILES.values())
 TITLE = "Models: the weekly update"
-TESTS = OUT / "tests.txt"  # the output of the unit tests, written by the workflow
+TESTS = weekly.OUT / "tests.txt"  # what the unit tests said, from the workflow
 
 Runner = Callable[..., str]
 
@@ -128,9 +124,10 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    result = json.loads((OUT / "result.json").read_text(encoding="utf-8"))
-    text = (OUT / "pull_request.md").read_text(encoding="utf-8")
-    body = OUT / "body.md"
+    out = weekly.OUT
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    text = (out / "pull_request.md").read_text(encoding="utf-8")
+    body = out / "body.md"
     body.write_text(text + tests_text(args.tests), encoding="utf-8", newline="\n")
     if args.dry_run:
         verb = "open or update" if result["change"] else "open NO"

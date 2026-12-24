@@ -6,11 +6,16 @@ memory that outlives one run, and the weekly job runs on a new machine every tim
 
     {"sittings": {"Hy4 Flash (LiteRouter)": [{"day": "2026-12-23",
                                               "calls": {"100": 3.1, "4k": null}}]},
-     "seen": {"literouter": ["some-new-model:free"]}}
+     "seen": {"literouter": ["some-new-model:free"]},
+     "offered": {"LITEROUTER glm-5.5:free": 5},
+     "refused": ["KILO some-model:free"]}
 
 A number is the seconds of a good call, null is a call the MODEL failed. Calls that
 say nothing about the model (a broken connection, a spent quota, never asked) are not
 written at all. `seen` holds the ids that a pull request already showed to a person.
+`offered` holds every line that the job wrote in a data file (refused.py): when the line
+is gone later, a person has deleted it. `refused` is a copy of refused_models.txt: when
+a key stands here and not in that file, a person has allowed the model again.
 """
 
 from __future__ import annotations
@@ -32,9 +37,10 @@ ENOUGH_CALLS = 3  # fewer good calls do not move a speed: one call is noise
 
 def load(path: Path = FILE) -> dict:
     if not path.exists():
-        return {"sittings": {}, "seen": {}}
+        return {"sittings": {}, "seen": {}, "offered": {}, "refused": []}
     data = json.loads(path.read_text(encoding="utf-8"))
-    return {"sittings": data.get("sittings", {}), "seen": data.get("seen", {})}
+    found = {key: data.get(key, {}) for key in ("sittings", "seen", "offered")}
+    return {**found, "refused": data.get("refused", [])}
 
 
 def as_text(data: dict) -> str:
@@ -52,7 +58,14 @@ def as_text(data: dict) -> str:
         f"{',' if i < len(seen) - 1 else ''}"
         for i, (name, ids) in enumerate(seen)
     ]
-    return "\n".join([*lines, " }", "}"]) + "\n"
+    lines += [" },", ' "offered": {']
+    offered = sorted(data["offered"].items())
+    lines += [
+        f"  {json.dumps(key)}: {json.dumps(value)}{',' if i < len(offered) - 1 else ''}"
+        for i, (key, value) in enumerate(offered)
+    ]
+    lines += [" },", f' "refused": {json.dumps(sorted(data["refused"]))}', "}"]
+    return "\n".join(lines) + "\n"
 
 
 def save(data: dict, path: Path = FILE) -> None:
@@ -62,8 +75,8 @@ def save(data: dict, path: Path = FILE) -> None:
 def merge(mine: dict, other: dict) -> dict:
     """The sittings of both (the job's own branch may know newer ones than main).
 
-    `seen` is taken from `mine` only: an id that waits in a pull request which nobody
-    merged has not been read by a person.
+    The other parts are taken from `mine` only: what waits in a pull request that
+    nobody merged has not been read by a person.
     """
     sittings = {}
     for name in {**mine["sittings"], **other["sittings"]}:
@@ -73,7 +86,7 @@ def merge(mine: dict, other: dict) -> dict:
             for s in source["sittings"].get(name, [])
         }
         sittings[name] = [days[d] for d in sorted(days)][-KEEP:]
-    return {"sittings": sittings, "seen": mine["seen"]}
+    return {**mine, "sittings": sittings}
 
 
 def add_sitting(data: dict, name: str, day: str, results: list[Result]) -> dict:
@@ -93,35 +106,48 @@ def add_sitting(data: dict, name: str, day: str, results: list[Result]) -> dict:
     return {**data, "sittings": {**data["sittings"], name: kept}}
 
 
-def is_full(sitting: dict) -> bool:
-    calls = sitting["calls"].values()
-    # Two failures end a sitting early, because 4 of 5 is out of reach by then.
-    return len(calls) >= FULL_SITTING or sum(c is None for c in calls) >= 2
+def verdict(sitting: dict) -> bool | None:
+    """Was it a good sitting? None: too few calls count to say (D194).
 
-
-def is_good(sitting: dict) -> bool:
+    A call that says nothing about the model (a spent quota, a broken connection) is
+    not in the sitting, so four calls or fewer are normal. One bad call is forgiven in
+    a sitting of 3 or 4, as it is in one of 5. With one or two calls, a single bad one
+    decides nothing; two bad calls are a bad sitting, because the test stops there.
+    """
     calls = sitting["calls"].values()
-    if len(calls) < FULL_SITTING:
-        return all(c is not None for c in calls)
-    # A share, because a sitting made by hand can hold more than five calls.
-    return sum(c is not None for c in calls) >= GOOD_CALLS / FULL_SITTING * len(calls)
+    good = sum(c is not None for c in calls)
+    bad = len(calls) - good
+    if len(calls) >= FULL_SITTING:
+        # A share, because a sitting made by hand can hold more than five calls.
+        return good >= GOOD_CALLS / FULL_SITTING * len(calls)
+    if bad == 0:
+        return True  # one good call a week is enough for a trusted model
+    if bad >= 2:
+        return False
+    return True if len(calls) >= 3 else None
 
 
 def trust(data: dict, name: str, trusted_now: bool, strong: bool = False) -> bool:
     """Trusted in 2 of the last 3 sittings; until they say so, nothing changes.
 
     A trusted model keeps its place with one good short call a week, and loses it
-    after two bad sittings of three. A model that LOST its trust has to show two FULL
-    good sittings: it has a bad history. A new model does not come here (D189).
+    after two bad sittings of three. A model that LOST its trust has to show two good
+    sittings of at least 4 good calls: it has a bad history. A new model does not come
+    here (D189). A sitting that decides nothing is not one of the three.
 
     `strong`: the Gemini models with 20 calls a day lose their trust after 3 bad
     sittings of 4 (D193). They fail because Google is busy, and they are kept for the
     hard tasks.
     """
-    last = data["sittings"].get(name, [])[-(KEEP if strong else RECENT) :]
+    said = [s for s in data["sittings"].get(name, []) if verdict(s) is not None]
+    last = said[-(KEEP if strong else RECENT) :]
     if trusted_now:
-        return sum(not is_good(s) for s in last) < (3 if strong else 2)
-    return sum(is_good(s) and is_full(s) for s in last) >= 2
+        return sum(verdict(s) is False for s in last) < (3 if strong else 2)
+    return sum(verdict(s) is True and good_calls(s) >= GOOD_CALLS for s in last) >= 2
+
+
+def good_calls(sitting: dict) -> int:
+    return sum(c is not None for c in sitting["calls"].values())
 
 
 @dataclass(frozen=True, slots=True)

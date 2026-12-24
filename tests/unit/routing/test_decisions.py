@@ -19,8 +19,8 @@ from scripts.routing.calls import (
     SLOW,
     UNKNOWN,
 )
+from scripts.routing.job_files import STATE
 from scripts.routing.speed_check import SCARCE, is_scarce
-from scripts.routing.weekly import STATE
 from tests.unit.routing.fakes import empty, report, result, tier
 
 DAY = "2026-12-23"
@@ -69,7 +69,7 @@ def test_an_unknown_list_is_not_gone():
     results = {t.name: [result(t.name, REFUSED)] for t in SIX}
     out = decide([report(ids=None, why="no connection")], results)
 
-    assert not out.changes_state and not out.new_ids
+    assert not out.changes_state
     assert [r.label for r in out.rows] == [D.NOT_KNOWN]
 
 
@@ -145,9 +145,14 @@ def test_one_bad_week_never_moves_an_old_model():
 
 def test_a_second_bad_week_makes_it_not_trusted():
     week = {"day": "2026-12-16", "calls": {"100": None, "200": None}}
-    data = {"sittings": {FIRST: [week]}, "seen": {}}
-    out = decide([report()], {FIRST: [result(FIRST, SLOW)]}, data=data)
+    data = {**empty(), "sittings": {FIRST: [week]}}
+    twice = [result(FIRST, SLOW), result(FIRST, SLOW, "200")]
+    out = decide([report()], {FIRST: twice}, data=data)
     assert list(out.to_not_trusted) == [FIRST]
+
+    # one bad call alone (the others were lost) says nothing (D194)
+    out = decide([report()], {FIRST: [result(FIRST, SLOW)]}, data=data)
+    assert not out.to_not_trusted
 
 
 def test_the_job_gives_a_strong_gemini_model_one_more_bad_week():
@@ -156,8 +161,8 @@ def test_the_job_gives_a_strong_gemini_model_one_more_bad_week():
 
     def after(*days):
         weeks = {"Gemini Helium": [{"day": d, **bad} for d in days]}
-        data = {"sittings": weeks, "seen": {}}
-        found = {"Gemini Helium": [result("Gemini Helium", SLOW)]}
+        data = {**empty(), "sittings": weeks}
+        found = {"Gemini Helium": [result("Gemini Helium", SLOW, s) for s in FULL]}
         return D.decide([], found, chain, (), (), data, DAY, is_scarce=is_scarce)
 
     assert not after("2026-12-16").to_not_trusted
@@ -166,48 +171,15 @@ def test_the_job_gives_a_strong_gemini_model_one_more_bad_week():
 
 def test_a_second_good_sitting_makes_a_new_model_trusted():
     week = {"day": "2026-12-16", "calls": dict.fromkeys(FULL, 2.0)}
-    data = {"sittings": {FIRST: [week]}, "seen": {}}
+    data = {**empty(), "sittings": {FIRST: [week]}}
     found = {FIRST: [result(FIRST, OK, size) for size in FULL]}
     out = decide([report()], found, not_trusted=(FIRST,), data=data)
     assert out.to_trusted == [FIRST]
 
 
-def test_a_new_id_is_only_shown_once_and_never_added():
-    out = decide([report(new=("zeta-9:free",))], {})
-    row = out.rows[0]
-
-    assert row.label == D.NEW and "artificialanalysis.ai" in row.reason
-    assert "unknown name" in row.reason
-    assert not out.changes_state and out.new_ids
-
-    again = decide([report(new=("zeta-9:free",))], {}, data=out.data)
-    assert not again.rows and not again.new_ids
-
-
-def test_an_unknown_name_is_shown_and_tested_before_the_known_ones():
-    known = tuple(f"x/{n}" for n in ("glm-5", "glm-5.1", "glm-5.2", "hy3", "hy4"))
-    reports = [report("KILO", new=(*known, "zeta-9"))]
-    jobs = [j.tier.model for j in planned(reports, SIX, ()) if "new:" in j.tier.name]
-
-    assert jobs[0] == "zeta-9" and len(jobs) == D.NEW_PER_PROVIDER
-    assert decide(reports, {}).rows[0].model == "zeta-9"
-
-
-def test_the_same_new_id_at_two_providers_has_two_tests():
-    chain = [tier("A"), tier("B", key="OPENROUTER_API_KEY")]
-    reports = [report("KILO", new=("z:free",)), report("OPENROUTER", new=("z:free",))]
-    jobs = planned(reports, chain, ())
-    names = [j.tier.name for j in jobs if j.tier.model == "z:free"]
-    assert len(set(names)) == 2
-
-    found = {names[0]: [result(names[0])], names[1]: [result(names[1], QUOTA)]}
-    rows = decide(reports, found, chain=chain).rows
-    assert ["good" in r.test for r in rows] == [True, False]
-
-
 def test_a_quiet_week_says_nothing():
     out = decide([report()], {t.name: [result(t.name)] for t in SIX})
-    assert not (out.rows or out.warnings or out.changes_state or out.new_ids)
+    assert not (out.rows or out.warnings or out.changes_state)
 
 
 # --------------------------------------------------------------- what is called
@@ -228,7 +200,7 @@ def test_a_strong_gemini_model_gets_five_calls_on_five_different_keys():
     """D192: 20 calls a day for each key, so the test takes at most one of them."""
     strong = [j for j in google_jobs() if is_scarce(j.tier)]
 
-    assert {j.tier.model for j in strong} == set(SCARCE)
+    assert set(SCARCE) <= {j.tier.model for j in strong}
     for job in strong:
         asked = [job.on(call).api_key_env for call in range(len(job.sizes))]
         assert len(job.sizes) == len(FULL) == 5
@@ -293,11 +265,6 @@ def test_the_model_that_waits_longest_comes_first():
     }
     names = [j.tier.name for j in planned([], SIX, (), data=data)]
     assert names == [t.name for t in reversed(SIX)]
-
-
-def test_a_new_id_without_a_price_gets_no_test_call():
-    jobs = planned([report("KILO", new=("zeta:free",), priced=False)], SIX, ())
-    assert not [j for j in jobs if j.tier.name.startswith("new:")]
 
 
 # -------------------------------------------------------------------- state.py

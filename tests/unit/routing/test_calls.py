@@ -49,7 +49,8 @@ def go(jobs, answers, limits=FAST, known=lambda tier, size: None):
 
     def ask(tier, size, stop, limits):
         asked.append((tier.name, size))
-        return Result(tier.name, size, answers(tier.name, size), 1.0)
+        kind = answers(tier.name, size)
+        return Result(tier.name, size, kind, 1.0, again=kind == OVERLOAD)
 
     run = Run(lambda t, r: None, limits, known=known, ask=ask, gap=lambda t: 0.0)
     return run.go(jobs), asked
@@ -74,6 +75,7 @@ def go(jobs, answers, limits=FAST, known=lambda tier, size: None):
         (LLMError("HTTP 402: free_quota_exhausted", status=402), QUOTA),
         (LLMError("HTTP 403: Too many concurrent requests", status=403), QUOTA),
         (LLMError("HTTP 403: not available or misspelled", status=403), REFUSED),
+        (LLMError("HTTP 403: Model x was removed on 2026-12-25", status=403), REFUSED),
         # 2026-12-23: every LiteRouter model said this
         (LLMError("HTTP 403: Account verification required", status=403), ACCOUNT),
         (LLMError("HTTP 401: bad key", status=401), ACCOUNT),
@@ -101,6 +103,30 @@ def test_a_broken_connection_and_a_5xx_are_asked_once_more(kind, times):
 def test_nothing_else_is_asked_again(kind):
     _, asked = go([Job(tier("A"))], lambda n, s: kind)
     assert len(asked) == 1
+
+
+@pytest.mark.parametrize(
+    "error, seconds, again",
+    [
+        (LLMError("HTTP 503", status=503), 2, True),
+        (LLMError("HTTP 500", status=500), 2, True),
+        (LLMError("an empty answer"), 2, True),
+        (LLMError("HTTP 503", status=503), 30, False),  # it came late
+        (LLMError("HTTP 503", status=503, retry_after=60), 2, False),
+        (LLMError("HTTP 429", status=429), 2, False),
+        (LLMError("HTTP 403", status=403), 2, False),
+        (LLMError("no first piece", retryable=False, slow=True), 2, False),
+    ],
+)
+def test_the_test_asks_again_when_the_app_would(error, seconds, again):
+    """D198: a call is good when LabPilot would have had its answer."""
+    assert calls.the_app_asks_again(error, seconds) is again
+
+
+def test_a_failure_of_the_first_try_is_no_failure_when_the_second_is_good():
+    kinds = iter([OVERLOAD, OK])
+    results, asked = go([Job(tier("A"))], lambda n, s: next(kinds))
+    assert [r.kind for r in results["A"]] == [OK] and len(asked) == 2
 
 
 def test_an_empty_answer_is_a_failed_call(monkeypatch):

@@ -8,9 +8,11 @@ import pytest
 import requests
 
 from labpilot.llm.registry import CHAIN
+from labpilot.llm.registry.added import ADDED
+from labpilot.llm.registry.state import model_name
 from scripts.routing import free_lists as L
 from scripts.routing.names import clean, family_of, family_of_id, why_skip
-from tests.unit.routing.fakes import tier
+from tests.unit.routing.fakes import listing, tier
 
 KILO = next(s for s in L.SOURCES if s.provider == "KILO")
 
@@ -20,7 +22,10 @@ OLD_NAMES = ("DeepSeek V4 Flash (Kilo)", "DeepSeek V4 Flash")
 
 def test_the_name_and_the_id_of_every_tier_lead_to_the_same_family():
     wrong = []
+    added = {m.name for m in ADDED}
     for t in CHAIN:
+        if model_name(t.name) in added:  # its family stands in its own line
+            continue
         by_name, by_id = family_of(t.name), family_of_id(t.model)
         if by_name is None or by_id is None:
             wrong.append((t.name, t.model, by_name, by_id))
@@ -49,7 +54,7 @@ def test_the_names_of_one_model_are_joined(model_id):
         "glm-5.9:free",
         "mistral-6-nano:free",
         "thinkingmachines/inkling-3-small:free",
-        "gemini-4-helium",
+        "gemini-5-helium",
         "new-thing",
     ],
 )
@@ -138,7 +143,8 @@ def test_a_list_that_cannot_be_read_is_unknown(monkeypatch, replies, times):
 
 def test_a_list_is_read_again_after_one_broken_connection(monkeypatch):
     answering(monkeypatch, requests.ConnectionError(), Reply(FREE))
-    assert L.read_list(KILO) == ({"a:free"}, "")
+    found, why = L.read_list(KILO)
+    assert (found.ids, why) == ({"a:free"}, "")
 
 
 def test_an_unknown_list_takes_no_model_away():
@@ -151,7 +157,7 @@ def test_an_unknown_list_takes_no_model_away():
 
 def test_gone_back_and_new():
     ours = [tier("A", model="a"), tier("B", model="b"), tier("C", model="c")]
-    report = L.compare(KILO, {"a", "c", "zeta-9"}, "", ours, ("C",))
+    report = L.compare(KILO, listing("a", "c", "zeta-9"), "", ours, ("C",))
 
     assert (report.gone, report.back, report.new) == (("B",), ("C",), ("zeta-9",))
 
@@ -160,7 +166,7 @@ def test_a_list_that_never_comes_is_unknown_and_the_others_are_read():
     def read(source):
         if source.provider == "KILO":
             time.sleep(30)
-        return {"x"}, ""
+        return listing("x"), ""
 
     started = time.monotonic()
     reports = {r.provider: r for r in L.read_all([], (), read=read, limit=0.5)}
@@ -185,5 +191,75 @@ def test_the_public_list_of_cline_gets_no_key(monkeypatch):
     monkeypatch.setattr(L.requests, "get", get)
     cline = next(s for s in L.SOURCES if s.provider == "CLINE")
 
-    assert L.read_list(cline) == ({"x"}, "")
+    found, why = L.read_list(cline)
+    assert (found.ids, why) == ({"x"}, "")
     assert sent == [{}]
+
+
+def test_another_name_of_a_model_that_we_have_is_not_new():
+    found = L.Listing(
+        frozenset({"zeta-9", "zeta-latest-x"}),
+        {"zeta-latest-x": L.Facts(1000, 100, ("zeta-9",))},
+    )
+    report = L.compare(KILO, found, "", [tier("A", model="zeta-9")], ())
+    assert report.new == () and "another name" in report.skipped["zeta-latest-x"]
+
+
+def test_google_names_its_decision_models_by_the_method_and_not_as_chat():
+    body = {
+        "models": [
+            {"name": "models/a", "supportedGenerationMethods": ["generateContent"]},
+            {"name": "models/b-1", "supportedGenerationMethods": ["createDecision"]},
+            {"name": "models/without-methods"},
+        ]
+    }
+    found = L.listing(body, L.google_ids)
+    assert (found.ids, found.decisions) == ({"a"}, {"b-1"})
+
+
+def test_a_priced_decision_model_is_not_offered():
+    paid = {"id": "x/decider-1", "pricing": {"prompt": "0.1"}}
+    free = {"id": "x/decider-2", "pricing": {"prompt": "0"}}
+    found = L.listing({"data": [paid, free]}, L.free_ids)
+    assert found.decisions == {"x/decider-2"} and not found.ids
+
+
+@pytest.mark.parametrize(
+    "listed, new",
+    [
+        (("zeta-9:free", "zeta-9-thinking:free"), ("zeta-9:free",)),
+        (("zeta-9-thinking:free",), ("zeta-9-thinking:free",)),
+        (("zeta-9:free", "zeta-9-thinking-cheap:free"), ("zeta-9:free",)),
+        (("zeta-9-cheap:free", "zeta-9-thinking-cheap:free"), ("zeta-9-cheap:free",)),
+        (("x/zeta-9", "x/zeta-9-thinking"), ("x/zeta-9",)),
+        (
+            ("zeta-8:free", "zeta-9-thinking:free"),
+            ("zeta-8:free", "zeta-9-thinking:free"),
+        ),
+        (("zeta-9-unrestricted-thinking:free",), ()),
+        (("zeta-9-abliterated:free",), ()),
+    ],
+)
+def test_a_thinking_model_is_skipped_only_beside_its_normal_version(listed, new):
+    """D198, a rule of the user: no strong model may be hidden by its name."""
+    assert L.compare(KILO, listing(*listed), "", [], ()).new == new
+
+
+def test_a_thinking_model_whose_normal_version_we_only_had_is_new():
+    ours = [tier("A", model="zeta-9:free")]
+    report = L.compare(KILO, listing("zeta-9-thinking:free"), "", ours, ())
+    assert report.new == ("zeta-9-thinking:free",) and report.gone == ("A",)
+
+
+def test_a_thinking_model_has_the_family_of_its_normal_version():
+    assert family_of_id("glm-5.4-thinking-cheap:free") == "GLM-5.4"
+
+
+def test_the_same_offer_with_another_ending_is_not_new_a_week_later():
+    """Kilo lists "x/zeta-9" and "x/zeta-9:free". The first week adds one of them."""
+    both = listing("x/zeta-9", "x/zeta-9:free")
+    ours = [tier("A", model="x/zeta-9:free")]
+    assert L.compare(KILO, both, "", ours, ()).new == ()
+    # ours has left the list: then the other id is a new offer
+    left = L.compare(KILO, listing("x/zeta-9"), "", ours, ())
+    assert left.new == ("x/zeta-9",) and left.gone == ("A",)

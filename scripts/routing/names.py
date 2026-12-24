@@ -4,15 +4,22 @@
 "deepseek-v4.1-flash-1214:free" on LiteRouter are one model. Its FAMILY is
 "DeepSeek V4.1 Flash": the name that ratings.py and accuracy.py use.
 
-D120: a name that no rule here knows goes to NEW TO CHECK. It is never guessed.
+D120: a name that no rule here knows has no family; strength.py looks for a similar one.
+strengths.jsonl beside this file holds the strengths that Artificial Analysis corrected,
+one line for a family; they count only where the confidence here is "low".
 
-To add a model: a line in FAMILY (its tier name, family, strength) and a line in IDS
-(its id at the providers). A test holds the two together for every tier of the chain.
+To add a model by hand: a line in FAMILY (its tier name, family, strength) and a line in
+IDS (its id at the providers). A test holds the two together for every such tier.
 """
 
 from __future__ import annotations
 
+import json
 import re
+from collections.abc import Mapping
+from pathlib import Path
+
+STRENGTHS = Path(__file__).with_name("strengths.jsonl")
 
 # (start of the tier name, family, strength 1-5, confidence). The family is the name
 # the bench used (accuracy.py). Strength: Artificial Analysis v5.0.1, older scores
@@ -34,10 +41,11 @@ FAMILY = [
     ("DeepSeek V4 Pro", "DeepSeek V4 Pro", 4, "medium"),
     ("DeepSeek V3.2", "DeepSeek V3.2", 2, "low"),
     ("DeepSeek V3.1", "DeepSeek V3.1", 1, "low"),
-    ("DeepSeek Flash (", "DeepSeek Flash", 4, "low"),  # the build is not stated
+    # Only Bazaarlink's: it says "v4-flash-0731 and v4.1-flash-1017, depending on
+    # availability". Everywhere else "deepseek-flash" is the latest one (IDS).
+    ("DeepSeek Flash (", "DeepSeek Flash", 4, "low"),
     ("GLM-5.4", "GLM-5.4", 5, "medium"),  # 42 at the highest effort, 36 at "high"
     ("GLM-5.3 Flash", "GLM-5.3 Flash", 4, "high"),
-    ("GLM-5.3 cheap", "GLM-5.3", 4, "low"),  # "-cheap" is not proven the same
     ("GLM-5.3", "GLM-5.3", 5, "medium"),  # 32 on index v5, like V4.1 Flash 1017
     ("GLM-5.2", "GLM-5.2", 4, "low"),
     ("GLM-5.1", "GLM-5.1", 3, "low"),
@@ -92,19 +100,65 @@ FAMILY = [
     ("Step 3.7 Flash", "Step 3.7 Flash", 2, "low"),
     ("Beam", "Beam", 2, "low"),
     ("Glyph Cluster", "Glyph Cluster", 2, "low"),  # its maker is hidden: a guess
+    # Old models that some provider still lists. Not in the chain: they stand here so
+    # that the weekly job sees that they are weak (D196).
+    ("Llama 3.3 70B", "Llama 3.3 70B", 1, "low"),
+    ("Llama 4 Scout", "Llama 4 Scout", 1, "low"),
+    ("Qwen3 32B", "Qwen3 32B", 1, "low"),
+    ("Qwen2.5 Coder 32B", "Qwen2.5 Coder 32B", 1, "low"),
+    ("Granite 4.0", "Granite 4.0", 1, "low"),
+    ("Mistral Small 3.1", "Mistral Small 3.1", 1, "low"),
+    ("GLM-4.7 Flash", "GLM-4.7 Flash", 2, "low"),
 ]
 
 
-def family_of(name: str) -> tuple[str, int, str] | None:
-    """(family, strength, confidence) of a tier name, or None when no line fits."""
+def load_strengths(path: Path = STRENGTHS) -> dict[str, dict]:
+    """family -> its line of strengths.jsonl."""
+    if not path.exists():
+        return {}
+    lines = path.read_text(encoding="utf-8").splitlines()
+    rows = [json.loads(line) for line in lines if line.strip()]
+    return {row["family"]: row for row in rows}
+
+
+def _corrected(corrected: Mapping[str, int] | None) -> Mapping[str, int]:
+    if corrected is not None:
+        return corrected
+    return {family: row["strength"] for family, row in load_strengths().items()}
+
+
+def family_of(
+    name: str, corrected: Mapping[str, int] | None = None
+) -> tuple[str, int, str] | None:
+    """(family, strength, confidence) of a tier name, or None when no line fits.
+
+    `corrected`: the strengths of strengths.jsonl; None reads the file."""
     if name.split(" (key")[0] == "Gemma 4 26B A4B":
         name = "Gemma 4 26B A4B@"
     for start, family, strength, confidence in FAMILY:
         if name.startswith(start):
             if family is None:  # a Routeway Gemma finetune
                 family = "Gemma 26B " + name.split("A4B ")[1].split(" (")[0]
+            if confidence == "low" and family in _corrected(corrected):
+                return family, _corrected(corrected)[family], "medium"
             return family, strength, confidence
     return None
+
+
+def strength_of_family(
+    family: str, corrected: Mapping[str, int] | None = None
+) -> tuple[int, str]:
+    """(strength, confidence) of a family that a rule below gave."""
+    if family.startswith("Gemma 26B "):
+        family = family.replace("Gemma 26B", "Gemma 4 26B A4B") + " (Routeway)"
+    exact = [line for line in FAMILY if line[0].strip() == family]
+    first = [line for line in FAMILY if line[1] == family]
+    if exact or first:
+        family = (exact or first)[0][0]
+    found = family_of(family, corrected)
+    if found is None:
+        raise KeyError(f"{family!r} has an id but no line in FAMILY")
+    return found[1:]
 
 
 # (the whole cleaned id, family). A build with a date is found without its date too.
@@ -123,7 +177,9 @@ IDS = [
     (r"deepseek-v4-pro", "DeepSeek V4 Pro"),
     (r"deepseek-v3\.2", "DeepSeek V3.2"),
     (r"deepseek-v3\.1", "DeepSeek V3.1"),
-    (r"deepseek-flash", "DeepSeek Flash"),
+    # DeepSeek's own name for its latest model: "simply use deepseek-flash to access the
+    # latest model", V4.1 Flash 1214 (api-docs.deepseek.com/updates, 2026-12-14).
+    (r"deepseek-flash", "DeepSeek V4.1 Flash"),
     (r"glm-5\.3-flash", "GLM-5.3 Flash"),
     (r"glm-5\.3", "GLM-5.3"),
     (r"glm-5\.2", "GLM-5.2"),
@@ -179,11 +235,30 @@ IDS = [
     (r"step-3\.7-flash", "Step 3.7 Flash"),
     (r"beam(-contributor)?", "Beam"),
     (r"glyph-cluster", "Glyph Cluster"),
+    (r"llama-3\.3-70b", "Llama 3.3 70B"),
+    (r"llama-3\.3-70b-instruct(-fp8-fast)?", "Llama 3.3 70B"),
+    (r"llama-4-scout(-17b-16e-instruct)?", "Llama 4 Scout"),
+    (r"qwen3-32b", "Qwen3 32B"),
+    (r"qwen3-coder-30b-a3b-instruct", "Qwen3 Coder"),
+    (r"qwen2\.5-coder-32b(-instruct)?", "Qwen2.5 Coder 32B"),
+    (r"granite-4\.0-h-micro", "Granite 4.0"),
+    (r"mistral-small-3\.1-24b(-instruct)?", "Mistral Small 3.1"),
+    (r"glm-4\.7-flash", "GLM-4.7 Flash"),
 ]
+
+
+def known_ids() -> list[tuple[str, str]]:
+    """(a plain id, its family) for every rule above, to look for similar models."""
+    plain = [(re.sub(r"\([^)]*\)\?", "", rule), family) for rule, family in IDS]
+    return [(rule.replace("\\.", "."), family) for rule, family in plain]
+
+
 _FINETUNE = re.compile(
     r"gemma-4-26b-a4b-it-(darksoul|moonlight|musica|luminous|chimerax|meromero)"
 )
 _FINETUNE_NAMES = {"meromero": "MeroMero"}
+# Ids whose meaning is hidden in a part that clean() takes away.
+_WHOLE_IDS = {"deepseek-flash-free": "DeepSeek Flash"}  # Bazaarlink
 
 
 def clean(model_id: str) -> str:
@@ -191,28 +266,51 @@ def clean(model_id: str) -> str:
     text = model_id.lower().rsplit("/", 1)[-1].removesuffix(":free")
     text = re.sub(r"(?<=\d)free$", "", text)  # Bazaarlink writes "0731free"
     while True:
-        shorter = re.sub(r"-(free|cheap|stable|latest)$", "", text)
+        shorter = re.sub(r"-(free|cheap|stable|latest|thinking)$", "", text)
         if shorter == text:
             return text
         text = shorter
 
 
+def plain(model_id: str) -> str:
+    """ "z-ai/glm-5.5:free" and "glm-5.5" are one offer of one provider."""
+    return model_id.lower().rsplit("/", 1)[-1].removesuffix(":free")
+
+
+def dotted(name: str) -> str:
+    """ "solar-mini-4-5" is "solar-mini-4.5": some providers write no dot."""
+    return re.sub(r"(?<=-\d)-(\d)(?=-|$)", r".\1", name)
+
+
+def without_date(name: str) -> str:
+    """ "deepseek-v4.1-flash-1214" is a build of deepseek-v4.1-flash."""
+    return re.sub(r"-(\d{4}|\d{6}|\d{8})$", "", name)
+
+
 def family_of_id(model_id: str) -> str | None:
     """The family of a provider's id, or None: then a person has to look at it."""
+    whole = model_id.lower().rsplit("/", 1)[-1].removesuffix(":free")
+    if whole in _WHOLE_IDS:
+        return _WHOLE_IDS[whole]
     name = clean(model_id)
     finetune = _FINETUNE.fullmatch(name)
     if finetune:
         word = finetune[1]
         return "Gemma 26B " + _FINETUNE_NAMES.get(word, word.capitalize())
-    for text in (name, re.sub(r"-(\d{4}|\d{6}|\d{8})$", "", name)):
+    for text in (name, without_date(name)):
         for pattern, family in IDS:
             if re.fullmatch(pattern, text):
                 return family
     return None
 
 
+# A decision model writes no text; decision_check.py has its own list of them. (Jev
+# Router is not one: it chooses a chat model.)
+DECISION = re.compile(r"decision|decider|(^|/)(clef|jev)(?!-router)\b")
 # New ids that nobody has to look at, and why.
 SKIP = [
+    (DECISION.pattern, "a decision model"),
+    (r"(^|/)clairic", "it takes values out of a text, it does not chat"),
     (
         r"embed|rerank|bge-|moderation|guard|safety|classif|sst-2|resnet",
         "not a chat model",
@@ -232,12 +330,9 @@ SKIP = [
         r"indictrans|m2m100|vibe-cli|-fim|allam|sea-lion|eurollm|customtools",
         "made for another job",
     ),
-    (r"^auto$|/free$|-auto/|^~|-latest$", "it chooses the model itself"),
-    # "-thinking", not "thinking": Thinking Machines is the maker of Inkling.
-    (
-        r"-thinking|abliterated|uncensored|unrestricted|-lora",
-        "a variant of another model",
-    ),
+    (r"^auto(:free)?$|/free$|-auto/|^~|-latest$", "it chooses the model itself"),
+    # "-thinking" is not here: free_lists.py skips it only beside its normal version.
+    (r"abliterated|uncensored|unrestricted|-lora", "a changed copy of another model"),
     # Read 2026-12-24 from real calls: 403 "not available on the Workers Free plan".
     (
         r"^@cf/(deepseek-ai/deepseek-v4\.1-flash-|zai-org/glm-5\.3$|"
@@ -246,11 +341,25 @@ SKIP = [
     ),
     (r"^(models/)?gemini-(2|3-|3\.1-pro)", "an older Gemini"),
     (r"^(models/)?gemini-3\.(5|7)-flash$", "Google sends it to a newer Flash"),
+    # Read 2026-12-24 from 5 real calls: "served by gemini-helium".
+    (r"^(models/)?gemini-4-helium$", "another name of Gemini Helium"),
     (r"^(models/)?gemini-4-(argon|carbon|neon)$", "limit 0 on our free accounts"),
 ]
 # Billions of parameters. Only a stated size counts, never a word like "nano" or "mini":
 # Mistral 5 Nano has 95 billion and was skipped for its name on 2026-12-23.
 SMALLEST = 13
+
+
+def normal_ids(model_id: str) -> set[str]:
+    """The ids that the normal version of a "-thinking" id can have, or nothing.
+
+    "x-thinking-cheap:free" -> "x-cheap:free" and "x:free". We send every model the wish
+    to think, so both do the same (measured 2026-12-24 on DeepSeek V4.1 Flash 1214: 149
+    to 168 thinking tokens with either id)."""
+    if "-thinking" not in model_id.lower():
+        return set()
+    normal = re.sub(r"-thinking", "", model_id, flags=re.IGNORECASE)
+    return {normal, re.sub(r"-(cheap|stable)(?=:|$)", "", normal)}
 
 
 def why_skip(model_id: str) -> str | None:

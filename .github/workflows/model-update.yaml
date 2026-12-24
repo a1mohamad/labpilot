@@ -1,6 +1,7 @@
-# The weekly model update (D185, D187): docs/step3/daily-chain-update.md.
+# The weekly model update (D185, D187, D195): docs/step3/daily-chain-update.md.
 #
 # lists -> small test calls -> new files -> unit tests -> ONE pull request.
+# It adds good new models by itself, one line for each in added_models.jsonl.
 # It never merges and never writes to main: it owns the branch auto/model-update.
 # It is separate from the smoke test (smoke.yaml), which asks if LabPilot works.
 #
@@ -39,14 +40,26 @@ jobs:
           cache: pip
       - run: pip install -r requirements-dev.txt
 
-      # The sittings of the last weeks, when nobody has merged them yet.
-      - name: read the history of the job's own branch
+      # The sittings of the last weeks, when nobody has merged them yet, and the lines
+      # that a person deleted there. A file that cannot be read stops the others too: a
+      # missing list would look like a deleted one.
+      - name: read the data files of the job's own branch
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh api -H "Accept: application/vnd.github.raw"
-          "repos/$GITHUB_REPOSITORY/contents/scripts/routing/model_history.json?ref=auto/model-update"
-          > "$RUNNER_TEMP/model_history.json" || rm -f "$RUNNER_TEMP/model_history.json"
+        run: |
+          mkdir -p "$RUNNER_TEMP/branch"
+          for file in \
+            scripts/routing/model_history.json \
+            scripts/routing/strengths.jsonl \
+            scripts/routing/refused_models.txt \
+            labpilot/llm/registry/added_models.jsonl \
+            labpilot/llm/decisions/decision_models.jsonl
+          do
+            gh api -H "Accept: application/vnd.github.raw" \
+              "repos/$GITHUB_REPOSITORY/contents/$file?ref=auto/model-update" \
+              > "$RUNNER_TEMP/branch/$(basename "$file")" \
+              || { rm -rf "$RUNNER_TEMP/branch"; break; }
+          done
 
       # The only step that holds the keys of the providers. Its own hard end is 50
       # minutes (scripts/routing/calls.py); this one is the net under it.
@@ -54,7 +67,7 @@ jobs:
         timeout-minutes: 55
         run: >-
           python -m scripts.routing.weekly --apply
-          --also-history "$RUNNER_TEMP/model_history.json"
+          --branch-files "$RUNNER_TEMP/branch"
         env:
           CLINE_API_KEY: ${{ secrets.CLINE_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -75,11 +88,12 @@ jobs:
           BAZAARLINK_API_KEY: ${{ secrets.BAZAARLINK_API_KEY }}
           TOKEN_HARBOR_API_KEY: ${{ secrets.TOKEN_HARBOR_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          # Optional: without it the strength of a new model is more often a guess.
+          ARTIFICIAL_ANALYSIS_API_KEY: ${{ secrets.ARTIFICIAL_ANALYSIS_API_KEY }}
 
-      # LATER (slice 13), two steps come HERE, between the calls and the tests:
-      #   1. the Artificial Analysis score of each new family (D118, D119)
-      #   2. the accuracy test of new models on every task: scripts.routing.bench,
-      #      then scripts.routing.analyze_bench write --apply (accuracy.py)
+      # LATER (slice 13), one step comes HERE, between the calls and the tests: the
+      # accuracy test of new models on every task: scripts.routing.bench, then
+      # scripts.routing.analyze_bench write --apply (accuracy.py)
 
       # A pull request that GitHub's own token opens starts no CI, so the tests run
       # here and their result is written in it. A failure does not hide the table.

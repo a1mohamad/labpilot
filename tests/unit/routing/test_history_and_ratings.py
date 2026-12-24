@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import runpy
 
+import pytest
+
 from labpilot.llm.ratings import ALL, RATINGS, Rating
 from labpilot.llm.registry import CHAIN, KNOWN_DEAD
 from scripts.routing import history as H
@@ -19,7 +21,7 @@ def sitting(day: int, good: int, bad: int = 0, seconds: float = 2.0) -> dict:
 
 
 def past(*sittings) -> dict:
-    return {"sittings": {"A": list(sittings)}, "seen": {}}
+    return {**empty(), "sittings": {"A": list(sittings)}}
 
 
 def test_one_bad_sitting_never_moves_a_trusted_model():
@@ -46,9 +48,41 @@ def test_a_model_that_lost_its_trust_needs_two_full_good_sittings():
     assert H.trust(past(sitting(1, 5), sitting(8, 4, 1)), "A", False)
 
 
-def test_four_good_calls_of_five_are_a_good_sitting_and_three_are_not():
-    assert H.is_good(sitting(1, 4, 1))
-    assert not H.is_good(sitting(1, 3, 2))
+@pytest.mark.parametrize(
+    "good, bad, says",
+    [
+        (5, 0, True),
+        (4, 1, True),
+        (3, 2, False),
+        (4, 0, True),
+        (3, 1, True),
+        (2, 2, False),
+        (3, 0, True),
+        (2, 1, True),
+        (1, 2, False),
+        (2, 0, True),
+        (1, 1, None),
+        (0, 2, False),
+        (1, 0, True),
+        (0, 1, None),
+    ],
+)
+def test_what_a_sitting_of_every_size_says(good, bad, says):
+    """D194: a lost call (quota, connection) must not make one bad call a bad week."""
+    assert H.verdict(sitting(1, good, bad)) is says
+
+
+def test_a_sitting_that_decides_nothing_is_not_one_of_the_three():
+    nothing = sitting(15, 1, 1)
+    twice = past(sitting(1, 0, 2), sitting(8, 0, 2), nothing, sitting(22, 1, 1))
+    assert not H.trust(twice, "A", True)
+    assert H.trust(past(sitting(1, 0, 2), nothing), "A", True)
+    assert H.trust(past(sitting(1, 5), nothing, sitting(22, 4, 1)), "A", False)
+
+
+def test_a_model_that_lost_its_trust_still_needs_four_good_calls():
+    assert not H.trust(past(sitting(1, 3, 1), sitting(8, 3, 1)), "A", False)
+    assert H.trust(past(sitting(1, 4), sitting(8, 4)), "A", False)
 
 
 def test_calls_that_say_nothing_about_the_model_leave_no_sitting():
@@ -65,7 +99,11 @@ def test_a_failed_call_is_kept_and_only_four_sittings_stay():
 
 
 def test_the_history_reads_back_what_it_wrote(tmp_path):
-    data = {**past(sitting(1, 4, 1)), "seen": {"kilo": ["a", "b"]}}
+    data = {
+        **past(sitting(1, 4, 1)),
+        "seen": {"kilo": ["a", "b"]},
+        "offered": {"KILO a:free": 4, "KILO b": 3},
+    }
     H.save(data, tmp_path / "h.json")
     assert H.load(tmp_path / "h.json") == data
 
@@ -124,3 +162,10 @@ def test_the_file_that_the_script_writes_is_the_table_it_computed(tmp_path):
     assert {n: repr(r) for n, r in written.items()} == {
         n: repr(r) for n, r in ALL.items()
     }
+
+
+def test_the_ratings_file_has_the_form_that_the_script_writes():
+    """The weekly job writes the whole file again. When the form changes only in the
+    script, the other tests see the new form first in the pull request of the job."""
+    text = (W.LLM / "ratings.py").read_text(encoding="utf-8")
+    assert text.startswith(W.HEAD) and text.endswith(W.FOOT)

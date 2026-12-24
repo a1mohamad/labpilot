@@ -11,11 +11,18 @@ from labpilot.llm import (
     OpenAICompatibleProvider,
     routes,
 )
-from labpilot.llm.registry import GOOGLE_KEYS, NOT_TRUSTED, state
+from labpilot.llm.registry import GOOGLE_KEYS, NOT_TRUSTED, order, state
+from labpilot.llm.registry.added import ADDED, is_added_name
 from labpilot.prompts import PROMPT_BUDGET
 
 # What the two-file answer asks for, the biggest of all the tasks.
 ANSWER_MAX_TOKENS = routes.TASKS["respond_two"].max_tokens
+
+# The tiers that a person wrote. The lists of names in this file speak about them: the
+# weekly job may add or lose a model of added_models.jsonl on any Saturday, and
+# tests/unit/llm/test_added_models.py holds the rules for those.
+ADDED_NAMES = {m.name for m in ADDED}
+BY_HAND = [p for p in CHAIN if state.model_name(p.name) not in ADDED_NAMES]
 
 ROOT = Path(__file__).resolve().parents[3]
 ENV_EXAMPLE = ROOT / ".env.example"
@@ -367,7 +374,7 @@ def test_no_provider_promises_more_output_than_its_context_window():
 def test_only_known_tiers_cannot_serve_a_full_report():
     unable = [
         provider.name
-        for provider in CHAIN
+        for provider in BY_HAND
         if provider.max_output_tokens < ANSWER_MAX_TOKENS
     ]
 
@@ -377,7 +384,11 @@ def test_only_known_tiers_cannot_serve_a_full_report():
 
 def test_only_known_tiers_are_blocked_by_an_input_limit():
     blocked = sorted(
-        {provider.model for provider in CHAIN if provider.max_input_tokens is not None}
+        {
+            provider.model
+            for provider in BY_HAND
+            if provider.max_input_tokens is not None
+        }
     )
 
     assert blocked == sorted(INPUT_LIMITED), blocked
@@ -412,10 +423,10 @@ def test_every_tier_we_believe_can_serve_a_report_really_can():
     excused = (
         set(OUTPUT_TOO_SMALL)
         | set(CONTEXT_TOO_SMALL)
-        | {provider.name for provider in CHAIN if provider.model in INPUT_LIMITED}
+        | {provider.name for provider in BY_HAND if provider.model in INPUT_LIMITED}
     )
 
-    for provider in CHAIN:
+    for provider in BY_HAND:
         if provider.name in excused:
             continue
         provider._check_fits(prompt, ANSWER_MAX_TOKENS)
@@ -480,7 +491,7 @@ def _thinking_tiers():
     """The Gemini tiers that share one level. Gemma has its own levels."""
     return [
         provider
-        for provider in CHAIN
+        for provider in BY_HAND
         if isinstance(provider, GeminiProvider)
         and provider.model not in GEMMA_MODELS
         and provider.model not in NO_THINKING_FIELD
@@ -548,7 +559,8 @@ def test_the_gemma_26b_is_in_the_chain_with_minimal_thinking_on_both_keys():
 def test_the_gemma_26b_sits_above_the_31b():
     """Placed on AA v4.3.2: the 26B A4B 17, the 31B 15. (Muse Glimmer, 18, used
     to be the upper bound; both its routes are NOT_TRUSTED since 2026-11-16.)"""
-    names = [provider.name for provider in CHAIN]
+    # The order written by hand, before the weekly job moves a model that failed.
+    names = [provider.name for provider in order.chain_of((), (), ())[0]]
 
     assert (
         names.index("MiniMax M2.7 (LiteRouter)")
@@ -585,12 +597,12 @@ def test_a_gateway_route_comes_before_its_openrouter_twin():
     # Two routes are compared only when both are trusted, both flaky or both dead: the
     # weekly job may move one of them, and then its place follows from that.
     group = {
-        **{p.name: "trusted" for p in CHAIN},
+        **{p.name: "trusted" for p in BY_HAND},
         **dict.fromkeys(NOT_TRUSTED, "not trusted"),
         **dict.fromkeys(KNOWN_DEAD, "dead"),
     }
-    positions = {(p.model, p.api_key_env): p.tier for p in CHAIN}
-    groups = {(p.model, p.api_key_env): group[p.name] for p in CHAIN}
+    positions = {(p.model, p.api_key_env): p.tier for p in BY_HAND}
+    groups = {(p.model, p.api_key_env): group[p.name] for p in BY_HAND}
     twins = [
         (model, key)
         for (model, key) in positions
@@ -836,7 +848,7 @@ def test_every_cline_tier_is_a_model_the_api_actually_serves():
     serves = set(CLINE_MODELS_THE_API_SERVES)
     unreachable = [
         provider.name
-        for provider in CHAIN
+        for provider in BY_HAND
         if isinstance(provider, ClineProvider) and provider.model not in serves
     ]
 
@@ -868,7 +880,7 @@ def test_the_cline_tiers_do_not_share_a_quota_pool():
 def test_every_tier_that_accepts_reasoning_asks_for_it():
     missing = [
         provider.name
-        for provider in CHAIN
+        for provider in BY_HAND
         if isinstance(provider, OpenAICompatibleProvider)
         and not provider.extra_body
         and provider.name not in REJECTS_REASONING
@@ -937,7 +949,9 @@ def test_every_line_of_the_state_file_names_a_tier_and_says_why():
     names = {state.model_name(p.name) for p in CHAIN}
     lines = {**state.DEAD, **state.NOT_TRUSTED}
 
-    assert set(lines) <= names, set(lines) - names
+    # A line may outlive a model whose line in added_models.jsonl a person deleted.
+    unknown = {n for n in set(lines) - names if not is_added_name(n)}
+    assert not unknown, unknown
     assert not set(state.DEAD) & set(state.NOT_TRUSTED)
     assert all(why.startswith("202") and len(why) > 12 for why in lines.values())
 
@@ -950,7 +964,7 @@ def test_only_the_slow_thinking_gemini_models_wait_25_seconds_on_every_key():
         "gemini-helium",
     }
     seen = set()
-    for tier in CHAIN:
+    for tier in BY_HAND:
         if tier.model in slow:
             assert tier.first_piece_seconds == 25.0, tier.name
             seen.add((tier.model, tier.api_key_env))

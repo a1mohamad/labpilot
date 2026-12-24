@@ -10,13 +10,20 @@ import yaml
 from labpilot.llm import routes
 from labpilot.llm.ratings import ALL
 from labpilot.llm.registry import GOOGLE_KEYS, state
-from scripts.routing import compare_routes, publish, weekly
+from scripts.routing import compare_routes, job_files, publish, report, weekly
 from scripts.routing._common import REPO
-from scripts.routing.decisions import BACK, NEW, NOT_KNOWN, REMOVED, Decision, Row
+from scripts.routing.decisions import BACK, NOT_KNOWN, REMOVED, Decision, Row
+from scripts.routing.job_files import Files
+from scripts.routing.new_models import News
+from scripts.routing.report import Week
 from tests.unit.routing.fakes import empty
 
 DAY = "2026-12-23"
 WORKFLOW = REPO / ".github" / "workflows" / "model-update.yaml"
+
+
+def week(**decision) -> Week:
+    return Week(Decision(**decision), Files(empty()), news=News(data=empty()))
 
 
 # ------------------------------------------------------------- the text
@@ -25,20 +32,19 @@ WORKFLOW = REPO / ".github" / "workflows" / "model-update.yaml"
 def test_the_table_comes_first_and_names_each_case():
     rows = [
         Row(NOT_KNOWN, "(all its models)", "GROQ", "its list could not be read"),
-        Row(NEW, "zeta-9:free", "KILO", "no rule knows this name"),
         Row(REMOVED, "Hy3 (LiteRouter)", "LITEROUTER", "not listed", "0 of 1"),
         Row(BACK, "GLM-5 (LiteRouter)", "LITEROUTER", "listed again", "5 of 5"),
     ]
-    text = weekly.pull_request_text(Decision(rows=rows), [], [], DAY)
+    text = report.pull_request_text(week(rows=rows), [], [], DAY)
     found = [x for x in text.splitlines() if x.startswith("| **")]
 
-    assert [x.split("**")[1] for x in found] == [REMOVED, BACK, NEW, NOT_KNOWN]
+    assert [x.split("**")[1] for x in found] == [REMOVED, BACK, NOT_KNOWN]
     assert "state.py" in text
 
 
 def test_a_provider_cannot_write_into_the_pull_request(monkeypatch):
     monkeypatch.setenv("KILO_API_KEY", "sk-very-secret-123")
-    text = weekly.clean(
+    text = report.clean(
         "bad key sk-very-secret-123 | x |\n@everyone <img src=x> [a](https://evil.example)"
         " `code` ${{ secrets.X }}"
     )
@@ -49,7 +55,7 @@ def test_a_provider_cannot_write_into_the_pull_request(monkeypatch):
 
 
 def test_a_warning_is_on_top_of_the_text():
-    text = weekly.pull_request_text(Decision(warnings=["KILO: look"]), [], [], DAY)
+    text = report.pull_request_text(week(warnings=["KILO: look"]), [], [], DAY)
     assert text.index("WARNING") < text.index("| |")
 
 
@@ -58,7 +64,8 @@ def test_a_warning_is_on_top_of_the_text():
 
 def test_sittings_alone_are_not_a_change():
     table = {n: r for n, r in ALL.items() if " (key " not in n}
-    assert not weekly.has_change(Decision(data={"sittings": {"A": []}}), ALL, table)
+    quiet = week(data={"sittings": {"A": []}})
+    assert not weekly.has_change(quiet, ALL, table)
 
 
 @pytest.mark.parametrize(
@@ -68,11 +75,10 @@ def test_sittings_alone_are_not_a_change():
         Decision(to_not_trusted={"A": "x"}),
         Decision(to_trusted=["A"]),
         Decision(to_live=["A"]),
-        Decision(new_ids=True),
     ],
 )
 def test_every_kind_of_change_is_one(decision):
-    assert weekly.has_change(decision, {}, {})
+    assert weekly.has_change(Week(decision, Files(empty())), {}, {})
 
 
 def test_a_dry_run_writes_nothing_in_the_repository(tmp_path, monkeypatch):
@@ -81,7 +87,8 @@ def test_a_dry_run_writes_nothing_in_the_repository(tmp_path, monkeypatch):
     before = [f.read_bytes() for f in files]
     victim = next(n for n in state.NOT_TRUSTED)
 
-    result = weekly.write_out(Decision(to_dead={victim: "test"}, data=empty()), DAY)
+    here = job_files.files_here()
+    result = weekly.write_out(Week(Decision(to_dead={victim: "test"}), here), DAY)
 
     assert result["change"]
     assert [f.read_bytes() for f in files] == before
@@ -223,3 +230,54 @@ def test_the_workflow_gives_the_key_of_every_provider():
 
     assert {f"{s.provider}_API_KEY" for s in SOURCES} <= set(env)
     assert set(GOOGLE_KEYS) <= set(env), "the Gemini calls go to every key"
+
+
+def test_the_workflow_reads_every_file_in_which_a_person_can_delete_a_line():
+    steps = workflow()["jobs"]["update"]["steps"]
+    text = next(s["run"] for s in steps if "own branch" in s.get("name", ""))
+    data = [f for f in publish.FILES if not f.endswith(".py")]
+    assert len(data) == 5
+    assert all(path in text for path in data)
+
+
+def test_a_branch_with_a_missing_file_is_not_a_branch_with_deleted_lines(tmp_path):
+    names = [f for f in job_files.FILES if not f.endswith(".py")]
+    names.remove("model_history.json")
+    offered = '{"offered": {"KILO zeta-9": 4}}'
+    (tmp_path / "model_history.json").write_text(offered, encoding="utf-8")
+    assert job_files.files_of_branch(tmp_path) is None
+    for name in names:
+        (tmp_path / name).write_text("", encoding="utf-8")
+    branch = job_files.files_of_branch(tmp_path)
+    main = Files(empty())
+    assert job_files.remember_deleted(main, branch) == ["KILO zeta-9"]
+
+
+def test_every_file_that_the_job_writes_is_committed_and_exists():
+    assert len(publish.FILES) == len(job_files.FILES) == 7
+    assert all((REPO / f).exists() for f in publish.FILES)
+
+
+def test_equal_unknown_rows_are_one_line_and_other_rows_stay_alone():
+    why = "not listed any more, but no call was refused: it stays"
+    rows = [Row(NOT_KNOWN, f"M{i} (Kilo)", "KILO", why, "slow") for i in range(5)]
+    rows += [Row(REMOVED, f"R{i} (Kilo)", "KILO", "gone") for i in range(2)]
+    rows += [Row(NOT_KNOWN, "X (Groq)", "GROQ", why)]
+    found = report.joined(rows)
+    assert [r.model for r in found] == [
+        "5 models",
+        "R0 (Kilo)",
+        "R1 (Kilo)",
+        "X (Groq)",
+    ]
+    assert "M0, M1, M2, M3, M4" in found[0].reason and found[0].test == "slow"
+
+
+def test_no_model_id_of_cloudflare_calls_a_person_on_github():
+    text = report.pull_request_text(
+        week(rows=[Row(REMOVED, "@cf/x/zeta (Cloudflare)", "CLOUDFLARE", "gone")]),
+        ["- @cf/x/zeta (Cloudflare): 1 s -> 2 s"],
+        ["  - new: @cf/x/zeta (Cloudflare)"],
+        DAY,
+    )
+    assert "@" not in text and text.count("cf/x/zeta") == 3
