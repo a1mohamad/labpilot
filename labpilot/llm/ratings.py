@@ -245,6 +245,9 @@ ALL: dict[str, Rating] = {
     "GLM-5.3 cheap (LiteRouter)": Rating(
         "GLM-5.3", "literouter", 4, "low", 8.2, 9.3, 0.8, 100, False, 0.3
     ),
+    "GLM-5.4 (LiteRouter)": Rating(
+        "GLM-5.4", "literouter", 5, "medium", 5.4, 5.7, 1.0, 100, False, 0.1
+    ),
     "GLM-5.4 cheap (LiteRouter)": Rating(
         "GLM-5.4", "literouter", 5, "medium", 3.2, 4.5, 1.0, 100, False, 0.1
     ),
@@ -258,10 +261,10 @@ ALL: dict[str, Rating] = {
         "Hy4 Flash", "literouter", 4, "low", 9.2, 13.3, 1.0, 100, False, 0.1
     ),
     "Kimi K2.6 cheap (LiteRouter)": Rating(
-        "Kimi K2.6", "literouter", 3, "low", 30.0, 30.0, 0.3, 100, False, 0.8
+        "Kimi K2.6", "literouter", 3, "low", 9.7, 7.6, 0.83, 100, False, 0.27
     ),
     "Kimi K2.7 Code cheap (LiteRouter)": Rating(
-        "Kimi K2.7 Code", "literouter", 3, "low", 30.0, 30.0, 0.3, 100, False, 0.8
+        "Kimi K2.7 Code", "literouter", 3, "low", 3.5, 4.2, 0.83, 100, False, 0.27
     ),
     "Kimi K3 cheap (LiteRouter)": Rating(
         "Kimi K3", "literouter", 5, "low", 3.5, 5.2, 1.0, 100, False, 0.1

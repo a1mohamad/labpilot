@@ -78,6 +78,7 @@ from labpilot.llm.registry.literouter import (
     LITEROUTER_GLM_5_3_CHEAP,
     LITEROUTER_GLM_5_3_FLASH,
     LITEROUTER_GLM_5_3_FLASH_CHEAP,
+    LITEROUTER_GLM_5_4,
     LITEROUTER_GLM_5_4_CHEAP,
     LITEROUTER_GPT_OSS_120B,
     LITEROUTER_HY3,
@@ -182,6 +183,7 @@ _BY_CAPABILITY = (
     # Gemini 3.8 Flash (31) by two points, so a real gap and not a tie.
     # ADDED 2026-12-23, by the scores beside them in literouter.py.
     LITEROUTER_KIMI_K3_1_PRO_CHEAP,
+    LITEROUTER_GLM_5_4,
     LITEROUTER_GLM_5_4_CHEAP,
     LITEROUTER_MISTRAL_5_FLASH,
     LITEROUTER_ERGO_1_0,

@@ -233,7 +233,17 @@ SKIP = [
         "made for another job",
     ),
     (r"^auto$|/free$|-auto/|^~|-latest$", "it chooses the model itself"),
-    (r"thinking|abliterated|uncensored|-lora", "a variant of another model"),
+    # "-thinking", not "thinking": Thinking Machines is the maker of Inkling.
+    (
+        r"-thinking|abliterated|uncensored|unrestricted|-lora",
+        "a variant of another model",
+    ),
+    # Read 2026-12-24 from real calls: 403 "not available on the Workers Free plan".
+    (
+        r"^@cf/(deepseek-ai/deepseek-v4\.1-flash-|zai-org/glm-5\.3$|"
+        r"thinkingmachines/inkling-2-small$)",
+        "Cloudflare serves it on the paid plan only",
+    ),
     (r"^(models/)?gemini-(2|3-|3\.1-pro)", "an older Gemini"),
     (r"^(models/)?gemini-3\.(5|7)-flash$", "Google sends it to a newer Flash"),
     (r"^(models/)?gemini-4-(argon|carbon|neon)$", "limit 0 on our free accounts"),

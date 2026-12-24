@@ -32,8 +32,8 @@ error-analysis cycle. Next free numbers: **D191, M92, V43**.
 **UPDATE 2026-12-23: one session comes BEFORE the redesign: the model update, automated with GitHub Actions →
 [D185](../step3/daily-chain-update.md).** 14 live tiers left their free lists. The weekly smoke test gets a new form inside the
 redesign → [D186](../development/ci-and-smoke-tests.md) (not built yet).
-**The model update is BUILT the same day** on `feat/model-updates` (not merged, the workflow never ran on GitHub) →
-[what is built](../step3/daily-chain-update.md#what-is-built-2026-12-23) (D187, D188, M91). 14 models left, 22 new or
+**The model update is BUILT the same day** and on `main` (its first run on GitHub was green) →
+[what is built](../step3/daily-chain-update.md#what-is-built-2026-12-23) (D187, D188, M91). 14 models left, 26 new or
 returned ones are trusted (D189: one good sitting is enough for a new model), 4 are not. GLM-5.3 on OpenRouter waits for its first test. LiteRouter refused
 every call until the user verified the account the same evening; it works again.
 
