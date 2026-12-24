@@ -23,15 +23,28 @@ python -m scripts.routing.weekly                 # a dry run on your own machine
 python -m scripts.routing.publish --dry-run      # what it would do on GitHub
 ```
 
-The dry run spends quota (about 100 short calls), takes about 5 minutes and never more
-than 50. Read `artifacts/routing-bench/weekly/pull_request.md`. A second run on the
+The dry run spends quota (about 150 calls), takes 5 to 25 minutes and never more than
+50. Read `artifacts/routing-bench/weekly/pull_request.md`. A second run on the
 same day does not repeat a call.
+
+**New models are added by the job** (D195): 5 real calls, 4 good ones. One model is one
+line of `labpilot/llm/registry/added_models.jsonl`.
+
+- You do not want one: delete its line in the pull request, then merge. It never comes back.
+- You want it again: delete its line in `scripts/routing/refused_models.txt`.
+- Its strength is wrong: change the number in its line. The job leaves your number alone.
 
 | script | what it does | quota |
 |---|---|---|
-| `weekly.py` | the steps in order, the new files, the text of the pull request | about 100 calls |
+| `weekly.py` | the steps in order and the new files | about 150 calls |
+| `report.py` | the text of the pull request; it cleans the texts of the providers | none |
+| `job_files.py`, `refused.py` | the 7 data files, and what a person deleted from them | none |
+| `new_models.py` | which new models are tested and added (no network) | none |
+| `strength.py` | how strong a new model is, 1 to 5, by four rules (D196) | none |
+| `scores.py` | asks Artificial Analysis; no score ever leaves this file | 5 of 100 requests a day |
+| `decision_check.py` | do the decision models work, are there new ones? (D197) | 3 a model |
 | `publish.py` | the branch `auto/model-update` and its pull request | none |
-| `decisions.py` | which models to call, and what follows from the answers (no network) | none |
+| `decisions.py` | which of OUR models to call, and what follows (no network) | none |
 | `free_lists.py` | the lists of all 13 providers: GONE, BACK, NEW, UNKNOWN | none |
 | `calls.py` | one test call with a hard end; a stop for each provider and the job | |
 | `names.py` | which model is this id? The family and strength of each model | none |
@@ -52,7 +65,7 @@ python -m scripts.routing.write_ratings --apply
 python -m pytest tests/unit/llm tests/unit/routing -q
 ```
 
-**Add a new model:** (1) a tier in `labpilot/llm/registry/<gateway>.py`, with the limits
+**Add a new model by hand** (the job does it on Saturday without you): (1) a tier in `labpilot/llm/registry/<gateway>.py`, with the limits
 from its provider's page; (2) its place in `order.py` and its name in `__init__.py`;
 (3) a line in `FAMILY` and one in `IDS` of `names.py`; (4) a line in `DEAD` of
 `state.py` ("new, not tested yet"); (5) `weekly --apply`, or wait for Saturday: after 4

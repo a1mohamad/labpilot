@@ -166,7 +166,7 @@ def correct_strengths(week: Week, found: scores.Scores | None, chain, dead, day:
         }
         offered[key] = value
         week.strengths_changed = True
-        why = f"{now} -> {value}: {scores.SOURCE}"
+        why = f"{now} to {value}: {scores.SOURCE}"
         week.decision.rows.append(Row(STRENGTH, family, "", why))
     files.data = {**files.data, "offered": offered}
 
@@ -184,7 +184,7 @@ def correct_added(week: Week, found: scores.Scores | None) -> None:
     lines, changed = new_models.better_strengths(files.added, offered, rule)
     files.added = tuple(lines)
     for old, new in changed:
-        why = f"{old.strength} -> {new.strength}: {new.strength_from}"
+        why = f"{old.strength} to {new.strength}: {new.strength_from}"
         week.decision.rows.append(Row(STRENGTH, new.name, "", why))
         week.strengths_changed = True
         key = refused.model_key(new.provider, new.model)

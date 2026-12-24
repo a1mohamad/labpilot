@@ -92,7 +92,7 @@ class News:
     data: dict = field(default_factory=dict)
 
 
-def _plain(model_id: str) -> str:
+def plain(model_id: str) -> str:
     """ "z-ai/glm-5.5:free" and "glm-5.5" are one offer of one provider."""
     return model_id.lower().rsplit("/", 1)[-1].removesuffix(":free")
 
@@ -102,8 +102,8 @@ def _once(ids: Iterable[str], facts: dict[str, Facts]) -> list[str]:
     chosen: list[str] = []
     taken: set[str] = set()
     for model_id in sorted(ids, key=lambda i: (not i.endswith(":free"), i)):
-        names = {_plain(model_id)}
-        names |= {_plain(a) for a in facts.get(model_id, Facts()).aliases}
+        names = {plain(model_id)}
+        names |= {plain(a) for a in facts.get(model_id, Facts()).aliases}
         if names & taken:
             continue
         taken |= names
@@ -175,7 +175,8 @@ def find(
             effort = effort_of(sibling) if sibling else "high"
             s = strength_of(model_id, effort=effort)
             if s.value < WEAKEST:
-                out.weak.append(f"{model_id} ({SHOWN.get(r.provider, r.provider)})")
+                shown = SHOWN.get(r.provider, r.provider.capitalize())
+                out.weak.append(f"{plain(model_id)} ({shown})")
                 continue
             facts = r.facts.get(model_id, Facts())
             line = _line(r.provider, model_id, facts, s, day)

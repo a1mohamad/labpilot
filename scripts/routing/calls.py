@@ -134,7 +134,9 @@ def on_every_key(tier, chain, start: int = 0) -> tuple:
 
 _NOT_SERVED = re.compile(
     r"not available|misspelled|no model found|not found|does not exist|invalid model|"
-    r"unavailable for free|only available via|not subscribed|no longer|deprecated",
+    r"unavailable for free|only available via|not subscribed|no longer|deprecated|"
+    # LiteRouter, 2026-12-24: 403 "Model ... was removed on ... raised its price"
+    r"was removed",
     re.IGNORECASE,
 )
 _QUOTA_WORDS = re.compile(

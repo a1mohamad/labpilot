@@ -89,7 +89,7 @@ def _table(head: tuple[str, ...], rows: list[tuple[str, ...]]) -> list[str]:
     return [
         "| " + " | ".join(head) + " |",
         "|" + "---|" * len(head),
-        *("| " + " | ".join(clean(c, 900) for c in row) + " |" for row in rows),
+        *("| " + " | ".join(clean(c, 1500) for c in row) + " |" for row in rows),
         "",
     ]
 
@@ -143,6 +143,26 @@ def news_rows(week: Week) -> list[Row]:
     return rows
 
 
+def joined(rows: list[Row]) -> list[Row]:
+    """The UNKNOWN models of one provider with one reason are one line: a person can do
+    nothing with seven equal ones."""
+    groups: dict[tuple, list[Row]] = {}
+    for row in rows:
+        alone = row.label != NOT_KNOWN
+        key = (row.label, row.provider, row.reason, row.model if alone else "")
+        groups.setdefault(key, []).append(row)
+    out = []
+    for same in groups.values():
+        first = same[0]
+        if len(same) > 1:
+            names = ", ".join(r.model.split(" (")[0] for r in same)
+            tests = "; ".join(dict.fromkeys(r.test for r in same if r.test))
+            why = f"{first.reason}: {names}"
+            first = Row(first.label, f"{len(same)} models", first.provider, why, tests)
+        out.append(first)
+    return out
+
+
 def decision_text(outcome: decision_check.Outcome) -> list[str]:
     if not outcome.rows:
         return []
@@ -163,7 +183,7 @@ def pull_request_text(
     week: Week, speeds: list[str], routes: list[str], day: str
 ) -> str:
     decision = week.decision
-    rows = [*decision.rows, *news_rows(week)]
+    rows = joined([*decision.rows, *news_rows(week)])
     used = {row.label for row in rows} | ({ADDED} if week.news.added else set())
     lines = [f"## Models, week of {day}", ""]
     for warning in decision.warnings:
@@ -184,7 +204,7 @@ def pull_request_text(
     for row in sorted(rows, key=lambda r: labels.index(r.label)):
         cells = (row.model, row.provider, row.reason, row.test)
         lines.append(
-            f"| **{row.label}** | " + " | ".join(clean(c, 900) for c in cells) + " |"
+            f"| **{row.label}** | " + " | ".join(clean(c, 1500) for c in cells) + " |"
         )
     if not rows:
         lines.append("| | | | nothing to say | |")

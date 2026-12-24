@@ -74,6 +74,7 @@ def go(jobs, answers, limits=FAST, known=lambda tier, size: None):
         (LLMError("HTTP 402: free_quota_exhausted", status=402), QUOTA),
         (LLMError("HTTP 403: Too many concurrent requests", status=403), QUOTA),
         (LLMError("HTTP 403: not available or misspelled", status=403), REFUSED),
+        (LLMError("HTTP 403: Model x was removed on 2026-12-25", status=403), REFUSED),
         # 2026-12-23: every LiteRouter model said this
         (LLMError("HTTP 403: Account verification required", status=403), ACCOUNT),
         (LLMError("HTTP 401: bad key", status=401), ACCOUNT),

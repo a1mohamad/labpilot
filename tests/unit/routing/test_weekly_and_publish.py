@@ -255,3 +255,18 @@ def test_a_branch_with_a_missing_file_is_not_a_branch_with_deleted_lines(tmp_pat
 def test_every_file_that_the_job_writes_is_committed_and_exists():
     assert len(publish.FILES) == len(job_files.FILES) == 7
     assert all((REPO / f).exists() for f in publish.FILES)
+
+
+def test_equal_unknown_rows_are_one_line_and_other_rows_stay_alone():
+    why = "not listed any more, but no call was refused: it stays"
+    rows = [Row(NOT_KNOWN, f"M{i} (Kilo)", "KILO", why, "slow") for i in range(5)]
+    rows += [Row(REMOVED, f"R{i} (Kilo)", "KILO", "gone") for i in range(2)]
+    rows += [Row(NOT_KNOWN, "X (Groq)", "GROQ", why)]
+    found = report.joined(rows)
+    assert [r.model for r in found] == [
+        "5 models",
+        "R0 (Kilo)",
+        "R1 (Kilo)",
+        "X (Groq)",
+    ]
+    assert "M0, M1, M2, M3, M4" in found[0].reason and found[0].test == "slow"
