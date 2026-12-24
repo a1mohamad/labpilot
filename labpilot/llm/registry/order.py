@@ -167,7 +167,7 @@ def _ordered(*providers: GeminiProvider | OpenAICompatibleProvider):
     )
 
 
-# Each Google model appears THREE times, on three accounts, adjacent. Adjacency
+# Each Google model appears once on EVERY account (GOOGLE_KEYS), adjacent. Adjacency
 # is right here for the same reason the 2026-08-16 rewrite made it harmless: a
 # spent pool is skipped for free, so a twin costs nothing when the first key
 # still works and is the strongest available model when it does not. Ordering
