@@ -16,7 +16,7 @@ from labpilot.prompts.parts import Part, parts_text
 # The wording below is FIXED: change it only together with this number. It is in the
 # key of the saved findings.
 BUG_CHECK_VERSION = 4
-JUDGE_BUGS_VERSION = 3
+JUDGE_BUGS_VERSION = 4
 
 BUG_CHECK_MAX_TOKENS = 14_000
 JUDGE_BUGS_MAX_TOKENS = 8_000
@@ -81,7 +81,9 @@ suspect and decide:
 - "intended": the code does this on purpose, or it is an accepted way to do it;
 - "false": the code does not do what the suspect says (a misreading), or the reason is
   wrong;
-- "unclear": the code that you see is not enough to decide.
+- "unclear": the code that you see is not enough to decide. Also when the suspect rests
+  on how a library or a parent class behaves that is not shown: a memory of a library is
+  often wrong.
 
 FOR EACH SUSPECT, in this order:
 1. "example": work ONE tiny example by hand. Take a small input that triggers the
