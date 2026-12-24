@@ -1,0 +1,91 @@
+import pytest
+
+from labpilot.agent.bug_check_schema import judged, read_suspects, read_verdicts
+from labpilot.agent.errors import BugsError
+from labpilot.agent.finding import CHANGES, MAY_CHANGE, NOTHING, PROBABLE, PROVEN
+from tests.fakes import work
+
+B = work("B", {"b.py": "def mean(x):\n    return sum(x) / len(x)\n"})
+
+
+def suspect(**given):
+    base = {"kind": "code", "piece": 1, "line": "return sum(x) / len(x)"}
+    more = {"what": "an empty list", "how": "it crashes", "effect": "changes"}
+    return {**base, **more, **given}
+
+
+def read(*items):
+    given = {"suspects": list(items)}
+    return read_suspects(given, work=B, pieces=B.whole(), found_by="bug check")
+
+
+def test_a_suspect_is_placed_in_its_function():
+    (found,) = read(suspect())
+    assert found.b.place.name == "mean" and found.a is None
+
+
+def test_a_good_work_has_no_suspects():
+    assert read() == ()
+
+
+def test_a_suspect_whose_line_is_made_up_is_dropped():
+    assert len(read(suspect(), suspect(line="return 0"))) == 1
+    with pytest.raises(BugsError):
+        read(suspect(line="return 0"))
+
+
+ONE = read(suspect())[0]
+
+
+def vote(verdict, how=""):
+    return (verdict, "a reason", how)
+
+
+@pytest.mark.parametrize(
+    ("votes", "sure"),
+    [
+        ([vote("real"), vote("real")], PROVEN),
+        ([vote("real"), vote("unclear")], PROBABLE),
+        ([vote("real"), None], PROBABLE),
+    ],
+)
+def test_a_suspect_that_the_judge_confirms_is_shown(votes, sure):
+    found = judged(ONE, votes)
+    assert found.sure == sure
+    assert found.effect == (CHANGES if sure == PROVEN else MAY_CHANGE)
+
+
+@pytest.mark.parametrize(
+    "votes",
+    [
+        [vote("real"), vote("false")],
+        [vote("real"), vote("intended")],
+        [vote("false"), vote("false")],
+        [vote("unclear"), vote("unclear")],
+        [vote("minor"), vote("false")],
+        [None, None],
+        [],
+    ],
+    ids=["split", "intended", "false", "unclear", "minor and false", "lost", "none"],
+)
+def test_a_suspect_is_never_shown_as_a_bug(votes):
+    assert judged(ONE, votes) is None
+
+
+def test_a_true_thing_that_moves_no_result_stays_as_a_small_one():
+    found = judged(ONE, [vote("minor"), vote("minor")])
+    assert found.effect == NOTHING and found.small
+
+
+def test_the_judge_may_say_better_how_the_result_changes():
+    assert judged(ONE, [vote("real", "it divides by zero")]).how == "it divides by zero"
+
+
+def test_the_votes_are_read_by_the_number_of_the_suspect():
+    given = {"verdicts": [{"n": 2, "verdict": "real"}, {"n": 9, "verdict": "real"}]}
+    assert set(read_verdicts(given, 2)) == {1}
+
+
+def test_a_judge_that_says_nothing_is_not_a_judge_that_agrees():
+    with pytest.raises(BugsError):
+        read_verdicts({"verdicts": []}, 2)

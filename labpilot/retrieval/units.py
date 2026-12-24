@@ -143,16 +143,16 @@ def lines_of(text: str, start: int, end: int) -> str:
 
 
 def unit_at(
-    source: str, text: str, start: int, end: int, *, limit: int = UNIT_TOKENS
+    units: Sequence[Unit], text: str, start: int, end: int, *, limit: int = UNIT_TOKENS
 ) -> Unit:
-    """The whole unit around some lines: the BIGGEST one that fits `limit`.
+    """The whole unit around some lines: the BIGGEST of `units` that fits `limit`.
 
     So a hit in a small method brings its class, and a hit in a huge class brings
     only the method. Lines in no unit, or in units that are all too big, bring
     the lines themselves with a few around them.
     """
     total = text.count("\n") + 1
-    around = [u for u in units_of(source, text) if u.holds(start) and u.holds(end)]
+    around = [u for u in units if u.holds(start) and u.holds(end)]
     for unit in sorted(around, key=lambda u: -u.lines):
         if estimate_tokens(lines_of(text, unit.start, unit.end)) <= limit:
             return unit
@@ -162,7 +162,7 @@ def unit_at(
     )
 
 
-def find_unit(source: str, text: str, name: str) -> Unit | None:
+def find_unit(units: Sequence[Unit], name: str) -> Unit | None:
     """The unit with this name: the full name first, then its last part.
 
     "Trainer.fit" is found as itself; "fit" finds it when no unit is called just
@@ -171,13 +171,13 @@ def find_unit(source: str, text: str, name: str) -> Unit | None:
     wanted = name.strip().strip("()").lower()
     if not wanted:
         return None
-    units = units_of(source, text)
+    last = wanted.rsplit(".", 1)[-1]
     for same in (
         lambda u: u.name.lower() == wanted,
-        lambda u: u.name.lower().rsplit(".", 1)[-1] == wanted.rsplit(".", 1)[-1],
+        lambda u: u.name.lower().rsplit(".", 1)[-1] == last,
         lambda u: len(wanted) > 3 and wanted in u.name.lower(),
     ):
-        hits = [u for u in units if same(u)]
-        if hits:
-            return hits[0]
+        hit = next((u for u in units if same(u)), None)
+        if hit is not None:
+            return hit
     return None

@@ -36,7 +36,7 @@ def test_python_gives_classes_their_methods_and_functions():
 
 
 def test_a_decorator_belongs_to_its_function():
-    rate = find_unit("t.py", PY, "Trainer.rate")
+    rate = find_unit(units_of("t.py", PY), "Trainer.rate")
     assert lines_of(PY, rate.start, rate.end).startswith("    @property")
 
 
@@ -66,19 +66,24 @@ def test_a_text_gives_its_sections_up_to_the_next_title():
 
 
 def test_a_line_brings_the_biggest_unit_that_fits():
-    assert unit_at("t.py", PY, 10, 10).name == "Trainer"
-    assert unit_at("t.py", PY, 10, 10, limit=20).name == "Trainer.__init__"
+    assert unit_at(units_of("t.py", PY), PY, 10, 10).name == "Trainer"
+    assert (
+        unit_at(units_of("t.py", PY), PY, 10, 10, limit=20).name == "Trainer.__init__"
+    )
 
 
 def test_a_line_in_no_unit_brings_the_lines_around_it():
-    found = unit_at("t.py", PY, 3, 3)
+    found = unit_at(units_of("t.py", PY), PY, 3, 3)
     assert found.name == "" and found.holds(3) and found.start == 1
 
 
 def test_a_name_is_found_by_its_last_part_and_a_section_by_its_title():
-    assert find_unit("t.py", PY, "rate").name == "Trainer.rate"
-    assert find_unit("p.md", "4.2 Optimizer\nx", "optimizer").name == "4.2 Optimizer"
-    assert find_unit("t.py", PY, "nothing_here") is None
+    assert find_unit(units_of("t.py", PY), "rate").name == "Trainer.rate"
+    assert (
+        find_unit(units_of("p.md", "4.2 Optimizer\nx"), "optimizer").name
+        == "4.2 Optimizer"
+    )
+    assert find_unit(units_of("t.py", PY), "nothing_here") is None
 
 
 def test_broken_python_still_gives_its_functions():

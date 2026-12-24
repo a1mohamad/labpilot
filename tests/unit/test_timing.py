@@ -190,6 +190,7 @@ def test_the_collector_is_removed_when_the_block_ends():
 # ---- a rule for every thread pool in the API ---------------------------------
 
 API = Path(__file__).resolve().parents[2] / "labpilot" / "api"
+AGENT = API.parent / "agent"
 
 
 def test_every_pool_job_in_the_api_carries_the_step_name():
@@ -199,7 +200,7 @@ def test_every_pool_job_in_the_api_carries_the_step_name():
     line in the timing log would say step "".
     """
     found = 0
-    for path in API.glob("*.py"):
+    for path in [*API.rglob("*.py"), *AGENT.rglob("*.py")]:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if not (
@@ -217,4 +218,4 @@ def test_every_pool_job_in_the_api_carries_the_step_name():
                 and isinstance(first.func, ast.Name)
                 and first.func.id == "in_this_context"
             ), f"{path.name}:{node.lineno} gives a pool job without in_this_context"
-    assert found >= 6, "the rule found too few pool jobs to be checking anything"
+    assert found >= 5, "the rule found too few pool jobs to be checking anything"

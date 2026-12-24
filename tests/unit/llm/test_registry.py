@@ -13,10 +13,10 @@ from labpilot.llm import (
 )
 from labpilot.llm.registry import GOOGLE_KEYS, NOT_TRUSTED, order, state
 from labpilot.llm.registry.added import ADDED, is_added_name
-from labpilot.prompts import PROMPT_BUDGET
 
-# What the two-file answer asks for, the biggest of all the tasks.
+# What the longest answer asks for, and the biggest prompt that any answer sends.
 ANSWER_MAX_TOKENS = routes.TASKS["respond_two"].max_tokens
+ANSWER_PROMPT_TOKENS = routes.TASKS["respond_one"].prompt_tokens
 
 # The tiers that a person wrote. The lists of names in this file speak about them: the
 # weekly job may add or lose a model of added_models.jsonl on any Saturday, and
@@ -144,16 +144,6 @@ OUTPUT_TOO_SMALL = (
     # The smaller GPT-OSS on the same Groq account (2026-11-02): the same 8,000
     # token per-minute budget, so it can never serve a report either.
     "GPT-OSS 20B (Groq)",
-    # the dead tiers, at the tail with the rest of KNOWN_DEAD, in chain order.
-    # GLM-5.2 moved from Mistral to OpenRouter's free tier 2026-09-19 and
-    # brought a 32,768 context with it, against the 58,000 a report needs. That
-    # limit belongs to OpenRouter's free ROUTE, not to the model: LiteRouter's
-    # glm-5.2:free took a 37,458-token prompt and a 32,000-token output ask on
-    # 2026-10-11, so it left this list and these two dead routes stay on it.
-    # Devstral 2 joined them 2026-10-05: the changelog says it moved to paid
-    # API access, and its 16,384 output cap is still below a report's 32,000.
-    "GLM-5.2 (Kilo)",
-    "GLM-5.2",
     "Devstral 2",
     # Beam 1.0 on Cline joined 2026-11-02 with a DELIBERATE 16,384 output cap and
     # went dead 2026-11-15 (402), so it now sits at the very tail.
@@ -176,6 +166,9 @@ INPUT_LIMITED = ("gemma-4-26b-a4b-it", "gemma-4-31b-it")
 # they could not finish a report anyway. Checked 2026-10-22: of all 75 tiers,
 # these six are the ONLY ones a budget between 26,000 and 33,000 turns away.
 CONTEXT_TOO_SMALL = (
+    # 32,768 tokens for the prompt and the answer together
+    "GLM-5.2",
+    "GLM-5.2 (Kilo)",
     "DeepSeek V4 Flash (Routeway)",
     # Added 2026-11-02: AA v4.3.2 = 43, and its free window is 42,000 as well.
     "MiniMax M3.1 Flash (Routeway)",
@@ -419,7 +412,7 @@ def test_every_tier_we_believe_can_serve_a_report_really_can():
     it would sit in the report chain, be tried on every report, and fail at
     the provider instead of here.
     """
-    prompt = "x" * (PROMPT_BUDGET * 3)
+    prompt = "x" * (ANSWER_PROMPT_TOKENS * 3)
     excused = (
         set(OUTPUT_TOO_SMALL)
         | set(CONTEXT_TOO_SMALL)
@@ -439,7 +432,7 @@ def test_a_tier_with_too_small_a_window_costs_no_request():
     before any HTTP call. If a window is ever raised past what a report needs,
     the name is stale and the excuse is hiding a tier that could serve one.
     """
-    prompt = "x" * (PROMPT_BUDGET * 3)
+    prompt = "x" * (ANSWER_PROMPT_TOKENS * 3)
     by_name = {provider.name: provider for provider in CHAIN}
 
     for name in CONTEXT_TOO_SMALL:

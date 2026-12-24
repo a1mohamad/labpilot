@@ -8,7 +8,7 @@ import psycopg
 
 from labpilot.agent import Work, Works
 from labpilot.api.errors import UnknownArtifactId
-from labpilot.api.reading import as_chunk
+from labpilot.api.file_parts import as_chunk
 from labpilot.ingest import SIDES, Side
 from labpilot.store import UnknownArtifact, read_chunks
 

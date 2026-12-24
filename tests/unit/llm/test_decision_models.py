@@ -71,7 +71,7 @@ def sent(monkeypatch):
                 raise reply
             return reply
 
-        monkeypatch.setattr(client.requests, "post", post)
+        monkeypatch.setattr(client._SESSION, "post", post)
         return calls
 
     return answer

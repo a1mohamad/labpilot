@@ -91,6 +91,28 @@ def no_live_rerankers(request, monkeypatch):
     monkeypatch.setattr("labpilot.api.reranking.CHAIN", ())
 
 
+@pytest.fixture(autouse=True)
+def no_live_decision_models(request, monkeypatch):
+    """Keep every test that is not a smoke test away from the decision models.
+
+    The ask path asks them at the start of every question, and their client keeps one
+    session for the process, so a patch of `requests.post` does not reach it: on
+    2026-12-25 thirteen tests went to the real network with their fake keys. A blocked
+    call is a refused connection, which is the real way "no model answered" looks.
+    """
+    if "smoke" in request.keywords:
+        return
+
+    import requests
+
+    from labpilot.llm.decisions import client
+
+    def refused(*args, **kwargs):
+        raise requests.ConnectionError("a default test may not ask a decision model")
+
+    monkeypatch.setattr(client._SESSION, "post", refused)
+
+
 # ---------------------------------------------------------------------------
 # A LIVE POSTGRES, IN A SCHEMA THIS RUN OWNS.
 #

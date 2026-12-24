@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from typing import Protocol
 
+from labpilot.agent._saved_value import with_tuples
 from labpilot.agent.action import Action
 from labpilot.agent.finding import Finding
 from labpilot.agent.place import Place
@@ -13,11 +15,13 @@ from labpilot.agent.work import Works
 
 @dataclass(frozen=True, slots=True)
 class Case:
-    """The question a tool works for. `question` is the clear one."""
+    """The question a tool works for. `question` is the clear one, and `works` holds
+    only the sides that it is about."""
 
     question: str
     works: Works
     wants: str = ""
+    summaries: Mapping[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,6 +37,9 @@ class Look:
     places: tuple[Place, ...] = ()
     findings: tuple[Finding, ...] = ()
     failed: bool = False
+
+    def __post_init__(self) -> None:
+        with_tuples(self)
 
 
 class Tool(Protocol):

@@ -13,8 +13,7 @@ import dataclasses
 
 import pytest
 
-from labpilot.api import searching
-from labpilot.api.reranking import CHAIN, PROVIDERS, RANKING_CONFIG, _listwise, rank
+from labpilot.api.reranking import CHAIN, PROVIDERS, RANKING_CONFIG, _listwise
 from labpilot.llm import GOOGLE_KEYS, GeminiProvider, LLMResult
 from labpilot.rerank import (
     JEV_NETLIFY_RERANK,
@@ -174,21 +173,6 @@ def test_a_tier_is_not_mutated_into_the_shared_registry_entry(recorded):
 
     assert shipped.thinking == "MEDIUM", "the registry entry is untouched"
     assert shipped.generation_config is None
-
-
-def test_the_ask_path_reaches_the_assembled_chain_and_not_the_bare_one():
-    """Step 5 is only half done until something CALLS it.
-
-    `rerank()` defaults to RERANK_CHAIN, which holds only the cross-encoders -
-    the four tiers that BEAT them are added here, at the one layer that may see
-    both adapters. A chain built and never bound still returns rankings, from
-    the weaker half of the measurement, with nothing to report it.
-    """
-    import inspect
-
-    default = inspect.signature(searching.rank_pile).parameters["rank"].default
-
-    assert default is rank
 
 
 def test_the_ranking_config_is_the_two_settings_that_were_measured():

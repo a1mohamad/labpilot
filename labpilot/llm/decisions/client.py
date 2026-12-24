@@ -32,6 +32,9 @@ from labpilot.llm.errors import LLMError
 GOOGLE_URL = "https://generativelanguage.googleapis.com/v1beta/decisions"
 CLOUDFLARE_URL = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/"
 TIMEOUT = (10.0, 60.0)
+# One session for the process: a kept connection answers in 0.1 s, a new one needs 0.6 s
+# for its handshake (measured 2026-12-25), and a question asks two or three times.
+_SESSION = requests.Session()
 _SHAPE_ERRORS = (KeyError, TypeError, ValueError, AttributeError)
 
 
@@ -112,8 +115,22 @@ def _request(
         short = model.model
     else:
         raise LLMError(f"{model.name}: no client for this provider", retryable=False)
+    asked = {name: _in_words(q) for name, q in asked.items()}
     body = {"model": short, "state": text, "questions": asked}
     return url, {"Authorization": f"Bearer {key}"}, body
+
+
+def _in_words(question: dict) -> dict:
+    """A yes/no question whose two meanings stand in its own words. Only Google takes
+    them as a field; Cloudflare refuses the request (HTTP 422, 2026-12-25)."""
+    if question["type"] != "noul" or "criteria" not in question:
+        return question
+    meaning = question["criteria"]
+    words = (
+        f"{question['instructions']} Yes means: {meaning['true_description']} "
+        f"No means: {meaning['false_description']}"
+    )
+    return {"type": "noul", "instructions": words}
 
 
 def decide(
@@ -129,7 +146,7 @@ def decide(
     url, headers, body = _request(model, text, questions)
     try:
         # No redirect: a key must not travel to another address.
-        response = requests.post(
+        response = _SESSION.post(
             url, headers=headers, json=body, timeout=timeout, allow_redirects=False
         )
     except requests.ReadTimeout as exc:

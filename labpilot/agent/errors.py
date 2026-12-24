@@ -16,3 +16,15 @@ class DifferencesError(Exception):
 
 class BugsError(Exception):
     pass
+
+
+class ClearError(Exception):
+    """No model could write the clear question."""
+
+
+class DecideError(Exception):
+    """Neither a decision model nor a normal model could decide."""
+
+
+class TurnError(Exception):
+    """A turn of the agent that cannot be used, or that no model answered."""

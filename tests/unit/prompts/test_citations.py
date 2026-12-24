@@ -1,7 +1,7 @@
 import re
 
 from labpilot.ingest import Chunk
-from labpilot.prompts import ONE_FILE, REFERENCE, TWO_FILES, find_citations, resolve
+from labpilot.prompts import find_citations, instructions_for, resolve
 from labpilot.prompts.citations import unescape
 
 BODY = "def fit():\n    loss.backward()\n    step()"
@@ -87,7 +87,7 @@ def test_a_quote_that_spans_a_wrapped_line_still_resolves():
 
 
 def test_our_own_example_citation_can_be_parsed():
-    assert find_citations(TWO_FILES.header) == [
+    assert find_citations(instructions_for("AB", "differ", everything=False)) == [
         ("B-17", "one line copied exactly from that part"),
     ]
 
@@ -125,10 +125,20 @@ def test_the_citation_shape_each_template_teaches_is_the_shape_we_parse():
     That is not hypothetical: cutting this rule to one line on 2026-08-17 made a
     whole run unresolvable, because the model wrote the id without the quote.
     """
-    for instructions in (ONE_FILE, REFERENCE, TWO_FILES):
-        taught = find_citations(instructions.header)
+    for sides in ("A", "B", "AB"):
+        taught = find_citations(instructions_for(sides, "explain", everything=False))
 
-        assert taught, f"{instructions.name} teaches a shape we cannot parse"
+        assert taught, f"{sides} teaches a shape we cannot parse"
         for chunk_id, quote in taught:
-            assert re.fullmatch(r"[AB]-\d+", chunk_id), instructions.name
-            assert quote.strip(), instructions.name
+            assert re.fullmatch(r"[AB]-\d+", chunk_id) and quote.strip()
+
+
+def test_two_citations_joined_by_and_in_one_bracket_are_both_found():
+    # Seen in a real answer on 2026-12-25: 0 of 2 citations resolved.
+    answer = (
+        'the same [A-2 "return total / len(relevant)" and B-7 "return x / len(good)"].'
+    )
+    assert find_citations(answer) == [
+        ("A-2", "return total / len(relevant)"),
+        ("B-7", "return x / len(good)"),
+    ]

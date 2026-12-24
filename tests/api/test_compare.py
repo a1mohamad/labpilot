@@ -69,7 +69,6 @@ def answered(text: str = 'B adds them [B-0 "return x + y"].') -> Comparison:
     return Comparison(
         result=LLMResult(text=text, model="fake-model", tier=2, finish_reason="STOP"),
         chunks=chunks,
-        selected=chunks,
         prompt="a prompt",
     )
 
@@ -142,7 +141,6 @@ def one_sided(side: str, text: str) -> Comparison:
             text="an answer", model="fake-model", tier=2, finish_reason="STOP"
         ),
         chunks=only,
-        selected=only,
         prompt="a prompt",
     )
 
@@ -154,7 +152,6 @@ def chat_only() -> Comparison:
             text="an answer", model="fake-model", tier=2, finish_reason="STOP"
         ),
         chunks=(),
-        selected=(),
         prompt="a prompt",
     )
 
@@ -225,7 +222,6 @@ def test_a_searched_side_is_counted_by_what_it_holds_not_by_what_was_read(
             text="an answer", model="fake-model", tier=2, finish_reason="STOP"
         ),
         chunks=only,
-        selected=only,
         prompt="a prompt",
         totals={"B": 120},
     )

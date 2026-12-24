@@ -54,23 +54,3 @@ def test_every_name_a_script_takes_from_labpilot_still_exists(path):
         f"{path.relative_to(ROOT).as_posix()} imports {missing}, which no longer "
         f"exist in labpilot/. Update the script, or delete it if it is finished."
     )
-
-
-def test_every_function_the_end_to_end_benchmark_times_still_exists():
-    """The benchmark patches these by NAME, so an import check cannot see them.
-
-    It timed `searching.rerank_and_cut` until slice 5 removed it; the script
-    would have crashed on its first run after that.
-    """
-    path = ROOT / "scripts" / "timing" / "bench_end_to_end.py"
-    spec = importlib.util.spec_from_file_location("bench_end_to_end", path)
-    script = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(script)
-
-    gone = [
-        f"{module.__name__}.{name}"
-        for module, name in script.TIMED
-        if not hasattr(module, name)
-    ]
-
-    assert not gone, f"the benchmark times functions that are gone: {gone}"

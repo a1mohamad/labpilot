@@ -35,9 +35,9 @@ def _open(work: Work, name: str) -> tuple[Place | None, str]:
     if work.cost(place) <= READ_TOKENS:
         return place, f"read {place.label}"
     inside = [
-        unit
-        for unit in work.unit_names(place.source)
-        if not place.name or unit.startswith(place.name + ".")
+        unit.name
+        for unit in work.units_in(place.source)
+        if not place.name or unit.name.startswith(place.name + ".")
     ]
     listed = ", ".join(inside[:NAMES_LISTED])
     more = " ..." if len(inside) > NAMES_LISTED else ""

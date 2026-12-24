@@ -11,6 +11,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from functools import cached_property
 
 from labpilot.agent._quote import has_quote
+from labpilot.agent.action import Action
 from labpilot.agent.place import Place
 from labpilot.ingest import Chunk, Side, file_texts, is_text_side, without_outputs
 from labpilot.retrieval import (
@@ -38,6 +39,7 @@ class Work:
         self.files: Mapping[str, str] = {
             source: without_outputs(text) for source, text in self.full_files.items()
         }
+        self._units_of: dict[str, tuple[Unit, ...]] = {}
 
     @cached_property
     def is_text(self) -> bool:
@@ -51,6 +53,12 @@ class Work:
     @cached_property
     def _links(self) -> SideLinks:
         return SideLinks(self.files)
+
+    def _units(self, source: str) -> tuple[Unit, ...]:
+        """The units of a file, read once: a big file is asked for many places."""
+        if source not in self._units_of:
+            self._units_of[source] = units_of(source, self.files[source])
+        return self._units_of[source]
 
     # ---- places
 
@@ -66,7 +74,8 @@ class Work:
 
     def around(self, source: str, start: int, end: int) -> Place:
         """The whole function, class or section around some lines (D174)."""
-        return self._place(source, unit_at(source, self.files[source], start, end))
+        unit = unit_at(self._units(source), self.files[source], start, end)
+        return self._place(source, unit)
 
     def of_chunk(self, chunk: Chunk) -> Place:
         return self.around(chunk.source, chunk.start_line, chunk.end_line)
@@ -97,7 +106,7 @@ class Work:
             return self._file(sources[0])
         wanted = unit_name.strip() or path.strip()
         for source in sources or tuple(self.files):
-            unit = find_unit(source, self.files[source], wanted)
+            unit = find_unit(self._units(source), wanted)
             if unit is not None:
                 return self._place(source, unit)
         return None
@@ -105,6 +114,15 @@ class Work:
     def find_all(self, names: Iterable[str]) -> tuple[Place, ...]:
         found = (self.find(name) for name in names)
         return tuple(place for place in found if place is not None)
+
+    def places_for(self, action: Action) -> tuple[Place, ...]:
+        """The places an action means on this side."""
+        names = action.a if self.side == "A" else action.b
+        return action.on(self.side) or self.find_all(names)
+
+    def is_whole(self, places: Sequence[Place]) -> bool:
+        """Do these places hold every file of this side, from start to end?"""
+        return set(self.whole()) <= set(places)
 
     def quoted(self, quote: str, near: Sequence[Place] = ()) -> Place | None:
         """Where a quoted line really stands: in the places the model read first, then
@@ -144,8 +162,9 @@ class Work:
     def links(self, place: Place) -> tuple[Link, ...]:
         return self._links.of(place.source, place.start, place.end)
 
-    def unit_names(self, source: str) -> tuple[str, ...]:
-        return tuple(unit.name for unit in units_of(source, self.files[source]))
+    def units_in(self, source: str) -> tuple[Place, ...]:
+        """Every function, class, cell or section of a file, as places."""
+        return tuple(self._place(source, unit) for unit in self._units(source))
 
     def chunks_at(self, places: Iterable[Place]) -> tuple[Chunk, ...]:
         """The stored parts that hold these places, in their stored order. The answer

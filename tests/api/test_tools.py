@@ -1,0 +1,160 @@
+"""The tools of the agent that ask a model, with prepared answers (D173, D199)."""
+
+from labpilot.agent import BUG_CHECK, COMPARE, PROVEN, Action, Case
+from labpilot.api.tools import BugCheckTool, CompareTool, SearchTool
+from labpilot.api.tools import search as search_module
+from labpilot.api.tools.compare import SIDE_TOKENS
+from labpilot.prompts.compare import ALL_SHOWN
+from labpilot.tokens import estimate_tokens
+from tests.fakes import A_CODE, B_CODE, FakeModel, work
+
+A, B = work("A", {"a.py": A_CODE}), work("B", {"b.py": B_CODE})
+CASE = Case("why?", {"A": A, "B": B})
+RATE = {
+    "a_piece": 1,
+    "a_line": "RATE = 0.1",
+    "b_piece": 1,
+    "b_line": "RATE = 0.5",
+    "what": "the rate",
+    "how": "it learns faster",
+    "effect": "changes",
+}
+SUSPECT = {
+    "kind": "logic",
+    "piece": 1,
+    "line": "return x * RATE",
+    "what": "it multiplies",
+    "how": "wrong",
+    "effect": "changes",
+}
+WHOLE = Action(COMPARE, places=(*A.whole(), *B.whole()))
+CHECK = Action(BUG_CHECK, places=B.whole())
+
+
+def compare(model, action=WHOLE, case=CASE):
+    return CompareTool(model, lambda works, places: "HINT").run(action, case)
+
+
+def check(model, action=CHECK, case=CASE):
+    return BugCheckTool(model, model).run(action, case)
+
+
+# ---- compare
+
+
+def test_two_readings_look_at_the_same_pieces_and_a_repeat_stays_for_the_notes():
+    model = FakeModel(list_differences={"differences": [RATE]})
+    look = compare(model)
+    prompts = model.prompts_of("list_differences")
+    assert len(prompts) == 2 and prompts[0] != prompts[1]
+    assert all("RATE = 0.1" in p and "RATE = 0.5" in p and "HINT" in p for p in prompts)
+    assert look.findings[0].sure == PROVEN and not look.failed
+
+
+def test_no_difference_is_a_result_and_not_a_failure():
+    look = compare(FakeModel(list_differences={"differences": []}))
+    assert look.findings == () and not look.failed
+    assert "no difference(s)" in look.line
+
+
+def test_when_no_model_answers_the_comparison_failed_and_says_so():
+    look = compare(FakeModel())
+    assert look.failed and "no model answered" in look.line
+
+
+def test_one_reading_that_fails_keeps_the_other_and_is_named():
+    answers = [{"differences": [RATE]}, None]
+    look = compare(FakeModel(list_differences=lambda prompt: answers.pop(0)))
+    assert len(look.findings) == 1 and look.failed and "did not work" in look.line
+
+
+def test_a_small_pair_is_said_to_be_shown_whole():
+    model = FakeModel(list_differences={"differences": []})
+    compare(model)
+    assert ALL_SHOWN in model.prompts[0][1]
+
+
+def test_chosen_files_of_a_big_work_are_never_sent_whole():
+    # D174, an invariant: what does not fit the limit of a side stays out.
+    big = "\n".join(f"def f{n}():\n    return '{'x' * 900}'" for n in range(200))
+    works = {"A": A, "B": work("B", {"big.py": big, "small.py": "x = 1\n"})}
+    model = FakeModel(list_differences={"differences": []})
+    action = Action(COMPARE, places=(*A.whole(), *works["B"].whole()))
+    compare(model, action, Case("why?", works))
+    for _, prompt in model.prompts:
+        assert "x = 1" in prompt and "def f7()" not in prompt
+        assert estimate_tokens(prompt) < 2 * SIDE_TOKENS
+
+
+def test_the_agent_names_places_and_a_wrong_name_costs_no_call():
+    model = FakeModel(list_differences={"differences": []})
+    named = Action(COMPARE, a=("a.py::train",), b=("b.py::train",))
+    assert "A a.py · train" in compare(model, named).line
+    model.prompts.clear()
+    look = compare(model, Action(COMPARE, a=("gone.py",), b=("b.py",)))
+    assert "a place was not found" in look.line and model.prompts == []
+
+
+def test_one_work_cannot_be_compared():
+    look = compare(FakeModel(), case=Case("?", {"B": B}))
+    assert "no two works" in look.line
+
+
+# ---- bug check
+
+
+def test_a_suspect_that_both_judges_confirm_is_a_finding():
+    votes = {"verdicts": [{"n": 1, "reason": "r", "verdict": "real"}]}
+    model = FakeModel(list_suspects={"suspects": [SUSPECT]}, judge_suspects=votes)
+    look = check(model)
+    assert [f.sure for f in look.findings] == [PROVEN]
+    assert len(model.prompts_of("judge_suspects")) == 2
+
+
+def test_a_suspect_that_the_judge_calls_false_never_reaches_the_notes():
+    votes = {"verdicts": [{"n": 1, "reason": "r", "verdict": "false"}]}
+    model = FakeModel(list_suspects={"suspects": [SUSPECT]}, judge_suspects=votes)
+    look = check(model)
+    assert look.findings == () and not look.failed
+    assert "0 confirmed by the judge" in look.line
+
+
+def test_without_a_judge_a_suspect_is_not_shown_and_the_check_failed():
+    look = check(FakeModel(list_suspects={"suspects": [SUSPECT]}))
+    assert look.findings == () and look.failed and "no judge answered" in look.line
+
+
+def test_a_work_with_nothing_wrong_costs_no_judge():
+    model = FakeModel(list_suspects={"suspects": []})
+    look = check(model)
+    assert "nothing wrong was found" in look.line and not look.failed
+    assert model.prompts_of("judge_suspects") == []
+
+
+def test_a_reference_is_never_checked_for_bugs():
+    model = FakeModel()
+    look = check(model, Action(BUG_CHECK, a=("a.py",)), Case("?", {"A": A}))
+    assert "no work of the person" in look.line and model.prompts == []
+
+
+# ---- search
+
+
+def test_a_search_looks_inside_the_named_files_and_opens_whole_functions(monkeypatch):
+    asked = {}
+
+    def found(conn, one, queries, *, sources, limit):
+        asked.update(side=one.side, queries=queries, sources=sources)
+        return one.chunks
+
+    monkeypatch.setattr(search_module, "search_side", found)
+    look = SearchTool(None).run(Action("search", b=("b.py::train",), text="rate"), CASE)
+    assert asked == {"side": "B", "queries": ["rate"], "sources": ["b.py"]}
+    assert look.places and "A:" not in look.line
+
+
+def test_a_search_that_finds_nothing_says_so(monkeypatch):
+    monkeypatch.setattr(search_module, "search_side", lambda *a, **k: ())
+    look = SearchTool(None).run(Action("search", text="rate"), CASE)
+    assert "nothing found in A" in look.line and "nothing found in B" in look.line
+    assert look.places == () and not look.failed

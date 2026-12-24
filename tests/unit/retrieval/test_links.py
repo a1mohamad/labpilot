@@ -1,4 +1,4 @@
-from labpilot.retrieval import SideLinks, find_unit, link_line
+from labpilot.retrieval import SideLinks, find_unit, link_line, units_of
 
 FILES = {
     "pkg/train.py": (
@@ -30,7 +30,7 @@ FILES = {
 
 def links(source, name):
     side = SideLinks(FILES)
-    unit = find_unit(source, FILES[source], name)
+    unit = find_unit(units_of(source, FILES[source]), name)
     return [link_line(link) for link in side.of(source, unit.start, unit.end)]
 
 
@@ -60,5 +60,5 @@ def test_a_name_of_this_work_that_is_gone_says_not_found_and_a_library_says_noth
 
 def test_a_value_the_piece_shows_itself_is_not_repeated():
     files = {"a.py": "RATE = 1\n\ndef f(rate=2):\n    return rate\n"}
-    unit = find_unit("a.py", files["a.py"], "f")
+    unit = find_unit(units_of("a.py", files["a.py"]), "f")
     assert SideLinks(files).of("a.py", unit.start, unit.end) == ()

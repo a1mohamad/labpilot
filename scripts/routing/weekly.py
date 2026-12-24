@@ -17,8 +17,8 @@ It writes to artifacts/routing-bench/weekly/:
     pull_request.md                            what a person reads
     result.json                                {"change": ..., "warnings": [...]}
 
-LATER, in slice 13 (D185): the accuracy test of new models on every task (bench.py,
-analyze_bench.py), which proposes accuracy.py the way write_ratings proposes ratings.py.
+LATER, in slice 13 (D185): the accuracy test of new models on every task
+(bench_tasks.py), which proposes accuracy.py the way write_ratings proposes ratings.py.
 """
 
 from __future__ import annotations

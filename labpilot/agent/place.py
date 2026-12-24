@@ -20,6 +20,11 @@ class Place:
         named = f" · {self.name}" if self.name else ""
         return f"{self.side} {self.source}{named}"
 
+    @property
+    def name_for_a_model(self) -> str:
+        """How a model may name this place in its next action."""
+        return f"{self.source}::{self.name}" if self.name else self.source
+
     def covers(self, other: "Place") -> bool:
         return (
             self.side == other.side

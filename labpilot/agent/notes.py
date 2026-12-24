@@ -10,6 +10,7 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from labpilot.agent._saved_value import with_tuples
 from labpilot.agent.finding import Finding, honest, weight
 from labpilot.agent.guess import OPEN, SUPPORTED, Guess
 from labpilot.agent.place import Place, without_repeats
@@ -32,6 +33,9 @@ class Notes:
     checked: bool = False
     failed: tuple[str, ...] = ()
     stopped: str = ""
+
+    def __post_init__(self) -> None:
+        with_tuples(self)
 
     def with_findings(self, found: Sequence[Finding]) -> Notes:
         """The new findings behind the old ones; the numbers never move, because a

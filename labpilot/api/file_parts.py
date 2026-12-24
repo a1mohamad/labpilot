@@ -5,10 +5,15 @@ from dataclasses import dataclass
 import psycopg
 
 from labpilot.api.errors import UnknownArtifactId
-from labpilot.api.reading import as_chunk
-from labpilot.ingest import Chunk, file_texts, without_outputs
+from labpilot.ingest import Chunk, Side
 from labpilot.prompts import groups_of, whole_files
-from labpilot.store import StoreError, UnknownArtifact, read_chunks
+from labpilot.store import (
+    SearchHit,
+    StoredChunk,
+    StoreError,
+    UnknownArtifact,
+    read_chunks,
+)
 from labpilot.tokens import estimate_tokens
 
 logger = logging.getLogger(__name__)
@@ -104,16 +109,20 @@ def read_parts(
     return FileParts.of(chunks)
 
 
-def side_files(
-    conn: psycopg.Connection, artifact_id: str, *, error: type[Exception]
-) -> dict[str, str]:
-    """Every stored file of one side, rebuilt whole from its parts (D155).
+def as_chunk(stored: SearchHit | StoredChunk, side: Side, artifact_id: str) -> Chunk:
+    """store/ -> ingest/, and entry is the only layer allowed to do it.
 
-    A notebook comes back without its cell outputs (their lines are emptied, so
-    the line numbers stay the stored ones): a comparison reads the code.
+    Neither StoredChunk nor SearchHit carries `side` or `artifact_id`, because
+    store/ is an adapter and may not import ingest/. The caller knows both: it
+    passed the id, and the side came from the artifact row.
     """
-    read = read_parts(conn, artifact_id, limit=None, error=error)
-    return {
-        source: without_outputs(text)
-        for source, text in file_texts(read.chunks).items()
-    }
+    return Chunk(
+        text=stored.text,
+        source=stored.source,
+        start_line=stored.start_line,
+        end_line=stored.end_line,
+        side=side,
+        artifact_id=artifact_id,
+        chunk_index=stored.chunk_index,
+        header=stored.header,
+    )

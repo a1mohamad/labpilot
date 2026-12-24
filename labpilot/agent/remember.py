@@ -1,25 +1,29 @@
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
-from langgraph.types import Overwrite
-
+from labpilot.agent.notes import Notes
 from labpilot.agent.state import State
 
 
 def make_remember_node(
-    answer_text: Callable[[Any], str] | None,
+    answer_text: Callable[[Any], str],
 ) -> Callable[[State], dict[str, Any]]:
+    """Step 7: what the chat keeps (D177): the clear question, the answer, the notes.
+
+    Not the prompt and not the open code: a chat on the search path used to save about
+    150 KB a message.
+    """
+
     def remember_node(state: State) -> dict[str, Any]:
-        remembered: dict[str, Any] = {"history": [state["question"]]}
-        if answer_text is not None:
-            remembered["last_answer"] = answer_text(state["result"])
-        # The answer has read them. The next message starts with none, and this
-        # is the one place that says so, as `merge` does for `found`.
-        if state.get("claims"):
-            remembered["claims"] = ()
-        for key in ("differences", "bugs"):
-            if state.get(key):
-                remembered[key] = Overwrite([])
-        return remembered
+        notes = state.get("notes") or Notes()
+        return {
+            "history": [state["question"]],
+            "last_answer": answer_text(state["result"]),
+            "notes": replace(notes, open=()),
+            "claims": (),
+            "ask": "",
+            "actions": (),
+        }
 
     return remember_node

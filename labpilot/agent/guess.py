@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from labpilot.agent._saved_value import with_tuples
+
 OPEN = "open"
 SUPPORTED = "supported"
 REJECTED = "rejected"
@@ -19,3 +21,6 @@ class Guess:
     status: str = OPEN
     why: str = ""
     findings: tuple[int, ...] = ()
+
+    def __post_init__(self) -> None:
+        with_tuples(self)

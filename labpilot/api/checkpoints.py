@@ -9,7 +9,18 @@ from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from psycopg_pool import ConnectionPool
 
-from labpilot.agent import Bug, Claim, Correspondence, Difference, Plan, Query
+from labpilot.agent import (
+    Action,
+    Claim,
+    Correspondence,
+    Finding,
+    Guess,
+    Look,
+    Need,
+    Notes,
+    Place,
+    Proof,
+)
 from labpilot.ingest import Chunk
 from labpilot.llm import Attempt, LLMResult
 from labpilot.store import ArtifactRecord, StoredArtifact
@@ -18,12 +29,16 @@ SAVED_TYPES = [
     Chunk,
     ArtifactRecord,
     StoredArtifact,
-    Plan,
-    Query,
     Claim,
     Correspondence,
-    Difference,
-    Bug,
+    Need,
+    Notes,
+    Guess,
+    Finding,
+    Proof,
+    Place,
+    Action,
+    Look,
     Attempt,
     LLMResult,
 ]

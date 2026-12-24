@@ -39,10 +39,10 @@ def test_a_client_with_its_own_short_chain_keeps_it_and_takes_the_stop():
     fake = SimpleNamespace(name="fake", model="m")
     client = LLMClient(chain=(fake,))
 
-    led = for_task(client, "audit")
+    led = for_task(client, "compare")
 
     assert led.chain == (fake,)
-    assert led.call_stop == routes.ROUTES["audit"].stop
+    assert led.call_stop == routes.ROUTES["compare"].stop
 
 
 # ---- the summary and the gate: small jobs that must fit a room --------------

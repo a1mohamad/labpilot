@@ -51,41 +51,27 @@ def test_no_module_level_constant_is_declared_twice():
     )
 
 
-def test_the_three_top_n_numbers_keep_their_order():
-    """`RERANK_TOP_N <= VECTOR_TOP_N <= SEARCH_LIMIT`, and it is arithmetic.
-
-    You cannot send more than you kept, and you cannot keep more than you
-    retrieved. CLAUDE.md has stated this since 2026-09-14 as the ONE rule among
-    the three - every actual value is a knob slice 8 may move - and nothing
-    enforced it. All three live in different packages, so no single module can.
-
-    Break it and the failure is silent: a cut to 30 out of a window of 20
-    returns 20 and simply stops being a cut. A `RERANK_TOP_N` above
-    `VECTOR_TOP_N` is worse still - it would make the DEGRADED path narrower
-    than the good one, which is backwards.
-
-    Added 2026-09-18, when slice 8 v3 moved `VECTOR_TOP_N` 25 -> 30.
-    """
-    from labpilot.api.searching import RERANK_WINDOW, VECTOR_TOP_N
-    from labpilot.rerank.defaults import RERANK_TOP_N
+def test_no_search_keeps_more_than_it_found():
+    """A cut that is larger than the window is not a cut, and nothing would say so. The
+    numbers live in different packages, so no single module can check them."""
+    from labpilot.api.asking import FIRST_CHUNKS
+    from labpilot.api.tools.search import CHUNKS
     from labpilot.store.defaults import SEARCH_LIMIT
 
-    assert RERANK_TOP_N <= VECTOR_TOP_N, (
-        f"the degraded path would send {VECTOR_TOP_N} and the reranked one "
-        f"{RERANK_TOP_N} - the fallback cannot be the wider of the two"
-    )
-    assert VECTOR_TOP_N <= SEARCH_LIMIT, (
-        f"search returns {SEARCH_LIMIT} per side and the cut keeps "
-        f"{VECTOR_TOP_N} - a cut larger than the window is not a cut"
-    )
-    assert RERANK_TOP_N <= RERANK_WINDOW, (
-        f"the reranker reads {RERANK_WINDOW} and we keep {RERANK_TOP_N} of "
-        "them - it cannot return more than it was shown"
-    )
-    assert RERANK_WINDOW <= SEARCH_LIMIT, (
-        f"search returns {SEARCH_LIMIT} per side and the reranker is handed "
-        f"{RERANK_WINDOW} - a window wider than the search is not a window"
-    )
+    assert 0 < CHUNKS <= SEARCH_LIMIT and 0 < FIRST_CHUNKS <= SEARCH_LIMIT
+
+
+def test_the_limits_of_the_agent_keep_their_order():
+    """No prompt adds two readings together (D174): one side of a comparison, the open
+    code of a turn and the code of the answer are each far smaller than a small pair
+    that is read whole once."""
+    from labpilot.agent.first_round import WHOLE_TOKENS
+    from labpilot.api.answering import ANSWER_CODE_TOKENS
+    from labpilot.api.investigating import OPEN_TOKENS
+    from labpilot.api.tools.compare import SIDE_TOKENS
+
+    assert 2 * SIDE_TOKENS < WHOLE_TOKENS
+    assert OPEN_TOKENS < WHOLE_TOKENS / 2 and ANSWER_CODE_TOKENS < WHOLE_TOKENS / 2
 
 
 def test_a_notebook_checkpoint_directory_is_never_walked():
@@ -103,33 +89,3 @@ def test_a_notebook_checkpoint_directory_is_never_walked():
     from labpilot.sources.defaults import SKIP_DIRECTORIES
 
     assert ".ipynb_checkpoints" in SKIP_DIRECTORIES
-
-
-def test_both_top_n_constants_are_in_PER_SIDE_units():
-    """The measurement counts the WHOLE PROMPT. These count ONE SIDE.
-
-    `scripts/answers/score_answers.py` chooses N chunks from one corpus and puts them in
-    one prompt. The product sends TWO sides, so the prompt holds 2x the
-    constant, and reading a measured N straight into a constant DOUBLES it.
-
-    That is exactly what happened: RERANK_TOP_N got the conversion (experiment
-    N=20 -> 10 per side) and VECTOR_TOP_N did not, so it shipped 30 - a
-    60-chunk prompt, a size no run has ever tested. Caught by the user on
-    2026-09-19, not by any test.
-
-    Both best experiment values were 20 and 30, so both constants must be at or
-    below 15. This is a UNIT check, not a quality one: it cannot say the values
-    are right, only that neither has silently doubled again.
-    """
-    from labpilot.api.searching import VECTOR_TOP_N
-    from labpilot.rerank.defaults import RERANK_TOP_N
-
-    largest_measured_prompt = 30
-
-    for name, value in (("RERANK_TOP_N", RERANK_TOP_N), ("VECTOR_TOP_N", VECTOR_TOP_N)):
-        assert value * 2 <= largest_measured_prompt, (
-            f"{name}={value} means a {value * 2}-chunk prompt, and the largest "
-            f"prompt ever measured is {largest_measured_prompt}. Either a new "
-            "measurement says otherwise, or a per-prompt number was pasted into "
-            "a per-side constant."
-        )

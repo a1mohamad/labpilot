@@ -19,8 +19,8 @@ import textwrap
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from labpilot.retrieval.imports import resolve
 from labpilot.retrieval.settings import settings_of
-from labpilot.retrieval.slices import resolve
 from labpilot.retrieval.units import Unit, lines_of, units_of
 
 SETTING = "setting"
