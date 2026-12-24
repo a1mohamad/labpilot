@@ -146,8 +146,13 @@ def test_one_bad_week_never_moves_an_old_model():
 def test_a_second_bad_week_makes_it_not_trusted():
     week = {"day": "2026-12-16", "calls": {"100": None, "200": None}}
     data = {"sittings": {FIRST: [week]}, "seen": {}}
-    out = decide([report()], {FIRST: [result(FIRST, SLOW)]}, data=data)
+    twice = [result(FIRST, SLOW), result(FIRST, SLOW, "200")]
+    out = decide([report()], {FIRST: twice}, data=data)
     assert list(out.to_not_trusted) == [FIRST]
+
+    # one bad call alone (the others were lost) says nothing (D194)
+    out = decide([report()], {FIRST: [result(FIRST, SLOW)]}, data=data)
+    assert not out.to_not_trusted
 
 
 def test_the_job_gives_a_strong_gemini_model_one_more_bad_week():
@@ -157,7 +162,7 @@ def test_the_job_gives_a_strong_gemini_model_one_more_bad_week():
     def after(*days):
         weeks = {"Gemini Helium": [{"day": d, **bad} for d in days]}
         data = {"sittings": weeks, "seen": {}}
-        found = {"Gemini Helium": [result("Gemini Helium", SLOW)]}
+        found = {"Gemini Helium": [result("Gemini Helium", SLOW, s) for s in FULL]}
         return D.decide([], found, chain, (), (), data, DAY, is_scarce=is_scarce)
 
     assert not after("2026-12-16").to_not_trusted

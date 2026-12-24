@@ -93,35 +93,48 @@ def add_sitting(data: dict, name: str, day: str, results: list[Result]) -> dict:
     return {**data, "sittings": {**data["sittings"], name: kept}}
 
 
-def is_full(sitting: dict) -> bool:
-    calls = sitting["calls"].values()
-    # Two failures end a sitting early, because 4 of 5 is out of reach by then.
-    return len(calls) >= FULL_SITTING or sum(c is None for c in calls) >= 2
+def verdict(sitting: dict) -> bool | None:
+    """Was it a good sitting? None: too few calls count to say (D194).
 
-
-def is_good(sitting: dict) -> bool:
+    A call that says nothing about the model (a spent quota, a broken connection) is
+    not in the sitting, so four calls or fewer are normal. One bad call is forgiven in
+    a sitting of 3 or 4, as it is in one of 5. With one or two calls, a single bad one
+    decides nothing; two bad calls are a bad sitting, because the test stops there.
+    """
     calls = sitting["calls"].values()
-    if len(calls) < FULL_SITTING:
-        return all(c is not None for c in calls)
-    # A share, because a sitting made by hand can hold more than five calls.
-    return sum(c is not None for c in calls) >= GOOD_CALLS / FULL_SITTING * len(calls)
+    good = sum(c is not None for c in calls)
+    bad = len(calls) - good
+    if len(calls) >= FULL_SITTING:
+        # A share, because a sitting made by hand can hold more than five calls.
+        return good >= GOOD_CALLS / FULL_SITTING * len(calls)
+    if bad == 0:
+        return True  # one good call a week is enough for a trusted model
+    if bad >= 2:
+        return False
+    return True if len(calls) >= 3 else None
 
 
 def trust(data: dict, name: str, trusted_now: bool, strong: bool = False) -> bool:
     """Trusted in 2 of the last 3 sittings; until they say so, nothing changes.
 
     A trusted model keeps its place with one good short call a week, and loses it
-    after two bad sittings of three. A model that LOST its trust has to show two FULL
-    good sittings: it has a bad history. A new model does not come here (D189).
+    after two bad sittings of three. A model that LOST its trust has to show two good
+    sittings of at least 4 good calls: it has a bad history. A new model does not come
+    here (D189). A sitting that decides nothing is not one of the three.
 
     `strong`: the Gemini models with 20 calls a day lose their trust after 3 bad
     sittings of 4 (D193). They fail because Google is busy, and they are kept for the
     hard tasks.
     """
-    last = data["sittings"].get(name, [])[-(KEEP if strong else RECENT) :]
+    said = [s for s in data["sittings"].get(name, []) if verdict(s) is not None]
+    last = said[-(KEEP if strong else RECENT) :]
     if trusted_now:
-        return sum(not is_good(s) for s in last) < (3 if strong else 2)
-    return sum(is_good(s) and is_full(s) for s in last) >= 2
+        return sum(verdict(s) is False for s in last) < (3 if strong else 2)
+    return sum(verdict(s) is True and good_calls(s) >= GOOD_CALLS for s in last) >= 2
+
+
+def good_calls(sitting: dict) -> int:
+    return sum(c is not None for c in sitting["calls"].values())
 
 
 @dataclass(frozen=True, slots=True)
