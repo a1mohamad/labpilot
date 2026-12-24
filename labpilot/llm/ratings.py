@@ -436,8 +436,8 @@ ALL: dict[str, Rating] = {
 
 # A model whose line a person deleted from added_models.jsonl has no tier any more: its
 # row says nothing until the job writes this file again.
-_NAMES = {t.name for t in CHAIN}
-ALL = {name: row for name, row in ALL.items() if name in _NAMES}
+for _name in set(ALL) - {t.name for t in CHAIN}:
+    del ALL[_name]
 
 # The same Google model on another key is ANOTHER ACCOUNT of the same model (its own
 # quota, D113), not another model, so its rating is copied, never written again. A

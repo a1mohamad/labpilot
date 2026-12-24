@@ -162,3 +162,10 @@ def test_the_file_that_the_script_writes_is_the_table_it_computed(tmp_path):
     assert {n: repr(r) for n, r in written.items()} == {
         n: repr(r) for n, r in ALL.items()
     }
+
+
+def test_the_ratings_file_has_the_form_that_the_script_writes():
+    """The weekly job writes the whole file again. When the form changes only in the
+    script, the other tests see the new form first in the pull request of the job."""
+    text = (W.LLM / "ratings.py").read_text(encoding="utf-8")
+    assert text.startswith(W.HEAD) and text.endswith(W.FOOT)
