@@ -11,7 +11,7 @@ from labpilot.llm import (
     OpenAICompatibleProvider,
     routes,
 )
-from labpilot.llm.registry import GOOGLE_KEYS, NOT_TRUSTED, state
+from labpilot.llm.registry import GOOGLE_KEYS, NOT_TRUSTED, order, state
 from labpilot.llm.registry.added import is_added_name
 from labpilot.prompts import PROMPT_BUDGET
 
@@ -558,7 +558,8 @@ def test_the_gemma_26b_is_in_the_chain_with_minimal_thinking_on_both_keys():
 def test_the_gemma_26b_sits_above_the_31b():
     """Placed on AA v4.3.2: the 26B A4B 17, the 31B 15. (Muse Glimmer, 18, used
     to be the upper bound; both its routes are NOT_TRUSTED since 2026-11-16.)"""
-    names = [provider.name for provider in CHAIN]
+    # The order written by hand, before the weekly job moves a model that failed.
+    names = [provider.name for provider in order.chain_of((), (), ())[0]]
 
     assert (
         names.index("MiniMax M2.7 (LiteRouter)")

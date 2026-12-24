@@ -177,7 +177,10 @@ def test_the_keys_of_one_google_model_stand_together_in_key_order(task):
         if " (key 2)" in name:
             base = name.replace(" (key 2)", "")
             i = names.index(base)
-            assert names[i : i + 3] == [base, f"{base} (key 2)", f"{base} (key 3)"]
+            # The same model at another provider may stand between them (Gemma 4 31B
+            # at Requesty, in a week in which both are trusted).
+            near = [n for n in names[i:] if not n.startswith(f"{base} (") or "key" in n]
+            assert near[:3] == [base, f"{base} (key 2)", f"{base} (key 3)"]
 
 
 def test_every_measured_family_is_the_family_of_a_tier():

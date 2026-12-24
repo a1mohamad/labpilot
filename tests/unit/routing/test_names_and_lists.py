@@ -9,6 +9,7 @@ import requests
 
 from labpilot.llm.registry import CHAIN
 from labpilot.llm.registry.added import is_added_name
+from labpilot.llm.registry.state import model_name
 from scripts.routing import free_lists as L
 from scripts.routing.names import clean, family_of, family_of_id, why_skip
 from tests.unit.routing.fakes import listing, tier
@@ -22,7 +23,7 @@ OLD_NAMES = ("DeepSeek V4 Flash (Kilo)", "DeepSeek V4 Flash")
 def test_the_name_and_the_id_of_every_tier_lead_to_the_same_family():
     wrong = []
     for t in CHAIN:
-        if is_added_name(t.name):  # its family stands in its own line
+        if is_added_name(model_name(t.name)):  # its family stands in its own line
             continue
         by_name, by_id = family_of(t.name), family_of_id(t.model)
         if by_name is None or by_id is None:
