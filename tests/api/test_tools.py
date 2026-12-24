@@ -1,7 +1,7 @@
 """The tools of the agent that ask a model, with prepared answers (D173, D199)."""
 
-from labpilot.agent import BUG_CHECK, COMPARE, PROVEN, Action, Case
-from labpilot.api.tools import BugCheckTool, CompareTool, SearchTool
+from labpilot.agent import ANALYZE, BUG_CHECK, COMPARE, PROVEN, Action, Case
+from labpilot.api.tools import BugCheckTool, CompareTool, ResultsTool, SearchTool
 from labpilot.api.tools import search as search_module
 from labpilot.api.tools.compare import SIDE_TOKENS
 from labpilot.prompts.compare import ALL_SHOWN
@@ -158,3 +158,33 @@ def test_a_search_that_finds_nothing_says_so(monkeypatch):
     look = SearchTool(None).run(Action("search", text="rate"), CASE)
     assert "nothing found in A" in look.line and "nothing found in B" in look.line
     assert look.places == () and not look.failed
+
+
+# ---- analyze results
+
+REPORT = {"A": work("A", {"p.md": "test F1: 0.85"}), "B": work("B", {"b.py": B_CODE})}
+
+
+def numbers(side="A"):
+    line = {"side": side, "line": "test F1: 0.85", "metric": "F1", "value": "0.85"}
+    return {"numbers": [{**line, "data": "test"}]}
+
+
+def test_the_results_name_the_side_that_reports_nothing():
+    look = ResultsTool(FakeModel(list_numbers=numbers())).run(
+        Action(ANALYZE), Case("?", REPORT)
+    )
+    assert "1 number(s); B reports none" in look.line
+    assert "F1 = 0.85 on test data" in look.findings[0].what
+
+
+def test_works_without_numbers_cost_no_model_call():
+    model = FakeModel()
+    look = ResultsTool(model).run(Action(ANALYZE), CASE)
+    assert "no numbers are reported in A or B" in look.line
+    assert model.prompts == [] and not look.failed
+
+
+def test_numbers_that_no_model_could_read_are_a_failure_and_not_nothing():
+    look = ResultsTool(FakeModel()).run(Action(ANALYZE), Case("?", REPORT))
+    assert look.failed

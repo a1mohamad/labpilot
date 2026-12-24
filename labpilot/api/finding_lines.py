@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from labpilot.agent import DIFFERENCE, Finding, Notes
+from labpilot.agent import DIFFERENCE, RESULT, Finding, Notes
 
 # A line is cut at this length, so forty of them stay near 5,000 tokens.
 LINE_CHARS = 520
@@ -11,9 +11,12 @@ LINE_CHARS = 520
 def finding_line(finding: Finding) -> str:
     """One finding: what, how it changes the result, how sure, and the lines."""
     what = finding.what.rstrip(".")
-    line = f"[{finding.kind}; {finding.effect}; {finding.sure}] {what}."
-    if finding.how:
-        line += f" So: {finding.how.rstrip('.')}."
+    if finding.kind == RESULT:  # a number changes nothing: it is what came out
+        line = f"[reported number] {what}."
+    else:
+        line = f"[{finding.kind}; {finding.effect}; {finding.sure}] {what}."
+        if finding.how:
+            line += f" So: {finding.how.rstrip('.')}."
     for proof in finding.proofs:
         place = proof.place
         where = place.source + (f" · {place.name}" if place.name else "")

@@ -3,12 +3,14 @@ from labpilot.retrieval.reported import LINES_SHOWN
 
 
 def lines(files):
-    return [line for _, line in reported_numbers(files)]
+    return [one.text for one in reported_numbers(files)]
 
 
 def test_a_report_in_a_text_is_found_with_its_file():
     files = {"README.md": "# Results\n| test accuracy | 0.98 |\nWe like cats.\n"}
-    assert reported_numbers(files) == (("README.md", "| test accuracy | 0.98 |"),)
+    (one,) = reported_numbers(files)
+    assert (one.source, one.line) == ("README.md", 2)
+    assert one.text == "| test accuracy | 0.98 |"
 
 
 def test_a_docstring_and_a_comment_report_and_a_setting_does_not():

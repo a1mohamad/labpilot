@@ -101,9 +101,9 @@ def numbers_text(works: Works) -> str:
     """The numbers that the works report, copied. They answer "is B really worse?"
     before anybody explains why (D199)."""
     lines = [
-        f"{side} ({source}): {line}"
+        f"{side} ({one.source}): {one.text}"
         for side, work in works.items()
-        for source, line in reported_numbers(work.full_files)
+        for one in reported_numbers(work.full_files)
     ]
     if not lines:
         return ""

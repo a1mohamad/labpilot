@@ -1,4 +1,4 @@
-from labpilot.agent.action import BUG_CHECK, COMPARE, SEARCH, Action
+from labpilot.agent.action import ANALYZE, BUG_CHECK, COMPARE, SEARCH, Action
 from labpilot.agent.bug_check_schema import (
     SUSPECTS_TOOL_NAME,
     VERDICTS_TOOL_NAME,
@@ -41,6 +41,7 @@ from labpilot.agent.errors import (
     DecideError,
     DifferencesError,
     GateError,
+    ResultsError,
     TurnError,
 )
 from labpilot.agent.finding import (
@@ -71,6 +72,13 @@ from labpilot.agent.need import (
 )
 from labpilot.agent.notes import Notes
 from labpilot.agent.place import Place, without_repeats
+from labpilot.agent.results_schema import (
+    RESULTS_TOOL_NAME,
+    as_findings,
+    calculated,
+    read_numbers,
+    results_schema,
+)
 from labpilot.agent.start import Copied
 from labpilot.agent.state import State
 from labpilot.agent.stop_rules import ACTIONS_A_TURN, MAX_TURNS
@@ -97,6 +105,7 @@ from labpilot.agent.work import Work, Works
 
 __all__ = [
     "ACTIONS_A_TURN",
+    "ANALYZE",
     "Action",
     "BUG",
     "BUGS",
@@ -149,7 +158,9 @@ __all__ = [
     "Proof",
     "RANK_TOOL_NAME",
     "RESULT",
+    "RESULTS_TOOL_NAME",
     "ReadTool",
+    "ResultsError",
     "SEARCH",
     "SUSPECTS_TOOL_NAME",
     "State",
@@ -162,7 +173,9 @@ __all__ = [
     "VERDICTS_TOOL_NAME",
     "Work",
     "Works",
+    "as_findings",
     "build_graph",
+    "calculated",
     "case_of",
     "choose_schema",
     "claims_schema",
@@ -182,10 +195,12 @@ __all__ = [
     "read_correspondence",
     "read_differences",
     "read_need",
+    "read_numbers",
     "read_order",
     "read_suspects",
     "read_turn",
     "read_verdicts",
+    "results_schema",
     "safe_need",
     "settled",
     "suspects_schema",

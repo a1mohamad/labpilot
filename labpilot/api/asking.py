@@ -38,7 +38,7 @@ from labpilot.api.summaries import (
     stored_summary,
     summary_chain,
 )
-from labpilot.api.tools import BugCheckTool, CompareTool, SearchTool
+from labpilot.api.tools import BugCheckTool, CompareTool, ResultsTool, SearchTool
 from labpilot.api.works import LoadedWorks
 from labpilot.llm import LLMClient
 from labpilot.prompts import BUG_CHECK_VERSION, COMPARE_VERSION
@@ -179,6 +179,7 @@ def _parts(
                 saved,
                 BUG_CHECK_VERSION,
             ),
+            ResultsTool(for_task(client, "investigate")),
         )
     }
     return Parts(

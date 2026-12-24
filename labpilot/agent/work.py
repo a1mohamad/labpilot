@@ -154,7 +154,22 @@ class Work:
     # ---- code
 
     def text(self, place: Place) -> str:
-        return lines_of(self.files[place.source], place.start, place.end)
+        """The code of a place; for a place inside the outputs of a notebook, the
+        outputs."""
+        code = lines_of(self.files[place.source], place.start, place.end)
+        if code.strip():
+            return code
+        return lines_of(self.full_files[place.source], place.start, place.end)
+
+    def reported(self, line: str) -> Place | None:
+        """Where a reported line stands, the outputs of a notebook included."""
+        for source, text in self.full_files.items():
+            for number, held in enumerate(text.split("\n"), start=1):
+                if has_quote(held, line):
+                    last = text.count("\n") + 1
+                    around = (max(1, number - 2), min(last, number + 2))
+                    return Place(self.side, source, *around)
+        return None
 
     def cost(self, place: Place) -> int:
         return estimate_tokens(self.text(place))

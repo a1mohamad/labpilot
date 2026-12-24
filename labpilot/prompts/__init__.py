@@ -81,6 +81,7 @@ from labpilot.prompts.match import (
 )
 from labpilot.prompts.parts import Part, parts_text
 from labpilot.prompts.pieces import cut, work_pieces
+from labpilot.prompts.results import RESULTS_MAX_TOKENS, build_results_prompt
 from labpilot.prompts.summary import (
     SUMMARY_FINAL_TOKENS,
     SUMMARY_MAX_TOKENS,
@@ -128,6 +129,7 @@ __all__ = [
     "Part",
     "PlacedClaim",
     "REFERENCE_NOTE",
+    "RESULTS_MAX_TOKENS",
     "REWRITE_MAX_TOKENS",
     "REWRITE_PIECES_TOKENS",
     "REWRITE_VERSION",
@@ -158,6 +160,7 @@ __all__ = [
     "build_match",
     "build_part_prompt",
     "build_rank_prompt",
+    "build_results_prompt",
     "build_rewrite_prompt",
     "build_turn_prompt",
     "build_united",

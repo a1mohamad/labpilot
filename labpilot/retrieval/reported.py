@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
+from dataclasses import dataclass
 
 from labpilot.ingest import CELL_MARK, OUTPUT_SEPARATOR
 
@@ -28,18 +29,25 @@ _CODE = re.compile(
 )
 
 
-def reported_numbers(files: Mapping[str, str]) -> tuple[tuple[str, str], ...]:
-    """(file, line) for each line that reports a number, at most LINES_SHOWN.
+@dataclass(frozen=True, slots=True)
+class Reported:
+    source: str
+    line: int
+    text: str
+
+
+def reported_numbers(files: Mapping[str, str]) -> tuple[Reported, ...]:
+    """The lines that report a number, at most LINES_SHOWN of them.
 
     `files` are the full texts, with the outputs of a notebook. In code only comments,
     docstrings and printed outputs count, so a default value is not a result. A long
     log keeps its first and its last lines: the last epochs matter most.
     """
-    found: list[tuple[str, str]] = []
+    found: dict[tuple[str, str], Reported] = {}
     for source, text in files.items():
         prose = source.lower().endswith((".md", ".txt", ".rst", ".pdf", ".docx"))
         in_output = in_doc = False
-        for line in text.split("\n"):
+        for number, line in enumerate(text.split("\n"), start=1):
             if CELL_MARK.match(line):
                 in_output = False
             elif line.strip() == OUTPUT_SEPARATOR:
@@ -51,8 +59,11 @@ def reported_numbers(files: Mapping[str, str]) -> tuple[tuple[str, str], ...]:
             if not said or (_CODE.match(line) and not in_output):
                 continue
             if _METRIC.search(line) and _VALUE.search(line):
-                found.append((source, " ".join(line.split())[:LINE_CHARS]))
-    unique = list(dict.fromkeys(found))
+                said_line = " ".join(line.split())[:LINE_CHARS]
+                # A line that a log repeats is one report.
+                key = (source, said_line)
+                found.setdefault(key, Reported(source, number, said_line))
+    unique = list(found.values())
     if len(unique) <= LINES_SHOWN:
         return tuple(unique)
     head = LINES_SHOWN // 2

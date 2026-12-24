@@ -28,3 +28,7 @@ class DecideError(Exception):
 
 class TurnError(Exception):
     """A turn of the agent that cannot be used, or that no model answered."""
+
+
+class ResultsError(Exception):
+    """An answer about reported numbers that cannot be used."""
