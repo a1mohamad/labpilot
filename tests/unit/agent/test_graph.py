@@ -439,3 +439,39 @@ def test_a_work_with_holes_is_told_to_the_answer_as_not_checked():
     chunks = [Chunk("x = 1", "b.py", 40, 40, "B", "B-1", 100)]
     notes = run(Graph(b=Work("B", "B-1", chunks)))["notes"]
     assert "about 39 of its lines are missing" in notes.failed[0]
+
+
+def test_the_full_check_never_starts_all_its_calls_at_one_moment():
+    import threading
+
+    from labpilot.agent.run_actions import ACTIONS_AT_ONCE
+
+    running, most, lock = [], [], threading.Lock()
+
+    class Slow:
+        name = "bug_check"
+
+        def run(self, action, case):
+            with lock:
+                running.append(1)
+                most.append(len(running))
+            threading.Event().wait(0.01)
+            with lock:
+                running.pop()
+            return Look("bug_check: nothing was found")
+
+    files = {f"m{n}.py": f"x = '{'y ' * 9000}'" for n in range(12)}
+    graph = Graph(b=work("B", files))
+    graph.need = Need(True, ("B",), BUGS, everything=True)
+    graph.bug_check = Slow()
+    run(graph, a="")
+    assert 1 < max(most) <= ACTIONS_AT_ONCE
+
+
+def test_the_files_beside_the_work_are_checked_last():
+    files = {"tests/test_net.py": "x = 1", "docs/conf.py": "y = 1", "net.py": "z = 1"}
+    graph = Graph(b=work("B", files))
+    graph.need = Need(True, ("B",), BUGS, everything=True)
+    run(graph, a="")
+    (action,) = graph.bug_check.actions
+    assert [place.source for place in action.places][0] == "net.py"

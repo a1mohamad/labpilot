@@ -12,6 +12,9 @@ from labpilot.agent.tools import Case, Look, Tool
 from labpilot.timing import in_this_context
 
 Tools = Mapping[str, Tool]
+# Each check asks two or three models. A turn starts at most three, but the full check
+# has up to sixteen, and that many calls at one moment break a VPN and a free quota.
+ACTIONS_AT_ONCE = 4
 
 
 def run_actions(
@@ -25,7 +28,7 @@ def run_actions(
 
     if not actions:
         return []
-    with ThreadPoolExecutor(len(actions)) as pool:
+    with ThreadPoolExecutor(min(len(actions), ACTIONS_AT_ONCE)) as pool:
         looks = list(pool.map(in_this_context(run), actions))
     return list(zip(actions, looks, strict=True))
 

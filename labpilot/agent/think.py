@@ -46,7 +46,7 @@ def make_think_node(
             stopped = replace(notes, stopped=MODEL_FAILED)
             return {"notes": stopped, "turn": number, "actions": ()}
         actions = new_actions(turn, notes, state["need"])
-        notes = replace(notes, guesses=turn.guesses).with_findings(turn.seen)
+        notes = notes.with_guesses(turn.guesses).with_findings(turn.seen)
         reason = why_stop(
             notes,
             turn=number,

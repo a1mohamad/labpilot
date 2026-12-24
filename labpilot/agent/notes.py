@@ -17,6 +17,7 @@ from labpilot.agent.place import Place, without_repeats
 
 # The notes stay small: this many findings at most, the ones that matter first.
 FINDINGS_KEPT = 40
+GUESSES_KEPT = 8
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,6 +52,16 @@ class Notes:
                 kept.append(finding)
         return replace(self, findings=tuple(kept))
 
+    def with_guesses(self, settled: Sequence[Guess]) -> Notes:
+        """The guesses of a turn, and behind them the earlier ones that it left out: a
+        guess ends with an answer, not in silence (7 of 64 turns lost one)."""
+        left_out = [
+            guess
+            for guess in self.guesses
+            if not any(_alike(guess.text, other.text) for other in settled)
+        ]
+        return replace(self, guesses=(*settled, *left_out)[:GUESSES_KEPT])
+
     def with_open(self, places: Sequence[Place]) -> Notes:
         return replace(self, open=without_repeats((*self.open, *places)))
 
@@ -72,6 +83,20 @@ class Notes:
 
 def _words(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def _alike(one: str, other: str) -> bool:
+    """The same guess in other words: they share half of the telling words of the
+    shorter one. Every guess says that something differs, so that word tells nothing."""
+
+    def telling(text: str) -> set[str]:
+        words = _words(text).split()
+        return {w for w in words if len(w) > 3 and not w.startswith("differ")}
+
+    first, second = telling(one), telling(other)
+    if not first or not second:
+        return _words(one) == _words(other)
+    return 2 * len(first & second) >= min(len(first), len(second))
 
 
 def same(one: Finding, other: Finding) -> bool:

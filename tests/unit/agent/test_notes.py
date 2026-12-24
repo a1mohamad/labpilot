@@ -16,6 +16,7 @@ from labpilot.agent import (
 from labpilot.agent.action import COMPARE, READ, Action
 from labpilot.agent.finding import BUG, NOT_KNOWN, PROBABLE
 from labpilot.agent.guess import SUPPORTED
+from labpilot.agent.notes import GUESSES_KEPT
 from labpilot.agent.stop_rules import (
     DONE,
     LOOP_SECONDS,
@@ -126,3 +127,19 @@ def test_the_agent_may_not_be_done_before_the_first_round():
 def test_a_bug_needs_its_own_side_only():
     bug = Finding(BUG, "b", CHANGES, "crash", b=proof(), sure=PROVEN)
     assert honest(bug).sure == PROVEN
+
+
+def test_a_guess_that_a_turn_leaves_out_stays_open():
+    # One of the seven that got lost was a true cause.
+    old = (Guess("the exploration schedule differs"), Guess("the batch size differs"))
+    settled = Guess("The batch size of B differs from A", SUPPORTED, "seen", (0,))
+    notes = Notes(guesses=old).with_guesses((settled,))
+    assert notes.guesses == (settled, old[0])
+    assert Notes(guesses=old).with_guesses(()).guesses == old
+
+
+def test_the_list_of_guesses_stays_short_and_the_new_ones_win():
+    names = "alpha beta gamma delta kappa sigma omega theta lambda".split()
+    old = tuple(Guess(name) for name in names)
+    notes = Notes(guesses=old).with_guesses((Guess("the new one"),))
+    assert len(notes.guesses) == GUESSES_KEPT and notes.guesses[0].text == "the new one"

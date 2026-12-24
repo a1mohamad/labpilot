@@ -23,6 +23,10 @@ from labpilot.agent.work import Work
 # guesses: the quota of a day and the time of a person set them, not the code.
 GROUP_TOKENS = 12_000
 MAX_GROUPS = 8
+# Files that stand beside the work: they are checked last.
+BESIDE = frozenset(
+    {"test", "tests", "example", "examples", "doc", "docs", "setup", "conftest"}
+)
 
 
 def make_full_check_node(load: Load, tools: Tools) -> Callable[[State], dict[str, Any]]:
@@ -33,6 +37,8 @@ def make_full_check_node(load: Load, tools: Tools) -> Callable[[State], dict[str
         # In a copy only the changed places can differ.
         places = notes.open if state["copied"] else pieces(work, GROUP_TOKENS)
         mine = [place for place in places if place.side == work.side]
+        # When there is no room for all, the work itself comes first.
+        mine.sort(key=lambda place: bool(BESIDE & _words(place.source)))
         groups = grouped(work, mine, GROUP_TOKENS)
         actions = [
             Action(check, places=(*group, *_partners(case, group, check, notes.open)))
