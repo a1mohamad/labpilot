@@ -159,6 +159,8 @@ def _heading_units(lines: Sequence[str]) -> tuple[Unit, ...]:
         for n, line in enumerate(lines, 1)
         if (m := _HEADING.match(line)) and "...." not in line
     ]
+    if not starts:
+        return ()  # a plain text: its places are lines with some lines around them
     ends = [n - 1 for n, _ in starts[1:]] + [len(lines)]
     return tuple(
         Unit(name, start, end)

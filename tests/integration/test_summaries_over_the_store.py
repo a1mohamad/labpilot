@@ -22,11 +22,12 @@ import threading
 import pytest
 import responses
 
-from labpilot.agent import Plan, build_graph
+from labpilot.agent import build_graph
 from labpilot.api import summaries
 from labpilot.api.errors import UnknownArtifactId
 from labpilot.llm import GeminiProvider, LLMClient, LLMResult
 from labpilot.store import ArtifactRecord, ChunkRecord, write_artifact
+from tests.fakes import Graph
 
 pytestmark = pytest.mark.database
 
@@ -167,28 +168,14 @@ class MeetingClient:
         return LLMResult(text=f"summary of {marker.group(0)}", model="fake", tier=1)
 
 
-def graph(summarize):
-    return build_graph(
-        measure=lambda a, b: "sides",
-        fits=lambda sides, question, last_answer: True,
-        stuff=lambda sides, question: ((), None),
-        search_one=lambda sides, query: (),
-        totals_of=lambda sides: {"A": 1},
-        rank_side=lambda question, pile: pile,
-        plan=lambda question, a, b: Plan(steps=(), queries=()),
-        make_prompt=lambda chunks, **_: ("the prompt", ()),
-        generate=lambda prompt: "the result",
-        summarize=summarize,
-    )
-
-
 def test_two_summaries_run_together_over_one_connection_and_stay_separate(db):
     a = store(db, "A", parts=4)
     b = store(db, "B", parts=4)
 
     for _ in range(5):
         summarize = summaries.make_summarizer(db, MeetingClient())
-        final = graph(summarize).invoke({"question": "why?", "a": a, "b": b})
+        parts = Graph().parts(summarize=summarize)
+        final = build_graph(parts).invoke({"question": "why?", "a": a, "b": b})
 
         assert final["summary_a"] == "summary of A_MARK_000"
         assert final["summary_b"] == "summary of B_MARK_000"

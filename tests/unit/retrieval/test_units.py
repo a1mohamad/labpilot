@@ -1,3 +1,5 @@
+import pytest
+
 from labpilot.retrieval import find_unit, lines_of, unit_at, units_of
 from labpilot.retrieval.units import blocks_of
 
@@ -140,3 +142,12 @@ def test_a_block_is_cut_inside_a_function_that_is_bigger_than_the_limit():
     blocks = blocks_of(units_of("a.py", code), code, limit=60)
     assert "\n".join(lines_of(code, b.start, b.end) for b in blocks) == code
     assert len(blocks) > 3 and {block.name for block in blocks} == {"f"}
+
+
+@pytest.mark.parametrize("source", ["paper.md", "notes.txt", "a.pdf", "b.py", "c.go"])
+@pytest.mark.parametrize("text", ["", "One plain sentence.", "a\n\nb\n"])
+def test_a_text_without_any_unit_has_none_and_still_gives_a_place(source, text):
+    # A paper without a heading stopped the whole question with a ValueError.
+    assert units_of(source, text) == ()
+    place = unit_at((), text, 1, 1)
+    assert place.start == 1 and lines_of(text, place.start, place.end) == text

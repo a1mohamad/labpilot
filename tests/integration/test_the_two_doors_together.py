@@ -4,13 +4,13 @@ THE ONE LEVEL NOTHING ELSE COVERS. Every other test holds one seam still:
 test_artifacts.py fakes the store, test_ask.py writes rows by hand and skips
 the API, test_api_over_the_chain.py stubs the store to exercise the chain.
 Nothing runs POST /artifacts and POST /compare against each other, which is
-the entire shape slice 7 exists to produce:
+the shape of the product:
 
     once      POST /artifacts   a file   ->  an id
     per turn  POST /compare     two ids  ->  a report
 
-Real: HTTP, chunking, embedding calls, Postgres, the stuff/search decision,
-selection, the prompt, and citation resolution. Faked: only the two things
+Real: HTTP, chunking, embedding calls, Postgres, the graph with its tools, the
+prompts, and the citations. Faked: only the two things
 that cost money - the embedder and the model.
 """
 
@@ -21,17 +21,18 @@ import contextlib
 import pytest
 from fastapi.testclient import TestClient
 
-from labpilot.agent.gate_schema import GATE_TOOL_NAME
-from labpilot.agent.plan_schema import PLAN_TOOL_NAME
-from labpilot.api import ApiConfig, app, get_client, ingestion, searching
+from labpilot.agent import first_round
+from labpilot.api import (
+    ApiConfig,
+    app,
+    asking,
+    get_client,
+    ingestion,
+    side_search,
+)
 from labpilot.embed import MAX_BATCH_SIZE
 from labpilot.embed.contracts import EmbeddingBatch
-from labpilot.llm import AllFreeTiersExhausted, LLMResult
-from labpilot.prompts import (
-    FOLLOW_UP_MAX_TOKENS,
-    SUMMARY_MAX_TOKENS,
-    SUMMARY_PART_MAX_TOKENS,
-)
+from tests.fakes import LAST_TURN, NEED, FakeModel, investigator
 
 pytestmark = pytest.mark.database
 
@@ -50,9 +51,18 @@ CODE = (
     + "    return x + y\n"
 ).encode("utf-8")
 
-# `return x + y` is the LAST line of the SECOND chunk, at line 56 of the file.
+# `return x + y` is the last line of the file, line 56.
 CITED_LINE = 56
-ANSWER = 'B adds the two arguments [B-1 "return x + y"].'
+ANSWER = 'B adds the two arguments [B-0 "return x + y"].'
+ADDS = {
+    "a_piece": 1,
+    "a_line": "We add two numbers and report the sum.",
+    "b_piece": 1,
+    "b_line": "return x + y",
+    "what": "the sum",
+    "how": "it is the same sum",
+    "effect": "changes nothing",
+}
 
 
 class CountingEmbedder:
@@ -86,61 +96,12 @@ class CountingEmbedder:
         )
 
 
-# What the planner's tool call returns: a plan with one query of its own.
-PLAN = {"steps": [], "queries": [{"side": "B", "text": "weights"}]}
-
-
-class FakeClient:
-    """Answers each tool by its name (the planner with PLAN, the gate with a
-    real verdict) and the report with ANSWER, and keeps the kinds of call apart
-    so `prompts` holds the report prompts only."""
-
-    def __init__(self) -> None:
-        self.prompts: list[str] = []
-        self.planner_prompts: list[str] = []
-        self.gate_prompts: list[str] = []
-        self.summary_prompts: list[str] = []
-
-    def generate(
-        self, prompt: str, *, max_tokens: int = 0, tool=None, problem_with=None
-    ) -> LLMResult:
-        if tool is not None and tool.name == GATE_TOOL_NAME:
-            self.gate_prompts.append(prompt)
-            return LLMResult(
-                text="a verdict",
-                model="fake-model",
-                tier=1,
-                finish_reason="STOP",
-                arguments={"verdict": "PARTIAL", "reason": "the same work"},
-            )
-        if tool is not None:
-            if tool.name != PLAN_TOOL_NAME:
-                # The finders' own tools (claims, audit, hunts, checklists): no
-                # tier answers them, so each finder takes its fail-open path on
-                # purpose, as it would in a real outage.
-                raise AllFreeTiersExhausted(())
-            self.planner_prompts.append(prompt)
-            return LLMResult(
-                text="a plan",
-                model="fake-model",
-                tier=1,
-                finish_reason="STOP",
-                arguments=PLAN,
-            )
-        if max_tokens in (SUMMARY_MAX_TOKENS, SUMMARY_PART_MAX_TOKENS):
-            self.summary_prompts.append(prompt)
-            return LLMResult(
-                text="a summary", model="fake-model", tier=1, finish_reason="STOP"
-            )
-        self.prompts.append(prompt)
-        return LLMResult(text=ANSWER, model="fake-model", tier=1, finish_reason="STOP")
-
-
 @pytest.fixture
 def embedder(db, chat_tables, monkeypatch) -> CountingEmbedder:
     counting = CountingEmbedder()
     monkeypatch.setattr(ingestion, "_pick_embedder", lambda **kw: (counting, 0.1))
-    monkeypatch.setattr(searching, "MIGRATION", (counting,))
+    monkeypatch.setattr(side_search, "MIGRATION", (counting,))
+    monkeypatch.setattr(asking, "rank", None)  # the order of the search, no network
 
     # Both routes open their own connection. They must land in the TEST
     # schema, not the real one - the fixture connection already carries the
@@ -152,8 +113,13 @@ def embedder(db, chat_tables, monkeypatch) -> CountingEmbedder:
 
 
 @pytest.fixture
-def llm() -> FakeClient:
-    return FakeClient()
+def llm() -> FakeModel:
+    def written(prompt: str) -> str:
+        return "a summary" if "WHAT IT IS" in prompt else ANSWER
+
+    return investigator(
+        text=written, list_differences={"differences": [ADDS]}, take_turn=LAST_TURN
+    )
 
 
 @pytest.fixture
@@ -197,11 +163,9 @@ def test_two_uploads_then_a_question_produces_a_cited_answer(api, embedder, llm)
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["answer"] == ANSWER
-    # The pair is small, so it was stuffed. Both summaries still reached the
-    # report: one call for each side, written into the prompt of the answer.
-    assert len(llm.summary_prompts) == 2
-    assert "SUMMARY OF SIDE A\n\na summary" in llm.prompts[-1]
-    assert "SUMMARY OF SIDE B\n\na summary" in llm.prompts[-1]
+    # The upload made both summaries (D110), so the agent reads them in its turn.
+    (turn,) = llm.prompts_of("take_turn")
+    assert "What A is:" in turn and "What B is:" in turn
     assert body["chunks"]["A"]["total"] >= 1
     assert body["chunks"]["B"]["total"] >= 1
 
@@ -223,14 +187,10 @@ def test_a_question_with_no_file_is_answered_over_http(api, embedder, llm):
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["answer"] == ANSWER
-    assert body["chunks"] == {}
-    assert body["thread_id"]
-    assert len(llm.prompts) == 1
-    assert "No file was given with this question" in llm.prompts[0]
-    assert llm.planner_prompts == []
-    assert llm.summary_prompts == []
-    assert embedder.documents == 0
-    assert embedder.queries == 0
+    assert body["chunks"] == {} and body["thread_id"]
+    assert [tool for tool, _ in llm.prompts][-1] == ""
+    assert llm.prompts_of("take_turn") == llm.prompts_of("list_differences") == []
+    assert (embedder.documents, embedder.queries) == (0, 0)
 
 
 @pytest.mark.parametrize("slot", ["a", "b"])
@@ -241,6 +201,7 @@ def test_one_stored_file_is_enough_over_http_in_either_slot(api, embedder, llm, 
     exist, so both slots are run.
     """
     b_id = ingest(api, "train.py", CODE, "B")
+    llm.tools["decide_need"] = {**NEED, "about": "B", "wants": "check"}
 
     response = api.post(
         f"{ApiConfig.PREFIX}/compare",
@@ -250,13 +211,11 @@ def test_one_stored_file_is_enough_over_http_in_either_slot(api, embedder, llm, 
     assert response.status_code == 200, response.text
     body = response.json()
     assert list(body["chunks"]) == ["B"]
-    assert len(llm.summary_prompts) == 1
-    assert "Write ANSWER, then PROBLEMS now." in llm.prompts[-1]
+    assert llm.prompts_of("list_suspects") == []  # a fact: nobody asked for bugs
     assert body["citations"]["resolved_list"][0]["line"] == CITED_LINE
 
 
-def a_repository_sized_file(routines: int) -> bytes:
-    """Big enough that the pair cannot be stuffed, so retrieval really runs."""
+def a_long_file(routines: int) -> bytes:
     body = "\n".join(f"    step_{n} = compute({n}) * 31 + offset" for n in range(20))
     return "\n\n".join(
         f"def routine_{index}(offset):\n{body}\n    return step_0\n"
@@ -264,27 +223,21 @@ def a_repository_sized_file(routines: int) -> bytes:
     ).encode("utf-8")
 
 
-def test_a_second_question_searches_the_stored_corpus_and_never_re_ingests(
-    api, embedder, llm
+def test_a_second_question_searches_the_stored_work_and_never_embeds_it_again(
+    api, embedder, llm, monkeypatch
 ):
-    """THE REASON THE ENDPOINT WAS SPLIT IN TWO, on the expensive branch.
-
-    Under the old single endpoint every question re-uploaded, re-chunked and
-    re-embedded both sides - about fifteen minutes per question for a
-    FastAPI-sized repository. So the claim is not "it is faster", it is "the
-    expensive work happens once", and the honest way to check that is to count
-    DOCUMENT embeds and watch them stop while QUERY embeds carry on.
-
-    This is also the only place the search branch runs end to end over HTTP:
-    too large to stuff, so measure -> embed the question -> search per side ->
-    gate -> rerank -> select -> prompt, against real rows.
+    """THE REASON THE ENDPOINT WAS SPLIT IN TWO. Under the old single endpoint every
+    question embedded both sides again, about fifteen minutes for a big repository. So
+    the claim is "the expensive work happens once", and the honest check is to count:
+    DOCUMENT embeds stop after the upload, QUERY embeds carry on.
     """
+    monkeypatch.setattr(first_round, "WHOLE_TOKENS", 1_000)
     a_id = ingest(api, "paper.md", PAPER, "A")
-    b_id = ingest(api, "train.py", a_repository_sized_file(120), "B")
-
+    b_id = ingest(api, "train.py", a_long_file(20), "B")
     ingested = embedder.documents
-    assert ingested > 50, "the fixture must be large enough to need retrieval"
-    assert embedder.queries == 0, "ingest embeds documents, never queries"
+    assert ingested > 10 and embedder.queries == 0
+    places = {"guesses": ["the offset"], "b_places": ["train.py"], "a_places": []}
+    llm.tools["choose_places"] = {**places, "searches": []}
 
     for question in ("why do they diverge?", "what should I run next?"):
         response = api.post(
@@ -293,64 +246,17 @@ def test_a_second_question_searches_the_stored_corpus_and_never_re_ingests(
         )
         assert response.status_code == 200, response.text
 
-    assert embedder.documents == ingested, (
-        "asking a question must never re-embed the corpus"
-    )
-    # One query embed per SEARCH: the question on each side (2) plus the one
-    # query the fake planner writes (1). The artifacts may hold two different
-    # embedders, so every search embeds its text in its own side's space.
-    searches_per_question = 2 + 1
-    assert embedder.queries == 2 * searches_per_question
-
+    assert embedder.documents == ingested, "a question must never embed a work again"
+    assert embedder.queries == 2 * 2, "one query for each side of each question"
     sent = response.json()["chunks"]["B"]
-    assert sent["sent"] < sent["total"], "a large side must really be retrieved from"
-    assert "NOT searched" in llm.prompts[-1], (
-        "a partial side must SAY it is partial, or the model reads a handful "
-        "of chunks as the whole file"
-    )
-    # The searched path reaches the same `respond` node, so the summaries are
-    # in the prompt here too.
-    assert "SUMMARY OF SIDE A\n\na summary" in llm.prompts[-1]
-    assert "SUMMARY OF SIDE B\n\na summary" in llm.prompts[-1]
+    assert 0 < sent["sent"] < sent["total"], "a big side is read in part"
 
 
-def gate_says(llm, monkeypatch, verdicts):
-    """The gate answers with these verdicts, one for each REAL call.
-
-    The follow-up rewrite gives the question back, and every other call goes to
-    the FakeClient. `asked` counts the gate calls and keeps the rewrite prompts.
-    """
-    plain = llm.generate
-    asked = {"gate": 0, "rewrites": []}
-
-    def generate(prompt, *, max_tokens=0, tool=None, problem_with=None):
-        if tool is not None and tool.name == "judge_correspondence":
-            asked["gate"] += 1
-            return LLMResult(
-                text="",
-                model="fake-model",
-                tier=1,
-                finish_reason="STOP",
-                arguments={"verdict": next(verdicts), "reason": "two works"},
-            )
-        if tool is None and max_tokens == FOLLOW_UP_MAX_TOKENS:
-            asked["rewrites"].append(prompt)
-            return LLMResult(
-                text="why do the results diverge?",
-                model="fake-model",
-                tier=1,
-                finish_reason="STOP",
-            )
-        return plain(
-            prompt, max_tokens=max_tokens, tool=tool, problem_with=problem_with
-        )
-
-    monkeypatch.setattr(llm, "generate", generate)
-    return asked
+NOT_THE_SAME = {"verdict": "NONE", "reason": "two works"}
 
 
 def test_a_halt_reaches_the_page_and_the_same_pair_halts_again_from_the_saved_verdict(
-    api, embedder, llm, monkeypatch
+    api, embedder, llm
 ):
     """Slice 8 over HTTP, with the real saver between the two messages (D110).
 
@@ -359,7 +265,7 @@ def test_a_halt_reaches_the_page_and_the_same_pair_halts_again_from_the_saved_ve
     message of the same chat reads it, halts again and asks the gate nothing.
     Its follow-up rewrite reads the halt text as the last answer.
     """
-    asked = gate_says(llm, monkeypatch, iter(["NONE"]))
+    llm.tools["judge_correspondence"] = NOT_THE_SAME
     a_id = ingest(api, "paper.md", PAPER, "A")
     b_id = ingest(api, "train.py", CODE, "B")
     ask = {"a": a_id, "b": b_id, "question": "why do the results diverge?"}
@@ -374,7 +280,7 @@ def test_a_halt_reaches_the_page_and_the_same_pair_halts_again_from_the_saved_ve
     assert halted["chunks"] == {}
     assert halted["citations"]["written"] == 0
     assert "I did not compare these two" in halted["answer"]
-    assert llm.prompts == []
+    assert llm.prompts_of("list_differences") == []
 
     second = api.post(
         f"{ApiConfig.PREFIX}/compare",
@@ -385,25 +291,25 @@ def test_a_halt_reaches_the_page_and_the_same_pair_halts_again_from_the_saved_ve
     again = second.json()
     assert again["model"] == "correspondence gate"
     assert "I did not compare these two" in again["answer"]
-    assert llm.prompts == []
-    assert asked["gate"] == 1
-    [rewrite] = asked["rewrites"]
-    assert "I did not compare these two" in rewrite
+    assert llm.prompts_of("list_differences") == []
+    assert len(llm.prompts_of("judge_correspondence")) == 1
+    assert "I did not compare these two" in llm.prompts_of("write_question")[-1]
 
 
 def test_an_old_none_in_the_chat_never_decides_a_message_with_one_file(
-    api, embedder, llm, monkeypatch
+    api, embedder, llm
 ):
     """The saved chat still holds the NONE of the first message. A later message
     with only one file has nothing to compare, so the gate writes no verdict and
     the question is answered."""
-    asked = gate_says(llm, monkeypatch, iter(["NONE"]))
+    llm.tools["judge_correspondence"] = NOT_THE_SAME
     a_id = ingest(api, "paper.md", PAPER, "A")
     b_id = ingest(api, "train.py", CODE, "B")
     ask = {"a": a_id, "b": b_id, "question": "why do the results diverge?"}
 
     halted = api.post(f"{ApiConfig.PREFIX}/compare", json=ask).json()
     assert halted["model"] == "correspondence gate"
+    llm.tools["decide_need"] = {**NEED, "about": "A", "wants": "explain"}
 
     second = api.post(
         f"{ApiConfig.PREFIX}/compare",
@@ -419,4 +325,4 @@ def test_an_old_none_in_the_chat_never_decides_a_message_with_one_file(
     assert answered["model"] != "correspondence gate"
     assert answered["answer"] == ANSWER
     assert set(answered["chunks"]) == {"A"}
-    assert asked["gate"] == 1
+    assert len(llm.prompts_of("judge_correspondence")) == 1

@@ -152,3 +152,45 @@ class FakeModel:
         if problem_with is not None and problem_with(result) is not None:
             raise AllFreeTiersExhausted(())
         return result
+
+
+# ---- one whole question: a small pair with one difference, and a model that finds it
+
+TRAIN = (
+    'RATE = {}\n\n\ndef train(x):\n    """Test accuracy: {}."""\n    return x * RATE\n'
+)
+TRAIN_A, TRAIN_B = TRAIN.format(0.1, 0.91), TRAIN.format(0.5, 0.72)
+
+NEED = {"files": True, "about": "AB", "wants": "differ", "everything": False}
+CLEAR = {
+    "wish": "w",
+    "subject": "s",
+    "missing": [],
+    "clear_question": "Why is B worse?",
+}
+RATE = {
+    "a_piece": 1,
+    "a_line": "RATE = 0.1",
+    "b_piece": 1,
+    "b_line": "RATE = 0.5",
+    "what": "the rate",
+    "how": "it overshoots",
+    "effect": "changes",
+}
+SUPPORTED = {"text": "the rate", "why": "w", "status": "supported", "findings": [1]}
+LAST_TURN = {"guesses": [SUPPORTED], "actions": [], "done": True}
+
+
+def investigator(**given: Any) -> FakeModel:
+    """A model that finds the one difference of TRAIN_A and TRAIN_B, supports it in its
+    last turn and writes a short answer. A keyword replaces the answer of one tool."""
+    answers = {
+        "text": 'The rate is higher [B-0 "RATE = 0.5"].',
+        "write_question": CLEAR,
+        "decide_need": NEED,
+        "judge_correspondence": {"verdict": "FULL", "reason": "the same"},
+        "list_differences": {"differences": [RATE]},
+        "list_suspects": {"suspects": []},
+        "take_turn": LAST_TURN,
+    }
+    return FakeModel(**{**answers, **given})

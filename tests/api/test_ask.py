@@ -14,37 +14,13 @@ from labpilot.api.errors import (
     UnknownArtifactId,
 )
 from labpilot.store import StoredChunk, UnknownArtifact
-from tests.fakes import FakeModel
-
-TRAIN = (
-    'RATE = {}\n\n\ndef train(x):\n    """Test accuracy: {}."""\n    return x * RATE\n'
-)
-A, B = TRAIN.format(0.1, 0.91), TRAIN.format(0.5, 0.72)
-
-NEED = {"files": True, "about": "AB", "wants": "differ", "everything": False}
-CLEAR = {
-    "wish": "w",
-    "subject": "s",
-    "missing": [],
-    "clear_question": "Why is B worse?",
-}
-RATE = {
-    "a_piece": 1,
-    "a_line": "RATE = 0.1",
-    "b_piece": 1,
-    "b_line": "RATE = 0.5",
-    "what": "the rate",
-    "how": "it overshoots",
-    "effect": "changes",
-}
-SUPPORTED = {"text": "the rate", "why": "w", "status": "supported", "findings": [1]}
-DONE = {"guesses": [SUPPORTED], "actions": [], "done": True}
+from tests.fakes import CLEAR, NEED, TRAIN_A, TRAIN_B, investigator
 
 
 @pytest.fixture
 def stored(monkeypatch):
     """The database as dicts: the stored files, the saved results, the chats."""
-    files = {"A-1": {"a.py": A}, "B-1": {"b.py": B}}
+    files = {"A-1": {"a.py": TRAIN_A}, "B-1": {"b.py": TRAIN_B}}
     rows, saver = {}, InMemorySaver()
 
     def read_chunks(conn, artifact_id):
@@ -82,25 +58,12 @@ def stored(monkeypatch):
     return files
 
 
-def model(**given):
-    answers = {
-        "text": 'The rate is higher [B-0 "RATE = 0.5"].',
-        "write_question": CLEAR,
-        "decide_need": NEED,
-        "judge_correspondence": {"verdict": "FULL", "reason": "the same"},
-        "list_differences": {"differences": [RATE]},
-        "list_suspects": {"suspects": []},
-        "take_turn": DONE,
-    }
-    return FakeModel(**{**answers, **given})
-
-
 def ask(client, question="why worse?", a="A-1", b="B-1", **given):
     return asking.ask(object(), a, b, question=question, client=client, **given)
 
 
 def test_a_small_pair_is_compared_and_the_answer_reads_the_code_of_the_finding(stored):
-    client = model()
+    client = investigator()
     out = ask(client)
     prompt = client.prompts_of("")[-1]
     assert out.result.text.startswith("The rate is higher") and out.prompt == prompt
@@ -111,14 +74,14 @@ def test_a_small_pair_is_compared_and_the_answer_reads_the_code_of_the_finding(s
 
 
 def test_the_numbers_that_both_works_report_stand_in_the_prompt(stored):
-    client = model()
+    client = investigator()
     ask(client)
     prompt = client.prompts_of("")[-1]
     assert "Test accuracy: 0.91" in prompt and "Test accuracy: 0.72" in prompt
 
 
 def test_nothing_found_ends_in_an_answer_that_still_sees_the_code(stored):
-    client = model(
+    client = investigator(
         list_differences={"differences": []},
         take_turn={"guesses": [], "actions": [], "done": True},
     )
@@ -129,14 +92,14 @@ def test_nothing_found_ends_in_an_answer_that_still_sees_the_code(stored):
 
 
 def test_when_every_check_fails_the_answer_is_told_that_nothing_was_checked(stored):
-    client = model(list_differences=None, take_turn=None)
+    client = investigator(list_differences=None, take_turn=None)
     ask(client)
     assert "DID NOT WORK (so it is NOT checked)" in client.prompts_of("")[-1]
 
 
 def test_identical_files_are_answered_from_the_copy_check(stored):
-    stored["B-1"] = {"copy.py": A}
-    client = model()
+    stored["B-1"] = {"copy.py": TRAIN_A}
+    client = investigator()
     ask(client)
     assert client.prompts_of("list_differences") == []
     assert "identical to a file of A: 1 (copy.py)" in client.prompts_of("")[-1]
@@ -146,7 +109,7 @@ def test_a_changed_copy_sends_the_changed_lines_to_the_comparison(stored):
     same = "\n".join(f"value_{n} = compute({n})" for n in range(20))
     stored["A-1"] = {"m.py": same}
     stored["B-1"] = {"m.py": same.replace("compute(3)", "compute(99)")}
-    client = model(list_differences={"differences": []})
+    client = investigator(list_differences={"differences": []})
     ask(client)
     prompt = client.prompts_of("list_differences")[0]
     assert "is a changed copy of A's m.py" in prompt
@@ -154,13 +117,13 @@ def test_a_changed_copy_sends_the_changed_lines_to_the_comparison(stored):
 
 
 def test_a_chat_without_files_asks_one_model_once(stored):
-    client = model()
+    client = investigator()
     out = ask(client, "what is Adam?", a="", b="")
     assert len(client.prompts) == 1 and out.chunks == () and out.totals is None
 
 
 def test_a_fact_about_a_small_pair_reads_everything_and_asks_no_agent(stored):
-    client = model(decide_need={**NEED, "wants": "check"})
+    client = investigator(decide_need={**NEED, "wants": "check"})
     ask(client)
     names = [name for name, _ in client.prompts]
     assert "take_turn" not in names and "list_differences" not in names
@@ -168,14 +131,14 @@ def test_a_fact_about_a_small_pair_reads_everything_and_asks_no_agent(stored):
 
 
 def test_the_same_question_again_reads_the_saved_check(stored):
-    ask(model())
-    client = model()
+    ask(investigator())
+    client = investigator()
     out = ask(client)
     assert client.prompts_of("list_differences") == [] and out.reused == ("compare",)
 
 
 def test_a_reference_alone_is_explained_and_never_checked(stored):
-    client = model(decide_need={**NEED, "wants": "bugs"})
+    client = investigator(decide_need={**NEED, "wants": "bugs"})
     ask(client, b="")
     assert client.prompts_of("list_suspects") == []
     assert "It is explained, not checked" in client.prompts_of("")[-1]
@@ -183,48 +146,48 @@ def test_a_reference_alone_is_explained_and_never_checked(stored):
 
 @pytest.mark.parametrize("slots", [("B-1", ""), ("", "B-1")])
 def test_a_lone_work_stands_in_the_slot_of_its_own_side(stored, slots):
-    client = model(decide_need={**NEED, "wants": "check"})
+    client = investigator(decide_need={**NEED, "wants": "check"})
     out = ask(client, a=slots[0], b=slots[1])
     assert out.totals == {"B": 1}
 
 
 def test_two_works_in_the_wrong_slots_are_put_right(stored):
-    assert ask(model(), a="B-1", b="A-1").totals == {"A": 1, "B": 1}
+    assert ask(investigator(), a="B-1", b="A-1").totals == {"A": 1, "B": 1}
 
 
 def test_two_works_of_one_side_are_refused(stored):
     with pytest.raises(ArtifactSidesClash):
-        ask(model(), a="B-1", b="B-2")
+        ask(investigator(), a="B-1", b="B-2")
 
 
 def test_an_unknown_work_is_a_404(stored):
     with pytest.raises(UnknownArtifactId):
-        ask(model(), a="A-9")
+        ask(investigator(), a="A-9")
 
 
 def test_a_blank_question_is_refused(stored):
     with pytest.raises(InvalidQuestion):
-        ask(model(), " ")
+        ask(investigator(), " ")
 
 
 def test_when_nobody_writes_the_answer_the_error_reaches_the_page(stored):
     with pytest.raises(GenerationUnavailable):
-        ask(model(text=None))
+        ask(investigator(text=None))
 
 
 # ---- the chat
 
 
 def test_a_follow_up_gets_the_earlier_question_and_the_last_answer(stored):
-    ask(model(), thread_id="c")
-    client = model()
+    ask(investigator(), thread_id="c")
+    client = investigator()
     ask(client, "and the second?", thread_id="c")
     rewrite = client.prompts_of("write_question")[0]
     assert "Why is B worse?" in rewrite and "The rate is higher" in rewrite
 
 
 def test_an_offer_to_ask_pauses_and_the_reply_reaches_the_checks(stored):
-    client = model(write_question={**CLEAR, "ask": "Which score did you get?"})
+    client = investigator(write_question={**CLEAR, "ask": "Which score did you get?"})
     paused = ask(client, thread_id="c")
     assert paused == Question(text="Which score did you get?")
     assert client.prompts_of("list_differences") == []
@@ -233,7 +196,7 @@ def test_an_offer_to_ask_pauses_and_the_reply_reaches_the_checks(stored):
 
 
 def test_a_skip_goes_on_and_the_checks_hear_nothing_of_it(stored):
-    client = model(write_question={**CLEAR, "ask": "Which score?"})
+    client = investigator(write_question={**CLEAR, "ask": "Which score?"})
     ask(client, thread_id="c")
     ask(client, thread_id="c", reply="")
     assert "was asked and said" not in client.prompts_of("list_differences")[0]
@@ -241,8 +204,8 @@ def test_a_skip_goes_on_and_the_checks_hear_nothing_of_it(stored):
 
 def test_a_reply_to_a_chat_that_is_not_waiting_is_refused(stored):
     with pytest.raises(NothingToAnswer):
-        ask(model(), thread_id="new", reply="0.72")
-    client = model()
+        ask(investigator(), thread_id="new", reply="0.72")
+    client = investigator()
     ask(client, thread_id="c")
     with pytest.raises(NothingToAnswer):
         ask(client, thread_id="c", reply="0.72")
@@ -251,11 +214,11 @@ def test_a_reply_to_a_chat_that_is_not_waiting_is_refused(stored):
 def test_the_old_copies_of_a_chat_are_deleted_after_every_message(stored, monkeypatch):
     cleaned = []
     monkeypatch.setattr(asking, "prune", lambda place, chat: cleaned.append(chat))
-    ask(model(), thread_id="c")
+    ask(investigator(), thread_id="c")
     assert cleaned == ["c"]
 
 
 def test_fast_gives_the_answer_without_a_turn_of_the_agent(stored):
-    client = model()
+    client = investigator()
     ask(client, fast=True)
     assert client.prompts_of("take_turn") == [] and client.prompts_of("")

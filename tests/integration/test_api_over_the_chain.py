@@ -18,20 +18,16 @@ import responses
 from fastapi.testclient import TestClient
 from langgraph.checkpoint.memory import InMemorySaver
 
-from labpilot.agent import Claim, Plan
+from labpilot.agent import Need
+from labpilot.agent.clear_schema import ClearQuestion
 from labpilot.api import ApiConfig, app, get_client
-from labpilot.api.checkpoints import SERDE
-from labpilot.api.saved import claims_key
 from labpilot.llm import GeminiProvider, LLMClient, routes
-from labpilot.store import ArtifactRecord, StoredArtifact, StoredChunk
 
 COMPARE = f"{ApiConfig.PREFIX}/compare"
 
 BASE = "https://provider.test/v1beta/models"
 
-PAPER = ("a.md", b"# Method\n\nWe add two numbers.\n", "text/markdown")
-CODE = ("b.py", b"def add(x, y):\n    return x + y\n", "text/x-python")
-QUESTION = "Compare these and explain why the results diverge."
+QUESTION = "What does gradient clipping do?"
 
 
 def provider(*, name: str, tier: int, model: str, pool: str) -> GeminiProvider:
@@ -70,47 +66,9 @@ def answered(model: str, text: str = "A and B agree.") -> dict:
     }
 
 
-# The two artifacts as STORED rows. /compare takes ids now, so the door needs
-# something in the database - but this file exists to prove the chain's
-# five-way verdict survives into an HTTP body, and the store is not what it
-# tests. So the store is stubbed at its own door while the prompt, the client,
-# the chain and the provider HTTP all stay real.
-ROWS = {
-    "A-x": (PAPER[0], PAPER[1].decode()),
-    "B-x": (CODE[0], CODE[1].decode()),
-}
-
-
-def _measure(conn, artifact_id):
-    name, text = ROWS[artifact_id]
-
-    return StoredArtifact(
-        artifact=ArtifactRecord(
-            id=artifact_id,
-            name=name,
-            side=artifact_id[0],
-            embedding_model="fake-embed",
-            dim=3,
-        ),
-        chunks=1,
-        files=1,
-        characters=len(text),
-    )
-
-
-def _read_chunks(conn, artifact_id):
-    name, text = ROWS[artifact_id]
-
-    return (
-        StoredChunk(
-            chunk_index=0,
-            text=text,
-            header=f"[{name}]",
-            source=name,
-            start_line=1,
-            end_line=2,
-        ),
-    )
+# A chat question: one model writes the answer, so every request that is counted here
+# belongs to it. This file exists to prove that the chain's verdict survives into an
+# HTTP body; the works and the tools are tested in tests/api and over the real store.
 
 
 @pytest.fixture
@@ -119,34 +77,18 @@ def client(monkeypatch):
         "labpilot.api.routers.compare.connect",
         lambda *a, **k: contextlib.nullcontext(object()),
     )
-    # The route now opens a chat. There is no real database here, so the saver
-    # lives in memory and there is nothing to clean up afterwards.
+    # The route opens a chat. There is no real database here, so the saver lives in
+    # memory and there is nothing to clean up afterwards.
     monkeypatch.setattr("labpilot.api.asking.open_saver", lambda conn: InMemorySaver())
     monkeypatch.setattr("labpilot.api.asking.prune", lambda conn, thread_id: None)
-    # A-x represents an uploaded paper with claims already saved. Comparison
-    # should reuse them so the provider calls below belong to the report.
-    saved_rows = {
-        claims_key("A-x"): SERDE.dumps_typed(
-            (Claim("We add two numbers.", PAPER[0], "We add two numbers."),)
-        ),
-    }
     monkeypatch.setattr(
-        "labpilot.api.saved.read_saved", lambda conn, key: saved_rows.get(key)
-    )
-    monkeypatch.setattr("labpilot.api.saved.write_saved", lambda *a, **k: None)
-    # This file proves the chain's verdict reaches the HTTP body, counting the
-    # requests the report makes. The planner is a second call of its own, tested
-    # over the real store in test_planner_over_the_store.py, so it is stubbed.
-    monkeypatch.setattr(
-        "labpilot.api.asking.make_summarizer",
-        lambda conn, client: lambda artifact_id: "",
+        "labpilot.api.asking.make_clearer",
+        lambda client, pieces: lambda state: ClearQuestion(state["question"]),
     )
     monkeypatch.setattr(
-        "labpilot.api.asking.make_planner",
-        lambda conn, client, **_: lambda question, a, b: Plan(steps=(), queries=()),
+        "labpilot.api.asking.make_decider",
+        lambda client: lambda state: Need(False, (), "explain"),
     )
-    monkeypatch.setattr("labpilot.api.reading.measure", _measure)
-    monkeypatch.setattr("labpilot.api.reading.read_chunks", _read_chunks)
     monkeypatch.setenv("TEST_API_KEY", "secret-key")
     # The lifespan validates the real CHAIN, not the fake one injected below,
     # and refuses to start when no tier has a key.
@@ -159,7 +101,7 @@ def client(monkeypatch):
 
 
 def post(client):
-    return client.post(COMPARE, json={"a": "A-x", "b": "B-x", "question": QUESTION})
+    return client.post(COMPARE, json={"question": QUESTION})
 
 
 @responses.activate
@@ -242,20 +184,17 @@ def test_when_every_tier_fails_the_503_names_all_of_them(client):
 
 
 @responses.activate
-def test_the_prompt_that_reaches_the_provider_carries_both_sides(client):
+def test_the_prompt_that_reaches_the_provider_carries_the_question(client):
     responses.add(responses.POST, url("first"), json=answered("first-001"))
 
     post(client)
 
     sent = responses.calls[0].request.body.decode("utf-8")
-    assert "A-0" in sent
-    assert "B-0" in sent
-    assert "def add(x, y):" in sent
     assert QUESTION in sent
 
 
 @responses.activate
-def test_the_provider_is_asked_for_a_full_length_report(client):
+def test_the_provider_is_asked_for_a_full_length_answer(client):
     """If the length is lost on the way, every report is cut at the default.
 
     LLMClient.generate has a default of 1,024 tokens, and a report needs far
@@ -268,5 +207,5 @@ def test_the_provider_is_asked_for_a_full_length_report(client):
     post(client)
 
     sent = json.loads(responses.calls[0].request.body)
-    asked = routes.TASKS["respond_two"].max_tokens
+    asked = routes.TASKS["respond_chat"].max_tokens
     assert sent["generationConfig"]["maxOutputTokens"] == asked
