@@ -144,9 +144,11 @@ def apply() -> None:
 
 def correct_strengths(week: Week, found: scores.Scores | None, chain, dead, day: str):
     """The strengths that are only a guess (confidence "low"), from their scores. A line
-    that a person changed, or deleted, stays as it is."""
+    that a person changed, or deleted, stays as it is. One number for a family: its
+    tiers can differ (another build), and the first name with a number decides."""
     files, offered = week.files, dict(week.files.data["offered"])
-    for t in chain if found else ():
+    decided: set[str] = set()
+    for t in sorted(chain, key=lambda t: t.name) if found else ():
         by_hand = names.family_of(t.name, {})
         if by_hand is None or by_hand[2] != "low" or t.name in dead:
             continue
@@ -156,7 +158,10 @@ def correct_strengths(week: Week, found: scores.Scores | None, chain, dead, day:
         now = line["strength"] if line else guess
         by_person = line is not None and offered.get(key) != now
         value = found.strength_of(t.model, scores.effort_of(t))
-        if value is None or value == now or by_person or key in files.refused:
+        if value is None or family in decided:
+            continue
+        decided.add(family)
+        if value == now or by_person or key in files.refused:
             continue
         files.strengths[family] = {
             "family": family,
@@ -259,6 +264,10 @@ def run_week(
     week.news = new_models.decide(found, results, week.decision.data, day, short)
     files.data = week.news.data
     files.added = (*files.added, *(a.model for a in week.news.added))
+    # A line from the time before the model was deleted must not make it dead again.
+    old_lines = {**state.DEAD, **state.NOT_TRUSTED}
+    again = [a.model.name for a in week.news.added if a.model.name in old_lines]
+    week.decision.to_live += again
 
     asked = ask_decisions(
         decision_check.to_ask(reports, files.refused, files.decisions), turn

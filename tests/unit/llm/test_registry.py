@@ -12,7 +12,7 @@ from labpilot.llm import (
     routes,
 )
 from labpilot.llm.registry import GOOGLE_KEYS, NOT_TRUSTED, order, state
-from labpilot.llm.registry.added import is_added_name
+from labpilot.llm.registry.added import ADDED, is_added_name
 from labpilot.prompts import PROMPT_BUDGET
 
 # What the two-file answer asks for, the biggest of all the tasks.
@@ -21,7 +21,8 @@ ANSWER_MAX_TOKENS = routes.TASKS["respond_two"].max_tokens
 # The tiers that a person wrote. The lists of names in this file speak about them: the
 # weekly job may add or lose a model of added_models.jsonl on any Saturday, and
 # tests/unit/llm/test_added_models.py holds the rules for those.
-BY_HAND = [p for p in CHAIN if not is_added_name(state.model_name(p.name))]
+ADDED_NAMES = {m.name for m in ADDED}
+BY_HAND = [p for p in CHAIN if state.model_name(p.name) not in ADDED_NAMES]
 
 ROOT = Path(__file__).resolve().parents[3]
 ENV_EXAMPLE = ROOT / ".env.example"

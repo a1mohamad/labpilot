@@ -155,3 +155,14 @@ def test_the_file_of_the_repository_is_right():
         assert m.name in names
     assert len(names) == len(set(names))
     assert set(KNOWN_DEAD) <= set(names)
+
+
+def test_an_id_with_capitals_is_known_as_an_added_one():
+    """Cloudflare writes some ids with capitals: "@cf/moondream/moondream3.1-9B-A2B"."""
+    capital = model("CLOUDFLARE", "@cf/zeta/Zeta-9-32B")
+    assert capital.problem() is None and added.is_added_name(capital.name)
+
+
+@pytest.mark.parametrize("bad", ["https://evil.example/x", "x//y"])
+def test_an_id_is_never_a_link(bad):
+    assert model("KILO", bad).problem()

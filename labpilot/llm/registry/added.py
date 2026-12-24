@@ -87,7 +87,8 @@ class AddedModel:
 
 
 def is_normal_id(model_id: str) -> bool:
-    return bool(_ID.fullmatch(model_id))
+    """No "//": an id must not be a link, because it stands in a public pull request."""
+    return bool(_ID.fullmatch(model_id)) and "//" not in model_id
 
 
 def name_of(provider: str, model_id: str) -> str:
@@ -97,11 +98,12 @@ def name_of(provider: str, model_id: str) -> str:
 
 def is_added_name(tier_name: str) -> bool:
     """Does this name come from here? A line in state.py may be older than a deletion
-    of its model. A name written by hand holds a capital or a space before the "("."""
+    of its model. A name written by hand holds a capital or a space before the "(", and
+    never a "/" ("@cf/x/Zeta-9-32B" is an id). For the models of today ask ADDED."""
     start, _, end = tier_name.rpartition(" (")
     return (
         end.removesuffix(")") in SHOWN.values()
-        and start == start.lower()
+        and (start == start.lower() or "/" in start)
         and is_normal_id(start)
     )
 

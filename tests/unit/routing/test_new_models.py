@@ -9,7 +9,17 @@ import pytest
 from labpilot.llm.registry import CHAIN, GOOGLE_KEYS
 from labpilot.llm.registry.added import SHOWN
 from scripts.routing import new_models as N
-from scripts.routing.calls import EMPTY, FULL, OK, QUICK, QUOTA, REFUSED, UNKNOWN
+from scripts.routing.calls import (
+    EMPTY,
+    FULL,
+    OK,
+    QUICK,
+    QUOTA,
+    REFUSED,
+    UNKNOWN,
+    Limits,
+    Run,
+)
 from scripts.routing.decisions import short
 from scripts.routing.free_lists import Facts, facts_of
 from scripts.routing.speed_check import is_scarce
@@ -267,3 +277,25 @@ def test_a_second_name_of_a_model_that_we_have_at_google_is_not_added():
     assert news("GOOGLE", "gemini-zeta").added
     assert news("GOOGLE", "").added
     assert news("LITEROUTER", "gemini-helium").added
+
+
+def test_paid_models_do_not_stop_the_test_of_the_free_ones_behind_them():
+    """Cloudflare lists strong models that it refuses on the free plan."""
+    ids = [f"@cf/z/m-{i}" for i in range(6)]
+    rule = strengths(**{i.replace("-", "_"): 5 for i in ids[:4]})
+    found = find(offer("CLOUDFLARE", *ids), rule=rule)
+
+    def ask(tier, size, stop, limits):
+        paid = tier.model in ids[:4]
+        return result(tier.name, REFUSED if paid else OK, size)
+
+    limits = Limits(retry_wait=0)
+    run = Run(lambda t, r: None, limits, ask=ask, gap=lambda t: 0.0)
+    news = N.decide(found, run.go(N.jobs(found)), empty(), DAY, short)
+    assert sorted(a.model.model for a in news.added) == ids[4:]
+
+
+@pytest.mark.parametrize("bad", ["https://evil.example/x", "x//y", "//evil.example"])
+def test_an_id_that_is_a_link_is_never_used(bad):
+    found = find(offer("KILO", bad))
+    assert not found.candidates and found.strange

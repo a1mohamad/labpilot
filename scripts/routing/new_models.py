@@ -35,6 +35,7 @@ from scripts.routing.calls import (
     provider_key,
 )
 from scripts.routing.free_lists import Facts, Report
+from scripts.routing.names import plain
 from scripts.routing.refused import model_key
 from scripts.routing.scores import effort_of
 from scripts.routing.strength import WEAKEST, Strength
@@ -93,11 +94,6 @@ class News:
     shown: dict[str, list[str]] = field(default_factory=dict)  # Bazaarlink
     first_time: bool = False  # a person has not seen one of the failed or shown ones
     data: dict = field(default_factory=dict)
-
-
-def plain(model_id: str) -> str:
-    """ "z-ai/glm-5.5:free" and "glm-5.5" are one offer of one provider."""
-    return model_id.lower().rsplit("/", 1)[-1].removesuffix(":free")
 
 
 def _once(ids: Iterable[str], facts: dict[str, Facts]) -> list[str]:
@@ -200,12 +196,16 @@ def find(
 
 def jobs(found: Found, turn: int = 0) -> list[Job]:
     """The calls, the strongest model first. A Gemini that we do not know has perhaps 20
-    calls a day, so each call goes to another key, as for the strong ones we know."""
+    calls a day, so each call goes to another key, as for the strong ones we know.
+
+    A list is not a proof that a model is free, so a refusal is no surprise: three paid
+    models in a row must not stop the test of the free ones behind them."""
     out = []
     for place, c in enumerate(found.candidates):
         keys = on_every_key(c.tier, c.tiers, turn + place)
         sizes = QUICK if c.only_shown else FULL
-        out.append(Job(c.tier, sizes, keys=keys, patient=bool(keys)))
+        job = Job(c.tier, sizes, expect_refusal=True, keys=keys, patient=bool(keys))
+        out.append(job)
     return out
 
 

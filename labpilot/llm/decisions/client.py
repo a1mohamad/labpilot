@@ -132,9 +132,10 @@ def decide(
         response = requests.post(
             url, headers=headers, json=body, timeout=timeout, allow_redirects=False
         )
-    except requests.Timeout as exc:
+    except requests.ReadTimeout as exc:
         raise LLMError(f"{model.name}: no answer in time", slow=True) from exc
     except requests.RequestException as exc:
+        # Also a connection that never opened (ConnectTimeout): not the model's fault.
         # Only the kind of failure: the text of `exc` holds the address, and the
         # address of Cloudflare holds our account number.
         kind = exc.__class__.__name__

@@ -60,8 +60,8 @@ def files_here() -> Files:
 def files_of_branch(folder: Path) -> Files | None:
     """The same files of the job's own branch. A person may have deleted a line there
     and closed the pull request. None: there is no such branch, or it cannot be read."""
-    names_ = ("model_history", "added_models", "strengths", "decision_models")
-    if not all(list(folder.glob(f"{name}.json*")) for name in names_):
+    data_files = [name for name in FILES if not name.endswith(".py")]
+    if not all((folder / name).exists() for name in data_files):
         return None  # a missing list must not look like a list with deleted lines
     try:
         return Files(
@@ -69,6 +69,7 @@ def files_of_branch(folder: Path) -> Files | None:
             added.load(folder / "added_models.jsonl"),
             names.load_strengths(folder / "strengths.jsonl"),
             decision_models.load(folder / "decision_models.jsonl"),
+            refused.load(folder / "refused_models.txt"),
         )
     except (ValueError, KeyError, TypeError):
         print("the files of the branch could not be read; going on without them")
@@ -76,12 +77,17 @@ def files_of_branch(folder: Path) -> Files | None:
 
 
 def remember_deleted(here: Files, branch: Files | None) -> list[str]:
-    """What a person deleted goes to the refused ones, in `here`. Returns it."""
+    """What a person deleted goes to the refused ones, in `here`. Returns it.
+
+    The branch counts too, also what it refused in an earlier week: its pull request was
+    perhaps closed, and then main knows nothing of it. Only what a person has allowed
+    again on main is not taken from there."""
     gone = refused.deleted(here.data["offered"], here.present())
     if branch:
+        allowed = set(here.data["refused"]) - here.refused
         on_branch = refused.deleted(branch.data["offered"], branch.present())
-        gone |= on_branch - here.present()
+        gone |= (on_branch | (branch.refused - allowed)) - here.present()
     gone -= here.refused
     here.refused, offered = refused.after(here.refused, here.data["offered"], gone)
-    here.data = {**here.data, "offered": offered}
+    here.data = {**here.data, "offered": offered, "refused": sorted(here.refused)}
     return sorted(gone)

@@ -25,6 +25,7 @@ from labpilot.llm.decisions.models import (
     as_text,
     read,
 )
+from scripts.routing.calls import BROKEN, SLOW, kind_of
 
 GOOGLE = DecisionModel("GOOGLE", "gemini-decision-2")
 CLEF = DecisionModel("CLOUDFLARE", "@cf/cloudflare/clef-2")
@@ -139,6 +140,23 @@ def test_a_broken_connection_does_not_show_the_address(sent):
     with pytest.raises(LLMError) as error:
         decide(CLEF, "text", QUESTIONS)
     assert "acc/" not in str(error.value)
+
+
+@pytest.mark.parametrize(
+    "error, slow",
+    [
+        (requests.ConnectTimeout("x"), False),
+        (requests.ConnectionError("x"), False),
+        (requests.ReadTimeout("x"), True),
+    ],
+)
+def test_only_a_model_that_does_not_answer_is_slow(sent, error, slow):
+    """A connection that never opens says nothing about the model."""
+    sent(error)
+    with pytest.raises(LLMError) as failed:
+        decide(GOOGLE, "text", QUESTIONS)
+    assert failed.value.slow is slow
+    assert kind_of(failed.value) == (SLOW if slow else BROKEN)
 
 
 def test_without_a_key_nothing_is_sent(sent, monkeypatch):

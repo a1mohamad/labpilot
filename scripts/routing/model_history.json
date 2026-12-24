@@ -99,5 +99,6 @@
   "DECISION CLOUDFLARE @cf/cloudflare/clef-omni": 1,
   "DECISION GOOGLE gemini-decision-1": 1,
   "DECISION GOOGLE gemini-decision-2": 1
- }
+ },
+ "refused": []
 }

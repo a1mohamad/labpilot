@@ -34,7 +34,7 @@ import requests
 from labpilot.llm import registry as R
 from scripts.routing._common import LOGS, load_env, today
 from scripts.routing.calls import provider_key
-from scripts.routing.names import DECISION, normal_ids, why_skip
+from scripts.routing.names import DECISION, normal_ids, plain, why_skip
 
 CONNECT, READ = 10.0, 20.0
 ALL_LISTS = 75.0  # seconds for all of them; they are read at the same time
@@ -304,10 +304,13 @@ def compare(source: Source, found: Listing | None, why: str, chain, dead) -> Rep
         if provider_key(t) == source.provider and " (key " not in t.name
     ]
     used = {t.model for t in ours}
+    # "x/zeta-9" beside our "x/zeta-9:free" is the same offer, while ours is listed.
+    offers = {plain(model_id) for model_id in used & ids}
     new, skipped = [], {}
     for model_id in sorted(ids - used):
         reason = why_skip(model_id)
-        if _is_ours(model_id, found.facts.get(model_id, Facts()), used):
+        facts = found.facts.get(model_id, Facts())
+        if plain(model_id) in offers or _is_ours(model_id, facts, used):
             reason = "another name of a model that we have"
         if not reason and normal_ids(model_id) & ids:
             reason = "its normal version is free here too, and it thinks as well"

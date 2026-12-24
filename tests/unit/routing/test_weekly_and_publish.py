@@ -235,13 +235,14 @@ def test_the_workflow_gives_the_key_of_every_provider():
 def test_the_workflow_reads_every_file_in_which_a_person_can_delete_a_line():
     steps = workflow()["jobs"]["update"]["steps"]
     text = next(s["run"] for s in steps if "own branch" in s.get("name", ""))
-    for name in ("model_history", "added_models", "strengths", "decision_models"):
-        (path,) = [f for f in publish.FILES if name in f]
-        assert path in text
+    data = [f for f in publish.FILES if not f.endswith(".py")]
+    assert len(data) == 5
+    assert all(path in text for path in data)
 
 
 def test_a_branch_with_a_missing_file_is_not_a_branch_with_deleted_lines(tmp_path):
-    names = ("strengths.jsonl", "added_models.jsonl", "decision_models.jsonl")
+    names = [f for f in job_files.FILES if not f.endswith(".py")]
+    names.remove("model_history.json")
     offered = '{"offered": {"KILO zeta-9": 4}}'
     (tmp_path / "model_history.json").write_text(offered, encoding="utf-8")
     assert job_files.files_of_branch(tmp_path) is None

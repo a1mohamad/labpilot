@@ -13,6 +13,7 @@ from labpilot.llm.registry import CHAIN, added, order, state
 from scripts.routing import (
     compare_routes,
     decision_check,
+    decisions,
     job_files,
     names,
     refused,
@@ -23,7 +24,7 @@ from scripts.routing import (
 )
 from scripts.routing.calls import EMPTY, OK, provider_key
 from scripts.routing.free_lists import SOURCES, Facts, Report
-from tests.unit.routing.fakes import empty, result
+from tests.unit.routing.fakes import empty, result, tier
 
 FIRST, SECOND, THIRD = "2026-12-26", "2027-01-02", "2027-01-09"
 
@@ -277,3 +278,77 @@ def test_an_added_model_can_enter_a_route(nothing):
     before = compare_routes.first_models()
     compare_routes.changes(table, set(dead), set(state.NOT_TRUSTED), chain)
     assert compare_routes.first_models() == before
+
+
+# -------------------------------------------- found in the review of pull request 4
+
+
+def next_week(branch, reports, day):
+    """A run from a main that knows nothing: no pull request was merged."""
+    main = job_files.Files(empty())
+    gone = job_files.remember_deleted(main, branch)
+    return weekly.run_week(
+        reports,
+        main,
+        day,
+        ask=answers(),
+        ask_decisions=good_decisions,
+        refused_now=gone,
+    )
+
+
+def test_a_model_deleted_in_a_closed_pull_request_never_comes_back(nothing):
+    branch = run(nothing, lists(**NEW)).files
+    branch.added = ()  # the person deletes the lines and closes the pull request
+    for day in (SECOND, THIRD, "2027-01-16"):
+        week = next_week(branch, lists(**NEW), day)
+        assert not week.files.added
+        branch = week.files
+
+
+def test_a_model_allowed_again_on_main_is_not_refused_by_the_branch(nothing):
+    files = run(nothing, lists(**NEW)).files
+    files.added = ()
+    merged = run(files, lists(), SECOND).files  # refused, and this one was merged
+    branch = dataclasses.replace(merged, refused=set(merged.refused))
+    merged.refused.discard("KILO x/zeta-9:free")  # the person allows one
+    gone = job_files.remember_deleted(merged, branch)
+    assert not gone and merged.refused == {"GOOGLE gemini-zeta"}
+    assert "x/zeta-9:free" in ids(run(merged, lists(**NEW), THIRD).files)
+
+
+@pytest.mark.parametrize("table", ["DEAD", "NOT_TRUSTED"])
+def test_a_model_added_again_is_not_dead_because_of_an_old_line(
+    nothing, monkeypatch, tmp_path, table
+):
+    name = "x/zeta-9:free (Kilo)"
+    monkeypatch.setitem(getattr(state, table), name, "2026-01-01: not listed")
+    week = run(nothing, lists(KILO=("x/zeta-9:free",)))
+    dead, flaky = weekly.states_after(week.decision)
+    chain, not_trusted, known_dead = order.chain_of(week.files.added, flaky, dead)
+    assert name in {t.name for t in chain}
+    assert name not in (*not_trusted, *known_dead)
+
+    text = job_files.STATE.read_text(encoding="utf-8")
+    line = f'    "{name}": "2026-01-01: not listed",\n'
+    head = f"{table}: dict[str, str] = {{\n"
+    old = text.replace(head, head + line)
+    assert name in old and name not in decisions.new_state(old, week.decision)
+
+
+def test_a_family_gets_one_number_also_when_its_tiers_differ(nothing):
+    class Two(Everyone):
+        def strength_of(self, model_id, effort="high"):
+            return {"zeta-a": 5, "zeta-b": 3}.get(model_id)
+
+    kilo = {"key": "KILO_API_KEY"}
+    chain = [
+        tier("GLM-5.2 cheap (Kilo)", model="zeta-b", **kilo),
+        tier("GLM-5.2 (Kilo)", model="zeta-a", **kilo),
+    ]
+    week = report.Week(decisions.Decision(), nothing)
+    for tiers, rows in ((chain, 1), (chain[::-1], 0)):  # the order of CHAIN can change
+        week.decision = decisions.Decision()
+        weekly.correct_strengths(week, Two(), tiers, (), FIRST)
+        assert len(week.decision.rows) == rows
+        assert week.files.strengths["GLM-5.2"]["strength"] == 5

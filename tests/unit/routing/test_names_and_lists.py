@@ -8,7 +8,7 @@ import pytest
 import requests
 
 from labpilot.llm.registry import CHAIN
-from labpilot.llm.registry.added import is_added_name
+from labpilot.llm.registry.added import ADDED
 from labpilot.llm.registry.state import model_name
 from scripts.routing import free_lists as L
 from scripts.routing.names import clean, family_of, family_of_id, why_skip
@@ -22,8 +22,9 @@ OLD_NAMES = ("DeepSeek V4 Flash (Kilo)", "DeepSeek V4 Flash")
 
 def test_the_name_and_the_id_of_every_tier_lead_to_the_same_family():
     wrong = []
+    added = {m.name for m in ADDED}
     for t in CHAIN:
-        if is_added_name(model_name(t.name)):  # its family stands in its own line
+        if model_name(t.name) in added:  # its family stands in its own line
             continue
         by_name, by_id = family_of(t.name), family_of_id(t.model)
         if by_name is None or by_id is None:
@@ -252,3 +253,13 @@ def test_a_thinking_model_whose_normal_version_we_only_had_is_new():
 
 def test_a_thinking_model_has_the_family_of_its_normal_version():
     assert family_of_id("glm-5.4-thinking-cheap:free") == "GLM-5.4"
+
+
+def test_the_same_offer_with_another_ending_is_not_new_a_week_later():
+    """Kilo lists "x/zeta-9" and "x/zeta-9:free". The first week adds one of them."""
+    both = listing("x/zeta-9", "x/zeta-9:free")
+    ours = [tier("A", model="x/zeta-9:free")]
+    assert L.compare(KILO, both, "", ours, ()).new == ()
+    # ours has left the list: then the other id is a new offer
+    left = L.compare(KILO, listing("x/zeta-9"), "", ours, ())
+    assert left.new == ("x/zeta-9",) and left.gone == ("A",)

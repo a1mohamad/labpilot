@@ -51,6 +51,7 @@ jobs:
           for file in \
             scripts/routing/model_history.json \
             scripts/routing/strengths.jsonl \
+            scripts/routing/refused_models.txt \
             labpilot/llm/registry/added_models.jsonl \
             labpilot/llm/decisions/decision_models.jsonl
           do

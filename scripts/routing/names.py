@@ -272,6 +272,11 @@ def clean(model_id: str) -> str:
         text = shorter
 
 
+def plain(model_id: str) -> str:
+    """ "z-ai/glm-5.5:free" and "glm-5.5" are one offer of one provider."""
+    return model_id.lower().rsplit("/", 1)[-1].removesuffix(":free")
+
+
 def dotted(name: str) -> str:
     """ "solar-mini-4-5" is "solar-mini-4.5": some providers write no dot."""
     return re.sub(r"(?<=-\d)-(\d)(?=-|$)", r".\1", name)
