@@ -1,6 +1,6 @@
 from labpilot.retrieval.copies import CHANGED, IDENTICAL, NEW, FileCopy, check_copies
 from labpilot.retrieval.fusion import SCORE_ALPHA, score_fusion
-from labpilot.retrieval.links import Link, SideLinks, link_line
+from labpilot.retrieval.links import PARENT, USES, Link, SideLinks, link_line
 from labpilot.retrieval.reported import reported_numbers
 from labpilot.retrieval.settings import is_config, names_of, settings_of
 from labpilot.retrieval.text_search import text_search
@@ -19,8 +19,10 @@ __all__ = [
     "IDENTICAL",
     "Link",
     "NEW",
+    "PARENT",
     "SCORE_ALPHA",
     "SideLinks",
+    "USES",
     "Unit",
     "blocks_of",
     "check_copies",

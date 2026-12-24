@@ -54,16 +54,15 @@ CHECK_TOKENS = 20_000
 # The judge reads the whole work when it is at most this big, else the pieces around
 # the suspects.
 JUDGE_TOKENS = 16_000
-# Each suspect is judged this many times at the same time (D92).
-JUDGE_VOTES = 2
 
 
 class BugCheckTool:
     name = BUG_CHECK
 
-    def __init__(self, reader: LLMClient, judge: LLMClient) -> None:
+    def __init__(self, reader: LLMClient, judges: Sequence[LLMClient]) -> None:
+        """`judges`: each of them judges every suspect once, at the same time (D92)."""
         self._reader = reader
-        self._judge = judge
+        self._judges = tuple(judges)
 
     def run(self, action: Action, case: Case) -> Look:
         work = case.works.get("B")
@@ -121,20 +120,25 @@ class BugCheckTool:
         places: Sequence[Place],
         suspects: Sequence[Finding],
     ) -> tuple[list[Finding], bool]:
-        """The suspects that survive the judge, and whether any judge answered."""
-        read = places
-        if sum(work.cost(place) for place in places) > JUDGE_TOKENS:
-            around = tuple(place for one in suspects for place in one.places)
-            read, _ = within(case.works, without_repeats(around), JUDGE_TOKENS)
+        """The suspects that survive the judge, and whether any judge answered.
+
+        The judge reads more than the finder did: also the functions that the suspicious
+        code uses. "This placeholder is never filled" was judged as real three times,
+        because the function that fills it was only a name (2026-12-25).
+        """
+        around = tuple(place for one in suspects for place in one.places)
+        fits = sum(work.cost(place) for place in places) <= JUDGE_TOKENS
+        wanted = (*(places if fits else around), *work.behind(around))
+        read, _ = within(case.works, without_repeats(wanted), JUDGE_TOKENS)
         parts = [part_of(work, place) for place in read]
         lines = [_suspect_line(suspect) for suspect in suspects]
         prompt = build_judge_bugs_prompt(
             case.question, parts, lines, summary=case.summaries.get("B", "")
         )
 
-        def vote(_: int):
+        def vote(judge: LLMClient):
             return ask_tool(
-                self._judge,
+                judge,
                 prompt,
                 tool=JUDGE_SUSPECTS,
                 max_tokens=JUDGE_BUGS_MAX_TOKENS,
@@ -142,7 +146,7 @@ class BugCheckTool:
                 errors=(BugsError,),
             )
 
-        votes = [answer for answer in at_once(vote, range(JUDGE_VOTES)) if answer]
+        votes = [answer for answer in at_once(vote, self._judges) if answer]
         kept = [
             one
             for n, suspect in enumerate(suspects)

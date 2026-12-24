@@ -70,6 +70,16 @@ def test_a_repeat_is_left_out_and_the_numbers_do_not_move():
     assert [f.what for f in notes.findings] == ["batch size", "loss"]
 
 
+def test_a_repeat_brings_the_effect_that_the_first_one_did_not_name():
+    # Two readings found the same cause, and only the second said what it changes.
+    silent = difference(how="", effect=CHANGES)
+    notes = Notes().with_findings([silent, difference(how="it learns faster")])
+    (kept,) = notes.findings
+    assert (kept.how, kept.effect) == ("it learns faster", CHANGES)
+    again = notes.with_findings([difference(how="another reason", effect=NOTHING)])
+    assert again == notes
+
+
 def test_what_supports_a_guess_comes_first_and_the_small_things_last():
     found = [
         difference("small", effect=NOTHING, a=proof("A"), b=proof(quote="a")),

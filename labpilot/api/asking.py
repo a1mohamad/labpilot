@@ -17,7 +17,7 @@ from labpilot.agent import (
     case_of,
 )
 from labpilot.api.answering import Shown, make_answerer
-from labpilot.api.chains import for_task
+from labpilot.api.chains import for_task, two_voices
 from labpilot.api.checkpoints import open_saver, prune
 from labpilot.api.claims import make_claims_extractor
 from labpilot.api.clearing import make_clearer
@@ -174,7 +174,9 @@ def _parts(
                 saved,
             ),
             SavedTool(
-                BugCheckTool(for_task(client, "bug_check"), for_task(client, "judge")),
+                BugCheckTool(
+                    for_task(client, "bug_check"), two_voices(for_task(client, "judge"))
+                ),
                 saved,
             ),
             ResultsTool(for_task(client, "investigate")),

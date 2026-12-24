@@ -1,4 +1,5 @@
 import re
+from bisect import bisect_left
 from collections.abc import Sequence
 
 _SPACES = re.compile(r"\s+")
@@ -16,6 +17,23 @@ def _plain(text: str) -> str:
 def has_quote(part: str, quote: str) -> bool:
     wanted = _plain(quote)
     return bool(wanted) and wanted in _plain(part)
+
+
+def quoted_lines(lines: Sequence[str], quote: str) -> tuple[int, int] | None:
+    """The first and the last of these lines that hold the quote, counted from 0. A
+    sentence of a paper runs over several lines, and a model writes it as one."""
+    if not has_quote("\n".join(lines), quote):
+        return None
+    ends, starts = range(1, len(lines) + 1), range(len(lines))
+    # The more lines, the more surely the quote is in them: so each search halves.
+    last = bisect_left(ends, True, key=lambda n: has_quote("\n".join(lines[:n]), quote))
+    held = lines[: last + 1]
+    after = bisect_left(starts, True, key=lambda n: not _from(held, n, quote))
+    return after - 1, last
+
+
+def _from(lines: Sequence[str], start: int, quote: str) -> bool:
+    return has_quote("\n".join(lines[start:]), quote)
 
 
 # A piece of a quote shorter than this is too short to place it safely.

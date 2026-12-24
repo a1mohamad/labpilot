@@ -1,5 +1,5 @@
 from labpilot.retrieval import reported_numbers
-from labpilot.retrieval.reported import LINES_SHOWN
+from labpilot.retrieval.reported import CUT, LINE_CHARS, LINES_SHOWN
 
 
 def lines(files):
@@ -38,3 +38,33 @@ def test_a_long_log_keeps_its_first_and_its_last_lines():
 
 def test_a_work_without_numbers_reports_nothing():
     assert lines({"a.py": "x = 1.5\nprint(x)\n", "b.md": "We measured accuracy."}) == []
+
+
+def test_a_long_line_of_a_log_is_never_cut_inside_a_value():
+    # "val_AUC: 0.9" was read as the result; the value was 0.9853.
+    seen = " - ".join(f"metric{n}: 0.{n}{n}{n}4" for n in range(20))
+    log = f"Epoch 7/10 \x1b[1m{'\u2501' * 40}\x1b[0m {seen} - val_AUC: 0.9853"
+    text = "# %% cell 1 [code]\nfit()\n# --- output ---\n" + log
+    (found,) = lines({"n.ipynb": text})
+    assert found.startswith("Epoch 7/10 metric0: 0.0004")
+    assert found.endswith("- val_AUC: 0.9853") and len(found) <= LINE_CHARS
+    assert set(found.split(" ")) <= {*log.split(" "), CUT}
+
+
+def test_an_old_progress_bar_is_left_out():
+    text = "# %% cell 1 [code]\n# --- output ---\n10/10 [====>...] - loss: 0.51"
+    assert lines({"n.ipynb": text}) == ["10/10 - loss: 0.51"]
+
+
+def test_the_numbers_of_the_training_are_no_result_beside_those_of_the_validation():
+    log = "10/10 - auc: 0.99\n10/10 - auc: 0.99 - val_auc: 0.81\nTest accuracy: 0.80"
+    text = f"# %% cell 1 [code]\n# --- output ---\n{log}"
+    assert lines({"n.ipynb": text}) == [
+        "10/10 - auc: 0.99 - val_auc: 0.81",
+        "Test accuracy: 0.80",
+    ]
+
+
+def test_a_log_with_only_training_numbers_still_shows_them():
+    text = "# %% cell 1 [code]\n# --- output ---\n10/10 - auc: 0.99"
+    assert lines({"n.ipynb": text}) == ["10/10 - auc: 0.99"]

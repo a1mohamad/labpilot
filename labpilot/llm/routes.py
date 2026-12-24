@@ -384,6 +384,12 @@ def _route(name: str, task: Task) -> Route:
 ROUTES: dict[str, Route] = {name: _route(name, task) for name, task in TASKS.items()}
 
 
+def family_of(tier) -> str:
+    """The model behind a tier, whoever serves it."""
+    rating = RATINGS.get(tier.name)
+    return rating.family if rating is not None else tier.name
+
+
 def left_out() -> dict[str, str]:
     """Every live tier that is in no route, with the reason for the easiest task."""
     in_a_route = {name for r in ROUTES.values() for name in r.tiers}

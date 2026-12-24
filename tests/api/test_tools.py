@@ -36,7 +36,7 @@ def compare(model, action=WHOLE, case=CASE):
 
 
 def check(model, action=CHECK, case=CASE):
-    return BugCheckTool(model, model).run(action, case)
+    return BugCheckTool(model, (model, model)).run(action, case)
 
 
 # ---- compare
@@ -203,3 +203,24 @@ def test_works_without_numbers_cost_no_model_call():
 def test_numbers_that_no_model_could_read_are_a_failure_and_not_nothing():
     look = ResultsTool(FakeModel()).run(Action(ANALYZE), Case("?", REPORT))
     assert look.failed
+
+
+def test_the_judge_reads_the_functions_that_the_suspicious_code_uses():
+    code = {
+        "gen.py": "class G:\n    def l(self, x):\n        return x.format(**self.d)\n",
+        "draft.py": "def required(self):\n    self.l('set({required})')\n",
+        "other.py": "def far_away():\n    return 0\n",
+    }
+    b = work("B", code)
+    suspect = {**SUSPECT, "line": "self.l('set({required})')"}
+    verdict = {"n": 1, "example": "e", "reason": "r", "verdict": "false"}
+    model = FakeModel(
+        list_suspects={"suspects": [suspect]}, judge_suspects={"verdicts": [verdict]}
+    )
+    action = Action(BUG_CHECK, places=(b.find("draft.py::required"),))
+    look = check(model, action, Case("ok?", {"B": b}))
+    prompts = model.prompts_of("judge_suspects")
+    assert look.findings == () and len(prompts) == 2
+    assert all("x.format(**self.d)" in p and "far_away" not in p for p in prompts)
+    (found_by,) = model.prompts_of("list_suspects")
+    assert "x.format(**self.d)" not in found_by

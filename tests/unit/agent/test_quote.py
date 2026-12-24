@@ -1,6 +1,6 @@
 import pytest
 
-from labpilot.agent._quote import has_quote
+from labpilot.agent._quote import has_quote, quoted_lines
 
 PART = "[paper.md · 4 Setup]\nThe time step is 0.01 s, and the mesh has 200 cells."
 
@@ -42,3 +42,22 @@ def test_formula_and_bold_marks_do_not_make_a_quote_wrong(part, quote):
 
 def test_a_quote_has_to_match_words_in_a_row_and_not_words_far_apart():
     assert has_quote(PART, "time step 200 cells") is False
+
+
+@pytest.mark.parametrize(
+    ("quote", "found"),
+    [
+        ("two words", (1, 1)),
+        ("the end of one and the start", (2, 3)),
+        ("one two words the end of one and the start of the next", (0, 3)),
+        ("not here", None),
+        ("", None),
+    ],
+)
+def test_the_lines_of_a_quote_are_the_first_and_the_last_that_hold_it(quote, found):
+    lines = ["one", "  two words", "the end of one", "and the start of the next", "x"]
+    assert quoted_lines(lines, quote) == found
+
+
+def test_a_quote_that_stands_twice_is_placed_where_it_stands_first():
+    assert quoted_lines(["a = 1", "b = 2", "a = 1"], "a = 1") == (0, 0)

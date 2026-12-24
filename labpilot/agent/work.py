@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from functools import cached_property
 
-from labpilot.agent._quote import has_quote
+from labpilot.agent._quote import has_quote, quoted_lines
 from labpilot.agent.action import Action
 from labpilot.agent.place import Place
 from labpilot.ingest import (
@@ -22,6 +22,8 @@ from labpilot.ingest import (
     without_outputs,
 )
 from labpilot.retrieval import (
+    PARENT,
+    USES,
     Link,
     SideLinks,
     Unit,
@@ -155,15 +157,9 @@ class Work:
         others = dict.fromkeys([*(p.source for p in mine), *self.files])
         spots += [(s, 1, self.files[s].count("\n") + 1) for s in others]
         for source, start, end in spots:
-            lines = self.files[source].split("\n")[start - 1 : end]
-            if not has_quote("\n".join(lines), quote):
-                continue
-            # A quote that runs over several lines is placed by its first line.
-            for wanted in (quote, quote.strip().split("\n")[0]):
-                for number, line in enumerate(lines, start):
-                    if has_quote(line, wanted):
-                        return self.around(source, number, number)
-            return self.around(source, start, start)
+            held = quoted_lines(self.files[source].split("\n")[start - 1 : end], quote)
+            if held is not None:
+                return self.around(source, start + held[0], start + held[1])
         return None
 
     # ---- code
@@ -191,6 +187,17 @@ class Work:
 
     def links(self, place: Place) -> tuple[Link, ...]:
         return self._links.of(place.source, place.start, place.end)
+
+    def behind(self, places: Iterable[Place]) -> tuple[Place, ...]:
+        """The functions and the classes of this work that the code of these places
+        uses: where the reason stands that a line is right although it looks wrong."""
+        used = (
+            self.around(link.source, link.line, link.line)
+            for place in places
+            for link in self.links(place)
+            if link.kind in (USES, PARENT)
+        )
+        return tuple(dict.fromkeys(used))
 
     def units_in(self, source: str) -> tuple[Place, ...]:
         """Every function, class, cell or section of a file, as places."""

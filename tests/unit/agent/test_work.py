@@ -75,3 +75,14 @@ def test_a_notebook_is_read_without_its_outputs_but_keeps_them_apart():
     text = "# %% cell 1 [code]\nprint(1)\n# --- output ---\nacc 0.91"
     b = Work("B", "B-1", [chunk(0, text, 1, "n.ipynb")])
     assert "0.91" not in b.files["n.ipynb"] and "0.91" in b.full_files["n.ipynb"]
+
+
+def test_a_sentence_that_runs_over_several_lines_is_placed_where_it_stands():
+    # It was placed at the start of the file, so the answer got the wrong section and
+    # said that a proven cause "cannot be verified" (2026-12-25).
+    text = (
+        "# One\n\nWe say hello.\n\n# Two\n\nThe default\n   floor function is\nused.\n"
+    )
+    a = Work("A", "A-1", [], {"rfc.md": text})
+    place = a.quoted("The default floor function is used.")
+    assert place.name == "Two" and "floor function" in a.text(place)

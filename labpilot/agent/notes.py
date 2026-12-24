@@ -39,10 +39,15 @@ class Notes:
 
     def with_findings(self, found: Sequence[Finding]) -> Notes:
         """The new findings behind the old ones; the numbers never move, because a
-        guess names its findings by number. A repeat is left out."""
+        guess names its findings by number. A repeat is left out, but it may bring the
+        effect that the first one did not name."""
         kept = list(self.findings)
         for finding in map(honest, found):
-            if len(kept) < FINDINGS_KEPT and not any(same(finding, k) for k in kept):
+            at = next((n for n, k in enumerate(kept) if same(finding, k)), None)
+            if at is not None:
+                if not kept[at].how.strip():
+                    kept[at] = replace(kept[at], how=finding.how, effect=finding.effect)
+            elif len(kept) < FINDINGS_KEPT:
                 kept.append(finding)
         return replace(self, findings=tuple(kept))
 
