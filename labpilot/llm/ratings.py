@@ -3,7 +3,8 @@
 WRITTEN BY A SCRIPT (scripts/routing/write_ratings.py) from the registry and the last
 sittings; to add a tier, add its family in scripts/routing/names.py. `family` is the
 name the bench measures it under.
-strength 1-5: Artificial Analysis v5.0.1, older scores moved to that scale (31.19).
+strength 1-5: our own number (names.py, added_models.jsonl), in part based on
+Artificial Analysis (https://artificialanalysis.ai), which does not endorse it.
 seconds: the median of the valid calls; big_seconds: of the 4,000 and 20,000-token
 calls. valid: the share of valid calls (30.0, 30.0, 0.3 = never measured). per_day:
 calls a day of its quota pool, shared by the tiers on that pool. penalty 0..1: failed
@@ -16,7 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from labpilot.llm.registry.google import GOOGLE_KEYS
-from labpilot.llm.registry.order import KNOWN_DEAD
+from labpilot.llm.registry.order import CHAIN, KNOWN_DEAD
 
 
 @dataclass(frozen=True, slots=True)
@@ -243,7 +244,7 @@ ALL: dict[str, Rating] = {
         "GLM-5.3 Flash", "literouter", 4, "high", 3.0, 4.1, 1.0, 100, False, 0.1
     ),
     "GLM-5.3 cheap (LiteRouter)": Rating(
-        "GLM-5.3", "literouter", 4, "low", 8.2, 9.3, 0.8, 100, False, 0.3
+        "GLM-5.3", "literouter", 5, "medium", 8.2, 9.3, 0.8, 100, False, 0.3
     ),
     "GLM-5.4 (LiteRouter)": Rating(
         "GLM-5.4", "literouter", 5, "medium", 5.4, 5.7, 1.0, 100, False, 0.1
@@ -432,6 +433,11 @@ ALL: dict[str, Rating] = {
         "MiMo V2.6 Flash", "token_harbor", 4, "high", 5.8, 5.8, 0.8, 32, False, 0.2
     ),
 }
+
+# A model whose line a person deleted from added_models.jsonl has no tier any more: its
+# row says nothing until the job writes this file again.
+_NAMES = {t.name for t in CHAIN}
+ALL = {name: row for name, row in ALL.items() if name in _NAMES}
 
 # The same Google model on another key is ANOTHER ACCOUNT of the same model (its own
 # quota, D113), not another model, so its rating is copied, never written again. A

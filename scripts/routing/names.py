@@ -46,7 +46,6 @@ FAMILY = [
     ("DeepSeek Flash (", "DeepSeek Flash", 4, "low"),
     ("GLM-5.4", "GLM-5.4", 5, "medium"),  # 42 at the highest effort, 36 at "high"
     ("GLM-5.3 Flash", "GLM-5.3 Flash", 4, "high"),
-    ("GLM-5.3 cheap", "GLM-5.3", 4, "low"),  # "-cheap" is not proven the same
     ("GLM-5.3", "GLM-5.3", 5, "medium"),  # 32 on index v5, like V4.1 Flash 1017
     ("GLM-5.2", "GLM-5.2", 4, "low"),
     ("GLM-5.1", "GLM-5.1", 3, "low"),
