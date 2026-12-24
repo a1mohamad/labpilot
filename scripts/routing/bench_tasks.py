@@ -45,6 +45,9 @@ RUNS = "runs.jsonl"
 SLOWER = 1.5
 # A tier that fails this many times in a row is cut.
 GIVE_UP_AFTER = 3
+# How long to wait when our own client skips a resting tier, and how many times.
+SKIP_WAIT = 20.0
+SKIPS_WAITED = 6
 # LiteRouter wants about 4 s between two calls of its account.
 REST = {"literouter": 4.5}
 # What one invented finding costs, against a share of the points that were found.
@@ -104,6 +107,17 @@ def score(case: Mapping[str, Any], text: str, arguments: Any) -> tuple[float, in
     return max(0.0, found - INVENTED_COSTS * invented), invented
 
 
+def ask_when_free(tier, task: str, case: Mapping[str, Any]) -> dict[str, Any]:
+    """One case for one tier. Our own client may skip the tier without a call, because
+    it rests after a failure or its minute is full: that is no try of the model."""
+    for _ in range(SKIPS_WAITED):
+        row = ask(tier, task, case)
+        if row["ok"] or row["seconds"] >= 1 or "skipped" not in row["error"]:
+            break
+        time.sleep(SKIP_WAIT)
+    return row
+
+
 def ask(tier, task: str, case: Mapping[str, Any]) -> dict[str, Any]:
     """One case for one tier, as a row of the log."""
     rule = TASKS[task]
@@ -155,7 +169,7 @@ def run(folder: Path, names: Sequence[str]) -> None:
                 if (name, task, case["case"]) in done or failed == GIVE_UP_AFTER:
                     continue
                 time.sleep(REST.get(provider, 0.0))
-                row = ask(tiers[name], task, case)
+                row = ask_when_free(tiers[name], task, case)
                 failed = 0 if row["ok"] else failed + 1
                 with lock, (folder / RUNS).open("a", encoding="utf-8") as log:
                     log.write(json.dumps(row, ensure_ascii=False) + "\n")

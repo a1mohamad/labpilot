@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from scripts.routing import bench_tasks
 from scripts.routing.bench_tasks import read_runs, report, score
 
 PROMPT = "lr = 0.1\nclip   = 5\nThe paper uses Adam."
@@ -61,3 +62,17 @@ def test_a_failed_call_is_no_result_and_not_a_zero(tmp_path, capsys):
     # The saved answer is scored again: the 1.0 of the log was a wrong pattern.
     printed = capsys.readouterr().out
     assert '"Gemini 3.5 Flash-Lite": (0.00, 4.0, 1),  # invented 1' in printed
+
+
+def test_a_tier_that_our_client_skips_is_asked_again_and_not_counted(monkeypatch):
+    said = [
+        {"ok": False, "seconds": 0.0, "error": "skipped: resting for 20s"},
+        {"ok": False, "seconds": 9.0, "error": "no answer piece after 10s"},
+        {"ok": True, "seconds": 3.0},
+    ]
+    waits = []
+    monkeypatch.setattr(bench_tasks, "ask", lambda *given: said.pop(0))
+    monkeypatch.setattr(bench_tasks.time, "sleep", waits.append)
+    # The rest is waited for; the real failure after it is one failure.
+    assert "no answer" in bench_tasks.ask_when_free(None, "judge", {})["error"]
+    assert waits == [bench_tasks.SKIP_WAIT]
