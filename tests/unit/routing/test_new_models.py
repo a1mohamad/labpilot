@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
 
 from labpilot.llm.registry import CHAIN, GOOGLE_KEYS
@@ -247,3 +249,21 @@ def test_another_guess_replaces_nothing():
 def test_a_strength_that_a_person_wrote_stays():
     (c,) = find(offer("KILO", "zeta-9:free")).candidates
     assert better(c.model, {"KILO zeta-9:free": 3}, 5) == ([c.model], [])
+
+
+def test_a_second_name_of_a_model_that_we_have_at_google_is_not_added():
+    """gemini-4-helium, 2026-12-24: 5 good calls, all "served by gemini-helium"."""
+
+    def news(provider, served):
+        found = find(offer(provider, "gemini-zeta"))
+        name = found.candidates[0].tier.name
+        good = [dataclasses.replace(r, served=served) for r in calls(name, 5)]
+        return N.decide(found, {name: good}, empty(), DAY, short)
+
+    twin = news("GOOGLE", "gemini-helium")
+    assert (
+        not twin.added and "another name of gemini-helium" in twin.failed["GOOGLE"][0]
+    )
+    assert news("GOOGLE", "gemini-zeta").added
+    assert news("GOOGLE", "").added
+    assert news("LITEROUTER", "gemini-helium").added

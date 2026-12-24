@@ -331,6 +331,8 @@ SKIP = [
     ),
     (r"^(models/)?gemini-(2|3-|3\.1-pro)", "an older Gemini"),
     (r"^(models/)?gemini-3\.(5|7)-flash$", "Google sends it to a newer Flash"),
+    # Read 2026-12-24 from 5 real calls: "served by gemini-helium".
+    (r"^(models/)?gemini-4-helium$", "another name of Gemini Helium"),
     (r"^(models/)?gemini-4-(argon|carbon|neon)$", "limit 0 on our free accounts"),
 ]
 # Billions of parameters. Only a stated size counts, never a word like "nano" or "mini":

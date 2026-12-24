@@ -9,6 +9,8 @@ No network and no files here. `find` looks at the lists, `jobs` says what to cal
 - At most 10 in one week, the strongest first. The others are named and wait.
 - A model that a person deleted is never added again (refused.py).
 - Bazaarlink allows about 60 units a day: one call, and it is only shown.
+- A new name at Google that one of OUR models answers is not a new model: its reply says
+  who answered, and both names share one quota.
 - Limits come from the list of the provider. Where it states none, small safe numbers
   are taken and the table says "safe guess".
 """
@@ -69,6 +71,7 @@ class Found:
     weak: list[str] = field(default_factory=list)  # names
     refused: list[str] = field(default_factory=list)
     strange: list[str] = field(default_factory=list)  # ids that cannot be used
+    ours: frozenset[str] = frozenset()  # the Google models that we have
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,7 +163,8 @@ def find(
     day: str,
 ) -> Found:
     """What the lists offer that we do not have, the strongest first."""
-    out = Found()
+    google = (t.model for t in chain if provider_key(t) == "GOOGLE")
+    out = Found(ours=frozenset(google))
     siblings = {provider_key(t): t for t in chain}
     for r in reports:
         seen = set(data["seen"].get(r.provider.lower(), []))
@@ -205,6 +209,14 @@ def jobs(found: Found, turn: int = 0) -> list[Job]:
     return out
 
 
+def second_name_of(c: Candidate, calls: list[Result], ours: frozenset[str]) -> str:
+    """The model of ours that answered under this new name, or ""."""
+    if c.model.provider != "GOOGLE":
+        return ""  # elsewhere another id can have a quota of its own
+    served = {r.served.removeprefix("models/") for r in calls if r.ok}
+    return served.pop() if len(served) == 1 and served <= ours else ""
+
+
 def _median(results: list[Result]) -> float:
     return round(statistics.median(r.seconds for r in results if r.ok), 1)
 
@@ -224,11 +236,13 @@ def decide(
         provider, model_id = c.model.provider, c.model.model
         calls = results.get(c.tier.name, [])
         good = sum(r.ok for r in calls)
-        if good >= history.GOOD_CALLS and not c.only_shown:
+        same = second_name_of(c, calls, found.ours)
+        if good >= history.GOOD_CALLS and not c.only_shown and not same:
             row = Added(c.model, good, len(calls), _median(calls))
             passed.append((c, row))
             continue
-        words = f"{model_id} (strength {c.model.strength}; {short(calls)})"
+        test = f"another name of {same}" if same else short(calls)
+        words = f"{model_id} (strength {c.model.strength}; {test})"
         group = out.shown if c.only_shown else out.failed
         group.setdefault(provider, []).append(words)
         # A test that says nothing about the model is not worth a pull request.

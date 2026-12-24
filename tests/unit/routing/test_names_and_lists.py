@@ -52,7 +52,7 @@ def test_the_names_of_one_model_are_joined(model_id):
         "glm-5.9:free",
         "mistral-6-nano:free",
         "thinkingmachines/inkling-3-small:free",
-        "gemini-4-helium",
+        "gemini-5-helium",
         "new-thing",
     ],
 )
