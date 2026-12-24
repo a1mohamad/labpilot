@@ -8,7 +8,7 @@ RUN; it does not have to find something (D199).
 from collections.abc import Sequence
 
 from labpilot.agent.action import ANALYZE, BUG_CHECK, COMPARE, READ, Action
-from labpilot.agent.need import BUGS, CHECK, DIFFER, EXPLAIN, IMPROVE, RESULTS, Need
+from labpilot.agent.need import BUGS, CHECK, EXPLAIN, RESULTS, Need
 from labpilot.agent.place import Place
 from labpilot.agent.work import Works
 
@@ -45,8 +45,3 @@ def reads_all(need: Need, works: Works) -> bool:
     """A fact or an explanation in a small work: the answer reads all of it itself, and
     there is nothing left for the agent to look for."""
     return main_checks(need) == (READ,) and fits_whole(works)
-
-
-def wants_a_cause(need: Need) -> bool:
-    """Does the answer need guesses that the notes support?"""
-    return need.wants in (DIFFER, BUGS, IMPROVE)

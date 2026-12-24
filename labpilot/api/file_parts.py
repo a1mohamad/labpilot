@@ -60,13 +60,6 @@ class FileParts:
     def only(self, keep: Callable[[Chunk], bool]) -> "FileParts":
         return FileParts.of([chunk for chunk in self.chunks if keep(chunk)])
 
-    def chunk_for(self, source: str) -> Chunk | None:
-        """The part a finding points at, by the source the prompt gave it."""
-        for chunk, named in zip(self.chunks, self.sources, strict=True):
-            if named == source:
-                return chunk
-        return None
-
 
 def read_parts(
     conn: psycopg.Connection,

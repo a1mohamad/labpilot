@@ -12,7 +12,6 @@ from labpilot.agent.place import Place
 DIFFERENCE = "difference"
 BUG = "bug"
 RESULT = "result"
-FINDING_KINDS = (DIFFERENCE, BUG, RESULT)
 
 # What it does to the result of the work.
 CHANGES = "changes"

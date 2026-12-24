@@ -12,8 +12,8 @@ Names are compared after lower-casing and removing "_" and "-"; a name that
 starts another name of 5 letters or more also matches (train_freq and
 train_frequency). A renamed setting is not found, and both texts say so.
 
-The planner reads the match table (D153). The answer step reads both as a list
-of candidates to check (D155).
+The agent reads the table in every turn, a comparison gets both as candidates to check,
+and the answer copies its values from the table (D155, D174).
 """
 
 from __future__ import annotations
@@ -244,18 +244,3 @@ def one_side_lists(files_a: Mapping[str, str], files_b: Mapping[str, str]) -> st
         "keyword, check or setting can explain a difference; a rename can also look "
         "like this, so check before you trust it.\n" + "\n".join(lines)
     )
-
-
-def build_match(files_a: Mapping[str, str], files_b: Mapping[str, str]) -> str:
-    """The match table for the planner: "" unless both sides hold code."""
-    if not any(is_code(f) for f in files_a) or not any(is_code(f) for f in files_b):
-        return ""
-    return match_table(files_a, files_b)
-
-
-def build_candidates(files_a: Mapping[str, str], files_b: Mapping[str, str]) -> str:
-    """The checklist of the answer step: the match table and the one-side lists."""
-    if not any(is_code(f) for f in files_a) or not any(is_code(f) for f in files_b):
-        return ""
-    parts = [match_table(files_a, files_b), one_side_lists(files_a, files_b)]
-    return "\n\n".join(p for p in parts if p)

@@ -146,8 +146,7 @@ def _proof(
     piece = counted(item.get(f"{side.lower()}_piece"), len(shown))
     if piece is not None:
         shown.insert(0, shown[piece])
-    place = work.quoted(line, shown)
-    return None if place is None else Proof(place, " ".join(line.split()))
+    return work.proof(line, shown)
 
 
 def _still_there(work: Work | None, wanted: str) -> str | None:

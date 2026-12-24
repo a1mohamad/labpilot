@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 
 from labpilot.agent._saved_value import with_tuples
 from labpilot.agent.finding import Finding, honest, weight
-from labpilot.agent.guess import OPEN, SUPPORTED, Guess
+from labpilot.agent.guess import SUPPORTED, Guess
 from labpilot.agent.place import Place, without_repeats
 
 # The notes stay small: this many findings at most, the ones that matter first.
@@ -60,10 +60,6 @@ class Notes:
     @property
     def supported(self) -> tuple[Guess, ...]:
         return tuple(g for g in self.guesses if g.status == SUPPORTED)
-
-    @property
-    def unsettled(self) -> tuple[Guess, ...]:
-        return tuple(g for g in self.guesses if g.status == OPEN)
 
     @property
     def ordered(self) -> tuple[tuple[int, Finding], ...]:

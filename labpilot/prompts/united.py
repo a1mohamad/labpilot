@@ -9,7 +9,7 @@ One piece in place of the outline, the code cards and the folder tree:
          removed) are read with `ast`; Go and Rust with patterns.
   paper  its section titles with their lines and, under each section, the
          claims found in it.
-The planner reads it to choose files; the router reads it as its menu.
+The agent reads it to choose its first places; the rewrite of a question reads it too.
 """
 
 from __future__ import annotations

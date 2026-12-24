@@ -18,7 +18,6 @@ from labpilot.agent.finding import (
     PROBABLE,
     PROVEN,
     Finding,
-    Proof,
 )
 from labpilot.agent.place import Place
 from labpilot.agent.work import Work
@@ -82,10 +81,9 @@ def read_suspects(
         piece = counted(item.get("piece"), len(near))
         if piece is not None:
             near.insert(0, near[piece])
-        place = work.quoted(line, near)
-        if place is None:
+        proof = work.proof(line, near)
+        if proof is None:
             continue
-        proof = Proof(place, " ".join(line.split()))
         effect = item.get("effect") if item.get("effect") in EFFECTS else MAY_CHANGE
         suspect = Finding(
             kind=BUG,

@@ -6,10 +6,6 @@ class GateError(Exception):
     pass
 
 
-class PlanError(Exception):
-    pass
-
-
 class DifferencesError(Exception):
     pass
 

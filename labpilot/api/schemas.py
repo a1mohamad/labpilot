@@ -73,8 +73,8 @@ class CompareRequest(BaseModel):
     )
     fast: bool = Field(
         default=False,
-        description="A shorter bug hunt: the checklists and their audit are left "
-        "out. Quicker, and it finds less.",
+        description="The answer after the first check: the agent takes no turn of its "
+        "own. Quicker, and it may miss a cause.",
     )
 
 
@@ -99,7 +99,7 @@ class CompareResponse(BaseModel):
     reused: list[str] = Field(
         default_factory=list,
         description="Results read from an earlier analysis of the same files "
-        "(claims, differences, bugs), not made again (D104).",
+        "(claims, comparisons, bug checks), not made again (D104).",
     )
 
 

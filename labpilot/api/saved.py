@@ -191,7 +191,7 @@ def saved_gate(
 def saved_claims(
     saved: SavedResults, extract: Callable[[str], tuple[Claim, ...]]
 ) -> Callable[[str], tuple[Claim, ...]]:
-    # D165: the claims are made at upload and read before the planner on every
+    # D165: the claims are made at upload and read at the start of every
     # question, like the summary, so the page does not list them as analysis.
     def claims(a: str) -> tuple[Claim, ...]:
         return saved.get_or_make(

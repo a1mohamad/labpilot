@@ -16,7 +16,6 @@ from labpilot.store import (
     measure,
     read_chunks,
     read_files,
-    read_headers,
     read_saved,
     search,
     write_saved,
@@ -41,7 +40,6 @@ def test_the_store_reads_the_same_through_the_pool(db, pool):
 
     assert measure(conn, b) == measure(db, b)
     assert read_chunks(conn, b) == read_chunks(db, b)
-    assert read_headers(conn, b) == read_headers(db, b)
     assert read_files(conn, b) == {"b.py": TRAIN_B, "c.py": TRAIN_A}
     assert read_saved(conn, "bugs:p") == ("msgpack", b"x")
     found = measure(db, b).artifact

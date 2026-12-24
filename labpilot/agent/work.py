@@ -10,8 +10,9 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from functools import cached_property
 
-from labpilot.agent._quote import has_quote, quoted_lines
+from labpilot.agent._quote import has_quote, quote_forms, quoted_lines
 from labpilot.agent.action import Action
+from labpilot.agent.finding import Proof
 from labpilot.agent.place import Place
 from labpilot.ingest import (
     Chunk,
@@ -165,6 +166,14 @@ class Work:
             held = quoted_lines(self.files[source].split("\n")[start - 1 : end], quote)
             if held is not None:
                 return self.around(source, start + held[0], start + held[1])
+        return None
+
+    def proof(self, line: str, near: Sequence[Place] = ()) -> Proof | None:
+        """The line that a model quotes, with its place; None when it is nowhere."""
+        for wanted in quote_forms(line):
+            place = self.quoted(wanted, near)
+            if place is not None:
+                return Proof(place, " ".join(wanted.split()))
         return None
 
     # ---- code

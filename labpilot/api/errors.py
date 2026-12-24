@@ -42,11 +42,6 @@ class UploadTooLarge(ApiError):
     code = "upload_too_large"
 
 
-class ArtifactsTooLargeToCompare(ApiError):
-    status = 413
-    code = "artifacts_too_large_to_compare"
-
-
 class GenerationUnavailable(ApiError):
     status = 503
     code = "generation_unavailable"

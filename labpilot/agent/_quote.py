@@ -40,21 +40,12 @@ def _from(lines: Sequence[str], start: int, quote: str) -> bool:
 MIN_PIECE_CHARS = 9
 
 
-def place_quote(part: int, quote: str, texts: Sequence[str]) -> tuple[int, str] | None:
-    """Where the quote really is: (part, quote), or None when it is in no part.
-
-    A model often names the wrong part of the same call, or joins two lines
-    with "..." (measured: 15 of 19 such quotes were placed again). So: the named
-    part first, then any part, then the first piece of the quote, the same way.
-    """
-    order = [part, *(i for i in range(len(texts)) if i != part)]
+def quote_forms(quote: str) -> tuple[str, ...]:
+    """The quote, then its first real piece: a model joins two lines with "..."
+    (measured: 15 of 19 such quotes were placed again by their first piece)."""
     pieces = [
         piece.strip()
         for piece in quote.replace("...", "\n").splitlines()
         if len(piece.strip()) >= MIN_PIECE_CHARS
     ]
-    for wanted in [quote, *pieces[:1]]:
-        for i in order:
-            if has_quote(texts[i], wanted):
-                return i, wanted.strip()
-    return None
+    return tuple(dict.fromkeys([quote, *pieces[:1]]))

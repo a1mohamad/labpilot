@@ -74,12 +74,7 @@ from labpilot.prompts.investigate import (
     build_choose_prompt,
     build_turn_prompt,
 )
-from labpilot.prompts.match import (
-    build_candidates,
-    build_match,
-    match_table,
-    one_side_lists,
-)
+from labpilot.prompts.match import match_table, one_side_lists
 from labpilot.prompts.parts import Part, parts_text
 from labpilot.prompts.pieces import cut, work_pieces
 from labpilot.prompts.results import RESULTS_MAX_TOKENS, build_results_prompt
@@ -150,7 +145,6 @@ __all__ = [
     "WANTS",
     "build_answer_prompt",
     "build_bug_check_prompt",
-    "build_candidates",
     "build_chat_prompt",
     "build_choose_prompt",
     "build_claims_prompt",
@@ -159,7 +153,6 @@ __all__ = [
     "build_final_prompt",
     "build_gate_prompt",
     "build_judge_bugs_prompt",
-    "build_match",
     "build_part_prompt",
     "build_rank_prompt",
     "build_results_prompt",

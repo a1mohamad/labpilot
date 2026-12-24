@@ -6,7 +6,6 @@ from labpilot.rerank.defaults import (
     MAX_DOCUMENT_TOKENS,
     MAX_DOCUMENTS,
     RERANK_MAX_TOKENS,
-    RERANK_TOP_N,
 )
 from labpilot.rerank.errors import RerankError
 from labpilot.rerank.jev import JevReranker
@@ -35,7 +34,6 @@ __all__ = [
     "LLM_RERANK_ORDER",
     "RERANK_CHAIN",
     "RERANK_MAX_TOKENS",
-    "RERANK_TOP_N",
     "Ranking",
     "RerankError",
     "Reranker",

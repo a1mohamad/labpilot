@@ -71,13 +71,6 @@ def test_a_missing_artifact_is_a_404_and_a_dead_connection_the_step_error(
         read_parts("conn", "B-1", limit=None, error=Failed)
 
 
-def test_a_finding_finds_its_part_by_the_source_the_prompt_gave(monkeypatch):
-    parts = parts_of(monkeypatch, [stored(0, "x = 1"), stored(1, "y = 2")])
-
-    assert parts.chunk_for("[a.py · part 1]").chunk_index == 1
-    assert parts.chunk_for("[nowhere]") is None
-
-
 def test_the_groups_are_parts_too_and_only_keeps_the_order(monkeypatch):
     parts = parts_of(monkeypatch, [stored(i, "word " * 100) for i in range(4)])
 

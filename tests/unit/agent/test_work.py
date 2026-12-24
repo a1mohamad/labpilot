@@ -86,3 +86,11 @@ def test_a_sentence_that_runs_over_several_lines_is_placed_where_it_stands():
     a = Work("A", "A-1", [], {"rfc.md": text})
     place = a.quoted("The default floor function is used.")
     assert place.name == "Two" and "floor function" in a.text(place)
+
+
+def test_two_lines_that_a_model_joined_are_still_a_proof_by_the_first():
+    # A true finding was dropped as made up, because its quote skipped a line.
+    b = Work("B", "B-1", [], {"src/net.py": CODE})
+    proof = b.proof("def train(): ... return Nothing()")
+    assert proof.quote == "def train():" and proof.place.name == "train"
+    assert b.proof("def nowhere(): ... pass") is None

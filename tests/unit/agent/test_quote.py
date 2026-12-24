@@ -1,6 +1,6 @@
 import pytest
 
-from labpilot.agent._quote import has_quote, quoted_lines
+from labpilot.agent._quote import has_quote, quote_forms, quoted_lines
 
 PART = "[paper.md · 4 Setup]\nThe time step is 0.01 s, and the mesh has 200 cells."
 
@@ -61,3 +61,13 @@ def test_the_lines_of_a_quote_are_the_first_and_the_last_that_hold_it(quote, fou
 
 def test_a_quote_that_stands_twice_is_placed_where_it_stands_first():
     assert quoted_lines(["a = 1", "b = 2", "a = 1"], "a = 1") == (0, 0)
+
+
+def test_a_quote_with_a_gap_is_also_tried_by_its_first_real_piece():
+    joined = "x = x[order] ... return x, y"
+    assert quote_forms(joined) == (joined, "x = x[order]")
+    assert quote_forms("a = 1") == ("a = 1",)
+    assert quote_forms("ab ... the longer piece") == (
+        "ab ... the longer piece",
+        "the longer piece",
+    )

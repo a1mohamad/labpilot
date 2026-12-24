@@ -12,7 +12,7 @@ def or_nothing(
 ) -> list[Found]:
     """What `find` found, or an empty list when it fails with `error`.
 
-    Every finder is a safety net: when one fails, the answer goes on without it.
+    A step that only helps is a safety net: when it fails, the answer goes on.
     Any other error is a bug of ours and is not caught.
     """
     try:

@@ -9,11 +9,10 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
 
-    # The smoke tests that store a pair (the ask path, the planner, the
-    # summary) need Postgres with pgvector, and they SKIP themselves when
-    # DATABASE_URL is missing. Without it the weekly run was green for all of
-    # them without running one. A container, not the real Supabase project,
-    # for the same reason as in ci.yaml: no secret, and no shared test schema.
+    # One question: does LabPilot still work with real models? (D186) The test that
+    # stores a pair needs Postgres with pgvector, and it SKIPS itself when
+    # DATABASE_URL is missing. A container, not the real Supabase project, for the
+    # same reason as in ci.yaml: no secret, and no shared test schema.
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/labpilot
 

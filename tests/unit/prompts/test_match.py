@@ -1,6 +1,6 @@
 """The match table and the one-side lists of a pair, made by code (D153, D155)."""
 
-from labpilot.prompts import build_candidates, build_match, match_table, one_side_lists
+from labpilot.prompts import match_table, one_side_lists
 from labpilot.retrieval import settings_of
 
 A_DQN = """\
@@ -110,20 +110,3 @@ def test_go_constants_are_settings_too():
     found = {(name, value) for _, name, value, _ in settings_of("otp.go", text)}
 
     assert found == {("Digits", "6"), ("Period", "30")}
-
-
-def test_the_planner_gets_the_table_only_and_only_when_both_sides_are_code():
-    a, b = {"rl/dqn.py": A_DQN}, {"algos/dqn.py": B_DQN}
-
-    assert build_match(a, b) == match_table(a, b)
-    assert build_match({"paper.md": "# Method"}, b) == ""
-
-
-def test_the_answer_step_gets_the_table_and_the_lists():
-    a, b = {"rl/dqn.py": A_DQN}, {"algos/dqn.py": B_DQN}
-
-    candidates = build_candidates(a, b)
-
-    assert match_table(a, b) in candidates
-    assert one_side_lists(a, b) in candidates
-    assert build_candidates({"paper.md": "# Method"}, b) == ""
