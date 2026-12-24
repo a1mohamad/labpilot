@@ -58,6 +58,7 @@ Copy `.env.example` to `.env` and fill in real values.
 | `COHERE_API_KEY` | **Reranker tier 1**, embedder last resort | dashboard.cohere.com — trial key, no card |
 | `VOYAGE_API_KEY` | **Reranker tier 2** — 200M free rerank tokens, one-time | dash.voyageai.com — no card |
 | `CLOUDFLARE_API_KEY` + `CLOUDFLARE_ACCOUNT_ID` | Reranker t3, embedder t4, generator t7 | dash.cloudflare.com — token needs **both** `Workers AI - Read` and `Workers AI - Edit`. The **account ID goes in the URL path**, which is why this is the only provider needing two variables |
+| `ARTIFICIAL_ANALYSIS_API_KEY` | The weekly model job only: the strength of new models (D196). LabPilot itself never uses it | artificialanalysis.ai → Data API, free plan, no card, 100 requests in 24 hours. Optional: without it more strengths are guesses. Also a GitHub secret |
 | **`DATABASE_URL`** | **The pgvector store (slice 4)** | Supabase → Connect → **Session pooler**. Port **5432**, never 6543 — transaction mode rejects the prepared statements psycopg3 uses. User is `postgres.<project-ref>`, not `postgres`. The **direct** connection is IPv6-only and does not resolve from here |
 | ~~`CEREBRAS_API_KEY`~~ | **Dead** — the API now requires a card (`402`) | — |
 | ~~`MODAL_API_KEY`~~ | No longer a chain tier. Step 4 only, for serving the fine-tuned model | modal.com |

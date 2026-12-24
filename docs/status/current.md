@@ -27,7 +27,7 @@ workflow (clear? → decide → gate → start → LOOP → answer → save), se
 (chosen files are never sent whole on a big pair), links instead of added code, three memories, the Gemini decision
 models from now on, an answer shape for each situation, and speed as important as accuracy. **Nothing is built,
 nothing is measured.** Next session: build it all on a NEW branch, `refactor/redesign`, then improve it with the
-error-analysis cycle. Next free numbers: **D194, M92, V43**.
+error-analysis cycle. (Next free numbers: see the UPDATE of 2026-12-24.)
 
 **UPDATE 2026-12-23: one session comes BEFORE the redesign: the model update, automated with GitHub Actions →
 [D185](../step3/daily-chain-update.md).** 14 live tiers left their free lists. The weekly smoke test gets a new form inside the
@@ -36,6 +36,13 @@ redesign → [D186](../development/ci-and-smoke-tests.md) (not built yet).
 [what is built](../step3/daily-chain-update.md#what-is-built-2026-12-23) (D187, D188, M91). 14 models left, 26 new or
 returned ones are trusted (D189: one good sitting is enough for a new model), 4 are not. GLM-5.3 on OpenRouter waits for its first test. There are 6 Google keys now (D192). LiteRouter refused
 every call until the user verified the account the same evening; it works again.
+
+**UPDATE 2026-12-24: the weekly job ADDS good new models by itself → [D194 to D197](../step3/daily-chain-update.md#what-is-built-2026-12-23)**
+(branch `feat/auto-models`, one pull request). One model is one line of `added_models.jsonl`, with a strength and its limits;
+a line that the user deletes never comes back. It also checks the decision models, which have a small client now
+(`labpilot/llm/decisions/`, not connected to any step). The weekly work of the user: read the pull request, delete a
+line if a model is not wanted, merge. Measured: M92. **Next: the user revises the redesign prompt, then the redesign.**
+Next free numbers: **D198, M93, V43**.
 
 **UPDATE 2026-12-21: STOP and REDESIGN → [40, the system design](../step2/40-the-system-design.md).** The user and Claude
 agreed that LabPilot is not one system: one question reads the code three times on three separate paths (RAG for

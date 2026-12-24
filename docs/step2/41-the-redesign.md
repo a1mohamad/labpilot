@@ -201,7 +201,7 @@ shows a table is Step 3 work.
 
 A decision model writes no text: it gives a probability for each answer of a fixed list. Free: 200 calls a minute,
 **50,000 input tokens a minute**, 10,000 calls a day, for each project
-([limits](https://aistudio.google.com/docs/rate-limits)). So they fit small inputs. They are not in the product yet;
+([limits](https://aistudio.google.com/docs/rate-limits)). So they fit small inputs. They are not in the product yet (UPDATE 2026-12-24: the client is, `labpilot/llm/decisions/`, D197; no step uses it);
 scratch client: `labpilot-pairs/harness/second_look/vtc_decision.py`.
 
 | | job |
