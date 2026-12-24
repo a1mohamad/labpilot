@@ -3,7 +3,8 @@
 1. We know its family (names.py): the strength of the family.
 2. Artificial Analysis has measured it (scores.py).
 3. The most similar model of the same line: the nearest OLDER version. A Flash never
-   gets the strength of a Pro; when only a bigger model is known, one step less.
+   gets the strength of a Pro; when only a bigger model is known, one step less. An
+   older version never makes a new model too weak: then it is 3, "guess".
 4. Nothing similar: 3, and the word "guess".
 """
 
@@ -113,6 +114,17 @@ def _is_bigger(a: Parts, b: Parts) -> bool:
     return a.rank > b.rank
 
 
+def _at_least_a_guess(
+    value: int, source: str, old: Parts, new: Parts, family: str
+) -> tuple[int, str]:
+    """A weak OLD version does not prove that the new one is weak. Measured 2026-12-24
+    on the models we know, each hidden once: without this, MiniMax M3.1 Flash (5) and
+    Qwen3.8 27B (4) were "too weak" and nobody would have tested them."""
+    if value < GUESS and old.version < new.version:
+        return GUESS, f"guess: newer than {family}"
+    return value, source
+
+
 def similar(
     model_id: str, corrected: Mapping[str, int] | None = None
 ) -> tuple[int, str] | None:
@@ -128,16 +140,14 @@ def similar(
     older = [r for r in same if r[0].version <= new.version]
     if older:
         old, value, family = max(older, key=lambda r: r[0].version)
-        if value < GUESS and old.version[:1] != new.version[:1]:
-            # An old generation does not prove that the new one is weak.
-            return GUESS, f"guess: newer than {family}"
-        return value, f"like {family}"
+        return _at_least_a_guess(value, f"like {family}", old, new, family)
     bigger = [
         r for r in relatives if _is_bigger(r[0], new) and r[0].version <= new.version
     ]
     if bigger:
-        _, value, family = max(bigger, key=lambda r: (r[0].version, -r[0].rank))
-        return max(1, value - 1), f"one step under {family}, which is bigger"
+        old, value, family = max(bigger, key=lambda r: (r[0].version, -r[0].rank))
+        source = f"one step under {family}, which is bigger"
+        return _at_least_a_guess(max(1, value - 1), source, old, new, family)
     if same:  # only newer ones: it is not better than they are
         _, value, family = min(same, key=lambda r: r[0].version)
         return max(1, min(GUESS, value - 1)), f"older than {family}"

@@ -188,7 +188,7 @@ def invented(monkeypatch):
     "model_id, strength, words",
     [
         ("quux-3.2-flash:free", 4, "like quux-3.1-flash"),  # the nearest older one
-        ("x/quux-3.0-flash", 2, "like quux-3-flash"),
+        ("x/quux-3-flash-1214", 2, "like quux-3-flash"),
         ("quux-3.2-flash-lite", 3, "one step under quux-3.1-flash"),
         ("quux-3.1-nano", 3, "one step under quux-3.1-flash"),
         ("quux-3.2", 5, "like quux-3"),
@@ -197,8 +197,11 @@ def invented(monkeypatch):
         ("blip-1.1-32b", 4, "like blip-1-30b"),
         ("blip-1.1-14b", 3, "one step under blip-1-30b"),
         ("blip-1.1-200b", 3, "guess"),
-        ("old-2.5", 1, "like old-2"),
-        ("old-3", 3, "newer than old-2"),  # a new generation is not proven weak
+        ("old-2-instruct", 1, "like old-2"),
+        ("old-2.5", 3, "newer than old-2"),  # an old version proves nothing
+        ("old-3", 3, "newer than old-2"),
+        ("old-3-flash", 3, "newer than old-2"),  # also when it is a bigger one
+        ("old-2-flash", 1, "one step under old-2"),
         ("quux-2", 3, "older than quux-3"),
         ("old-1", 1, "older than old-2"),
         ("nobody-1", 3, "guess: nothing similar"),
