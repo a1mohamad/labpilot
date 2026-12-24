@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from labpilot.agent._schema import counted
 from labpilot.agent.action import TOOLS, Action
 from labpilot.agent.compare_schema import difference_fields, one_difference
 from labpilot.agent.errors import TurnError
@@ -157,9 +158,9 @@ def _guess(item: dict, findings: int) -> Guess | None:
     status = item.get("status") if item.get("status") in GUESS_STATUSES else OPEN
     given = item.get("findings")
     numbers = tuple(
-        n - 1
+        place
         for n in (given if isinstance(given, list) else [])
-        if isinstance(n, int) and 1 <= n <= findings
+        if (place := counted(n, findings)) is not None
     )
     if status == SUPPORTED and not numbers:
         status = OPEN  # a guess is supported by a finding, not by a feeling

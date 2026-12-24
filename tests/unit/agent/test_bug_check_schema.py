@@ -86,6 +86,14 @@ def test_the_votes_are_read_by_the_number_of_the_suspect():
     assert set(read_verdicts(given, 2)) == {1}
 
 
+def test_votes_without_their_numbers_are_in_the_order_of_the_suspects():
+    # Flash-Lite and MiniMax leave the number out or write it as a text.
+    given = {"verdicts": [{"verdict": "false"}, {"n": "2", "verdict": "real"}]}
+    votes = read_verdicts(given, 2)
+    assert {place: vote[0] for place, vote in votes.items()} == {0: "false", 1: "real"}
+    assert set(read_verdicts(given, 3)) == {1}  # one is missing: which one?
+
+
 def test_a_judge_that_says_nothing_is_not_a_judge_that_agrees():
     with pytest.raises(BugsError):
         read_verdicts({"verdicts": []}, 2)

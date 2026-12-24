@@ -1,7 +1,7 @@
 import pytest
 
 from labpilot.agent._safety_net import or_nothing
-from labpilot.agent._schema import index, is_located, list_schema, number
+from labpilot.agent._schema import counted, index, is_located, list_schema, number
 
 
 def test_a_list_schema_names_its_key_once_and_requires_it():
@@ -63,3 +63,12 @@ def test_a_bug_of_ours_is_not_hidden_by_the_safety_net():
 
     with pytest.raises(TypeError):
         or_nothing(broken, LookupError, "bugs")
+
+
+@pytest.mark.parametrize(
+    ("value", "place"),
+    [(1, 0), (3, 2), ("2", 1), (" 3 ", 2), (0, None), (4, None), (True, None)]
+    + [("two", None), ("-1", None), (None, None), (1.0, None)],
+)
+def test_a_number_of_a_prompt_counts_from_one_also_as_a_text(value, place):
+    assert counted(value, 3) == place

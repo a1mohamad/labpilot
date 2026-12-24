@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping, Sequence
 
+from labpilot.agent._schema import counted
 from labpilot.agent.errors import DifferencesError
 from labpilot.agent.finding import (
     DIFFERENCE,
@@ -138,13 +139,13 @@ def one_difference(
 def _proof(
     item: dict, side: str, works: Works, pieces: Mapping[str, Sequence[Place]]
 ) -> Proof | None:
-    line, number = item.get(f"{side.lower()}_line"), item.get(f"{side.lower()}_piece")
-    work = works.get(side)
+    line, work = item.get(f"{side.lower()}_line"), works.get(side)
     if work is None or not isinstance(line, str) or not line.strip():
         return None
     shown = list(pieces.get(side, ()))
-    if isinstance(number, int) and 1 <= number <= len(shown):
-        shown.insert(0, shown[number - 1])
+    piece = counted(item.get(f"{side.lower()}_piece"), len(shown))
+    if piece is not None:
+        shown.insert(0, shown[piece])
     place = work.quoted(line, shown)
     return None if place is None else Proof(place, " ".join(line.split()))
 

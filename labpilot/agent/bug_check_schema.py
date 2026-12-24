@@ -6,6 +6,7 @@ import logging
 from collections.abc import Sequence
 from dataclasses import replace
 
+from labpilot.agent._schema import counted
 from labpilot.agent.errors import BugsError
 from labpilot.agent.finding import (
     BUG,
@@ -74,12 +75,13 @@ def read_suspects(
     for item in items:
         if not isinstance(item, dict):
             continue
-        line, number, what = item.get("line"), item.get("piece"), _text(item, "what")
+        line, what = item.get("line"), _text(item, "what")
         if not isinstance(line, str) or not line.strip() or not what:
             continue
         near = list(pieces)
-        if isinstance(number, int) and 1 <= number <= len(near):
-            near.insert(0, near[number - 1])
+        piece = counted(item.get("piece"), len(near))
+        if piece is not None:
+            near.insert(0, near[piece])
         place = work.quoted(line, near)
         if place is None:
             continue
@@ -132,15 +134,16 @@ Vote = tuple[str, str, str]
 def read_verdicts(arguments: dict[str, object], count: int) -> dict[int, Vote]:
     """The votes by the place of the suspect (0, 1, ...). No vote at all is an error,
     because a judge that says nothing must not look like a judge that agrees."""
-    items = arguments.get("verdicts")
+    given = arguments.get("verdicts")
+    listed = given if isinstance(given, list) else []
+    items = [item for item in listed if isinstance(item, dict)]
     votes: dict[int, Vote] = {}
-    for item in items if isinstance(items, list) else ():
-        if not isinstance(item, dict):
-            continue
-        number, verdict = item.get("n"), item.get("verdict")
-        if isinstance(number, int) and 1 <= number <= count and verdict in VERDICTS:
-            vote = (verdict, _text(item, "reason"), _text(item, "how"))
-            votes[number - 1] = vote
+    for position, item in enumerate(items):
+        verdict, place = item.get("verdict"), counted(item.get("n"), count)
+        if place is None and "n" not in item and len(items) == count:
+            place = position  # one for each suspect, only the numbers were left out
+        if place is not None and verdict in VERDICTS:
+            votes[place] = (verdict, _text(item, "reason"), _text(item, "how"))
     if count and not votes:
         raise BugsError("the judge gave no verdict")
     return votes
