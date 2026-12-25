@@ -1,6 +1,8 @@
 # Section 17.24: slice 6, follow-ups and respond
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** Follow-up questions in October. Today: [chat memory](../../step2/17a-chat-memory.md), and the answer shapes of [D180](../../step2/41-the-redesign.md#the-answer-shapes-d180). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 #### 17.24 Slice 6 is DONE: follow-ups, `respond` for 0, 1 and 2 files, the door and the closing review — 2026-10-21 and 22
 

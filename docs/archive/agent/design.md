@@ -160,11 +160,11 @@ When a requested capability's precondition is unmet, the agent **says what is
 missing** rather than failing or improvising — see
 [UI shape](../../product/ui.md#ui-shape--step-3-recorded-now).
 
-> **UPDATE 2026-10-08 (D31, [19.7](../../step2/19-design-decisions.md#197-one-final-node-respond-ends-every-plan-d31)).**
+> **UPDATE 2026-10-08 (D31, [19.7](../step2/19-design-decisions.md#197-one-final-node-respond-ends-every-plan-d31)).**
 > The nodes that write for a person (`answer_question`, `explain_divergence`,
 > `propose_next`) are meant to become ONE final node, `respond`, added by code at the end
 > of every plan. The table above is left as it was until that is built. Which nodes return
-> a shape and which return plain text is in [19.3](../../step2/19-design-decisions.md#193-where-function-calling-is-used-d13-scope--d29).
+> a shape and which return plain text is in [19.3](../step2/19-design-decisions.md#193-where-function-calling-is-used-d13-scope--d29).
 
 > **UPDATE 2026-10-14 ([21.3](../step2/21-final-design.md#213-where-every-planned-node-lives)).** Every capability above now
 > has a slice. `summarize` is slice 3, `find_bugs` and `find_missing` are slice 9, `verify` is the
@@ -230,7 +230,7 @@ alone. **Route by model name, never by tier index.**
 *(Designed 2026-08-17, at the user's request. A **Step 3** feature — it needs a
 UI. Recorded now so it is not re-derived.)*
 
-> **UPDATE 2026-10-08 (D32, [19.8](../../step2/19-design-decisions.md#198-two-controls-in-the-ui-effort-and-strength-d32-step-3)).**
+> **UPDATE 2026-10-08 (D32, [19.8](../step2/19-design-decisions.md#198-two-controls-in-the-ui-effort-and-strength-d32-step-3)).**
 > The UI gets TWO controls instead of one Fast/Balanced/Deep preset: **Effort**
 > (this section: thinking level and `max_tokens`) and **Strength** (which chain). The
 > reasoning below about thinking still holds; the single three-value preset is replaced.
@@ -374,7 +374,7 @@ to Cloudflare.
 
 ### Web search — Step 2.5, opt-in, and where MCP finally fits
 
-> **CLARIFIED 2026-10-08 (D33, [19.9](../../step2/19-design-decisions.md#199-web-search-two-kinds-d33)).** The web search
+> **CLARIFIED 2026-10-08 (D33, [19.9](../step2/19-design-decisions.md#199-web-search-two-kinds-d33)).** The web search
 > described in this section is the **HEAVY** kind (fetch pages, chunk, embed, store,
 > rerank). A plain, fast web search (one search API call, snippets only) is a possible
 > second mode that is not written yet. The UI offers the two as separate choices.

@@ -4,13 +4,18 @@
 
 *A claim is one fact that the reference A states and that can be checked in B, for example "gradients are clipped at norm 1.0". Slice 7 (2026-10-22 to 10-28) built the
 claims and a check of each one. **Today only the claims are left**: they are made once, at the upload of a paper ([37](37-slice-12-built.md)), and the tool "compare" reads them beside
-the code ([41](41-the-redesign.md)). The step that checked every claim alone is gone. This page joins three old pages; they are whole in the archive:
-[the design](../archive/step2/23-slice-7-design.md), [lessons 2 and 3](../archive/step2/24-slice-7-lessons.md), [what was built](../archive/step2/26-slice-7-built.md).*
+the code ([41](41-the-redesign.md)). The step that checked every claim alone is gone. This page joins four old pages; they are whole in the archive:
+[the design](../archive/step2/23-slice-7-design.md), [lessons 2 and 3](../archive/step2/24-slice-7-lessons.md), [a big reference](../archive/step2/18-big-repository.md), [what was built](../archive/step2/26-slice-7-built.md).*
 
 ## The decisions, and what holds today
 
 | # | decision, as it holds today |
 |---|---|
+| **D24** | (REPLACED by D65 and D165) One call reads all of A, and a fixed list is the backup |
+| **D25** | (REPLACED by the measurement below) The user's question stands in the claims prompt |
+| **D26** | (REPLACED by D167) An A that does not fit gets the sentence "A is too big" |
+| **D27** | (REPLACED by D167) A big A: order the files, read the nearest ones, join the lists |
+| **D28** | (BUILT as D167) Too many claims are put in order, and the best are kept: one call that reads the summary, over 100 claims |
 | **D64** | (REPLACED by D165) The claims step ran after the search and before the answer. Now claims are made at upload |
 | **D65** | **In force.** When the claims cannot be made, the answer goes on without claims. There is no fixed list as a backup, because such a list would hold machine-learning words only |
 | **D66** | **In force.** The model writes the NUMBER of the part, and code looks up its place: a model copies a number better than a file name. A wrong number (negative, not whole, too big) is refused |
@@ -67,6 +72,17 @@ to 29 to 31, mostly because the answer got all the code that fits and not only 1
 
 Dude (paper against code: claims, a search for each, at most 2 rounds; 80% recall against 59% for one call, the authors' numbers), Claimify (split, keep what can be checked), PaperBench (a tree of
 facts, one judgment each), AuditOwl and ReproRepo (agents find the area of a problem more easily than its cause). With their strength → [23.3](../archive/step2/23-slice-7-design.md#233-what-others-do-web-research-2026-10-22-strength-in-brackets).
+
+## Measurements of claims and of a big A
+
+| # | question | state |
+|---|---|---|
+| M10 | does the user's question help in the claims prompt? | done: it hurts (above) |
+| M11 | does the same prompt work when A is code? | done: about 14 claims for 1,000 tokens, mostly repeated comments ([25.3](25-slice-7-measurements.md)). A code A gets no claims today (D146) |
+| M12 | how many files, how many claims, which limits | replaced by D167: read whole, 100 claims kept |
+| M13 | how to order the claims | done as M55 ([37](37-slice-12-built.md)) |
+| M14 | which summary of a big work | done as M36 ([35](35-slice-12-summary-study.md)) |
+| M27 | **the size of a group on real papers:** 2,000, 4,000, 6,000 and 8,000 tokens, papers of 28,000 to 96,000 tokens, at least 5 runs each. An idea of the user: groups of 4,000 or 6,000 for long papers, so that fewer calls are needed | **owed**, slice 13 |
 
 ## Still open
 

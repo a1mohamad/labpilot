@@ -1,6 +1,8 @@
 # Section 17.9 to 17.15: slice 2, the skeleton
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** The four lessons of slice 2. What they taught stands on [LangGraph: what we learned](../../step2/17b-langgraph.md); what a chat saves today on [chat memory](../../step2/17a-chat-memory.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 #### 17.9 Where we stopped — slice 2, lesson 1 is DONE, 2026-10-07
 

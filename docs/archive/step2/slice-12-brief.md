@@ -17,7 +17,7 @@ gets NO claims at all**, because it is refused before any model call (corrected 
 ## First job: a test pair
 
 **There is no pair with a big repository.** It is built BEFORE the design, with an answer key written before any run
-and never read while tuning ([18.3](../../step2/18-big-repository.md), [27.1](../../step2/27-slice-7-decisions-and-slice-13.md)). Then the loss is
+and never read while tuning ([18.3](18-big-repository.md), [27.1](../../step2/27-slice-7-decisions-and-slice-13.md)). Then the loss is
 measured before any fix.
 
 **UPDATE 2026-11-28:** there are four pairs now: `P1_rust_mio`, `R1_go_toml`, `P2_ignite` and `R2_rl_baselines_sb3`.
@@ -44,7 +44,7 @@ since is in [the problem list](../../status/history.md#slice-12-the-problem-list
 | # | job | where the plan is |
 |---|---|---|
 | 1 | one `fits(side, budget)` check in TOKENS, used by claims, the outline, the bug hunt and the summary (D43, CC10) | [21.2](21-final-design.md) |
-| 2 | claims of a big A: rank the files, take files up to a total budget, parts of one fixed size, a round-robin join, a cut (D26 to D28, D68, D69). **Claims use groups of about 2K, not 12K** (25.2); the group size is open (M27) | [18](../../step2/18-big-repository.md), [23](23-slice-7-design.md), [25](../../step2/25-slice-7-measurements.md) |
+| 2 | claims of a big A: rank the files, take files up to a total budget, parts of one fixed size, a round-robin join, a cut (D26 to D28, D68, D69). **Claims use groups of about 2K, not 12K** (25.2); the group size is open (M27) | [18](18-big-repository.md), [23](23-slice-7-design.md), [25](../../step2/25-slice-7-measurements.md) |
 | 2b | **the limit of the claims of a big A** (D140, 2026-11-24): the old 48 is gone and the list is whole, so otp gives 102 to 132 method claims, which is 4 to 5 audit batches of 30, 2 votes each, for every group of B. Choose the limit HERE, with M12 and M13, and choose WHAT is cut (a claim is a fact the audit may need) | [34](../../step2/34-cleanup-before-slice-12.md) |
 | 3 | **UPDATE 2026-12-05: measured and chosen, D144 and M36 → [35](../../step2/35-slice-12-summary-study.md).** the good summary of a big artifact (D46, M14). It replaces the stored simple one: raise `SUMMARY_VERSION` | [21.2](21-final-design.md), [31.16](../../step2/31b-slice-10-built.md) |
 | 4 | the scan and the hunt of a big B: the 40,000-token limit, how files are chosen (by the question and `file_scores`, not by name), what the user is told ("12 of 161 files read") | [29.8](../../step2/29a-slice-9-findings.md) |

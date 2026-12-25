@@ -1,10 +1,12 @@
 # Section 18: a big repository as side A (slice 12)
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** The first plan for a big reference A. Its rows stand on [claims](../../step2/23-claims.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ### 18. SLICE 9 — a big repository as side A, decided 2026-10-07
 
-*(Renumbered on 2026-10-14: this is slice 12 now, see [section 21](../archive/step2/21-final-design.md#21-the-final-design-and-the-new-slice-list--agreed-2026-10-14). The heading is kept so that old links work.)*
+*(Renumbered on 2026-10-14: this is slice 12 now, see [section 21](21-final-design.md#21-the-final-design-and-the-new-slice-list--agreed-2026-10-14). The heading is kept so that old links work.)*
 
 *Talked through with the user during lesson 1. The user was confused about what a
 claim is and where claims come from, and asked for the big-repository case to be

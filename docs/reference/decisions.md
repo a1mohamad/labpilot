@@ -8,44 +8,44 @@ The first words only: open the page for the whole text. A number that was change
 
 | # | starts with | page |
 |---|---|---|
-| D1 | Step 2 is PLAN-AND-EXECUTE as the main shape, and ReAct is used in exactly ONE place (D4). (Clarified 2026-10-08: the old wording "not ReAct" misled the user... | [step2/00-plan.md](../step2/00-plan.md) |
-| D1 | clarified: plan-and-execute is the main shape, with exactly one bounded ReAct loop  19.1 | [step2/19-design-decisions.md](../step2/19-design-decisions.md) |
-| D2 | THE PLANNER WRITES THE QUERIES, from the user's question. Queries are NOT fixed. `extract_claims` stops being the front door and becomes ONE node the planner... | [step2/00-plan.md](../step2/00-plan.md) |
-| D3 | REVISED BY D13 — read that first. (Fixed 2026-10-08: this row used to say "STRUCTURED OUTPUT, not function calling", which was the OLD decision.) The asking... | [step2/00-plan.md](../step2/00-plan.md) |
-| D4 | Exactly ONE ReAct loop: re-search when `verify` reports not found. Max 2 retries, against a budget (F12) | [step2/00-plan.md](../step2/00-plan.md) |
-| D5 | A decontextualization node for turn 2 onward, rewriting a follow-up into a standalone query (F11) | [step2/00-plan.md](../step2/00-plan.md) |
-| D6 | A specific user question goes to search RAW. Do not rewrite it (F3) | [step2/00-plan.md](../step2/00-plan.md) |
-| D7 | `agent/` is CORE, so it may not import `llm/`, `store/`, `embed/` or `rerank/`. Nodes take injected callables | [step2/00-plan.md](../step2/00-plan.md) |
-| D8 | CANDIDATE, not committed: an exact-match / symbol lookup tool beside vector and BM25 (F6, F7, F8) | [step2/00-plan.md](../step2/00-plan.md) |
-| D9 | Graph state needs reducers: `findings` and `attempts` APPEND, everything else replaces | [step2/00-plan.md](../step2/00-plan.md) |
-| D10 | The planner gets its own budget, `PLANNER_BUDGET`, not `OUTLINE_BUDGET` - the two compete with different things. Applied per tier as `min(PLANNER_BUDGET, wha... | [step2/00-plan.md](../step2/00-plan.md) |
-| D11 | The map is RANKED and ELIDED, aider-style, built from headers we already store. Rank only when it does not fit - most repositories fit, and then ranking is a... | [step2/00-plan.md](../step2/00-plan.md) |
-| D12 | Check the Jev family and any new decision-model providers in the catalogue, with M3. Jev is listwise, typed and 1.2s, so it is a natural ranker for map rows... | [step2/00-plan.md](../step2/00-plan.md) |
-| D13 | D3 IS REVISED, at the user's instruction: use FUNCTION CALLING where the tier supports it, and STRUCTURED OUTPUT where it does not. The honest cost is two co... | [step2/00-plan.md](../step2/00-plan.md) |
+| D1 | (REPLACED by D170) First one plan, then run it ("plan-and-execute"). The investigation is a loop now, inside a small fixed workflow | [step2/00-plan.md](../step2/00-plan.md) |
+| D2 | (REPLACED by D172 and D173) The planner writes the search texts. The agent writes them now, after it has seen something | [step2/00-plan.md](../step2/00-plan.md) |
+| D3 | (REPLACED by D13) | [step2/00-plan.md](../step2/00-plan.md) |
+| D4 | (REPLACED by D179) Search again at most 2 times when nothing was found. The loop has its own limits now | [step2/00-plan.md](../step2/00-plan.md) |
+| D5 | In force. A follow-up question ("and the batch size?") is first written as a question that stands alone. Today D168 does it | [step2/00-plan.md](../step2/00-plan.md) |
+| D6 | In force. A clear question is not rewritten (D168, M94) | [step2/00-plan.md](../step2/00-plan.md) |
+| D7 | In force. `agent/` is the core: it may not import a model, a database or the prompts. `api/` hands every function in (`Parts` in `agent/graph.py`) | [step2/00-plan.md](../step2/00-plan.md) |
+| D8 | In force, built. An exact text search beside the search by meaning (the tool "text search", D173) | [step2/00-plan.md](../step2/00-plan.md) |
+| D9 | In force. A key of the state that must grow needs an "add" rule → LangGraph | [step2/00-plan.md](../step2/00-plan.md) |
+| D10 | (REPLACED by D172) A token limit for the map of the planner | [step2/00-plan.md](../step2/00-plan.md) |
+| D11 | (REPLACED by D172) The map is ordered and shortened. Its rule "never hide a file without saying so" stayed | [step2/00-plan.md](../step2/00-plan.md) |
+| D12 | (DONE) Look at decision models → D73, D182 | [step2/00-plan.md](../step2/00-plan.md) |
+| D13 | In force. When code reads the answer, the model is asked for a fixed form: always send the form, and if the model ignores it, read the first JSON in its text... | [step2/00-plan.md](../step2/00-plan.md) |
 | D14 | Jargon and acronym expansion is a NAMED GAP. The research listed three cases where professionals rewrite a query; D5 covers multi-turn and D2 covers decompos... | [step2/10-slice-0-memory.md](../step2/10-slice-0-memory.md) |
 | D15 | SLICE 2 MUST SHIP A CHECKPOINTER AND A `thread_id`, not only nodes and edges. LabPilot is a CHAT, and no slice built conversation state. D5 would have a node... | [step2/10-slice-0-memory.md](../step2/10-slice-0-memory.md) |
 | D16 | Adding a gateway is not just a registry entry. Each new platform needs its provider wiring, its place in `CHAIN` argued on measured capability, its env var i... | [step2/10-slice-0-memory.md](../step2/10-slice-0-memory.md) |
-| D17 | One chat = one `thread_id`. The server makes a random uuid on the first message (when none is sent), returns it in the response, and the page keeps it in the... | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
-| D18 | Slice 2 ships a checkpointer. Same as D15. The saved state is the memory between turns | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
-| D19 | The state is saved in Postgres, in the SAME Supabase database, in separate tables (the user agreed, 2026-10-06). The saver in memory is for tests only, becau... | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
-| D20 | What the state holds (17.4). The exact fields are decided in slice 2 | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
-| D21 | The prompt gets the recent questions and the `findings`, NOT the old full reports. A report is about 5,000 tokens and `PROMPT_BUDGET` is 26,000. The list of... | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
-| D22 | Keep only the latest copy of each chat. The saver keeps a copy after every step, and a growing list is saved in full again at every turn, so old copies add u... | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
-| D24 | `extract_claims` is ONE cheap call over A. Its instruction is fixed and versioned, its output has a fixed JSON shape (`text` plus where it was seen), the cla... | [step2/18-big-repository.md](../step2/18-big-repository.md) |
-| D25 | The user's question goes inside the extract instruction, for every A that fits one call. One line of text, no new design. The default question is general, so... | [step2/18-big-repository.md](../step2/18-big-repository.md) |
-| D26 | Claims (slice 7) only handle an A that fits one call. If it does not fit, the program says "A is too big, point me at a folder or a file". It never cuts the... | [step2/18-big-repository.md](../step2/18-big-repository.md) |
-| D27 | Slice 12 (was 9) builds the big-repository version, by the user's decision. If A does not fit: (1) rank the files of A by closeness to the question (`file_sc... | [step2/18-big-repository.md](../step2/18-big-repository.md) |
-| D28 | The claim ranking system is NOT designed yet. The user wants a new ranking for claims. Candidates to measure: the closeness of each claim to the question (fr... | [step2/18-big-repository.md](../step2/18-big-repository.md) |
-| D29 | function calling is used for nodes whose output code reads, and not for prose nodes  19.3 | [step2/19-design-decisions.md](../step2/19-design-decisions.md) |
-| D30 | the planner is a model call; keyword rules are dropped as the chooser  19.5 | [step2/19-design-decisions.md](../step2/19-design-decisions.md) |
-| D31 | one final node, `respond`, ends every plan  19.7 | [step2/19-design-decisions.md](../step2/19-design-decisions.md) |
-| D32 | the UI has two controls, Effort and Strength  19.8 | [step2/19-design-decisions.md](../step2/19-design-decisions.md) |
-| D33 | two kinds of web search; the one written in this file is the heavy kind  19.9 | [step2/19-design-decisions.md](../step2/19-design-decisions.md) |
-| D34 | function calling gets its own small lesson before slice 4  17.10 | [step2/19-design-decisions.md](../step2/19-design-decisions.md) |
-| D35 | THE CLEANUP OF OLD COPIES RUNS RIGHT AFTER EACH MESSAGE FINISHES (the user agreed, 2026-10-11). `api/` runs the graph, gets the answer, and then deletes the... | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
-| D36 | The graph saves ONCE, at the end of the message: `durability="exit"` (2026-10-13). By default the graph saves after every step, and each save writes several... | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
-| D37 | The saver only accepts the classes that are on a list (2026-10-13). `JsonPlusSerializer(allowed_msgpack_modules=SAVED_TYPES)` with `Chunk`, `ArtifactRecord`,... | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
-| D38 | The server makes the chat id, D17 as built (2026-10-13). `thread_id = (body.thread_id or "").strip() or uuid.uuid4().hex`, so a missing id and a blank id bot... | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
+| D17 | In force. One chat = one `thread_id`, random, because nobody logs in: who knows the id can read the chat | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
+| D18 | In force. The saved state is the memory between two messages | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
+| D19 | In force. It is saved in the same Supabase database, in four tables of the library (`langgraph-checkpoint-postgres`, with the session pooler on port 5432) | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
+| D20 | (REPLACED by D177) What the state holds | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
+| D21 | (CHANGED by D58 and D104) The prompt gets the last questions and the findings, not old reports. The whole last answer is allowed now | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
+| D22 | In force. Only the newest copy of a chat is kept (`PRUNE` in `api/checkpoints.py`) | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
+| D23 | Planned for Step 3, not built. Old files are deleted when the database gets full (below) | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
+| D24 | (REPLACED by D65 and D165) One call reads all of A, and a fixed list is the backup | [step2/23-claims.md](../step2/23-claims.md) |
+| D25 | (REPLACED by the measurement below) The user's question stands in the claims prompt | [step2/23-claims.md](../step2/23-claims.md) |
+| D26 | (REPLACED by D167) An A that does not fit gets the sentence "A is too big" | [step2/23-claims.md](../step2/23-claims.md) |
+| D27 | (REPLACED by D167) A big A: order the files, read the nearest ones, join the lists | [step2/23-claims.md](../step2/23-claims.md) |
+| D28 | (BUILT as D167) Too many claims are put in order, and the best are kept: one call that reads the summary, over 100 claims | [step2/23-claims.md](../step2/23-claims.md) |
+| D29 | In force. A fixed form when code reads the answer, plain text when a person reads it | [step2/00-plan.md](../step2/00-plan.md) |
+| D30 | (REPLACED by D172) The planner is a model call and not a list of key words. The questions it answered are asked by DECIDE now, with a decision model | [step2/00-plan.md](../step2/00-plan.md) |
+| D31 | In force. One last node, `respond`, writes every answer, for 0, 1 and 2 files | [step2/00-plan.md](../step2/00-plan.md) |
+| D32 | Planned for Step 3. The page gets two controls: Effort (how much the model thinks and writes) and Strength (which models). A request, not a promise, because... | [step2/00-plan.md](../step2/00-plan.md) |
+| D33 | Planned for Step 2.5. Two kinds of web search: a quick one (one call, only the short texts) and a deep one (read the pages) → web search | [step2/00-plan.md](../step2/00-plan.md) |
+| D34 | (DONE) A small lesson about function calling | [step2/00-plan.md](../step2/00-plan.md) |
+| D35 | In force. The cleanup of old copies runs right after each message. When it fails, the answer is sent anyway and the next message tries again | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
+| D36 | In force. The graph saves ONCE, at the end of the message (`durability="exit"`): about 1 s and not 4.5 to 6.5 s. The price: when the server dies in the middl... | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
+| D37 | In force. Only classes on the list `SAVED_TYPES` come back as real objects. A class that is missing there comes back as a plain dict, with one log line and n... | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
+| D38 | In force. A missing or empty `thread_id` starts a new chat, and every reply carries the id | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
 | D39 | (REPLACED, marked 2026-12-25: D146 (claims only when A is not code) and D173 (the agent searches).) The planner's queries are the front door (this is D2, and... | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md) |
 | D40 | (REPLACED, marked 2026-12-25: D165 (the claims are made at upload); it was never built.) For a SMALL A the planner call and the claim extraction are ONE call... | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md) |
 | D41 | (REPLACED, marked 2026-12-25: D173: compare works in both directions, and there is a bug check.) Problems in B alone are found by `find_missing` and `find_bu... | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md) |
@@ -53,7 +53,8 @@ The first words only: open the page for the whole text. A number that was change
 | D43 | (REPLACED, marked 2026-12-25: D205 (both works together up to 30,000 tokens are read whole; S12-2).) One size gate, counted in TOKENS from `measure()`, used... | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md) |
 | D44 | (REPLACED, marked 2026-12-25: D172 and D173.) Every planned node has a home (21.3). The two folds are DECIDED (the user said yes on 2026-10-15): `align` is t... | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md) |
 | D45 | The whole app is modular, and `agent/` is made of small files: `state.py`, one file for each node, and a `graph.py` that only connects → modularization | [step2/17g-learned-from-the-planner.md](../step2/17g-learned-from-the-planner.md) |
-| D46 | (DONE 2026-12-05 by D144, the map-reduce summary.) The summary of a big artifact must be good, and slice 12 builds it (21.2). Slice 3 builds only the simple... | [step2/18-big-repository.md](../step2/18-big-repository.md) |
+| D46 | (DONE 2026-12-05 by D144, the map-reduce summary.) The summary of a big artifact must be good, and slice 12 builds it (21.2). Slice 3 builds only the simple... | [archive/step2/18-big-repository.md](../archive/step2/18-big-repository.md) |
+| D46 | (DONE 2026-12-05 by D144, the map-reduce summary.) The summary of a BIG artifact must be good (the user's decision, 2026-10-17, after slice 3 lesson 3). Less... | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md) |
 | D47 | (REPLACED 2026-12-06 by D153 and D155: the planner reads the text summary, U2 and the match table, not the old 12K summary.) The planner may get the STORED S... | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md) |
 | D48 | (REPLACED, marked 2026-12-25: D182: the Gemini decision models are in use; Jev waits for slice 14.) Jev is a CANDIDATE for the `verify` verdict and for the p... | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md) |
 | D49 | A fix is part of the answer. LabPilot does not only name a bug or a difference: the "bugs" shape of the answer writes the corrected line, the "improve" shape... | [step2/17g-learned-from-the-planner.md](../step2/17g-learned-from-the-planner.md) |

@@ -11,11 +11,11 @@ One line for each slice. The story of a slice stands on its page. The older, lon
 |---|---|---|---|
 | 0 | does LangGraph fit in 512 MB? | done 2026-09-23: yes, about 55 MB when imported | [10](../step2/10-slice-0-memory.md) |
 | 1 | how fast is each model? | done 2026-09-30; measured again in slice 11 | [15](../step2/15-slice-1-latency.md), [31d](../step2/31d-model-measurement.md) |
-| 2 | a graph in place of one function, and a chat that is saved | done 2026-10-14 | [17a](../step2/17a-chat-memory.md), [17b](../step2/17b-slice-2.md) |
-| 3 | the summaries of A and B, made at the same time | done 2026-10-18 | [17c](../step2/17c-slice-3.md) |
-| 4 | the planner | done 2026-10-19; **replaced** by the redesign (D172) | [17d](../archive/step2/17d-slice-4.md) |
-| 5 | run the plan: one search for each query | done 2026-10-21; **replaced** by the redesign | [17e](../archive/step2/17e-slice-5.md) |
-| 6 | follow-up questions; 0, 1 or 2 files | done 2026-10-22 | [17f](../step2/17f-slice-6.md) |
+| 2 | a graph in place of one function, and a chat that is saved | done 2026-10-14 | [17a](../step2/17a-chat-memory.md), [LangGraph](../step2/17b-langgraph.md) |
+| 3 | the summaries of A and B, made at the same time | done 2026-10-18 | [LangGraph](../step2/17b-langgraph.md) |
+| 4 | the planner | done 2026-10-19; **replaced** by the redesign (D172) | [what it taught us](../step2/17g-learned-from-the-planner.md) |
+| 5 | run the plan: one search for each query | done 2026-10-21; **replaced** by the redesign | [the same page](../step2/17g-learned-from-the-planner.md) |
+| 6 | follow-up questions; 0, 1 or 2 files | done 2026-10-22 | [17f](../archive/step2/17f-slice-6.md) |
 | 7 | the claims of A, and a check of each one | done 2026-10-24; the claims stay, the check became the tool "compare" | [claims](../step2/23-claims.md), [25](../step2/25-slice-7-measurements.md) |
 | 8 | the gate: do A and B belong together? | done 2026-10-31 | [28](../step2/28-slice-8-gate.md) |
 | 9 | find differences, find bugs, saved results | done 2026-11-10; the two finders became the tools "compare" and "bug check" | [29a](../step2/29a-slice-9-findings.md), [29b](../step2/29b-slice-9-followups.md) |

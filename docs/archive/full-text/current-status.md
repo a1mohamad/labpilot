@@ -604,24 +604,24 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > > **Next is slice 2** (the skeleton - and it must ship a CHECKPOINTER and a
 > > `thread_id`, per D15, or the product cannot have a second turn).
 > > **2026-10-06: the decisions about chat memory, where to save it, and old
-> > artifacts are in [section 17](../../step2/17a-chat-memory.md#17-chat-memory-storage-and-cleanup--decided-2026-10-06)
+> > artifacts are in [section 17](../step2/17a-chat-memory.md#17-chat-memory-storage-and-cleanup--decided-2026-10-06)
 > > - read it before slice 2.** Artifacts are NEVER deleted today, and all chats
 > > share one 500 MB.
 > > **2026-10-07: SLICE 2, LESSON 1 OF 4 WAS DONE (lesson 2 followed, see the 2026-10-08 line below).** Read
-> > [section 17.9](../../step2/17b-slice-2.md#179-where-we-stopped--slice-2-lesson-1-is-done-2026-10-07)
+> > [section 17.9](../step2/17b-slice-2.md#179-where-we-stopped--slice-2-lesson-1-is-done-2026-10-07)
 > > first: it says what the user already knows, which three answers were wrong,
 > > and what lesson 2 must teach.
 > > **2026-10-09: LESSONS 2 AND 3 ARE DONE. Resume at lesson 4.** Read
-> > [section 17.10](../../step2/17b-slice-2.md#1710-lesson-2-was-taught-2026-10-08) (lesson 2: what the user knows,
-> > both check questions answered), [section 17.11](../../step2/17b-slice-2.md#1711-lesson-3-was-taught-2026-10-08)
+> > [section 17.10](../step2/17b-slice-2.md#1710-lesson-2-was-taught-2026-10-08) (lesson 2: what the user knows,
+> > both check questions answered), [section 17.11](../step2/17b-slice-2.md#1711-lesson-3-was-taught-2026-10-08)
 > > (lesson 3: what the user knows, the rule for reading a key) and
-> > [section 19](../../step2/19-design-decisions.md#19-design-decisions-of-2026-10-08--made-while-teaching-slice-2-lesson-2)
+> > [section 19](../step2/19-design-decisions.md#19-design-decisions-of-2026-10-08--made-while-teaching-slice-2-lesson-2)
 > > (D29-D34 and clarifications: ReAct + plan-and-execute, where function calling is
 > > used, the planner, one final node `respond`, the Effort and Strength controls, two
 > > web search kinds).
 > >
 > > **2026-10-11: LESSON 4, PART 1 OF 3 IS DONE (TAUGHT AND RUN), AND D35 WAS DECIDED.** Read
-> > [section 17.12](../../step2/17b-slice-2.md#1712-lesson-4-was-started-2026-10-11) first (what was taught, what the
+> > [section 17.12](../step2/17b-slice-2.md#1712-lesson-4-was-started-2026-10-11) first (what was taught, what the
 > > user did not understand, the D19 check, D35) and
 > > [section 20](../step2/20-free-model-sweep.md#20-the-free-model-list-moves--the-sweep-of-2026-10-11) (the availability
 > > sweep, the Gemini redirect, LiteRouter, and the chain of 73 tiers). The part 1 script
@@ -630,20 +630,20 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > > branch, and the branch of lesson 4 is `feat/agent-nodes` (`4fb6b48`, also on origin).
 > >
 > > **2026-10-12: LESSON 4, PART 2 IS DONE.** Read
-> > [section 17.13](../../step2/17b-slice-2.md#1713-lesson-4-part-2-was-done-2026-10-12) first: the conditional edge, the
+> > [section 17.13](../step2/17b-slice-2.md#1713-lesson-4-part-2-was-done-2026-10-12) first: the conditional edge, the
 > > real graph in `labpilot/agent/graph.py` that `ask()` now runs, the 5 decisions, the 12 new tests,
 > > the 8 deliberate breaks, and the two rules the user set (they type ALL product code, and a step is
 > > given WHOLE in one message). The full suite is 1113 passed and 115 skipped. The work is committed on
 > > `feat/agent-nodes` (`74fb3b6`, `b1f4ba3`, pushed), three commits ahead of `main`. Next is part 3.
 > >
-> > **2026-10-14: LESSON 4, PART 3 IS DONE AND SLICE 2 IS CLOSED.** Read [section 17.14](../../step2/17b-slice-2.md#1714-lesson-4-part-3-was-done-and-slice-2-is-closed--2026-10-13-and-2026-10-14) first: the Postgres chat
+> > **2026-10-14: LESSON 4, PART 3 IS DONE AND SLICE 2 IS CLOSED.** Read [section 17.14](../step2/17b-slice-2.md#1714-lesson-4-part-3-was-done-and-slice-2-is-closed--2026-10-13-and-2026-10-14) first: the Postgres chat
 > > saver, `thread_id` in the request and the reply, `durability="exit"`, the prune after each message, the closing
 > > review (five real gaps in the prune query, a page that could forget the chat id, an unpinned package) and the 11
 > > tests it added. The full suite without `--run-smoke` is 1151 passed and 115 skipped. Decisions D36 to D38. Everything was
 > > replayed onto `main`, one file per commit. **Slice 3 is next.**
 > >
 > > **2026-10-14 (LATER, AFTER SLICE 2 WAS CLOSED): THE TABLES ARE LOCKED AND THE LESSON SCRIPTS MOVED.** Read
-> > [section 17.15](../../step2/17b-slice-2.md#1715-after-slice-2-closed-the-lock-on-the-tables-and-the-examples-folder--2026-10-14): the
+> > [section 17.15](../step2/17b-slice-2.md#1715-after-slice-2-closed-the-lock-on-the-tables-and-the-examples-folder--2026-10-14): the
 > > chat tables and the artifact tables got row level security (Supabase's web API sees nothing in them, and the
 > > app is not affected), and the five lesson scripts moved from `scripts/` to `examples/langgraph/`. Six commits
 > > on `main`, `d0492d4` to `6a32137`. `feat/agent-nodes` is now `b72955a`; it holds the lock as ONE commit, and
@@ -655,7 +655,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > > the 10-step flow (the planner's queries are the front door, claims are a safety net, `find_missing` and
 > > `find_bugs` cover problems in B alone, a merge step removes duplicate chunks), decisions D39 to D44, the map
 > > from every planned node to its slice, and the size gate for big repositories. The new slice table is in
-> > [section 4](../../step2/00-plan.md#4-the-slices--fourteen-since-2026-10-14-nine-before). **Slice 3 (`summarize` and parallel
+> > [section 4](../step2/00-plan.md#4-the-slices--fourteen-since-2026-10-14-nine-before). **Slice 3 (`summarize` and parallel
 > > nodes) is next.** Nothing in it is built.
 > >
 > > **2026-09-29: ROUTEWAY IS IN THE CHAIN — 54 TIERS, MERGED: `main`,

@@ -1,6 +1,8 @@
 # Section 19: design decisions of 2026-10-08
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** Design decisions of 2026-10-08. Their rows stand on [the plan](../../step2/00-plan.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ### 19. Design decisions of 2026-10-08 — made while teaching slice 2, lesson 2
 

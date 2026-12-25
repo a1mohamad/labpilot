@@ -8,15 +8,15 @@ The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in [the
 
 | section | title | page |
 |---|---|---|
-| 0 | Why the research happened at all | [step2/00-plan.md](../step2/00-plan.md#0-why-the-research-happened-at-all) |
-| 1 | THE RESEARCH — twelve findings, with their strength | [step2/00-plan.md](../step2/00-plan.md#1-the-research--twelve-findings-with-their-strength) |
-| 2 | NINE DECISIONS | [step2/00-plan.md](../step2/00-plan.md#2-nine-decisions) |
-| 3 | FIVE CORRECTIONS | [step2/00-plan.md](../step2/00-plan.md#3-five-corrections) |
-| 4 | THE SLICES — fourteen since 2026-10-14 (nine before) | [step2/00-plan.md](../step2/00-plan.md#4-the-slices--fourteen-since-2026-10-14-nine-before) |
-| 5 | THE OUTLINE GAP — the planner cannot use the outline we have | [step2/00-plan.md](../step2/00-plan.md#5-the-outline-gap--the-planner-cannot-use-the-outline-we-have) |
-| 5b | THE MAP — ranked and elided, and D3 was revised | [step2/00-plan.md](../step2/00-plan.md#5b-the-map--ranked-and-elided-and-d3-was-revised) |
-| 6 | MEASUREMENTS OWED | [step2/00-plan.md](../step2/00-plan.md#6-measurements-owed) |
-| 7 | CODE OWED | [step2/00-plan.md](../step2/00-plan.md#7-code-owed) |
+| 0 | Why the research happened at all | [archive/step2/00-plan.md](../archive/step2/00-plan.md#0-why-the-research-happened-at-all) |
+| 1 | THE RESEARCH — twelve findings, with their strength | [archive/step2/00-plan.md](../archive/step2/00-plan.md#1-the-research--twelve-findings-with-their-strength) |
+| 2 | NINE DECISIONS | [archive/step2/00-plan.md](../archive/step2/00-plan.md#2-nine-decisions) |
+| 3 | FIVE CORRECTIONS | [archive/step2/00-plan.md](../archive/step2/00-plan.md#3-five-corrections) |
+| 4 | THE SLICES — fourteen since 2026-10-14 (nine before) | [archive/step2/00-plan.md](../archive/step2/00-plan.md#4-the-slices--fourteen-since-2026-10-14-nine-before) |
+| 5 | THE OUTLINE GAP — the planner cannot use the outline we have | [archive/step2/00-plan.md](../archive/step2/00-plan.md#5-the-outline-gap--the-planner-cannot-use-the-outline-we-have) |
+| 5b | THE MAP — ranked and elided, and D3 was revised | [archive/step2/00-plan.md](../archive/step2/00-plan.md#5b-the-map--ranked-and-elided-and-d3-was-revised) |
+| 6 | MEASUREMENTS OWED | [archive/step2/00-plan.md](../archive/step2/00-plan.md#6-measurements-owed) |
+| 7 | CODE OWED | [archive/step2/00-plan.md](../archive/step2/00-plan.md#7-code-owed) |
 | 9 | M3 IS MEASURED — function calling, 2026-09-23 | [step2/09-function-calling.md](../step2/09-function-calling.md#9-m3-is-measured--function-calling-2026-09-23) |
 | 10 | SLICE 0 IS CLOSED, AND THE MEMORY BUDGET WAS 6x WRONG — 2026-09-23 | [step2/10-slice-0-memory.md](../step2/10-slice-0-memory.md#10-slice-0-is-closed-and-the-memory-budget-was-6x-wrong--2026-09-23) |
 | 10.1 | SLICE 0 — USE LANGGRAPH | [step2/10-slice-0-memory.md](../step2/10-slice-0-memory.md#101-slice-0--use-langgraph) |
@@ -27,7 +27,7 @@ The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in [the
 | 10.6 | TOKEN HARBOR: WHY "RETRY" IS THE WRONG FIX | [step2/10-slice-0-memory.md](../step2/10-slice-0-memory.md#106-token-harbor-why-retry-is-the-wrong-fix) |
 | 10.7 | THREE MORE DECISIONS | [step2/10-slice-0-memory.md](../step2/10-slice-0-memory.md#107-three-more-decisions) |
 | 10.8 | THE METHOD LESSON, EARNED THREE TIMES IN ONE SESSION | [step2/10-slice-0-memory.md](../step2/10-slice-0-memory.md#108-the-method-lesson-earned-three-times-in-one-session) |
-| 11 | NOT STEP 2 | [step2/00-plan.md](../step2/00-plan.md#11-not-step-2) |
+| 11 | NOT STEP 2 | [archive/step2/00-plan.md](../archive/step2/00-plan.md#11-not-step-2) |
 | 12 | THE PLANNER MAP IS BUILT, AND ITS BUDGET WAS CORRECTED — 2026-09-28 | [archive/step2/12-planner-map.md](../archive/step2/12-planner-map.md#12-the-planner-map-is-built-and-its-budget-was-corrected--2026-09-28) |
 | 12.1 | What was built | [archive/step2/12-planner-map.md](../archive/step2/12-planner-map.md#121-what-was-built) |
 | 12.2 | The gateway work that rode along | [archive/step2/12-planner-map.md](../archive/step2/12-planner-map.md#122-the-gateway-work-that-rode-along) |
@@ -63,47 +63,47 @@ The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in [the
 | 16.4 | Mistral's console and its API DISAGREE | [archive/step2/16-mistral.md](../archive/step2/16-mistral.md#164-mistrals-console-and-its-api-disagree) |
 | 16.5 | What was changed | [archive/step2/16-mistral.md](../archive/step2/16-mistral.md#165-what-was-changed) |
 | 16.6 | What it opens, and what is NOT known | [archive/step2/16-mistral.md](../archive/step2/16-mistral.md#166-what-it-opens-and-what-is-not-known) |
-| 17 | CHAT MEMORY, STORAGE AND CLEANUP — decided 2026-10-06 | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md#17-chat-memory-storage-and-cleanup--decided-2026-10-06) |
-| 17.1 | What was checked first (2026-10-06) | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md#171-what-was-checked-first-2026-10-06) |
-| 17.2 | How the memory works, in plain words | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md#172-how-the-memory-works-in-plain-words) |
-| 17.3 | Decisions | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md#173-decisions) |
-| 17.4 | What the state holds (D20) | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md#174-what-the-state-holds-d20) |
-| 17.5 | How much space, and the free second project | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md#175-how-much-space-and-the-free-second-project) |
-| 17.6 | Artifacts are never deleted, and the plan for it (D23, for LATER) | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md#176-artifacts-are-never-deleted-and-the-plan-for-it-d23-for-later) |
-| 17.7 | What slice 2 must do first, so nothing is forgotten | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md#177-what-slice-2-must-do-first-so-nothing-is-forgotten) |
-| 17.8 | The lesson plan for Step 2, and who writes the code — 2026-10-06 | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md#178-the-lesson-plan-for-step-2-and-who-writes-the-code--2026-10-06) |
-| 17.9 | Where we stopped — slice 2, lesson 1 is DONE, 2026-10-07 | [step2/17b-slice-2.md](../step2/17b-slice-2.md#179-where-we-stopped--slice-2-lesson-1-is-done-2026-10-07) |
-| 17.10 | Lesson 2 was taught, 2026-10-08 | [step2/17b-slice-2.md](../step2/17b-slice-2.md#1710-lesson-2-was-taught-2026-10-08) |
-| 17.11 | Lesson 3 was taught, 2026-10-08 | [step2/17b-slice-2.md](../step2/17b-slice-2.md#1711-lesson-3-was-taught-2026-10-08) |
-| 17.12 | Lesson 4 was started, 2026-10-11 | [step2/17b-slice-2.md](../step2/17b-slice-2.md#1712-lesson-4-was-started-2026-10-11) |
-| 17.13 | Lesson 4, part 2 was done, 2026-10-12 | [step2/17b-slice-2.md](../step2/17b-slice-2.md#1713-lesson-4-part-2-was-done-2026-10-12) |
-| 17.14 | Lesson 4, part 3 was done, and slice 2 is CLOSED — 2026-10-13 and 2026-10-14 | [step2/17b-slice-2.md](../step2/17b-slice-2.md#1714-lesson-4-part-3-was-done-and-slice-2-is-closed--2026-10-13-and-2026-10-14) |
-| 17.15 | After slice 2 closed: the lock on the tables, and the examples folder — 2026-10-14 | [step2/17b-slice-2.md](../step2/17b-slice-2.md#1715-after-slice-2-closed-the-lock-on-the-tables-and-the-examples-folder--2026-10-14) |
-| 17.16 | Slice 3, lesson 1 was done, 2026-10-17 | [step2/17c-slice-3.md](../step2/17c-slice-3.md#1716-slice-3-lesson-1-was-done-2026-10-17) |
-| 17.17 | Slice 3, lessons 2 and 3 were taught, 2026-10-17 | [step2/17c-slice-3.md](../step2/17c-slice-3.md#1717-slice-3-lessons-2-and-3-were-taught-2026-10-17) |
-| 17.18 | Slice 3 closed: the check of the whole app and the split, 2026-10-18 | [step2/17c-slice-3.md](../step2/17c-slice-3.md#1718-slice-3-closed-the-check-of-the-whole-app-and-the-split-2026-10-18) |
+| 17 | Chat memory, storage and cleanup | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md#17-chat-memory-storage-and-cleanup) |
+| 17.1 | What was checked first (2026-10-06) | [archive/step2/17a-chat-memory.md](../archive/step2/17a-chat-memory.md#171-what-was-checked-first-2026-10-06) |
+| 17.2 | How the memory works, in plain words | [archive/step2/17a-chat-memory.md](../archive/step2/17a-chat-memory.md#172-how-the-memory-works-in-plain-words) |
+| 17.3 | Decisions | [archive/step2/17a-chat-memory.md](../archive/step2/17a-chat-memory.md#173-decisions) |
+| 17.4 | What the state holds (D20) | [archive/step2/17a-chat-memory.md](../archive/step2/17a-chat-memory.md#174-what-the-state-holds-d20) |
+| 17.5 | How much space, and the free second project | [archive/step2/17a-chat-memory.md](../archive/step2/17a-chat-memory.md#175-how-much-space-and-the-free-second-project) |
+| 17.6 | Uploaded files are never deleted: the plan (D23) | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md#176-uploaded-files-are-never-deleted-the-plan-d23) |
+| 17.7 | What slice 2 must do first, so nothing is forgotten | [archive/step2/17a-chat-memory.md](../archive/step2/17a-chat-memory.md#177-what-slice-2-must-do-first-so-nothing-is-forgotten) |
+| 17.8 | The lesson plan for Step 2, and who writes the code — 2026-10-06 | [archive/step2/17a-chat-memory.md](../archive/step2/17a-chat-memory.md#178-the-lesson-plan-for-step-2-and-who-writes-the-code--2026-10-06) |
+| 17.9 | Where we stopped — slice 2, lesson 1 is DONE, 2026-10-07 | [archive/step2/17b-slice-2.md](../archive/step2/17b-slice-2.md#179-where-we-stopped--slice-2-lesson-1-is-done-2026-10-07) |
+| 17.10 | Lesson 2 was taught, 2026-10-08 | [archive/step2/17b-slice-2.md](../archive/step2/17b-slice-2.md#1710-lesson-2-was-taught-2026-10-08) |
+| 17.11 | Lesson 3 was taught, 2026-10-08 | [archive/step2/17b-slice-2.md](../archive/step2/17b-slice-2.md#1711-lesson-3-was-taught-2026-10-08) |
+| 17.12 | Lesson 4 was started, 2026-10-11 | [archive/step2/17b-slice-2.md](../archive/step2/17b-slice-2.md#1712-lesson-4-was-started-2026-10-11) |
+| 17.13 | Lesson 4, part 2 was done, 2026-10-12 | [archive/step2/17b-slice-2.md](../archive/step2/17b-slice-2.md#1713-lesson-4-part-2-was-done-2026-10-12) |
+| 17.14 | Lesson 4, part 3 was done, and slice 2 is CLOSED — 2026-10-13 and 2026-10-14 | [archive/step2/17b-slice-2.md](../archive/step2/17b-slice-2.md#1714-lesson-4-part-3-was-done-and-slice-2-is-closed--2026-10-13-and-2026-10-14) |
+| 17.15 | After slice 2 closed: the lock on the tables, and the examples folder — 2026-10-14 | [archive/step2/17b-slice-2.md](../archive/step2/17b-slice-2.md#1715-after-slice-2-closed-the-lock-on-the-tables-and-the-examples-folder--2026-10-14) |
+| 17.16 | Slice 3, lesson 1 was done, 2026-10-17 | [archive/step2/17c-slice-3.md](../archive/step2/17c-slice-3.md#1716-slice-3-lesson-1-was-done-2026-10-17) |
+| 17.17 | Slice 3, lessons 2 and 3 were taught, 2026-10-17 | [archive/step2/17c-slice-3.md](../archive/step2/17c-slice-3.md#1717-slice-3-lessons-2-and-3-were-taught-2026-10-17) |
+| 17.18 | Slice 3 closed: the check of the whole app and the split, 2026-10-18 | [archive/step2/17c-slice-3.md](../archive/step2/17c-slice-3.md#1718-slice-3-closed-the-check-of-the-whole-app-and-the-split-2026-10-18) |
 | 17.19 | Slice 4, lesson 1 (function calling) was done, 2026-10-18 | [archive/step2/17d-slice-4.md](../archive/step2/17d-slice-4.md#1719-slice-4-lesson-1-function-calling-was-done-2026-10-18) |
 | 17.20 | Slice 4, lessons 2 to 5 were done, 2026-10-18 and 19 | [archive/step2/17d-slice-4.md](../archive/step2/17d-slice-4.md#1720-slice-4-lessons-2-to-5-were-done-2026-10-18-and-19) |
 | 17.21 | The closing review of slices 3 and 4, 2026-10-19 | [archive/step2/17d-slice-4.md](../archive/step2/17d-slice-4.md#1721-the-closing-review-of-slices-3-and-4-2026-10-19) |
 | 17.22 | Slice 5, lesson 1 was done, 2026-10-19 | [archive/step2/17e-slice-5.md](../archive/step2/17e-slice-5.md#1722-slice-5-lesson-1-was-done-2026-10-19) |
 | 17.23 | Slice 5 is DONE: lessons 2 and 3, the pool, the move to `search_one` only, and the closing review — 2026-10-20 and 21 | [archive/step2/17e-slice-5.md](../archive/step2/17e-slice-5.md#1723-slice-5-is-done-lessons-2-and-3-the-pool-the-move-to-search_one-only-and-the-closing-review--2026-10-20-and-21) |
-| 17.24 | Slice 6 is DONE: follow-ups, `respond` for 0, 1 and 2 files, the door and the closing review — 2026-10-21 and 22 | [step2/17f-slice-6.md](../step2/17f-slice-6.md#1724-slice-6-is-done-follow-ups-respond-for-0-1-and-2-files-the-door-and-the-closing-review--2026-10-21-and-22) |
-| 18 | SLICE 9 — a big repository as side A, decided 2026-10-07 | [step2/18-big-repository.md](../step2/18-big-repository.md#18-slice-9--a-big-repository-as-side-a-decided-2026-10-07) |
-| 18.1 | The project in one picture (the user asked for this reset) | [step2/18-big-repository.md](../step2/18-big-repository.md#181-the-project-in-one-picture-the-user-asked-for-this-reset) |
-| 18.2 | Decisions | [step2/18-big-repository.md](../step2/18-big-repository.md#182-decisions) |
-| 18.3 | What slice 12 (was 9) needs first | [step2/18-big-repository.md](../step2/18-big-repository.md#183-what-slice-12-was-9-needs-first) |
-| 18.4 | Measurements owed | [step2/18-big-repository.md](../step2/18-big-repository.md#184-measurements-owed) |
-| 18.5 | Tools that already exist | [step2/18-big-repository.md](../step2/18-big-repository.md#185-tools-that-already-exist) |
-| 19 | Design decisions of 2026-10-08 — made while teaching slice 2, lesson 2 | [step2/19-design-decisions.md](../step2/19-design-decisions.md#19-design-decisions-of-2026-10-08--made-while-teaching-slice-2-lesson-2) |
-| 19.1 | Plan-and-execute and ReAct together (D1 clarified) | [step2/19-design-decisions.md](../step2/19-design-decisions.md#191-plan-and-execute-and-react-together-d1-clarified) |
-| 19.2 | The words: node, capability, tool, function calling | [step2/19-design-decisions.md](../step2/19-design-decisions.md#192-the-words-node-capability-tool-function-calling) |
-| 19.3 | Where function calling is used (D13 scope = D29) | [step2/19-design-decisions.md](../step2/19-design-decisions.md#193-where-function-calling-is-used-d13-scope--d29) |
-| 19.4 | The state may mix plain text and structured values | [step2/19-design-decisions.md](../step2/19-design-decisions.md#194-the-state-may-mix-plain-text-and-structured-values) |
-| 19.5 | The planner: a model call, not keyword rules (D30) | [step2/19-design-decisions.md](../step2/19-design-decisions.md#195-the-planner-a-model-call-not-keyword-rules-d30) |
-| 19.6 | `summarize` runs in the two-file case even when nobody asked | [step2/19-design-decisions.md](../step2/19-design-decisions.md#196-summarize-runs-in-the-two-file-case-even-when-nobody-asked) |
-| 19.7 | One final node, `respond`, ends every plan (D31) | [step2/19-design-decisions.md](../step2/19-design-decisions.md#197-one-final-node-respond-ends-every-plan-d31) |
-| 19.8 | Two controls in the UI: Effort and Strength (D32, Step 3) | [step2/19-design-decisions.md](../step2/19-design-decisions.md#198-two-controls-in-the-ui-effort-and-strength-d32-step-3) |
-| 19.9 | Web search: two kinds (D33) | [step2/19-design-decisions.md](../step2/19-design-decisions.md#199-web-search-two-kinds-d33) |
+| 17.24 | Slice 6 is DONE: follow-ups, `respond` for 0, 1 and 2 files, the door and the closing review — 2026-10-21 and 22 | [archive/step2/17f-slice-6.md](../archive/step2/17f-slice-6.md#1724-slice-6-is-done-follow-ups-respond-for-0-1-and-2-files-the-door-and-the-closing-review--2026-10-21-and-22) |
+| 18 | SLICE 9 — a big repository as side A, decided 2026-10-07 | [archive/step2/18-big-repository.md](../archive/step2/18-big-repository.md#18-slice-9--a-big-repository-as-side-a-decided-2026-10-07) |
+| 18.1 | The project in one picture (the user asked for this reset) | [archive/step2/18-big-repository.md](../archive/step2/18-big-repository.md#181-the-project-in-one-picture-the-user-asked-for-this-reset) |
+| 18.2 | Decisions | [archive/step2/18-big-repository.md](../archive/step2/18-big-repository.md#182-decisions) |
+| 18.3 | What slice 12 (was 9) needs first | [archive/step2/18-big-repository.md](../archive/step2/18-big-repository.md#183-what-slice-12-was-9-needs-first) |
+| 18.4 | Measurements owed | [archive/step2/18-big-repository.md](../archive/step2/18-big-repository.md#184-measurements-owed) |
+| 18.5 | Tools that already exist | [archive/step2/18-big-repository.md](../archive/step2/18-big-repository.md#185-tools-that-already-exist) |
+| 19 | Design decisions of 2026-10-08 — made while teaching slice 2, lesson 2 | [archive/step2/19-design-decisions.md](../archive/step2/19-design-decisions.md#19-design-decisions-of-2026-10-08--made-while-teaching-slice-2-lesson-2) |
+| 19.1 | Plan-and-execute and ReAct together (D1 clarified) | [archive/step2/19-design-decisions.md](../archive/step2/19-design-decisions.md#191-plan-and-execute-and-react-together-d1-clarified) |
+| 19.2 | The words: node, capability, tool, function calling | [archive/step2/19-design-decisions.md](../archive/step2/19-design-decisions.md#192-the-words-node-capability-tool-function-calling) |
+| 19.3 | Where function calling is used (D13 scope = D29) | [archive/step2/19-design-decisions.md](../archive/step2/19-design-decisions.md#193-where-function-calling-is-used-d13-scope--d29) |
+| 19.4 | The state may mix plain text and structured values | [archive/step2/19-design-decisions.md](../archive/step2/19-design-decisions.md#194-the-state-may-mix-plain-text-and-structured-values) |
+| 19.5 | The planner: a model call, not keyword rules (D30) | [archive/step2/19-design-decisions.md](../archive/step2/19-design-decisions.md#195-the-planner-a-model-call-not-keyword-rules-d30) |
+| 19.6 | `summarize` runs in the two-file case even when nobody asked | [archive/step2/19-design-decisions.md](../archive/step2/19-design-decisions.md#196-summarize-runs-in-the-two-file-case-even-when-nobody-asked) |
+| 19.7 | One final node, `respond`, ends every plan (D31) | [archive/step2/19-design-decisions.md](../archive/step2/19-design-decisions.md#197-one-final-node-respond-ends-every-plan-d31) |
+| 19.8 | Two controls in the UI: Effort and Strength (D32, Step 3) | [archive/step2/19-design-decisions.md](../archive/step2/19-design-decisions.md#198-two-controls-in-the-ui-effort-and-strength-d32-step-3) |
+| 19.9 | Web search: two kinds (D33) | [archive/step2/19-design-decisions.md](../archive/step2/19-design-decisions.md#199-web-search-two-kinds-d33) |
 | 20 | THE FREE MODEL LIST MOVES — the sweep of 2026-10-11 | [archive/step2/20-free-model-sweep.md](../archive/step2/20-free-model-sweep.md#20-the-free-model-list-moves--the-sweep-of-2026-10-11) |
 | 20.1 | The sweep, and what failed | [archive/step2/20-free-model-sweep.md](../archive/step2/20-free-model-sweep.md#201-the-sweep-and-what-failed) |
 | 20.2 | Gemini 3.5 Flash and 3.7 Flash are REDIRECTED — and our logs would not say so | [archive/step2/20-free-model-sweep.md](../archive/step2/20-free-model-sweep.md#202-gemini-35-flash-and-37-flash-are-redirected--and-our-logs-would-not-say-so) |

@@ -6,7 +6,7 @@
 
 ### Web search — Step 2.5, opt-in, and where MCP finally fits
 
-> **CLARIFIED 2026-10-08 (D33, [19.9](../step2/19-design-decisions.md#199-web-search-two-kinds-d33)).** The web search
+> **CLARIFIED 2026-10-08 (D33, [19.9](../archive/step2/19-design-decisions.md#199-web-search-two-kinds-d33)).** The web search
 > described in this section is the **HEAVY** kind (fetch pages, chunk, embed, store,
 > rerank). A plain, fast web search (one search API call, snippets only) is a possible
 > second mode that is not written yet. The UI offers the two as separate choices.

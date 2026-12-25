@@ -1,6 +1,8 @@
 # Section 17.16 to 17.18: slice 3, parallel nodes
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** The lessons of slice 3, and the split of one big file into six. What they taught stands on [LangGraph: what we learned](../../step2/17b-langgraph.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 #### 17.16 Slice 3, lesson 1 was done, 2026-10-17
 
