@@ -129,3 +129,24 @@ def test_a_setting_outside_the_pieces_can_still_be_a_finding_with_a_proof():
     assert f"(B: `{line}`)" in hints
     proof = works["B"].proof(line, (places[1],))
     assert proof.place.name == "options"
+
+
+def test_a_file_that_only_the_reference_has_is_a_difference():
+    # Every file of B is a copy, but B left one out: "there is nothing to compare" was
+    # said without a look at it (2026-12-25).
+    flip = "def flip(x):\n    return x[::-1]\n"
+    works = pair({"m.py": SAME, "augment.py": flip}, {"m.py": SAME})
+    found = copied(QuestionPieces(None), works)
+    assert not found.same and "only in A: 1 (augment.py)" in found.line
+
+
+def test_a_readme_or_a_second_copy_that_only_the_reference_has_is_no_difference():
+    a = {"m.py": SAME, "old/m.py": SAME, "README.md": "words", "pkg/__init__.py": ""}
+    found = copied(QuestionPieces(None), pair(a, {"m.py": SAME}))
+    assert found.same and "only in A" not in found.line
+
+
+def test_a_changed_copy_names_the_file_it_left_out():
+    works = pair({"m.py": SAME, "augment.py": "x = 1"}, {"m.py": CHANGED})
+    found = copied(QuestionPieces(None), works)
+    assert found.places and "only in A: 1 (augment.py)" in found.line

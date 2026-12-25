@@ -17,12 +17,15 @@ from labpilot.agent import (
     without_repeats,
 )
 from labpilot.api.pieces import QuestionPieces
+from labpilot.ingest import is_code
 from labpilot.prompts import cut, match_table
 from labpilot.retrieval import (
     CHANGED,
     IDENTICAL,
     NEW,
     FileCopy,
+    is_config,
+    only_in_a,
     reported_numbers,
 )
 
@@ -43,23 +46,35 @@ def copied(pieces: QuestionPieces, works: Works) -> Copied:
     kinds = [copy.kind for copy in copies]
     if not copies or all(kind == NEW for kind in kinds):
         return Copied()
-    line = _copy_line(copies)
+    a, b = works["A"].files, works["B"].files
+    # Only code and settings: a README that B does not have changes no result.
+    left_out = [
+        source
+        for source in only_in_a(a, b, copies)
+        if is_code(source) or is_config(source)
+    ]
+    line = _copy_line(copies, left_out)
     if NEW in kinds:
         return Copied(line)
     if all(kind == IDENTICAL for kind in kinds):
+        if left_out:
+            return Copied(line)
         return Copied(line, same=True)
     return Copied(line, places=_changed_places(copies, works))
 
 
-def _copy_line(copies: Sequence[FileCopy]) -> str:
+def _copy_line(copies: Sequence[FileCopy], left_out: Sequence[str]) -> str:
     def named(kind: str) -> str:
-        files = [copy.b_source for copy in copies if copy.kind == kind]
+        return listed([copy.b_source for copy in copies if copy.kind == kind])
+
+    def listed(files: Sequence[str]) -> str:
         more = f" and {len(files) - 6} more" if len(files) > 6 else ""
         return f"{len(files)} ({', '.join(files[:6])}{more})" if files else "0"
 
     return (
         f"copy check of the files of B: identical to a file of A: {named(IDENTICAL)}; "
         f"changed copies: {named(CHANGED)}; new files: {named(NEW)}"
+        + (f"; only in A: {listed(left_out)}" if left_out else "")
     )
 
 

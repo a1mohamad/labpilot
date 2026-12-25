@@ -47,6 +47,10 @@ def _lines(text: str) -> list[str]:
     return [line.rstrip() for line in text.split("\n")]
 
 
+def _whole(text: str) -> str:
+    return "\n".join(_lines(text)).strip()
+
+
 def _full(lines: list[str]) -> set[str]:
     return {line.strip() for line in lines if len(line.strip()) > 3}
 
@@ -75,11 +79,11 @@ def check_copies(a: Mapping[str, str], b: Mapping[str, str]) -> tuple[FileCopy, 
     """
     a_lines = {source: _lines(text) for source, text in a.items()}
     a_full = {source: _full(lines) for source, lines in a_lines.items()}
-    by_text = {"\n".join(lines).strip(): source for source, lines in a_lines.items()}
+    by_text = {_whole(text): source for source, text in a.items()}
     out = []
     for source, text in b.items():
         lines = _lines(text)
-        same = by_text.get("\n".join(lines).strip())
+        same = by_text.get(_whole(text))
         if same is not None:
             out.append(FileCopy(source, same, IDENTICAL))
             continue
@@ -102,3 +106,18 @@ def check_copies(a: Mapping[str, str], b: Mapping[str, str]) -> tuple[FileCopy, 
             continue
         out.append(FileCopy(source, best, CHANGED, _changes(a_lines[best], lines)))
     return tuple(out)
+
+
+def only_in_a(
+    a: Mapping[str, str], b: Mapping[str, str], copies: tuple[FileCopy, ...]
+) -> tuple[str, ...]:
+    """The files of A that B left out: no file of B is a copy of them, and their text
+    stands in no file of B under another name. An empty file is nothing to miss."""
+    used = {copy.a_source for copy in copies}
+    held = {_whole(text) for text in b.values()}
+    held |= {_whole(a[source]) for source in used if source}
+    return tuple(
+        source
+        for source, text in a.items()
+        if source not in used and _whole(text) and _whole(text) not in held
+    )
