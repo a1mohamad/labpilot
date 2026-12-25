@@ -16,7 +16,8 @@ creates a new messages file (no `commit_messages_lesson4.txt` and the like).
 *Rule of the user, 2026-12-25.*
 
 - **Commits, issues, pull requests, their texts and notes in them go out with the user as the only author.** No "Co-Authored-By" line, no "Generated with" line.
-- **Only a code review is Claude's own.** Its comment says that Claude wrote it, because GitHub shows the user's account for everything that Claude sends.
+- **Only a code review is Claude's own.** It is written like a professional engineer writes it: it starts with the findings, without an introduction about who wrote it, and
+  its last line is only "Written by Claude Code".
 
 ### Review pass after every slice, and a hand-off prompt at the end of every session
 
