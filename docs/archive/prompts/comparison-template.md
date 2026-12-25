@@ -258,11 +258,11 @@ chunks ≈ 4,300 tokens, B does not, ~42 of 78). **Fix: render the full ordered 
 78): `SIDE B — all parts, in order` / `[text included] [B_train.py · class QuoraTokenizer · def __init__ · lines 425-431]` / `[text NOT included] [B_train.py · class Trainer · def fit ·
 part 3/5 · lines 1240-1270]`. Cost is only the dropped headers (`36 × ~20 ≈ 800` tokens, ~4% of `INPUT_BUDGET`). It fixes four sections: §1/§2 can say "there is a class `Trainer`
 whose body I did not read", §11 can name the exact missing line ranges, and §7 gets its best wording for a miss ("not found; lines 1100-1200 were not included, and it may be
-there"), which at Step 2 becomes the next search. **This is the Step 0 form of `summarize`** ([Retrieval Design](../../retrieval/design.md#three-query-sources--cheapest-first) pins `summarize`'s query source
+there"), which at Step 2 becomes the next search. **This is the Step 0 form of `summarize`** ([Retrieval Design](../retrieval/design.md#three-query-sources--cheapest-first) pins `summarize`'s query source
 as structural — README, file tree, file headers); **map-reduce summarization** (one call per chunk, then one over the summaries) was rejected on cost then (79 calls for one file against
 an OpenRouter cap of 50/day; *re-costed in slice 7 §13.7: the blocker is now latency, not quota*).
 
-**⚠ OVERTURNED 2026-09-14 — see [the selector](../../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14). The selector shares the leftover instead: A before B leaves A UNCAPPED, so a large reference starves B entirely, and it biases every code-vs-code comparison by upload order. When A fits, the two rules give the identical answer.** *(The earlier text here — "filling A before B is the right selector rule: dropping part of B is recoverable, dropping part of A loses a statement we never learn exists; the 50/50 split is wrong in principle but `select()` stays broken on purpose" — is the rule that was overturned.)*
+**⚠ OVERTURNED 2026-09-14 — see [the selector](../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14). The selector shares the leftover instead: A before B leaves A UNCAPPED, so a large reference starves B entirely, and it biases every code-vs-code comparison by upload order. When A fits, the two rules give the identical answer.** *(The earlier text here — "filling A before B is the right selector rule: dropping part of B is recoverable, dropping part of A loses a statement we never learn exists; the 50/50 split is wrong in principle but `select()` stays broken on purpose" — is the rule that was overturned.)*
 
 ### Output length — `max_tokens` needs a real number
 
@@ -289,7 +289,7 @@ budget, to buy what a quote gives free). `resolve` matches **line by line** (exa
 ### The outline does not scale past Step 0
 
 Listing every chunk header costs ~2,400 tokens for the 96-chunk pair and about **40,000 tokens for a 2,000-chunk repository**, larger than the whole budget; Step 1 must list **files**,
-not chunks (done: the outline ladder, slice 7 §12). **⚠ OVERTURNED 2026-09-14 — see [the selector](../../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14): `select()` should NOT fill A before B (the line that stood here); the leftover is shared.**
+not chunks (done: the outline ladder, slice 7 §12). **⚠ OVERTURNED 2026-09-14 — see [the selector](../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14): `select()` should NOT fill A before B (the line that stood here); the leftover is shared.**
 
 ### Thinking controls — three hosts, three different shapes
 

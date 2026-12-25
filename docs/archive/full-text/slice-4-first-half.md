@@ -193,7 +193,7 @@ is the wrong gate. They carry a `database` marker and **skip on a missing
 They run in their own `labpilot_test` **schema**, dropped at teardown, so real
 data is never touched. **That sentence was FALSE when it was written, and it
 took a week to notice — see
-[the flaky suite](../../step1/vector-store.md#the-flaky-suite-and-the-three-causes-behind-it--2026-09-0405).**
+[the flaky suite](../step1/vector-store.md#the-flaky-suite-and-the-three-causes-behind-it--2026-09-0405).**
 The fixture connection is **autocommit**, because
 otherwise one deliberate `CheckViolation` poisons the transaction and every
 later test dies with *"current transaction is aborted"*. `conn.transaction()`

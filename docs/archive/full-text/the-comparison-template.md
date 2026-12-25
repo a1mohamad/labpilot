@@ -37,7 +37,7 @@ at all. The outline is that idea, needed early. **Map-reduce summarization** (on
 call per chunk, then one over the summaries) is rejected on cost: 79 calls for
 one file against an OpenRouter cap of 50/day.
 
-**⚠ OVERTURNED 2026-09-14 — see [the selector](../../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14). The selector shares the leftover instead: A before B leaves A UNCAPPED, so a large reference starves B entirely, and it biases every code-vs-code comparison by upload order. When A fits, the two rules give the identical answer.**
+**⚠ OVERTURNED 2026-09-14 — see [the selector](../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14). The selector shares the leftover instead: A before B leaves A UNCAPPED, so a large reference starves B entirely, and it biases every code-vs-code comparison by upload order. When A fits, the two rules give the identical answer.**
 
 **Filling A before B is the right selector rule — record it for Step 1, do not
 build it now.** Dropping part of B is recoverable, because A still tells us what
@@ -117,7 +117,7 @@ about **40,000 tokens for a 2,000-chunk repository** — larger than the whole
 budget. Step 1 must list **files**, not chunks. Recorded here so it is not
 discovered during a demo.
 
-**⚠ OVERTURNED 2026-09-14 — see [the selector](../../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14). The selector shares the leftover instead: A before B leaves A UNCAPPED, so a large reference starves B entirely, and it biases every code-vs-code comparison by upload order. When A fits, the two rules give the identical answer.**
+**⚠ OVERTURNED 2026-09-14 — see [the selector](../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14). The selector shares the leftover instead: A before B leaves A UNCAPPED, so a large reference starves B entirely, and it biases every code-vs-code comparison by upload order. When A fits, the two rules give the identical answer.**
 
 Related, and also for Step 1: **`select()` should fill A before B.** Dropping part
 of B is recoverable, because A still says what to look for and the answer can be

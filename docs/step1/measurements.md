@@ -2,6 +2,14 @@
 
 [Docs home](../README.md)
 
+*This page is the report of the first big measurement (2026-09-16). Three things changed after it, on 20 collections of texts and 423 questions (2026-09-18 and 19, [the third round](../archive/slice8v3/DECISIONS.md)):*
+
+| subject | this page says | today |
+|---|---|---|
+| the two lists, meaning and words | on for large works only | always on: `0.85 x meaning + 0.15 x words`. 5 collections got better and none got worse |
+| Gemini embedding 2 against 001 | 2 stands above 001 | 001 above 2, measured → [embedders](../llm/embedder-chain.md) |
+| the skip gate | off | deleted |
+
 ## SLICE 8 — MEASURED 2026-09-16. STEP 1 IS COMPLETE
 
 *The full run is in `docs/slice8/RESULTS.md` and the findings with their

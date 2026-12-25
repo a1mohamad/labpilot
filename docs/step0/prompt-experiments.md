@@ -26,7 +26,7 @@ empty shapes: `21-24 B-45 / B-46 / B-47 ...` (bare ids, no verdict) · `23-50 B-
 does not already mention` (**B-18 does hold a finding**). **A shape check is not a content check** — grading the shape is how a failed fix passed for three days.
 
 **Two new problems the fixes created:** (1) **it merged findings** (`D7` = weight decay *and* clip norm; `D8` = no test split *and* threshold re-tuned: the failure
-[claim extraction](../retrieval/design.md#claim-extraction--how-side-a-becomes-queries) names, "merged, a partial match reads as a match and two real mismatches disappear"; the count held only because they
+[claim extraction](../archive/retrieval/design.md#claim-extraction--how-side-a-becomes-queries) names, "merged, a partial match reads as a match and two real mismatches disappear"; the count held only because they
 were unpacked by hand); (2) **citation resolution fell 99% → 80%** (more citations written, 74 → 148, a larger share wrong).
 
 **The scoring lesson, which cost an hour:** a regex screen said the baseline lacked findings #5 and #6; it had both, in *words* ("B unfreezes at epoch 4", not `UNFREEZE_EPOCH`).

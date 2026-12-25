@@ -28,7 +28,7 @@ taking two files can never express that. Three things follow for free:
   the corpus, so the same corpus can never be asked two different questions.
 - **0-, 1- and 2-artifact sessions cost one field**, not a rewrite of `api/`.
   The door takes **ids**, so a session simply *has* fewer of them — which is
-  what makes [the artifact-count design](../../product/overview.md#artifact-count--flexible-input-focused-identity)
+  what makes [the artifact-count design](../product/overview.md#artifact-count--flexible-input-focused-identity)
   nearly free at Step 2, exactly as this file predicted.
 - **pgvector stops being scaffolding.** Under one endpoint we would embed,
   search, and throw the database away on every request.

@@ -38,7 +38,7 @@ This page keeps what is still true. The full story is in the archive: [the map i
 
 **A libpq bug that lost chats.** psycopg sends many rows at once in "pipeline mode", and libpq can break there with `SSL error: bad length` when a message is large
 ([PostgreSQL bug 18907](https://www.postgresql.org/message-id/18907-d41b9bcf6f29edda%40postgresql.org)). A chat of about 150 KB failed in 9 of 15 tries. So
-`api/checkpoints.py` saves one row at a time (`_SafeSaver`, `_OneAtATime`). **Open:** `store/writer.py` still sends its rows with `executemany` at an upload. It never failed in our tests; if
+`api/checkpoints.py` saves one row at a time (`_SafeSaver`, `_OneAtATime`). **Open:** `store/writer.py` still sends its rows with `executemany` at an upload. Two real uploads of 826 pieces (6.1 MB) went well (2026-10-24); if
 an upload ever fails with that error, give it the same cursor. Look at both again when psycopg or libpq changes.
 
 **Lessons about working**

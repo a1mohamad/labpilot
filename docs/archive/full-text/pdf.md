@@ -231,4 +231,4 @@ the only symptom was 25 collection errors.
   Only **other code languages** remain: they are plain text, need no loader at
   all, and need only **one** generic splitter.**
 - ~~**The `MAX_CHUNK_TOKENS` cap bug is still untouched**~~ **DONE 2026-09-05 —
-  see [the chunk cap fix](../../step1/vector-store.md#the-chunk-cap-fix--2026-09-05-the-last-cheap-moment).**
+  see [the chunk cap fix](../step1/vector-store.md#the-chunk-cap-fix--2026-09-05-the-last-cheap-moment).**

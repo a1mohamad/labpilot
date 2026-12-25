@@ -185,7 +185,7 @@ demanded. The fix was executed and produced nothing.~~
 
 1. **It merged findings.** `D7` = weight decay *and* clip norm; `D8` = no test
    split *and* threshold re-tuned. This is the failure
-   [claim extraction](../../retrieval/design.md#claim-extraction--how-side-a-becomes-queries) already
+   [claim extraction](../retrieval/design.md#claim-extraction--how-side-a-becomes-queries) already
    names: *"merged, a partial match reads as a match and two real mismatches
    disappear."* The count only held because they were unpacked by hand.
 2. **Citation resolution fell 99% → 80%.** More citations written (74 → 148), a

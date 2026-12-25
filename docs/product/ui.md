@@ -2,98 +2,62 @@
 
 [Docs home](../README.md)
 
+*The page of today (`web/`) is thrown away in Step 3. This page collects what the real one needs. The longer notes → [the archive](../archive/product/ui.md).*
+
 ### UI shape — Step 3, recorded now
 
-Two **named** slots, not a generic file list. The names make the comparison
-direction visible: "compare A to B" is clear, "compare these 3 files" is not.
+Two slots with NAMES, because the names show the direction of the comparison:
 
 ```
 ┌──────────────────────────┬──────────────────────────────┐
 │  A — the reference       │  B — the implementation      │
-│  📄 paper.pdf · 42 chunks│   + add file / folder / link │
+│  paper.pdf · 42 parts    │  + add file / folder / link  │
 └──────────────────────────┴──────────────────────────────┘
-        (chat history)
+        (the chat)
 ┌─────────────────────────────────────────────────────────┐
-│ Compare these and explain why the results diverge.      │ ← prefilled
+│ Compare these and explain why the results diverge.      │ ← filled in, can be changed
 └─────────────────────────────────────────────────────────┘
 ```
 
-- **Both slots start empty.** Files are the user's data — never guess them. Only
-  the *prompt* is prefilled.
-- **The default prompt changes with state** — three fixed, versioned strings:
-  0 artifacts → *"Ask a question, or add files to compare."* ·
-  1 → *"Summarize this and find likely bugs."* ·
-  2 → *"Compare these and explain why the results diverge."*
-- **After the first turn the slots collapse to a thin bar** and stay visible all
-  session. The empty slot is a permanent, passive invitation.
-- **Show the chunk count** after ingest (`✓ 42 chunks`) — it proves the file was
-  really read.
-- **Show which model answered** under each reply — required by the `LLMResult`
-  rule, so the user can tell tier 1 from tier 6.
-- **Every finding shows its source** (`train.py:42`, `§4.2`) — the citation rule.
+- Both slots start empty; only the question is filled in. It follows the number of files: 0 "Ask a question, or add files to compare." · 1 "Summarize this and find likely bugs." · 2 "Compare these and explain why the results diverge."
+- After the first question the slots become a thin bar and stay visible.
+- Show the number of parts after an upload, which model answered, the place of every finding (`train.py:42`), what was used again from before, and what could not be checked.
+- When something is missing, say what: "I need a second file to compare. Add your code in slot B."
 
-**The agent asks for what it is missing.** This is the active half of the design,
-and it means the user never has to read instructions first:
+#### What the page of today taught us
 
-> **you:** now compare it with my code
-> **LabPilot:** I need a second file to compare. Add your code in slot B ↑
+- **A chat and its files belong together on the SERVER.** Today the browser keeps them in two separate places, so there is only one chat for each browser. The saved chat already knows its files, so a route like `GET /chats/{thread_id}` can give everything back, and a "new chat" button becomes safe.
+- **"Remove this file" means: stop sending its id.** It does not delete the upload.
+- When old uploads are deleted one day ([the plan](../step2/17a-chat-memory.md#176-uploaded-files-are-never-deleted-the-plan-d23)), the answer 404 becomes normal: "this file was removed to free space, please add it again".
+- **A refresh while a question runs loses its answer.** Live progress and a way to ask for a finished answer belong together.
+- Answers may hold Markdown tables (D180). How they look is Step 3 work.
+- An answer 409 `nothing_to_answer` (a late second click) is ignored without a word.
 
-Because each capability declares its artifact precondition, the agent knows
-exactly what is absent. It never fails silently and never pretends.
+#### Live progress and thinking (the user, 2026-11-23)
 
-#### Notes for Step 3 from slice 6 (2026-10-22)
+The page shows the steps as they run, and the thinking of the model while the answer is made. The thinking is never saved: not in the chat, not in the database, not in a later prompt. It is the text of a model and not a fact. Say it honestly: "asking DeepSeek" is true, "DeepSeek is
+thinking" may not be. It needs a channel from the server to the page (SSE), and `llm/_stream.py`, which throws the thinking away today, must hand it on. Open: what to show when several calls run together, and when a provider hides its thinking.
 
-The page of Steps 0 to 2 is throwaway. These are the limits it taught us, so the real page does not repeat them.
+#### Two controls: Effort and Strength (D32)
 
-- **A chat and its files must be kept together on the SERVER, not in one browser.** The page keeps two global `localStorage` keys, `labpilot.thread` and `labpilot.artifacts`. They are not tied to each other: they are right only while there is one chat per browser, and the page has no "new chat" button. The saved chat already holds the last `a`, `b`, `history` and `last_answer`, so a route such as `GET /chats/{thread_id}` can give a page the files and the earlier messages in any browser, and a real "new chat" is then safe.
-- **"Remove this file from the chat" means STOP SENDING ITS ID.** It does not delete the artifact. The server already accepts 0, 1 or 2 ids at every message and clears the summary of a file that is no longer sent (D62, 17.24). Replacing a file already works: a new upload takes the slot.
-- **Deleting old artifacts (D23, 17.6) will make `404 unknown_artifact` normal.** The page already empties the slot and says "add it again". The real message should say that the file was removed to free space.
-- **Show what the server did:** the rewritten question of a follow-up, which files an answer used, and `n of m` parts for each side (the last one exists).
-- **The prefilled question follows the number of stored sides** (version 2 of the three fixed strings). Keep the rule that the box is never sent empty, because its text is also the search query.
-- **Ids carry their side** (`A-...`, `B-...`), and `ask()` uses that to put a lone artifact in its own slot. If the id format changes, `_in_their_own_slots` changes with it.
-- **Show the model's thinking LIVE, like ChatGPT, and never save it (the user's decision, 2026-11-23).** While an answer is being made, the page shows the thinking pieces as they arrive, in a block that folds away when the answer starts. The text is NOT stored: not in the database, not in the saved chat (`last_answer`, `history`) and not in a later prompt, because it can be long, the answer does not need it and it would fill the 500 MB database. After a refresh it is gone. Only the NUMBER of thinking tokens goes to the log, when the provider reports it. It needs the streaming of the model calls (built in the scratch copy on 2026-11-23, not tested, not in the repository) and the SSE channel to the page. Today `_stream.py` throws the thinking away, so it must hand the thinking pieces to a callback (Google sends them as parts with `thought: true`, because the request asks for `includeThoughts`; other providers use fields such as `reasoning`, or send none). Open: which of the parallel calls of one question to show (first idea: only the final answer, `respond`, with the step names for the others), and what to show when a provider hides its thinking (then only the step name). The thinking is shown as text of the model, not as a fact: it can be wrong, and it can differ from the answer.
-- **A refresh while a question is on its way loses that answer.** The saved chat holds an answer only after the message has finished. Showing progress (SSE) and giving the page a way to ask for the answer of a message it sent belong together.
-- **An "Optimize prompt" button (an idea of the user, 2026-10-22, D63).** It must work at turn 0, with no history and even with no file, so it needs its OWN small instruction: it clarifies and structures the question, and it does not resolve "it" or "the second one" (that is the job of the follow-up rewrite). It is a small new route that calls one cheap model and returns the new text; the page puts it in the box, so the person can edit it before sending. Showing the rewrite is also the safe form: today the follow-up rewrite is silent, and a wrong one is invisible. Rules: a question that is already good comes back unchanged; the prefilled default question needs no button; each click spends one call of a limited quota (use the cheap chain of slice 11); the saved history keeps ONE of the two questions (decide which, and show the rewritten one). Low priority: after chats kept on the server, "new chat" and the progress display (SSE).
-  **UPDATE 2026-12-11 (designed, not measured):** the button calls the general REWRITE node of slice 12, not its own
-  instruction: the same node runs in the background when the button is not used, it ALSO resolves follow-ups (it reads
-  the earlier clear questions and the last answer), and it reads the summaries, U2, the match table and A's claims.
-  The box gets its `merged` question (one question that may name up to 3 parts); when the node says the question is
-  already clear, the page says so instead of changing it. Asking the user with options after sending is a different
-  thing (D109 C) → [current status](../status/history.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11).
+Effort (Low, Medium, High) is how much the model thinks and writes. Strength (Fast, Medium, Strong) is which models may answer. Both start at Medium. Strength is a wish, not a promise, because models fail, so the page always shows which one answered. Today there is one switch, "Fast answer", which leaves out the turns of the agent.
+
+#### The button "Optimize prompt" (an idea of the user, 2026-10-22)
+
+It writes the question again BEFORE it is sent, with the same step that does it in the background today (C12, D168). The new text goes into the box, and the person may change it. When the question is already clear, the page says so. It costs one model call for each click. Low priority: after chats on the server, "new chat" and live progress.
 
 #### When to stop and ask the user (V33, 2026-12-18)
 
-*Agreed with the user: asking must be RARE, so Step 3 needs a good mechanism that stops only when it is really needed.
-The stop rule below is Claude's proposal. It is not built and not measured.*
+*Agreed with the user: asking must be RARE.*
 
-**Two different questions to the user.** They must not be mixed on the page, and one message gets at most one of them.
+**What is built** (D109): the step that makes a question clear may offer ONE question, for example "Which algorithm do you mean: DQN, PPO or SAC?". The run stops, the page shows it, and the person answers or skips. A skipped question still gets a normal answer.
 
-| | who writes it | what it asks | example | state |
-|---|---|---|---|---|
-| A | the planner's `ask` field (D109) | a FACT only the user knows | "What F1 did you get, and on which data?" | built in slice 10 (`labpilot/agent/ask_user.py`): the agent pauses before the answer |
-| B | the rewrite's `ask` field (slice 12, C12) | what the user's QUESTION means | "Which algorithm do you mean: DQN, PPO or SAC?" | scratch only |
+**What Step 3 should do** (a proposal, not measured): the model only suggests, and CODE decides.
 
-**What the rewrite's `ask` is today (C12).** The field is always in the output and is usually empty. It is only an offer:
-the clear question is always written, so the agent can always go on. The model fills it too often to be the one that
-decides: 5 of 75 rewrites on the G2 screen, some of them beside a good clear question ("Why does mine do that and the
-reference does not?" got a clear question about PPO and still an `ask`). In the chat set it was 3 of 12, all with
-nothing to point at ("Why does it happen?").
+- Stop first only when no answer is possible: there is no file AND nothing in the chat says what "it" is.
+- In every other case answer the clear question, and show the choices under the answer as small buttons ("Only DQN", "Only PPO"). A click sends that narrower question.
+- Always a free text box and a way to skip.
 
-**The three parts of the mechanism**
+The model offers a question too often to decide itself: 5 of 75 rewrites, some beside a good clear question. **To measure first:** questions where asking is right and questions where it annoys; count both mistakes.
 
-1. **The rewrite suggests.** It writes the clear question and, sometimes, an `ask` with 2 to 4 options.
-2. **Our code decides, not the model.** The proposed stop rule:
-   - STOP and ask first only when no answer is possible: no file is uploaded AND nothing in the chat says what "it" is;
-   - in every other case do NOT stop: answer the clear question, and show the options under the answer as small
-     buttons ("Only DQN", "Only PPO"). A click sends that narrower question.
-3. **The page shows it.** Buttons with the options, a free text box, and always a way to skip ("just answer"). A skipped
-   question still gives a normal answer. The 1 minute wait of D109 C stays as it is.
-
-This is narrower than V7, where the agent stops whenever the pieces of the work cannot choose.
-
-**To measure before it is built:** a set of questions where asking is right and a set where it is annoying; count both
-mistakes (it stopped without need; it went on and answered the wrong thing). Open: V14 (does the rewrite's `ask`
-replace the planner's for unclear questions, or do both stay) and whether the buttons under the answer are used.
-
-Rules and background of the pause: [D109](../archive/step2/31a-slice-10-design.md#313-decisions). The measurements of C12:
-[38](../archive/step2/38-slice-12-vague-to-clear-study.md#2026-12-18-the-fourth-study-day-c12-and-the-chooser-fixes).
+**Asking while the program works** (D109, C): the question appears while the slow steps run, and after 1 minute without an answer it counts as skipped (the user's number). It needs work in the background → [what we learned about the pause](../step2/31a-slice-10-design.md#the-pause-d109).

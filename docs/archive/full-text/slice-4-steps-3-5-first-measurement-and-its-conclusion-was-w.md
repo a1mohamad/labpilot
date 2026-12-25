@@ -5,7 +5,7 @@
 ## Slice 4, steps 3-5 — first measurement, and its conclusion was WRONG
 
 > **OVERTURNED the same day. Read
-> [the corrected measurement](../../step1/vector-store.md#the-index-question-remeasured--2026-09-05-hnsw-wins-at-real-repo-size)
+> [the corrected measurement](../step1/vector-store.md#the-index-question-remeasured--2026-09-05-hnsw-wins-at-real-repo-size)
 > first.** The numbers below are real; the *inputs* were not. Both the
 > corpus size (1,000 rows) and the vectors (uniform random) were
 > unrepresentative, and each one alone was enough to invert the answer.

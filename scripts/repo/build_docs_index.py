@@ -124,7 +124,7 @@ def section_map() -> str:
         "[Docs home](../README.md)",
         "",
         "The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in "
-        "[the ask path](../step1/ask-path.md).",
+        "[the old ask path](../archive/step1/ask-path.md).",
         "",
         "| section | title | page |",
         "|---|---|---|",

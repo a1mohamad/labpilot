@@ -287,7 +287,7 @@ repository whatever its recall.**
 **`codestral-embed` STAYS PRIMARY, and not because it wins: no embedder wins
 on all three corpora and the averages are within 0.013. It stays because it
 is the only strong one that can actually ingest 10,000 chunks.**
-**PIECES 1-3 SHIPPED 2026-09-14 on `feat/selector`: the rebuilt embedding-time estimator, `ingest_artifact()`, and `POST /api/v1/artifacts`. PIECE 4 - THE ASK PATH - IS NEXT, and every decision it needs is already taken in [section 10](../../step1/ask-path.md#10-the-ask-path--decided-2026-09-14-before-piece-4-was-written).**
+**PIECES 1-3 SHIPPED 2026-09-14 on `feat/selector`: the rebuilt embedding-time estimator, `ingest_artifact()`, and `POST /api/v1/artifacts`. PIECE 4 - THE ASK PATH - IS NEXT, and every decision it needs is already taken in [section 10](../step1/ask-path.md#10-the-ask-path--decided-2026-09-14-before-piece-4-was-written).**
 **SLICE 6 IS FINISHED 2026-09-11. `labpilot/rerank/` is the seventh package: four cross-encoder
 tiers proven live, an LLM reranker that takes a CALLABLE so the package still never imports `llm/`,
 the margin gate in `retrieval/`, and a chain that ends in `skip` instead of an exception.**
@@ -384,7 +384,7 @@ breaks this file's own "LabPilot is not MLPilot" rule. Queries are to be GENERAT
 from a FIXED, VERSIONED instruction with the checklist as a hint - and the generated queries MUST be
 logged beside the report, because the chain falls back and a different model writes different
 queries. It must be MEASURED against `EXPECTED.md`, not assumed. See
-[the fixed checklist is domain-locked](../../retrieval/design.md#the-fixed-checklist-is-domain-locked--corrected-2026-09-09).**
+[the fixed checklist is domain-locked](../retrieval/design.md#the-fixed-checklist-is-domain-locked--corrected-2026-09-09).**
 **FAN-OUT is now complete: six sub-queries, ONE merged pile, ONE rerank against the ORIGINAL
 question - and it applies to `answer_question`, NOT to `verify`, where N claims need N verdicts.**
 **Two counting errors in this file are corrected: `r = 5` was the `verify` BATCHING number, not the
@@ -417,7 +417,7 @@ fusion, CombMNZ and ADAPTIVE were restored to it 2026-09-07 after being lost.**
 recall 1.00 BY DEFINITION, and costs 2.5x less storage. HNSW is faster and was measured on five
 real repositories, but speed is not what we are short of. SLICE 8 RE-MEASURES IT on real
 artifacts, and TIME is the only thing that can overturn it — not recall, not storage. See
-[the final decision](../../step1/vector-store.md#the-final-decision--exact-search-ships-2026-09-05).**
+[the final decision](../step1/vector-store.md#the-final-decision--exact-search-ships-2026-09-05).**
 **Step 1 is NINE slices: 1 · 1b · 2 … 8. Slice 4 (pgvector) is COMPLETE and MERGED into `main`.**
 **The table, the WRITE PATH and EXACT SEARCH exist, proven against the real Supabase project.**
 **`store/` is the sixth package: contracts · errors · defaults · schema.sql · connection · writer · search · keyword.**
@@ -430,12 +430,12 @@ artifacts, and TIME is the only thing that can overturn it — not recall, not s
 `StorageUnavailable` (503, never 404 — the database being down is OUR failure, not a
 missing upload). `UnknownArtifact` and `ModelMismatch` are STILL named in
 `ALLOWED_TO_ESCAPE`, because `search()` has no caller yet. PIECE 4 gives it one and
-must take them off that list — see [the closing review](../../step1/vector-store.md#the-slice-4-closing-review--2026-09-05).**
+must take them off that list — see [the closing review](../step1/vector-store.md#the-slice-4-closing-review--2026-09-05).**
 **The FLAKY SUITE IS FIXED — THREE causes, all in the test fixture, none in `store/`:
 a pooler reset threw away `set search_path` silently · a pooled connection was held per module ·
 and every run shared ONE schema name, so two runs at once deleted each other's tables.
 Verified with CONCURRENT runs, which is the case the first "20 green runs" never touched. See
-[the flaky suite](../../step1/vector-store.md#the-flaky-suite-and-the-three-causes-behind-it--2026-09-0405).**
+[the flaky suite](../step1/vector-store.md#the-flaky-suite-and-the-three-causes-behind-it--2026-09-0405).**
 **HNSW IS NOT REJECTED, IT IS ON THE SHELF WITH ITS NUMBERS: `ef_search = 100`, 30-110x
 faster at recall 1.00, measured on 81,493 really-embedded chunks from five real repositories.
 `halfvec` and a partition-per-artifact are the shape to build IF slice 8 says exact is too slow.
@@ -453,8 +453,8 @@ benchmark to the machine you wish you had — run that class of work on a LOCAL 
 **⚠ CHECK THE EXIT ISP BEFORE ANY LLM WORK — see [the network precondition](../../rules/sources-and-network.md#network-precondition--check-the-exit-isp-before-any-llm-work).**
 **Slice 4 calls NO model, so the ISP probe is NOT needed for it. A database is not a model.**
 **`DATABASE_URL` now exists in `.env` — SESSION POOLER, port 5432. Direct connection is IPv6-only and DEAD from here.**
-**Read [slice 4, the theory](../../step1/vector-store.md#slice-4--the-theory-recorded-2026-09-03) then
-[slice 4, what is built](../../step1/vector-store.md#slice-4-first-half--done-2026-09-04-the-table-and-the-write-path).**
+**Read [slice 4, the theory](../step1/vector-store.md#slice-4--the-theory-recorded-2026-09-03) then
+[slice 4, what is built](../step1/vector-store.md#slice-4-first-half--done-2026-09-04-the-table-and-the-write-path).**
 **CLINE IS THE EIGHTH PLATFORM AND NOW LEADS CHAIN 1 — `z-ai/glm-5.3-flash`, tier 1,
 FREE and consuming ZERO CREDITS, proven against a paid control that deducted instantly.
 `labpilot/llm/cline.py` unwraps Cline's `{"data": ...}` envelope; everything else is
@@ -495,7 +495,7 @@ user's, two overturning claims this file already made - `max_tokens` vs
 a thinking preset must restrict the CHAIN, not only the numbers; a scarce tier
 belongs in an expensive chain and NEVER a cheap one; and reserving the strongest
 tier for the report is an ASSUMPTION that session 10 already measured against. See
-[the output budget](../../step1/ask-path.md#11-the-output-budget--nine-decisions-taken-2026-09-14).**
+[the output budget](../step1/ask-path.md#11-the-output-budget--nine-decisions-taken-2026-09-14).**
 **`GEMMA_4_26B` IS NOW IN `llm/registry.py`. It was named in `LLM_RERANK_ORDER`,
 measured second best of everything slice 6 scored, and existed ONLY inside
 `tests/smoke/`, so no production code could build it. Limits read from
@@ -504,7 +504,7 @@ whether it is a good GENERATOR is a separate question with no evidence yet.**
 **SLICE 7 BUILD STEPS 1, 2 AND 3 ARE SHIPPED — `store/reader.py`, the outline
 LADDER, and a selector that privileges NEITHER SIDE. 787 passed, 48 skipped,
 1 xfailed, ruff clean. 11 mutations, 10 real. See
-[section 14](../../step1/ask-path.md#14-slice-7-build-steps-1-3-are-shipped--2026-09-14).**
+[section 14](../step1/ask-path.md#14-slice-7-build-steps-1-3-are-shipped--2026-09-14).**
 **TWO RECORDED DECISIONS WERE OVERTURNED BY THE USER: "fill A before B" is dead
 (it leaves A UNCAPPED, so a large reference starves B to zero — section 13.2),
 and the pre-rerank cut is now PER TIER rather than a global 25, because the cut
@@ -526,7 +526,7 @@ Cohere, whose free tier is 1,000 calls a MONTH and is the rerank primary. It hid
 because `_best` takes its chain as a DEFAULT ARGUMENT captured at import time, so
 monkeypatching the module attribute never reached it. Spending quota makes a
 suite slower, never redder. See
-[the review pass](../../step1/ask-path.md#16-slice-7-is-closed--the-review-pass-2026-09-15).**
+[the review pass](../step1/ask-path.md#16-slice-7-is-closed--the-review-pass-2026-09-15).**
 **THE API ALSO LIED ABOUT COVERAGE: on the search path it reported `25 of 25` for
 a 120-chunk corpus, because `Comparison` never carried the totals `ask()` had
 already computed for the PROMPT. Fixed; the prompt and the response now agree.**
@@ -776,7 +776,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > > the old `MAX_ARCHIVE_BYTES` xfail became a real test when the limit moved
 > > 50MB -> 10MB. That is why the suite has no xfail left.
 > >
-> > ### The review pass found THREE real defects — see [section 16](../../step1/ask-path.md#16-slice-7-is-closed--the-review-pass-2026-09-15)
+> > ### The review pass found THREE real defects — see [section 16](../step1/ask-path.md#16-slice-7-is-closed--the-review-pass-2026-09-15)
 > >
 > > | # | defect | fixed? |
 > > |---|---|---|
@@ -834,9 +834,9 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > >
 > > The table, the write path and **exact search** all exist and are proven
 > > against the real database, and the index question is settled with numbers.
-> > Read [the store](../../step1/vector-store.md#slice-4-first-half--done-2026-09-04-the-table-and-the-write-path),
-> > [exact search](../../step1/vector-store.md#slice-4-step-2--done-2026-09-05-exact-search) and
-> > [the final decision](../../step1/vector-store.md#the-final-decision--exact-search-ships-2026-09-05).
+> > Read [the store](../step1/vector-store.md#slice-4-first-half--done-2026-09-04-the-table-and-the-write-path),
+> > [exact search](../step1/vector-store.md#slice-4-step-2--done-2026-09-05-exact-search) and
+> > [the final decision](../step1/vector-store.md#the-final-decision--exact-search-ships-2026-09-05).
 > > **Exact search ships; HNSW is on the shelf with its numbers**, and only
 > > TIME measured on real artifacts at slice 8 can overturn that — not recall,
 > > not storage.
@@ -849,7 +849,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > > was the obvious fix and is the wrong one: CI runs on every push, and two
 > > concurrent jobs sharing one database would both
 > > `drop schema labpilot_test cascade`, which is exactly
-> > [the flake](../../step1/vector-store.md#the-flaky-suite-and-the-three-causes-behind-it--2026-09-0405)
+> > [the flake](../step1/vector-store.md#the-flaky-suite-and-the-three-causes-behind-it--2026-09-0405)
 > > reintroduced by concurrency. Verified locally against a real container:
 > > **533 passed in ~15s**, against ~40s over the VPN to Supabase.
 > > `test_ci_really_runs_the_database_tests` fails the build if the workflow
@@ -927,7 +927,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 >
 > ~~**The cap bug is still open**~~ **— FIXED 2026-09-05, and the timing was the
 > whole point. See
-> [the chunk cap fix](../../step1/vector-store.md#the-chunk-cap-fix--2026-09-05-the-last-cheap-moment).**
+> [the chunk cap fix](../step1/vector-store.md#the-chunk-cap-fix--2026-09-05-the-last-cheap-moment).**
 > The cap is now reserved for the header *before* splitting, `split_recursive`
 > takes a budget, and **0 of 4,889 chunks** across the whole repository exceed
 > it. Recall did not move.
@@ -993,7 +993,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > currently **accepted and silently mangled**, which is why slice 3 exists.
 >
 > **Three things are already decided and must be read before writing any code:**
-> [Retrieval design](../../retrieval/design.md#retrieval-design--recorded-2026-08-13) (the user's question
+> [Retrieval design](../retrieval/design.md#retrieval-design--recorded-2026-08-13) (the user's question
 > is never the search query) ·
 > [Chain 2](../llm/embedder-chain.md#chain-2--embedder-migration-not-fallback) (the embedder is a
 > migration, never a fallback) ·
@@ -1002,7 +1002,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > `mistral-embed` wins, two of the three questions disappear).
 >
 > **Two Step 1 debts recorded elsewhere, easy to miss:** `select()` must fill
-> **⚠ OVERTURNED 2026-09-14 — see [the selector](../../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14). The selector shares the leftover instead: A before B leaves A UNCAPPED, so a large reference starves B entirely, and it biases every code-vs-code comparison by upload order. When A fits, the two rules give the identical answer.**
+> **⚠ OVERTURNED 2026-09-14 — see [the selector](../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14). The selector shares the leftover instead: A before B leaves A UNCAPPED, so a large reference starves B entirely, and it biases every code-vs-code comparison by upload order. When A fits, the two rules give the identical answer.**
 > 
 > **A before B** (dropping part of A loses a statement we never learn exists),
 > and the outline must list **files, not chunks** — 2,000 chunks would cost
@@ -1174,7 +1174,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > **2026-08-13, session 4 — no code, by design: the RAG gap was taught and the
 > retrieval design was decided.** Lessons 1 (what RAG is) and 2 (chunking) were
 > delivered, and the decisions they produced are recorded in two new sections,
-> [Retrieval Design](../../retrieval/design.md#retrieval-design--recorded-2026-08-13) and
+> [Retrieval Design](../retrieval/design.md#retrieval-design--recorded-2026-08-13) and
 > [Chunking](../../retrieval/chunking.md#chunking--decided-2026-08-13-built-in-slice-3). The headline
 > decisions: **the user's question is never the search query** — **NARROWED
 > 2026-09-22, see [Step 2](../../step2/00-plan.md#step-2--the-plan-recorded-2026-09-22) C4: true for the

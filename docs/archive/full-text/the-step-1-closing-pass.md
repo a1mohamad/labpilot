@@ -5,7 +5,7 @@
 ### Slice 8 decides the embedder AND the reranker — recorded 2026-08-28
 
 > **It now decides a third thing: exact vs HNSW.** Added 2026-09-05 — see
-> [slice 8's job grew](../../step1/vector-store.md#slice-8s-job-grew--three-measurements-not-one).
+> [slice 8's job grew](../step1/vector-store.md#slice-8s-job-grew--three-measurements-not-one).
 
 *Written at the user's request, before the second fixture exists, so the rule
 cannot be bent after the numbers arrive.*

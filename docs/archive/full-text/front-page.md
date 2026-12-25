@@ -79,8 +79,8 @@ Read the two rule sections first — they change *how* everything below is done.
 [**`.docx` DONE — 18 files**](../../step1/document-formats.md#docx--done-2026-08-30-measured-on-18-real-word-files) ·
 [**Languages + the overlap fix**](../../step1/document-formats.md#other-code-languages--done-2026-08-31-and-the-overlap-bug-they-exposed) ·
 [**Slice 3 — the PDF theory**](../../step1/document-formats.md#slice-3-second-half--pdf-the-theory-recorded-2026-08-30) ·
-[**SLICE 4 — the theory + schema**](../../step1/vector-store.md#slice-4--the-theory-recorded-2026-09-03) ·
-[**SLICE 4 first half DONE — the store**](../../step1/vector-store.md#slice-4-first-half--done-2026-09-04-the-table-and-the-write-path) ·
+[**SLICE 4 — the theory + schema**](../step1/vector-store.md#slice-4--the-theory-recorded-2026-09-03) ·
+[**SLICE 4 first half DONE — the store**](../step1/vector-store.md#slice-4-first-half--done-2026-09-04-the-table-and-the-write-path) ·
 [**SLICE 5 — the theory + BM25 by hand**](../../step1/keyword-search.md#slice-5--the-theory-recorded-2026-09-06) ·
 [**The fixture is saturated**](../../step1/keyword-search.md#the-fixture-is-saturated-so-it-may-reject-and-may-not-confirm--2026-09-07) ·
 [**SLICE 5 MEASURED — the decision**](../../step1/keyword-search.md#slice-5-measured--2026-09-07-vector-ships-wrrf-is-a-named-candidate) ·
@@ -88,17 +88,17 @@ Read the two rule sections first — they change *how* everything below is done.
 [**4 knobs, 3 lost fusion methods**](../../step1/keyword-search.md#the-four-hyperparameters-and-the-three-methods-that-were-lost--2026-09-07) ·
 [**SLICE 6 — the theory + the reranking budget**](../../step1/reranking.md#slice-6--the-theory-recorded-2026-09-09) ·
 [**SLICE 6 DONE — reranking HURT, and why that is a routing finding**](../../step1/reranking.md#slice-6--done-2026-09-11-built-measured-and-not-switched-on) ·
-[**SLICE 7 — the decisions, and the one embedder list**](../../step1/ask-path.md#slice-7--the-decisions-taken-before-any-code-2026-09-13) ·
-[**Quotas do not predict time — 6 embedders measured**](../../step1/ask-path.md#9-the-published-quota-does-not-predict-time--measured-2026-09-14) ·
-[**The ask path — stuff, the N/2 rule, per side**](../../step1/ask-path.md#10-the-ask-path--decided-2026-09-14-before-piece-4-was-written) ·
-[**The output budget — 9 decisions**](../../step1/ask-path.md#11-the-output-budget--nine-decisions-taken-2026-09-14) ·
-[**The outline — step 2's ladder**](../../step1/ask-path.md#12-the-outline--build-step-2s-design-decided-2026-09-14) ·
-[**The selector + scenario matrix**](../../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14) ·
-[**Steps 1-3 SHIPPED + the rerank window**](../../step1/ask-path.md#14-slice-7-build-steps-1-3-are-shipped--2026-09-14) ·
-[**SLICE 7 COMPLETE — the ask path**](../../step1/ask-path.md#15-slice-7-is-complete--steps-4-5-and-6-2026-09-14) ·
-[**SLICE 7 CLOSED — the review pass, 3 defects**](../../step1/ask-path.md#16-slice-7-is-closed--the-review-pass-2026-09-15) ·
-[**Queries: generate, do not hardcode**](../../retrieval/design.md#the-fixed-checklist-is-domain-locked--corrected-2026-09-09) ·
-[**Fan-out: 6 queries, 1 rerank**](../../retrieval/design.md#six-queries-one-rerank--the-half-this-section-was-missing) ·
+[**SLICE 7 — the decisions, and the one embedder list**](../step1/ask-path.md#slice-7--the-decisions-taken-before-any-code-2026-09-13) ·
+[**Quotas do not predict time — 6 embedders measured**](../step1/ask-path.md#9-the-published-quota-does-not-predict-time--measured-2026-09-14) ·
+[**The ask path — stuff, the N/2 rule, per side**](../step1/ask-path.md#10-the-ask-path--decided-2026-09-14-before-piece-4-was-written) ·
+[**The output budget — 9 decisions**](../step1/ask-path.md#11-the-output-budget--nine-decisions-taken-2026-09-14) ·
+[**The outline — step 2's ladder**](../step1/ask-path.md#12-the-outline--build-step-2s-design-decided-2026-09-14) ·
+[**The selector + scenario matrix**](../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14) ·
+[**Steps 1-3 SHIPPED + the rerank window**](../step1/ask-path.md#14-slice-7-build-steps-1-3-are-shipped--2026-09-14) ·
+[**SLICE 7 COMPLETE — the ask path**](../step1/ask-path.md#15-slice-7-is-complete--steps-4-5-and-6-2026-09-14) ·
+[**SLICE 7 CLOSED — the review pass, 3 defects**](../step1/ask-path.md#16-slice-7-is-closed--the-review-pass-2026-09-15) ·
+[**Queries: generate, do not hardcode**](../retrieval/design.md#the-fixed-checklist-is-domain-locked--corrected-2026-09-09) ·
+[**Fan-out: 6 queries, 1 rerank**](../retrieval/design.md#six-queries-one-rerank--the-half-this-section-was-missing) ·
 [Why loaders take bytes](../../step1/document-formats.md#loaders-take-bytes--decided-2026-08-30) ·
 [**Slice 1 DONE — the embedder**](../../step1/embedders-measured.md#slice-1--the-measurement-and-the-model-is-settled-2026-08-20) ·
 [Slice 1b plan](../../step1/embedders-measured.md#slice-1b--more-embedders-and-why-it-moved-ahead-of-slice-2) ·
@@ -126,7 +126,7 @@ Read the two rule sections first — they change *how* everything below is done.
 [**Jev — a decision model, chain 3 tier 2**](../../llm/jev.md#jev--the-decision-model-and-the-first-paid-tier-2026-09-19) ·
 [Model Ranking](../llm/model-ranking.md#model-ranking--how-the-order-was-decided-2026-08-11) ·
 [Platform Accounts](../../llm/platform-accounts.md#platform-accounts--verified-august-2026) ·
-[Retrieval Design](../../retrieval/design.md#retrieval-design--recorded-2026-08-13) · [Chunking](../../retrieval/chunking.md#chunking--decided-2026-08-13-built-in-slice-3) ·
+[Retrieval Design](../retrieval/design.md#retrieval-design--recorded-2026-08-13) · [Chunking](../../retrieval/chunking.md#chunking--decided-2026-08-13-built-in-slice-3) ·
 [Sample Pair](../../reference/sample-pair.md#the-sample-pair--quora_siamese-built-2026-08-14) ·
 [Slice 3 Result](../../step0/slices-1-to-4.md#the-first-real-answer--measured-2026-08-14) ·
 [Slice 4 Result](../prompts/comparison-template.md#the-measurement--five-runs-all-saved) ·
