@@ -74,13 +74,15 @@ class BugCheckTool:
             return Look("bug_check: there is no work of the person to check")
         places = work.places_for(action)
         if not places:
-            return Look(f"bug_check: a place was not found: {action.line}")
+            line = f"bug_check: a place was not found: {action.line}"
+            return Look(line, failed=True)
         whole = work.is_whole(places) and work.tokens <= CHECK_TOKENS
         shown, left = places, ()
         if not whole:
             shown, left = within(case.works, places, CHECK_TOKENS)
         if not shown:
-            return Look("bug_check: the pieces are too big to read; name a function")
+            line = "bug_check: the pieces are too big to read; name a function"
+            return Look(line, failed=True)
         look = self._check(case, work, shown, whole)
         return replace(look, line=look.line + not_read(left))
 

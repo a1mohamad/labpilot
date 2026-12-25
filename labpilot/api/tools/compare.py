@@ -67,8 +67,10 @@ class CompareTool:
         if len(works) < 2:
             return Look("compare: there are no two works to compare")
         places = {side: work.places_for(action) for side, work in works.items()}
-        if not all(places.values()):
-            return Look(f"compare: a place was not found: {action.line}")
+        for side, found in places.items():
+            if not found:
+                line = f"compare: a place was not found in {side}: {action.line}"
+                return Look(line, failed=True)
         # The agent may name every file of a big work: that is still not read whole.
         named_all = all(work.is_whole(places[side]) for side, work in works.items())
         whole = named_all and fits_whole(works)
@@ -85,7 +87,8 @@ class CompareTool:
     ) -> Look:
         a, b = places["A"], places["B"]
         if not a or not b:
-            return Look("compare: the pieces of one side are too big to show")
+            line = "compare: the pieces of one side are too big to show"
+            return Look(line, failed=True)
         readings = readings_for(case.works["A"].is_text)
         ask = partial(self._read, case, places, whole)
         answers = at_once(ask, readings)

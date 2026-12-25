@@ -1,7 +1,12 @@
+import logging
+
 import psycopg
 
 from labpilot.agent import SEARCH, Action, Case, Look, Place, Work
 from labpilot.api.side_search import search_side
+from labpilot.store import StoreError
+
+logger = logging.getLogger(__name__)
 
 # Chunks one search of the agent brings, for a side.
 CHUNKS = 5
@@ -22,17 +27,22 @@ class SearchTool:
             return Look("search: no text was given")
         lines: list[str] = []
         opened: list[Place] = []
+        failed = False
         for side, names in (("A", action.a), ("B", action.b)):
             work = case.works.get(side)
             # No side named means both.
             if work is None or not (names or not (action.a or action.b)):
                 continue
-            line, places = self._on_side(work, names, action.text)
+            try:
+                line, places = self._on_side(work, names, action.text)
+            except (StoreError, psycopg.Error):
+                # One search that fails may not end a question of minutes.
+                logger.warning("the search in %s failed", side, exc_info=True)
+                line, places, failed = f"the search in {side} did not work", [], True
             lines.append(line)
             opened += places
-        return Look(
-            f'search "{action.text.strip()}": ' + "; ".join(lines), tuple(opened)
-        )
+        line = f'search "{action.text.strip()}": ' + "; ".join(lines)
+        return Look(line, tuple(opened), failed=failed)
 
     def _on_side(
         self, work: Work, names: tuple[str, ...], text: str

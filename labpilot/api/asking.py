@@ -31,7 +31,7 @@ from labpilot.api.pieces import QuestionPieces
 from labpilot.api.reranking import rank
 from labpilot.api.saved import SavedResults, saved_claims, saved_gate, saved_summary
 from labpilot.api.saved_looks import SavedTool, known_findings
-from labpilot.api.side_search import search_side
+from labpilot.api.side_search import search_or_nothing
 from labpilot.api.start_facts import StartFacts, copied
 from labpilot.api.summaries import (
     make_summarizer,
@@ -202,7 +202,7 @@ def _parts(
         halt_answer=halt_answer,
         check_copies=partial(copied, pieces),
         choose=make_chooser(for_task(client, "investigate"), pieces),
-        search=lambda work, queries, files: search_side(
+        search=lambda work, queries, files: search_or_nothing(
             conn, work, queries, sources=files, limit=FIRST_CHUNKS, rank=rank
         ),
         tools=tools,

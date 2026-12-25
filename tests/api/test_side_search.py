@@ -1,5 +1,6 @@
 """Search by meaning and words inside some files (D173)."""
 
+import psycopg
 import pytest
 import requests
 
@@ -118,9 +119,19 @@ def test_a_model_that_is_gone_leaves_the_words(world, monkeypatch):
     assert found(["two"]) == [103]
 
 
-def test_words_that_fail_leave_the_meaning(world):
-    world.words = {"one": ConnectionFailed("gone")}
+@pytest.mark.parametrize(
+    "error", [ConnectionFailed("gone"), psycopg.OperationalError("gone")]
+)
+def test_words_that_fail_leave_the_meaning(world, error):
+    world.words = {"one": error}
     assert found(["one"]) == [100, 101]
+
+
+def test_a_first_search_without_the_database_finds_nothing_and_goes_on(world):
+    world.dense = {0.0: psycopg.OperationalError("gone")}
+    assert side_search.search_or_nothing(None, B, ["one"], limit=9) == ()
+    with pytest.raises(psycopg.OperationalError):
+        found(["one"])
 
 
 def test_a_work_stored_again_in_the_middle_is_a_conflict(world):

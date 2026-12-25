@@ -84,6 +84,18 @@ def search_side(
     return found[:limit]
 
 
+def search_or_nothing(
+    conn: psycopg.Connection, work: Work, queries: Sequence[str], **given
+) -> tuple[Chunk, ...]:
+    """The same search for the first turn, or nothing when the database does not answer:
+    the places that the model named are still there."""
+    try:
+        return search_side(conn, work, queries, **given)
+    except (StoreError, psycopg.Error):
+        logger.warning("the first search in %s failed", work.side, exc_info=True)
+        return ()
+
+
 def _ranked(
     conn: psycopg.Connection,
     artifact_id: str,
@@ -114,7 +126,7 @@ def _ranked(
         words = bm25_search(
             conn, artifact_id, query, limit=SEARCH_LIMIT, sources=sources
         )
-    except StoreError:
+    except (StoreError, psycopg.Error):
         # One channel that fails must not take the other one down.
         logger.warning("the search by words failed for %s", artifact_id, exc_info=True)
         words = ()

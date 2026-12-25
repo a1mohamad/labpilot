@@ -1,11 +1,15 @@
 """The tools of the agent that ask a model, with prepared answers (D173, D199)."""
 
+import psycopg
+import pytest
+
 from labpilot.agent import ANALYZE, BUG_CHECK, COMPARE, PROVEN, Action, Case
 from labpilot.agent.finding import PROBABLE
 from labpilot.api.tools import BugCheckTool, CompareTool, ResultsTool, SearchTool
 from labpilot.api.tools import search as search_module
 from labpilot.api.tools.compare import SIDE_TOKENS
 from labpilot.prompts.compare import ALL_SHOWN
+from labpilot.store import ConnectionFailed
 from labpilot.tokens import estimate_tokens
 from tests.fakes import A_CODE, B_CODE, FakeModel, work
 
@@ -295,3 +299,41 @@ def test_a_suspect_that_every_judge_skipped_is_told_as_not_checked():
     look = check(model, Action(BUG_CHECK, places=b.whole()), Case("ok?", {"B": b}))
     assert len(look.findings) == 1 and look.failed
     assert "1 without a judge (NOT checked)" in look.line
+
+
+LINE = work("B", {"b.txt": "word " * 20_000})
+
+
+@pytest.mark.parametrize(
+    "look",
+    [
+        lambda: compare(FakeModel(), Action(COMPARE, places=A.whole())),
+        lambda: compare(FakeModel(), Action(COMPARE, a=("gone.py",), b=("b.py",))),
+        lambda: compare(
+            FakeModel(),
+            Action(COMPARE, places=(*A.whole(), *LINE.whole())),
+            Case("?", {"A": A, "B": LINE}),
+        ),
+        lambda: check(FakeModel(), Action(BUG_CHECK, b=("gone.py",))),
+        lambda: check(
+            FakeModel(), Action(BUG_CHECK, places=LINE.whole()), Case("?", {"B": LINE})
+        ),
+    ],
+    ids=["no code of B", "a wrong name", "too big", "a wrong bug place", "too big B"],
+)
+def test_a_check_that_read_nothing_failed_and_is_not_nothing_found(look):
+    assert look().failed
+
+
+@pytest.mark.parametrize(
+    "error", [ConnectionFailed("gone"), psycopg.OperationalError("gone")]
+)
+def test_a_search_without_the_database_is_a_failed_look_and_not_the_end(
+    monkeypatch, error
+):
+    def broken(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(search_module, "search_side", broken)
+    look = SearchTool(None).run(Action("search", b=("b.py",), text="rate"), CASE)
+    assert look.failed and "rate" in look.line
