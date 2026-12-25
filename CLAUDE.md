@@ -75,13 +75,13 @@ A question about existing code gets a plain walk-through, not a lesson.
 | task | pages |
 |---|---|
 | start any session | [current status](docs/status/current.md), the brief or page of the running slice |
-| the running slice (12) | **[the redesign, 2026-12-22](docs/step2/41-the-redesign.md)** (decided, to build on `refactor/redesign`), [why we redesign](docs/step2/40-the-system-design.md), [what is left](docs/step2/39-slice-12-what-is-left.md), the [slice 12 brief](docs/step2/slice-12-brief.md) |
+| the running slice (12) | **[the redesign](docs/step2/41-the-redesign.md)** (built on `refactor/redesign`, not merged), [its measurements and what is not good yet](docs/step2/42-the-redesign-measured.md), [why we redesigned](docs/step2/40-the-system-design.md) |
 | the whole Step 2 plan and slice list | [plan](docs/step2/00-plan.md), [final design](docs/step2/21-final-design.md), [progress](docs/status/step2-progress.md) |
 | a decision (D..) or measurement (M..) | [decisions](docs/reference/decisions.md), [measurements](docs/reference/measurements.md) |
 | write or review code | [code style and tests](docs/development/code-style-and-tests.md), [layers](docs/development/architecture-layers.md), [traps](docs/rules/traps.md) |
 | models, quotas, routes | [slice 11](docs/step2/33-slice-11-routing.md), [routing guide](docs/step2/31c-routing-guide.md), [provider limits](docs/step2/30-chain-update-and-limits.md), `scripts/routing/README.md` |
-| the prompts and the answer | [prompt rules](docs/step0/prompt-experiments.md), [comparison template](docs/prompts/comparison-template.md), [slice 6](docs/step2/17f-slice-6.md) |
-| differences and bugs | [slice 9](docs/step2/29a-slice-9-findings.md), [follow-ups and saved results](docs/step2/29b-slice-9-followups.md) |
+| the prompts and the answer | [prompt rules](docs/step0/prompt-experiments.md), the shapes on [the redesign](docs/step2/41-the-redesign.md#the-answer-shapes-d180); older: [comparison template](docs/prompts/comparison-template.md), [slice 6](docs/step2/17f-slice-6.md) |
+| compare, bug check, judge | [the redesign](docs/step2/41-the-redesign.md) (D202, D203, D206); older: [slice 9](docs/step2/29a-slice-9-findings.md), [follow-ups and saved results](docs/step2/29b-slice-9-followups.md) |
 | search, rerank, embedding | [retrieval design](docs/retrieval/design.md), [ask path](docs/step1/ask-path.md), [Step 1 measurements](docs/step1/measurements.md) |
 | chat memory and the database | [chat memory](docs/step2/17a-chat-memory.md), [vector store](docs/step1/vector-store.md) |
 | the page, Step 3 | [UI](docs/product/ui.md), [build plan](docs/product/build-plan.md) |
@@ -94,7 +94,7 @@ source .venv/Scripts/activate        # Python 3.13; plain `python` outside it is
 python -m pytest tests/unit tests/api -q      # no network, no database
 python -m pytest tests/integration -q         # real Postgres (DATABASE_URL)
 ruff check . && ruff format --check .
-python -m scripts.setup.setup_checkpoints     # once per database (chat tables)
+python -m scripts.setup.setup_checkpoints     # all tables; safe to repeat
 python -m scripts.repo.build_docs_index       # after every docs change
 ```
 

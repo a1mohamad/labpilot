@@ -2,8 +2,39 @@
 
 [Docs home](../README.md)
 
-**2026-11-24. Steps 0 and 1 are done. Step 2 (the agent): slices 0 to 11 are DONE. Next: slice 12,
-the size gate and big repositories → [the brief](../step2/slice-12-brief.md).**
+**2026-12-25. Steps 0 and 1 are done. Step 2 (the agent): slices 0 to 11 are DONE, and slice 12 became
+THE REDESIGN, which is BUILT on the branch `refactor/redesign` (not pushed, not merged).** The design as it is built →
+[41, the redesign](../step2/41-the-redesign.md) (D170 to D184, D199 to D208). The numbers →
+[42, the measurements](../step2/42-the-redesign-measured.md) (M93 to M100).
+
+**Next:** the user looks at the branch and decides about the pull request and the points on page 42, "What is not good yet". Then the
+revision of all docs (the plan is shown to the user first), then slice 13, the big measurement of every model on every new task.
+Next free numbers: **D209, M101, V43**.
+
+*Everything below the next section is older: it says how we came here.*
+
+## The flow of one question today
+
+*As it is built on `refactor/redesign` since 2026-12-25. What the flow was before → page 41, "Facts found in the code on 2026-12-22".*
+
+1. **Read what the upload stored:** both summaries, and the claims when A is a paper (made once here when the upload missed them).
+2. **Clear?** A small decision model says if the question is clear. If not, or later in a chat, a model writes a clear question.
+   It may offer to ask the user one thing (the pause).
+3. **What does it need?** Files or not, A, B or both, the cause, all bugs, an explanation, one fact, the results; and can the notes of this
+   chat answer it already? No files: a chat answer.
+4. **Do A and B belong together?** (the gate, only for both; the verdict is saved for the pair).
+5. **Start, by code only:** which files of B are copies of A, the settings that differ, the reported numbers, what earlier questions found.
+6. **The first check always runs.** Both works together up to 30,000 tokens: everything is read once. A changed copy: only the changed
+   places, in small groups. Big works: a model names the places, code searches inside those files. The check is a comparison, a bug check, or reading.
+7. **The loop:** the agent reads the notes and the open code, settles its guesses, and starts up to 3 actions (seven tools) or stops. At most
+   8 turns or 150 seconds. The same action never runs twice.
+8. **The answer**, written from the notes and the real code, in the shape that fits the question.
+9. **Saved:** the notes in the chat; what a check found for every chat with these files.
+
+"Find ALL bugs" and "every difference" go over all files in groups in place of 6 and 7. The switch "Fast answer" on the page leaves out step 7.
+
+Every model call walks the route of its own task: quick and nearly-as-good models first, a second
+model beside a late one (the race), a memory of failed models, a full room or busy account skipped.
 
 **UPDATE 2026-12-07: the summary part of slice 12 is BUILT** (D144, D146, D151 to D155 in the code, not
 committed), with D157, D158, D160 and D162 to D164 decided while building and M48 to M51 measured →
@@ -122,26 +153,10 @@ S12-20). No design is chosen and no code is written. `main` was at `a0d921d` wit
 
 | | |
 |---|---|
-| branch | slice 12 is on `feat/big-repos`, made from `main` on 2026-11-28. Slice 11, the cleanup and the CI fixes were already on `main` |
-| last tests by Claude | unit and api: 2,677 passed, 5 skipped, and 60 related database tests passed (2026-11-24, after the cleanup). The FULL suite is run by the user |
+| branch | `refactor/redesign`, made from `main` (b029f86) on 2026-12-25; nothing is pushed |
+| last tests by Claude | @@TESTS@@ |
 | cleanup | dead code out, repeats in one place, claims list whole (D140 to D142, M35), and CI green again → [34](../step2/34-cleanup-before-slice-12.md) |
 | closed last | slice 11, routing → [33.8](../step2/33-slice-11-routing.md#338-slice-11-is-closed-the-last-work-and-the-closing-review--2026-11-24) |
-
-## The flow of one question today
-
-*This is the code as it is BUILT today. The new flow is decided and not built → [41](../step2/41-the-redesign.md).*
-
-1. The rewrite of a follow-up and the two stored summaries at the same time (a summary the upload missed is made
-   once here). Then the planner (it reads the stored summaries). Then the gate (D162).
-2. Everything fits the prompt: read it whole. If not: one search per query at the same time, merge, one rerank per side.
-3. `extract_claims` (only when A is not code, D146), then `find_differences` (the compare call on the files the plan
-   named, D155) and `find_bugs` at the same time, then one final merge. Saved results are read, not made again.
-   (Corrected 2026-12-22: when everything was read whole, `find_differences` does NOT run, R21; only `find_bugs` and
-   the `fresh` check may.)
-4. `respond` (it may first ask the user one question), then the chat is saved.
-
-Every model call walks the route of its own task: quick and nearly-as-good models first, a second
-model beside a late one (the race), a memory of failed models, a full room or busy account skipped.
 
 ## Slice 12: vague to clear, what we agreed (2026-12-11)
 

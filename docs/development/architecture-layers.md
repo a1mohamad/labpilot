@@ -46,29 +46,29 @@ Line count is only a **symptom to investigate**, never the rule:
 package. Every layer imports them; they import no one. This is what prevents
 circular imports — the failure that forces a real reorganisation.
 
-### The four layers — measured 2026-08-27, enforced by a test
+### The four layers — measured 2026-08-27, brought up to date 2026-12-25, enforced by a test
 
 *The user asked whether the growing folder list should be reorganised — into
 `rag/`, or into `shared/ adapters/ core/`. The question was answered by reading
 the real import graph rather than by opinion.*
 
 ```
-tokens, _text   imported by everyone, import nothing
-embed           -> tokens, _text
-llm             -> tokens, _text
-ingest          -> tokens
-prompts         -> ingest
-retrieval       -> ingest
-api             -> everything
+tokens, _text, timing, file_kinds   imported by everyone, import nothing
+embed, llm, rerank, sources, store  -> only those four
+ingest                              -> only those four
+retrieval                           -> ingest
+prompts                             -> ingest, retrieval
+agent                               -> ingest, retrieval
+api                                 -> everything
 ```
 
 **No cycles. The layers were already there** — nobody had written them down.
 
 | layer | meaning | packages |
 |---|---|---|
-| **shared** | imported by all, imports nothing of ours | `tokens`, `_text` |
-| **adapters** | talk to the **outside world** — HTTP, disk, git, a database | `llm`, `embed`, `sources`, `store`, later `rerank` |
-| **core** | our own logic, no outside world | `ingest`, `prompts`, `retrieval`, later `agent` |
+| **shared** | imported by all, imports nothing of ours | `tokens`, `_text`, `timing`, `file_kinds` |
+| **adapters** | talk to the **outside world** — HTTP, disk, git, a database | `llm`, `embed`, `rerank`, `sources`, `store` |
+| **core** | our own logic, no outside world | `ingest`, `retrieval`, `prompts`, `agent` |
 | **entry** | wires everything together | `api` |
 
 The rule each layer obeys: **shared imports nothing · adapters import shared ·
