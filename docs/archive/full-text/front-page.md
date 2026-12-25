@@ -129,9 +129,9 @@ Read the two rule sections first — they change *how* everything below is done.
 [Retrieval Design](../../retrieval/design.md#retrieval-design--recorded-2026-08-13) · [Chunking](../../retrieval/chunking.md#chunking--decided-2026-08-13-built-in-slice-3) ·
 [Sample Pair](../../reference/sample-pair.md#the-sample-pair--quora_siamese-built-2026-08-14) ·
 [Slice 3 Result](../../step0/slices-1-to-4.md#the-first-real-answer--measured-2026-08-14) ·
-[Slice 4 Result](../../prompts/comparison-template.md#the-measurement--five-runs-all-saved) ·
-[**Next: Coverage**](../../prompts/comparison-template.md#why-coverage-is-stuck--diagnosed-2026-08-14) ·
-[Comparison Template](../../prompts/comparison-template.md#the-comparison-template--designed-2026-08-14) ·
+[Slice 4 Result](../prompts/comparison-template.md#the-measurement--five-runs-all-saved) ·
+[**Next: Coverage**](../prompts/comparison-template.md#why-coverage-is-stuck--diagnosed-2026-08-14) ·
+[Comparison Template](../prompts/comparison-template.md#the-comparison-template--designed-2026-08-14) ·
 [**STEP 2 — THE PLAN, 15 slices (0 to 14)**](../../step2/00-plan.md#step-2--the-plan-recorded-2026-09-22) ·
 [**SLICE 10 REDESIGNED — no outcomes nodes, an ask-the-user pause**](../../step2/31a-slice-10-design.md#31-slice-10-redesigned--2026-11-12) ·
 [**The daily chain update — end of Step 3**](../../step3/daily-chain-update.md#32-the-daily-update-of-the-chain-and-the-routes--an-idea-of-the-user-2026-11-18-for-the-end-of-step-3) ·

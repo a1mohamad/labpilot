@@ -1,5 +1,7 @@
 # SLICE 8 v3 — DECISIONS
 
+> **ARCHIVE since 2026-12-25.** Slice 8 of Step 1, September 2026. The results of all three rounds stand on [the measurements of Step 1](../../step1/measurements.md). This report keeps its own numbers D1.., M1.., which are not those of the other pages. The text below is as it was; nobody has to read it to work on LabPilot.
+
 **Every decision, re-taken on the new zoo.** Not only the ones that moved — a
 decision that survives a fresh search is worth more than one that was never
 re-asked, and the two are indistinguishable unless both are written down.

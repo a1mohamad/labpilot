@@ -25,16 +25,12 @@ FOLDERS = (
     ("architecture", "Architecture"),
     ("llm", "Models, providers and quotas"),
     ("retrieval", "Retrieval"),
-    ("prompts", "Prompts"),
     ("step0", "Step 0: the walking skeleton"),
     ("step1", "Step 1: the RAG system"),
     ("step2", "Step 2: the agent"),
     ("step3", "Step 3: the deployment"),
     ("step4", "Step 4: the fine-tuning"),
     ("reference", "Reference"),
-    ("slice8", "Evidence: slice 8, run 1"),
-    ("slice8v2", "Evidence: slice 8, run 2"),
-    ("slice8v3", "Evidence: slice 8, run 3"),
     ("archive", "Archive: older full text"),
 )
 
@@ -70,8 +66,7 @@ def in_order(paths: Iterable[Path]) -> list[Path]:
 
 def pages() -> list[Path]:
     """Every hand-kept page (not the archive, which repeats older text)."""
-    # slice8*: those reports number their own decisions D1.. and M1.. again.
-    skip = {"archive", "reference", "slice8", "slice8v2", "slice8v3"}
+    skip = {"archive", "reference"}
     return in_order(
         path
         for path in ROOT.rglob("*.md")
@@ -82,7 +77,8 @@ def pages() -> list[Path]:
 def archived() -> list[Path]:
     """Step 2 pages that moved to the archive: rows and sections may stand only there.
 
-    `archive/full-text` repeats older text, so it is not read.
+    The rest is not read: `full-text` repeats older text, and the `slice8` reports
+    have their own D1.. and M1.. again.
     """
     folders = (ROOT / "archive" / name for name in ("status", "step2", "step3"))
     return in_order(path for folder in folders for path in folder.rglob("*.md"))

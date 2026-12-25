@@ -328,7 +328,7 @@ showed the seven misses share one property that a prompt *can* address. The
 literature below is still correct about the ceiling of a single call — it is just
 not the binding constraint yet, because our prompt has not asked for the work at
 all. Read this section as the long-run limit, and
-[Why coverage is stuck](../../prompts/comparison-template.md#why-coverage-is-stuck--diagnosed-2026-08-14) as the
+[Why coverage is stuck](../prompts/comparison-template.md#why-coverage-is-stuck--diagnosed-2026-08-14) as the
 current one.
 
 The literature on the long-run limit:
@@ -421,7 +421,7 @@ so the model *could* have used them — it simply was never told to walk B.
 **The honest reading of the "too many rules" hypothesis.** It was a reasonable
 guess from the numbers — 10 bare against 11 structured looks like the structure
 paid for nothing. Half of it holds: two of our rules do cost us
-([the four fixes](../../prompts/comparison-template.md#the-four-prompt-fixes--built-2026-08-14-not-yet-measured), items 3 and 4). But
+([the four fixes](../prompts/comparison-template.md#the-four-prompt-fixes--built-2026-08-14-not-yet-measured), items 3 and 4). But
 the direction was backwards. **Cutting sections is what lost the findings.**
 `CORE` is the short template, and short is where coverage fell.
 
@@ -451,7 +451,7 @@ the direction was backwards. **Cutting sections is what lost the findings.**
 ### The four prompt fixes — BUILT 2026-08-14, not yet measured
 
 *All four are in `instructions.py` now. One of them grew a second half while it
-was being written — see [the A-walk correction](../../prompts/comparison-template.md#the-a-walk--the-correction-that-raised-the-prediction).*
+was being written — see [the A-walk correction](../prompts/comparison-template.md#the-a-walk--the-correction-that-raised-the-prediction).*
 
 **1. Make the enumeration positional, not semantic.** The prompt already sends
 B's full ordered id list (`B-0`…`B-77`). Use it as a checklist instead of asking

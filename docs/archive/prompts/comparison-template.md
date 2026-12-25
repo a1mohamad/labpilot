@@ -1,9 +1,11 @@
 # The comparison template
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** The report template of Step 0. The answer shapes of [D180](../../step2/41-the-redesign.md#the-answer-shapes-d180) replaced it. The tested rules for prompts stand on [prompt experiments](../../step0/prompt-experiments.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 
-**UPDATE 2026-11-24 (D142):** the templates FULL, CORE, REPORT, SCAN and COMPARE and `REPORT_MAX_TOKENS` are deleted. The answer uses `TWO_FILES` (`prompts/answer.py`), and its tokens are in `routes.TASKS`. The text below is the history. See [the cleanup](../step2/34-cleanup-before-slice-12.md).
+**UPDATE 2026-11-24 (D142):** the templates FULL, CORE, REPORT, SCAN and COMPARE and `REPORT_MAX_TOKENS` are deleted. The answer uses `TWO_FILES` (`prompts/answer.py`), and its tokens are in `routes.TASKS`. The text below is the history. See [the cleanup](../../step2/34-cleanup-before-slice-12.md).
 
 ## The Comparison Template — designed 2026-08-14
 
@@ -67,7 +69,7 @@ evidence and its size are all recorded.
 formulations of the same operation look different and are **not** divergences.
 Without a named category the model reports them as findings. With one, it must
 classify them and then drop them. This is the cross-language false positive that
-[Edge cases](../product/overview.md#edge-cases-to-handle-explicitly) warns about, solved by
+[Edge cases](../../product/overview.md#edge-cases-to-handle-explicitly) warns about, solved by
 classification rather than by an instruction to be careful.
 
 **Axis 2 — box (where in the process it lives):**
@@ -210,7 +212,7 @@ came from code that no longer exists — is the one nobody writes down.
    threatens its conclusion. Section selection belongs to the planner at Step 2.
 3. **Every claim carries a citation, or it is deleted.** A claim that cannot
    point at provided text was invented — the existing
-   [citation rule](../archive/agent/design.md#the-citation-rule--the-strongest-anti-hallucination-mechanism).
+   [citation rule](../agent/design.md#the-citation-rule--the-strongest-anti-hallucination-mechanism).
 4. **Wording follows the evidence basis mechanically**, per axis 3 above.
 
 ### Chain of thought — why the order of the output is a design decision
@@ -256,16 +258,16 @@ chunks ≈ 4,300 tokens, B does not, ~42 of 78). **Fix: render the full ordered 
 78): `SIDE B — all parts, in order` / `[text included] [B_train.py · class QuoraTokenizer · def __init__ · lines 425-431]` / `[text NOT included] [B_train.py · class Trainer · def fit ·
 part 3/5 · lines 1240-1270]`. Cost is only the dropped headers (`36 × ~20 ≈ 800` tokens, ~4% of `INPUT_BUDGET`). It fixes four sections: §1/§2 can say "there is a class `Trainer`
 whose body I did not read", §11 can name the exact missing line ranges, and §7 gets its best wording for a miss ("not found; lines 1100-1200 were not included, and it may be
-there"), which at Step 2 becomes the next search. **This is the Step 0 form of `summarize`** ([Retrieval Design](../retrieval/design.md#three-query-sources--cheapest-first) pins `summarize`'s query source
+there"), which at Step 2 becomes the next search. **This is the Step 0 form of `summarize`** ([Retrieval Design](../../retrieval/design.md#three-query-sources--cheapest-first) pins `summarize`'s query source
 as structural — README, file tree, file headers); **map-reduce summarization** (one call per chunk, then one over the summaries) was rejected on cost then (79 calls for one file against
 an OpenRouter cap of 50/day; *re-costed in slice 7 §13.7: the blocker is now latency, not quota*).
 
-**⚠ OVERTURNED 2026-09-14 — see [the selector](../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14). The selector shares the leftover instead: A before B leaves A UNCAPPED, so a large reference starves B entirely, and it biases every code-vs-code comparison by upload order. When A fits, the two rules give the identical answer.** *(The earlier text here — "filling A before B is the right selector rule: dropping part of B is recoverable, dropping part of A loses a statement we never learn exists; the 50/50 split is wrong in principle but `select()` stays broken on purpose" — is the rule that was overturned.)*
+**⚠ OVERTURNED 2026-09-14 — see [the selector](../../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14). The selector shares the leftover instead: A before B leaves A UNCAPPED, so a large reference starves B entirely, and it biases every code-vs-code comparison by upload order. When A fits, the two rules give the identical answer.** *(The earlier text here — "filling A before B is the right selector rule: dropping part of B is recoverable, dropping part of A loses a statement we never learn exists; the 50/50 split is wrong in principle but `select()` stays broken on purpose" — is the rule that was overturned.)*
 
 ### Output length — `max_tokens` needs a real number
 
 Rough count of the full template on the sample pair: §7 (about 18 rows) 1,100 · §10 explanation + §12 corrections 1,000 · every other section 2,400 · **answer total ~4,500**. Thinking
-tokens sit on top and are not under our control, so **8,000 is probably not enough** ([Thinking models](../archive/llm/failure-rules-and-limits.md#thinking-models--the-count-is-at-least-four-of-seven)); start at 16,000 and treat
+tokens sit on top and are not under our control, so **8,000 is probably not enough** ([Thinking models](../llm/failure-rules-and-limits.md#thinking-models--the-count-is-at-least-four-of-seven)); start at 16,000 and treat
 `finish_reason: length` as the signal, not the look of the text. *(Measured later: 24,000, then 32,000.)*
 
 ### What slice 4 built — `labpilot/prompts/`
@@ -287,7 +289,7 @@ budget, to buy what a quote gives free). `resolve` matches **line by line** (exa
 ### The outline does not scale past Step 0
 
 Listing every chunk header costs ~2,400 tokens for the 96-chunk pair and about **40,000 tokens for a 2,000-chunk repository**, larger than the whole budget; Step 1 must list **files**,
-not chunks (done: the outline ladder, slice 7 §12). **⚠ OVERTURNED 2026-09-14 — see [the selector](../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14): `select()` should NOT fill A before B (the line that stood here); the leftover is shared.**
+not chunks (done: the outline ladder, slice 7 §12). **⚠ OVERTURNED 2026-09-14 — see [the selector](../../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14): `select()` should NOT fill A before B (the line that stood here); the leftover is shared.**
 
 ### Thinking controls — three hosts, three different shapes
 
@@ -434,6 +436,6 @@ completely" and the model stopped at 9, then 11; the fix is to walk the input by
 §0-§2 yes → `summarize` ×2 · §3 verdict only (cannot halt the graph) → the **correspondence gate**, a real halt (D78: it compares the two summaries, section 28) · §4 yes, general knowledge only → `find_bugs`, walking files · §5-§6 yes
 → the `result` claims and the answer instruction (**`extract_outcomes` was withdrawn on 2026-11-12, D108, section 31**) · §7 one pass over the given context → `verify` + `find_missing`, one search per row · §8-§10 yes → `diff_choices` +
 `explain_divergence` routed to tier 1 · §11 reported only → drives **re-retrieval** · §12 yes → **`propose_fix`** (also not in the library) · §13 yes → `propose_next`. **The template found
-two capabilities the library was missing** — `extract_outcomes` (withdrawn 2026-11-12, section 31) and `propose_fix` — to add to [The capability library](../archive/agent/design.md#the-capability-library) at Step 2. **The honest Step 0 limit:**
+two capabilities the library was missing** — `extract_outcomes` (withdrawn 2026-11-12, section 31) and `propose_fix` — to add to [The capability library](../agent/design.md#the-capability-library) at Step 2. **The honest Step 0 limit:**
 every `not in context` in §7 may be a false alarm caused by the deliberately bad selector; removing that is what Steps 1 and 2 are for.
 

@@ -1,15 +1,17 @@
 # Slice 12: what is left (2026-12-20)
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** All its points are built or replaced by [the redesign](../../step2/41-the-redesign.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 *Written 2026-12-20 after a long talk with the user. Every row of "not in the code" was checked in the product code on this
-day, not taken from memory. The studies behind it are on [36](36-slice-12-second-look.md),
-[37](37-slice-12-built.md) and [38](38-slice-12-vague-to-clear-study.md).*
+day, not taken from memory. The studies behind it are on [36](../../step2/36-slice-12-second-look.md),
+[37](../../step2/37-slice-12-built.md) and [38](../../step2/38-slice-12-vague-to-clear-study.md).*
 
-**UPDATE 2026-12-21: the order below (V37) is REPLACED by V38 → [40, the system design](40-the-system-design.md):** redesign
+**UPDATE 2026-12-21: the order below (V37) is REPLACED by V38 → [40, the system design](../../step2/40-the-system-design.md):** redesign
 first, no measurement until the flow is designed, then code only the pieces that fit. The lists below stay as the inventory.
 
-**UPDATE 2026-12-22: the flow is designed → [41, the redesign](41-the-redesign.md).** What became of part 1: the copy check runs for
+**UPDATE 2026-12-22: the flow is designed → [41, the redesign](../../step2/41-the-redesign.md).** What became of part 1: the copy check runs for
 each file (D176); C12 stays as it is (D168), but only an unclear question goes to it (D171); the router became the
 agent's first turn (D172); the bug hunt in 24K groups and its chosen files became the tool "bug check" and the full
 check (D173, D178). Small things: row 6 is gone (chosen files are not sent whole, D174); row 7 is solved by a search
@@ -57,7 +59,7 @@ router calls joined (M76); the two comparison calls K2T (M84). They belong to pa
 | # | decision |
 |---|---|
 | **D168** | **The rewrite node of LabPilot is C12** (the user, 2026-12-20: "now a vague question can become a clear one", and to be coded). Rich input, simple output (V29): one call reads the summaries, the part summaries, U2, the match table and the chat, fills small fields (`wish`, `subject`, `facts`, `missing`) and writes ONE short `clear_question`; a clear question comes back unchanged; `ask` is only an offer (V33). It replaces the cleaned question of D63 and the fields of V4 (`parts`, `merged`). **Owed:** the held-out pairs SM1, PA1, BG1 once; its known errors H1 to H3 (M78) are accepted for now |
-| **D169** | **The router chooses the files; the planner does not** (the user, 2026-12-20). It replaces item 1 of D155. One job for each call: the rewrite makes the question clear, the router names the files, the planner chooses the steps and writes the search queries. Why: more targets in the chosen files in every run (M82, M87). **Known:** a part of its lead is reading more (M87); measured on A + B questions only **UPDATE 2026-12-22 (D172, [41](41-the-redesign.md)): the router is no longer a separate call, it is the agent's first turn, with the router's method** |
+| **D169** | **The router chooses the files; the planner does not** (the user, 2026-12-20). It replaces item 1 of D155. One job for each call: the rewrite makes the question clear, the router names the files, the planner chooses the steps and writes the search queries. Why: more targets in the chosen files in every run (M82, M87). **Known:** a part of its lead is reading more (M87); measured on A + B questions only **UPDATE 2026-12-22 (D172, [41](../../step2/41-the-redesign.md)): the router is no longer a separate call, it is the agent's first turn, with the router's method** |
 
 ## Part 2: how can the system use the chosen files well?
 

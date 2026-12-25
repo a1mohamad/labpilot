@@ -137,7 +137,7 @@ returns nothing and the prompt is **185,640 tokens of headers**. Gemini's 1M
 context means it would be *sent*, spending a scarce request to ask a model about
 a list of filenames.
 
-This is [the outline scaling problem](../../prompts/comparison-template.md#the-outline-does-not-scale-past-step-0)
+This is [the outline scaling problem](../prompts/comparison-template.md#the-outline-does-not-scale-past-step-0)
 that this file already recorded for Step 1 — **the endpoint simply made it
 reachable, and nobody had guarded the door.** `services._prompt` refuses with a **413**
 naming the real numbers. The fix is a guard, not a redesign: Step 1 still has to

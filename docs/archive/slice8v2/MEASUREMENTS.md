@@ -1,5 +1,7 @@
 # Every measurement this project has asked for, and where it is covered
 
+> **ARCHIVE since 2026-12-25.** Slice 8 of Step 1, September 2026. The results of all three rounds stand on [the measurements of Step 1](../../step1/measurements.md). This report keeps its own numbers D1.., M1.., which are not those of the other pages. The text below is as it was; nobody has to read it to work on LabPilot.
+
 > ## ⚠ THIS RUN IS SUPERSEDED — READ `docs/slice8v3/MISSION.md` FIRST
 >
 > Everything here is **valid for what it measured** and is kept on purpose.

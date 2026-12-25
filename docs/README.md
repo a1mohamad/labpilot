@@ -18,10 +18,8 @@ every measurement, and the rules of the project.
 | [architecture/](architecture/stack.md) | the stack |
 | [llm/](llm/chains.md) | [the kinds of models](llm/chains.md), [limits](llm/limits.md), [gateways](llm/gateways.md), [what happens when a call fails](llm/failure-rules-and-limits.md), [accounts](llm/platform-accounts.md) |
 | [retrieval/](retrieval/design.md) | retrieval design and [chunking](retrieval/chunking.md) |
-| [prompts/](prompts/comparison-template.md) | the comparison template and citations |
 | [step0/](step0/slices-1-to-4.md), [step1/](step1/plan.md), [step2/](step2/00-plan.md), [step3/](step3/daily-chain-update.md), [step4/](step4/fine-tuning.md) | the work, step by step and slice by slice |
 | [reference/](reference/section-map.md) | generated: [section map](reference/section-map.md), [decisions](reference/decisions.md), [measurements](reference/measurements.md); and [the sample pair](reference/sample-pair.md) |
-| [slice8/](slice8/RESULTS.md), [slice8v2/](slice8v2/DECISIONS.md), [slice8v3/](slice8v3/DECISIONS.md), [step2/slice1/](step2/slice1/RESULTS.md) | the measurement reports |
 | [archive/](archive/README.md) | the longer, older text of Steps 0 and 1, and retired rules |
 
 ## How to read a page

@@ -42,11 +42,11 @@ The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in [the
 | 13.3 | THREE THINGS THE PROBE CAUGHT THAT A "200" HID | [archive/step2/13-routeway.md](../archive/step2/13-routeway.md#133-three-things-the-probe-caught-that-a-200-hid) |
 | 13.4 | WHAT SHIPPED | [archive/step2/13-routeway.md](../archive/step2/13-routeway.md#134-what-shipped) |
 | 13.5 | STILL OPEN | [archive/step2/13-routeway.md](../archive/step2/13-routeway.md#135-still-open) |
-| 14 | THE WEEKLY SMOKE RUN WAS RED FOR A MONTH — 2026-09-29 | [step2/14-smoke-run.md](../step2/14-smoke-run.md#14-the-weekly-smoke-run-was-red-for-a-month--2026-09-29) |
-| 14.1 | What the 41 failures of 2026-09-28 really were | [step2/14-smoke-run.md](../step2/14-smoke-run.md#141-what-the-41-failures-of-2026-09-28-really-were) |
-| 14.2 | THE VOYAGE HOLE - a third case of the same mistake | [step2/14-smoke-run.md](../step2/14-smoke-run.md#142-the-voyage-hole---a-third-case-of-the-same-mistake) |
-| 14.3 | WHAT WAS CHANGED | [step2/14-smoke-run.md](../step2/14-smoke-run.md#143-what-was-changed) |
-| 14.4 | OPEN, and none of it is fixed | [step2/14-smoke-run.md](../step2/14-smoke-run.md#144-open-and-none-of-it-is-fixed) |
+| 14 | THE WEEKLY SMOKE RUN WAS RED FOR A MONTH — 2026-09-29 | [archive/step2/14-smoke-run.md](../archive/step2/14-smoke-run.md#14-the-weekly-smoke-run-was-red-for-a-month--2026-09-29) |
+| 14.1 | What the 41 failures of 2026-09-28 really were | [archive/step2/14-smoke-run.md](../archive/step2/14-smoke-run.md#141-what-the-41-failures-of-2026-09-28-really-were) |
+| 14.2 | THE VOYAGE HOLE - a third case of the same mistake | [archive/step2/14-smoke-run.md](../archive/step2/14-smoke-run.md#142-the-voyage-hole---a-third-case-of-the-same-mistake) |
+| 14.3 | WHAT WAS CHANGED | [archive/step2/14-smoke-run.md](../archive/step2/14-smoke-run.md#143-what-was-changed) |
+| 14.4 | OPEN, and none of it is fixed | [archive/step2/14-smoke-run.md](../archive/step2/14-smoke-run.md#144-open-and-none-of-it-is-fixed) |
 | 15 | SLICE 1 IS MEASURED — every tier ranked by speed, 2026-09-30 | [step2/15-slice-1-latency.md](../step2/15-slice-1-latency.md#15-slice-1-is-measured--every-tier-ranked-by-speed-2026-09-30) |
 | 15.1 | WHAT IT FOUND | [step2/15-slice-1-latency.md](../step2/15-slice-1-latency.md#151-what-it-found) |
 | 15.2 | THREE THINGS THAT WERE WRONG ON THE WAY, all mine | [step2/15-slice-1-latency.md](../step2/15-slice-1-latency.md#152-three-things-that-were-wrong-on-the-way-all-mine) |

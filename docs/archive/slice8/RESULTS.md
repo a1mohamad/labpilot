@@ -1,5 +1,7 @@
 # SLICE 8 — the measurement, and the decisions it settles
 
+> **ARCHIVE since 2026-12-25.** Slice 8 of Step 1, September 2026. The results of all three rounds stand on [the measurements of Step 1](../../step1/measurements.md). This report keeps its own numbers D1.., M1.., which are not those of the other pages. The text below is as it was; nobody has to read it to work on LabPilot.
+
 Run 2026-09-16. Exit `80.240.20.89`, **AS20473 The Constant Company** (Vultr,
 Frankfurt) — a fourth ISP for this project and a datacenter one; Google
 answered **200**, so the probe decided it and the ISP name did not.

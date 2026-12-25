@@ -593,7 +593,7 @@ C12 then shows a gain with the router on the really vague questions.
 
 ### Open, and the next steps (V36 goes on)
 
-**UPDATE 2026-12-20 (evening):** the order changed (V37): first the code, then thinking together → [39](39-slice-12-what-is-left.md). The steps below are
+**UPDATE 2026-12-20 (evening):** the order changed (V37): first the code, then thinking together → [39](../archive/step2/39-slice-12-what-is-left.md). The steps below are
 kept as the owed part of the study.
 
 1. **K3T = K2T + two general fixes:** (a) never write about a step whose code is not shown; (b) no difference twice (by code or

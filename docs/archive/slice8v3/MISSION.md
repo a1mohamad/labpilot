@@ -1,5 +1,7 @@
 # SLICE 8 v3 — THE MISSION. Read this file and start working.
 
+> **ARCHIVE since 2026-12-25.** Slice 8 of Step 1, September 2026. The results of all three rounds stand on [the measurements of Step 1](../../step1/measurements.md). This report keeps its own numbers D1.., M1.., which are not those of the other pages. The text below is as it was; nobody has to read it to work on LabPilot.
+
 **A fresh session needs nothing but this file.** It says why the run exists,
 what to build, what to measure, in what order, and what must NOT be repeated.
 Do not ask what to do — it is written here.

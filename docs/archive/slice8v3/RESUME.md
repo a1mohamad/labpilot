@@ -1,5 +1,7 @@
 # SLICE 8 v3 — RESUME. Read this, then `FINDINGS.md`.
 
+> **ARCHIVE since 2026-12-25.** Slice 8 of Step 1, September 2026. The results of all three rounds stand on [the measurements of Step 1](../../step1/measurements.md). This report keeps its own numbers D1.., M1.., which are not those of the other pages. The text below is as it was; nobody has to read it to work on LabPilot.
+
 **READ `DECISIONS.md` FIRST — it is the deliverable and it is current.**
 This file is the working log behind it, and it is self-sufficient on its own.
 `FINDINGS.md` holds the long-form evidence, H0–H19. `MISSION.md` is the original

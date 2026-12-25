@@ -4,7 +4,7 @@
 
 *Written 2026-12-21 after a long talk with the user. This chapter stops the study of slice 12 for a while. **No
 measurement is run until the new flow is designed.** It replaces the order of V37 on
-[39](39-slice-12-what-is-left.md): first REDESIGN, then code only what fits the design.*
+[39](../archive/step2/39-slice-12-what-is-left.md): first REDESIGN, then code only what fits the design.*
 
 **UPDATE 2026-12-22: the design is decided and lives on [41, the redesign](41-the-redesign.md) (D170 to D184).** This page keeps
 the REASONS: the judgment, the principles V38 to V42 and the first draft of the flow. Where the two pages differ, 41

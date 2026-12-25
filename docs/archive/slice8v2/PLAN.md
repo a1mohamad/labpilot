@@ -1,5 +1,7 @@
 # SLICE 8, SECOND RUN — the plan, written before any number
 
+> **ARCHIVE since 2026-12-25.** Slice 8 of Step 1, September 2026. The results of all three rounds stand on [the measurements of Step 1](../../step1/measurements.md). This report keeps its own numbers D1.., M1.., which are not those of the other pages. The text below is as it was; nobody has to read it to work on LabPilot.
+
 > ## ⚠ THIS IS THE PLAN FOR THE v2 RUN, WHICH IS FINISHED AND SUPERSEDED
 >
 > It is kept because it records what was decided BEFORE any number existed,

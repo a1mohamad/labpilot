@@ -1,5 +1,7 @@
 # CI and the smoke tests
 
+[Docs home](../README.md)
+
 ## The weekly smoke run
 
 **One file, `tests/smoke/test_the_product.py`, and one question: does LabPilot still work with real models?** (D186, built
@@ -18,8 +20,6 @@ Which single model is dead is the job of the [weekly model update](../step3/dail
 | # | decision |
 |---|---|
 | **D186** | **The smoke test asks ONE question: does LabPilot still work with real models?** (the user, 2026-12-23). The run was red in all of its last 12 weeks. On 2026-12-21 it had 76 failures in 38 minutes: 74 were single models or free lists, and they hid 2 failures of the product tests: the summary (the test still had the word limit of an old prompt: 489 words, 450 allowed) and the claims (LiteRouter refused every call that day, "account verification required", and the other models of the step were too slow). Both causes were found on 2026-12-25; the product itself worked. So the tests that call every model and read every free list leave the weekly run: that is the job of the model update ([D185](../step3/daily-chain-update.md)). What stays is a few tests of the product: a stored pair gets an answer, its citations resolve, the summary and the gate work, one embedder and one reranker answer. One dead model must not make it red, because the routes take the next one. It is built inside the redesign, because the planner it tests goes away. The two jobs stay separate |
-
-[Docs home](../README.md)
 
 ### Linting, hooks, and CI — added 2026-08-10
 
@@ -115,8 +115,7 @@ to fail on a misspelling before being trusted.
 
 **Secrets are still manual.** Adding a provider needs the GitHub repository
 secret created by hand — the test catches the *mapping*, never the secret's
-existence. `GROQ_API_KEY` was added to the workflow on 2026-08-17 and **the
-repository secret must be created**, or Monday's run fails on tier 12.
+existence. Without the secret on GitHub the weekly run fails.
 
 **Scheduled workflows run from the default branch only.** A fix living on a
 feature branch does not affect Monday's run until it reaches `main`.

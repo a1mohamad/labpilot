@@ -685,7 +685,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > > and a dead-tier list that had drifted from the registry. Fixed, and
 > > committed by the user on 2026-09-29 (small commits, pushed); NOT YET RUN ON
 > > GITHUB. Read
-> > [section 14](../../step2/14-smoke-run.md#14-the-weekly-smoke-run-was-red-for-a-month--2026-09-29).
+> > [section 14](../step2/14-smoke-run.md#14-the-weekly-smoke-run-was-red-for-a-month--2026-09-29).
 >
 > > ## ✅ STEP 1 IS DONE — 2026-09-19. STEP 2, THE AGENT, IS NEXT
 > >
@@ -1098,7 +1098,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > `labpilot/prompts/` now holds `_ids`, `context`, `instructions`, `builder` and
 > `citations`; `GeminiProvider` gained `thinking`, `OpenAICompatibleProvider`
 > gained `extra_body`, and both stay unset until a live request proves each
-> host's shape. See [What slice 4 built](../../prompts/comparison-template.md#what-slice-4-built--labpilotprompts)
+> host's shape. See [What slice 4 built](../prompts/comparison-template.md#what-slice-4-built--labpilotprompts)
 > and the four sections after it.
 > **168 unit tests, 10 smoke tests, ruff clean.** `test_pipeline.py` and the smoke
 > test were rewritten; the smoke test now runs three times — `FULL`, `CORE` and
@@ -1115,13 +1115,13 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > Scoring the answers row by row produced the finding that matters:
 > **every finding the model wrote has an A citation, and every miss has no anchor
 > in A.** The prompt never asks the model to walk B. See
-> [Why coverage is stuck](../../prompts/comparison-template.md#why-coverage-is-stuck--diagnosed-2026-08-14) and
-> [The four prompt fixes](../../prompts/comparison-template.md#the-four-prompt-fixes--built-2026-08-14-not-yet-measured).
+> [Why coverage is stuck](../prompts/comparison-template.md#why-coverage-is-stuck--diagnosed-2026-08-14) and
+> [The four prompt fixes](../prompts/comparison-template.md#the-four-prompt-fixes--built-2026-08-14-not-yet-measured).
 > **Next: apply the four fixes and re-measure against the 11/18 stuffed
 > baseline.** Code state unchanged.
 
 > **2026-08-14, session 6 — no code: slice 4's output template was designed.**
-> Recorded in [The Comparison Template](../../prompts/comparison-template.md#the-comparison-template--designed-2026-08-14).
+> Recorded in [The Comparison Template](../prompts/comparison-template.md#the-comparison-template--designed-2026-08-14).
 > The design was rewritten **twice** after the user rejected it: first for being
 > written from `EXPECTED.md` (training on the test set), then for assuming the
 > domain is machine learning and the code is Python. LabPilot is not MLPilot. The

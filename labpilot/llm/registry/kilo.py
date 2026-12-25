@@ -180,7 +180,7 @@ KILO_ERNIE_5_5_FLASH_PREVIEW = _kilo(
 # every OpenRouter user, not our allowance - "Credits don't affect this cap".
 #
 # MEASURED AGAIN 2026-09-29/30, and it answered 429 on 6 of 6 calls in a
-# 50-tier run (docs/step2/slice1/RESULTS.md). The raw refusal:
+# 50-tier run (docs/archive/step2/slice1/RESULTS.md). The raw refusal:
 #   "Daily limit reached for thinkingmachines/inkling-small:free via Thinking
 #    Machines"   X-RateLimit-Limit 1000, Remaining 0, reset 00:00 UTC
 # THE CAP IS 1,000 REQUESTS A DAY FOR THE WHOLE WORLD, and it was gone by 18:29

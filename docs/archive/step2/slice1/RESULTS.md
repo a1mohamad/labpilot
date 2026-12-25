@@ -1,5 +1,7 @@
 # Step 2, slice 1 - how fast is every tier?
 
+> **ARCHIVE since 2026-12-25.** The speed of every model in September. Newer: [31d](../../../step2/31d-model-measurement.md), and the ratings that the weekly job keeps. The text below is as it was; nobody has to read it to work on LabPilot.
+
 **Measured 2026-09-29. 50 tiers, 300 requests, plus 41 re-measured.** The raw
 data is `artifacts/step2/latency/2026-09-29_18-29.jsonl` (git-ignored, like every
 run file). The instrument is `scripts/measure_latency.py`; its tests are

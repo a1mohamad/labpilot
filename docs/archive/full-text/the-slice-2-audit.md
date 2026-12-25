@@ -234,7 +234,7 @@ measurement:**
 1. **Tier 1 is now `gemini-3.7-flash`, not `gemini-3.6-flash`.** The 11/18
    baseline was set by 3.6. So a straight comparison changes **the prompt and the
    model at once** — the exact mistake this file warns about under
-   [what the smoke run writes](../../prompts/comparison-template.md#what-the-smoke-run-writes). **Pin the model.**
+   [what the smoke run writes](../prompts/comparison-template.md#what-the-smoke-run-writes). **Pin the model.**
    Either score the new prompt on 3.6 first, or run both models and report two
    numbers.
 2. **`artifacts/` already holds unscored post-fix runs** from 2026-08-14/15,
