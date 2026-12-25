@@ -54,6 +54,9 @@ CHECK_TOKENS = 20_000
 # The judge reads the whole work when it is at most this big, else the pieces around
 # the suspects.
 JUDGE_TOKENS = 16_000
+# How many suspects one judge call holds: it works an example for each. With 18 at once
+# both judges ran out of time, and all 18 were lost (2026-12-25).
+JUDGED_AT_ONCE = 6
 
 
 class BugCheckTool:
@@ -99,19 +102,19 @@ class BugCheckTool:
             return Look(f"bug check of {names}: no model answered", failed=True)
         if not suspects:
             return Look(f"checked {names} for bugs: nothing wrong was found")
-        kept, answered = self._judged(case, work, places, suspects)
-        if not answered:
+        kept, lost = self._judged(case, work, places, suspects)
+        if lost == len(suspects):
             # Never show a suspect as a bug (D199).
-            line = (
-                f"bug check of {names}: {len(suspects)} suspect(s), no judge answered"
-            )
+            line = f"bug check of {names}: {lost} suspect(s), no judge answered"
             return Look(line, failed=True)
         line = (
             f"checked {names} for bugs: {len(suspects)} suspect(s), {len(kept)} "
             "confirmed by the judge"
         )
+        if lost:
+            line += f", {lost} without a judge (NOT checked)"
         logger.info("bug check v%d: %s", BUG_CHECK_VERSION, line)
-        return Look(line, findings=tuple(kept))
+        return Look(line, findings=tuple(kept), failed=bool(lost))
 
     def _judged(
         self,
@@ -119,40 +122,67 @@ class BugCheckTool:
         work: Work,
         places: Sequence[Place],
         suspects: Sequence[Finding],
-    ) -> tuple[list[Finding], bool]:
-        """The suspects that survive the judge, and whether any judge answered.
+    ) -> tuple[list[Finding], int]:
+        """The suspects that survive the judges, and how many got no judge at all."""
+        groups = [
+            suspects[start : start + JUDGED_AT_ONCE]
+            for start in range(0, len(suspects), JUDGED_AT_ONCE)
+        ]
+        prompts = [self._judge_prompt(case, work, places, group) for group in groups]
+        jobs = [(n, judge) for n in range(len(groups)) for judge in self._judges]
+        votes = at_once(
+            lambda job: _vote(job[1], prompts[job[0]], groups[job[0]]), jobs
+        )
+        kept: list[Finding] = []
+        lost = 0
+        for n, group in enumerate(groups):
+            # A judge that gave no answer stays in the list as None: with one voice
+            # missing nothing is "proven".
+            mine = votes[n * len(self._judges) : (n + 1) * len(self._judges)]
+            if not any(mine):
+                lost += len(group)
+                continue
+            for place, suspect in enumerate(group):
+                one = judged(
+                    suspect, [vote.get(place) if vote else None for vote in mine]
+                )
+                if one is not None:
+                    kept.append(one)
+        return kept, lost
 
-        The judge reads more than the finder did: also the functions that the suspicious
-        code uses. "This placeholder is never filled" was judged as real three times,
-        because the function that fills it was only a name (2026-12-25).
+    def _judge_prompt(
+        self,
+        case: Case,
+        work: Work,
+        places: Sequence[Place],
+        suspects: Sequence[Finding],
+    ) -> str:
+        """The judge reads more than the finder did: also the functions that the
+        suspicious code uses. "This placeholder is never filled" was judged as real
+        three times, because the function that fills it was only a name (2026-12-25).
         """
         around = tuple(place for one in suspects for place in one.places)
         fits = sum(work.cost(place) for place in places) <= JUDGE_TOKENS
         wanted = (*(places if fits else around), *work.behind(around))
         read, _ = within(case.works, without_repeats(wanted), JUDGE_TOKENS)
-        parts = [part_of(work, place) for place in read]
-        lines = [_suspect_line(suspect) for suspect in suspects]
-        prompt = build_judge_bugs_prompt(
-            case.question, parts, lines, summary=case.summaries.get("B", "")
+        return build_judge_bugs_prompt(
+            case.question,
+            [part_of(work, place) for place in read],
+            [_suspect_line(suspect) for suspect in suspects],
+            summary=case.summaries.get("B", ""),
         )
 
-        def vote(judge: LLMClient):
-            return ask_tool(
-                judge,
-                prompt,
-                tool=JUDGE_SUSPECTS,
-                max_tokens=JUDGE_BUGS_MAX_TOKENS,
-                read=partial(read_verdicts, count=len(suspects)),
-                errors=(BugsError,),
-            )
 
-        votes = [answer for answer in at_once(vote, self._judges) if answer]
-        kept = [
-            one
-            for n, suspect in enumerate(suspects)
-            if (one := judged(suspect, [answer.get(n) for answer in votes])) is not None
-        ]
-        return kept, bool(votes)
+def _vote(judge: LLMClient, prompt: str, suspects: Sequence[Finding]):
+    """The verdicts of one judge about one group, or None when no model answered."""
+    return ask_tool(
+        judge,
+        prompt,
+        tool=JUDGE_SUSPECTS,
+        max_tokens=JUDGE_BUGS_MAX_TOKENS,
+        read=partial(read_verdicts, count=len(suspects)),
+        errors=(BugsError,),
+    )
 
 
 def _suspect_line(suspect: Finding) -> str:

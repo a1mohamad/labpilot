@@ -50,7 +50,11 @@ def make_full_check_node(load: Load, tools: Tools) -> Callable[[State], dict[str
         if left:
             line = f"NOT checked, because there was no room: {', '.join(left)}"
             notes = replace(notes, failed=(*notes.failed, line))
-        return {"notes": replace(notes, checked=True)}
+        # The code behind the findings stays open for the answer; with no finding, what
+        # was checked: "nothing is wrong" must be seen in the code too.
+        around = tuple(p for finding in notes.findings for p in finding.places)
+        checked = tuple(place for group in groups[:MAX_GROUPS] for place in group)
+        return {"notes": replace(notes.with_open(around or checked), checked=True)}
 
     return full_check_node
 

@@ -1,6 +1,7 @@
 """The tools of the agent that ask a model, with prepared answers (D173, D199)."""
 
 from labpilot.agent import ANALYZE, BUG_CHECK, COMPARE, PROVEN, Action, Case
+from labpilot.agent.finding import PROBABLE
 from labpilot.api.tools import BugCheckTool, CompareTool, ResultsTool, SearchTool
 from labpilot.api.tools import search as search_module
 from labpilot.api.tools.compare import SIDE_TOKENS
@@ -241,3 +242,47 @@ def test_the_judge_reads_the_functions_that_the_suspicious_code_uses():
     assert all("x.format(**self.d)" in p and "far_away" not in p for p in prompts)
     (found_by,) = model.prompts_of("list_suspects")
     assert "x.format(**self.d)" not in found_by
+
+
+def many_suspects(count: int):
+    code = "\n\n".join(f"def f{n}(x):\n    return x / {n}" for n in range(count))
+    lines = [
+        {**SUSPECT, "line": f"return x / {n}", "what": f"w{n}"} for n in range(count)
+    ]
+    return work("B", {"b.py": code}), {"suspects": lines}
+
+
+def says_real(prompt: str) -> dict:
+    """Every suspect of this call is real."""
+    count = prompt.split("=== THE SUSPECTS ===")[1].count(" It changes: ")
+    one = {"example": "e", "reason": "r", "verdict": "real"}
+    return {"verdicts": [{"n": n + 1, **one} for n in range(count)]}
+
+
+def test_many_suspects_are_judged_in_groups_and_each_keeps_its_own_verdict():
+    # With 18 suspects in one call both judges ran out of time and all were lost.
+    b, found = many_suspects(14)
+    model = FakeModel(list_suspects=found, judge_suspects=says_real)
+    look = check(model, Action(BUG_CHECK, places=b.whole()), Case("ok?", {"B": b}))
+    assert len(model.prompts_of("judge_suspects")) == 3 * 2
+    assert [f.what for f in look.findings] == [f"w{n}" for n in range(14)]
+    assert {f.sure for f in look.findings} == {PROVEN} and not look.failed
+
+
+def test_a_group_without_a_judge_is_not_checked_and_the_others_stay():
+    b, found = many_suspects(8)
+
+    def second_group_fails(prompt):
+        return None if "w7" in prompt else says_real(prompt)
+
+    model = FakeModel(list_suspects=found, judge_suspects=second_group_fails)
+    look = check(model, Action(BUG_CHECK, places=b.whole()), Case("ok?", {"B": b}))
+    assert len(look.findings) == 6 and look.failed
+    assert "2 without a judge (NOT checked)" in look.line
+
+
+def test_one_judge_alone_proves_nothing():
+    one = FakeModel(list_suspects={"suspects": [SUSPECT]}, judge_suspects=says_real)
+    tool = BugCheckTool(one, (one, FakeModel()))
+    (kept,) = tool.run(CHECK, CASE).findings
+    assert kept.sure == PROBABLE

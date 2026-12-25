@@ -495,3 +495,12 @@ def test_the_file_that_the_person_names_is_opened_also_when_the_model_forgets_it
     run(graph, "Why is my PPO worse?")
     (action,) = graph.compare.actions
     assert "ppo.py" in [place.source for place in action.on("B")]
+
+
+def test_the_answer_after_a_full_check_reads_the_code_that_was_checked():
+    # "Find ALL bugs" with no finding: the answer said that no code was supplied.
+    graph = Graph(b=work("B", {"b.py": "x = 1", "c.py": "y = 2"}))
+    graph.need = Need(True, ("B",), BUGS, everything=True)
+    run(graph, a="")
+    opened = graph.states[-1]["notes"].open
+    assert {place.source for place in opened} == {"b.py", "c.py"}
