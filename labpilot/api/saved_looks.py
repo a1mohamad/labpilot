@@ -32,11 +32,15 @@ from labpilot.prompts import BUG_CHECK_VERSION, COMPARE_VERSION, JUDGE_BUGS_VERS
 LOOK = "look"
 # The findings of earlier questions that a new one starts with.
 KNOWN_FINDINGS = 15
-# The wording of each check that is saved. A better prompt makes a new result, and what
-# an older wording found is not read any more: the reason for the change was a mistake.
+# The rules by which CODE accepts a finding (a real quote, "never does it", the votes).
+# Change it when they change: a saved "proven" of an older rule may be wrong.
+RULES_VERSION = 2
+# The wording and the rules of each check that is saved. A better prompt makes a new
+# result, and what an older one found is not read any more: the reason for the change
+# was a mistake.
 VERSIONS = {
-    COMPARE: f"{COMPARE_VERSION}",
-    BUG_CHECK: f"{BUG_CHECK_VERSION}.{JUDGE_BUGS_VERSION}",
+    COMPARE: f"{COMPARE_VERSION}r{RULES_VERSION}",
+    BUG_CHECK: f"{BUG_CHECK_VERSION}.{JUDGE_BUGS_VERSION}r{RULES_VERSION}",
 }
 
 
