@@ -7,7 +7,7 @@
 
 **Next, in this order (the user):**
 
-1. The revision of all docs (in work), one pull request for `refactor/redesign`, and a review of all its new code. The user merges.
+1. The pull request of `refactor/redesign` and the review of all its new code. The docs were revised on the same branch (2026-12-25). The user merges.
 2. Make it better in accuracy and speed, with new test pairs → [43, the optimization plan](../step2/43-the-optimization-plan.md) (V43 to V46).
 3. Slice 13: the big measurement of every model on every new task.
 
