@@ -154,7 +154,7 @@ S12-20). No design is chosen and no code is written. `main` was at `a0d921d` wit
 | | |
 |---|---|
 | branch | `refactor/redesign`, made from `main` (b029f86) on 2026-12-25; nothing is pushed |
-| last tests by Claude | @@TESTS@@ |
+| last tests by Claude | 2026-12-25, the last code of `refactor/redesign`: unit and api 2,781 passed, 5 skipped; integration on the real Supabase database 145 passed; the new smoke test 6 of 6 (earlier the same day). ruff clean |
 | cleanup | dead code out, repeats in one place, claims list whole (D140 to D142, M35), and CI green again → [34](../step2/34-cleanup-before-slice-12.md) |
 | closed last | slice 11, routing → [33.8](../step2/33-slice-11-routing.md#338-slice-11-is-closed-the-last-work-and-the-closing-review--2026-11-24) |
 
