@@ -76,7 +76,7 @@ A question about existing code gets a plain walk-through, not a lesson.
 | task | pages |
 |---|---|
 | start any session | [current status](docs/status/current.md), the brief or page of the running slice |
-| the running slice (12) | **[the redesign](docs/step2/41-the-redesign.md)** (built on `refactor/redesign`, not merged), [its measurements and what is not good yet](docs/step2/42-the-redesign-measured.md), **[the optimization plan](docs/step2/43-the-optimization-plan.md)** (next), [why we redesigned](docs/step2/40-the-system-design.md) |
+| the running slice (12) | **[the redesign](docs/step2/41-the-redesign.md)** (on `main` since 2026-12-25), [its measurements and what is not good yet](docs/step2/42-the-redesign-measured.md), **[the optimization plan](docs/step2/43-the-optimization-plan.md)** (next), [why we redesigned](docs/step2/40-the-system-design.md) |
 | the Step 2 plan, what is still to measure, the slices | [plan](docs/step2/00-plan.md), [rules and numbers for slice 13](docs/step2/27-slice-7-decisions-and-slice-13.md), [progress](docs/status/step2-progress.md) |
 | a decision (D..) or measurement (M..) | [decisions](docs/reference/decisions.md), [measurements](docs/reference/measurements.md) |
 | write or review code | [code style and tests](docs/development/code-style-and-tests.md), [layers](docs/development/architecture-layers.md), [traps](docs/rules/traps.md) |
@@ -85,7 +85,7 @@ A question about existing code gets a plain walk-through, not a lesson.
 | compare, bug check, judge | [the redesign](docs/step2/41-the-redesign.md) (D202, D203, D206), [what we measured](docs/step2/29a-slice-9-findings.md), [saved results](docs/step2/29b-slice-9-followups.md), [claims](docs/step2/23-claims.md) |
 | search, rerank, embedding | [the search today](docs/step1/ask-path.md), [the ideas behind it](docs/retrieval/design.md), [embedders](docs/llm/embedder-chain.md), [rerankers](docs/llm/reranker-chain.md), [Step 1 measurements](docs/step1/measurements.md) |
 | upload, chat memory, the database | [what an upload makes](docs/step2/37-slice-12-built.md), [chat memory](docs/step2/17a-chat-memory.md), [vector store](docs/step1/vector-store.md), [LangGraph rules](docs/step2/17b-langgraph.md) |
-| the page, Step 3, web search | [UI](docs/product/ui.md), [build plan](docs/product/build-plan.md), [web search and MCP](docs/product/web-search-and-mcp.md) |
+| the page, Step 3, web search | [UI](docs/product/ui.md), [the plan of the new page and the login](docs/step3/frontend-and-login.md), [build plan](docs/product/build-plan.md), [web search and MCP](docs/product/web-search-and-mcp.md) |
 | git history, branches | [branches](docs/status/git-and-branches.md) |
 
 ## Commands

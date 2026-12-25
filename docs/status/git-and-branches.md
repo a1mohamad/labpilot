@@ -4,8 +4,8 @@
 
 ### Git state and branches
 
-**2026-12-25.** `main` is at `b029f86` (pull request 4, the weekly model update). `refactor/redesign` was made from it and holds the redesign and the
-revision of the docs, as one pull request.
+**2026-12-25.** `main` holds the redesign and the revision of the docs since `c99efb4` (pull request 5, from `refactor/redesign`, which was made from
+`b029f86`). The user allowed Claude to merge one docs pull request, the plan of the new page ([the plan](../step3/frontend-and-login.md)).
 
 **The rules**
 
@@ -17,7 +17,8 @@ revision of the docs, as one pull request.
 
 | branch | state |
 |---|---|
-| `refactor/redesign` | the running work |
+| `refactor/redesign` | merged by pull request 5 |
+| `docs/step3-frontend-plan` | the plan of the new page and the login, docs only |
 | `feat/auto-models`, `feat/model-updates`, `feat/model-updates-2` | merged by pull requests |
 | `auto/model-update` (only on GitHub) | belongs to the weekly job ([the chain update](../step3/daily-chain-update.md)) |
 | `feat/big-repos` | slice 12 before the redesign. Its summary part is on `main` |

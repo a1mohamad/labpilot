@@ -2,7 +2,7 @@
 
 [Docs home](../README.md)
 
-*The page of today (`web/`) is thrown away in Step 3. This page collects what the real one needs. The longer notes → [the archive](../archive/product/ui.md).*
+*The page of today (`web/`) is thrown away in Step 3. This page collects what the real one needs; the tools, the order and the login → [the plan](../step3/frontend-and-login.md). The longer notes → [the archive](../archive/product/ui.md).*
 
 ### UI shape — Step 3, recorded now
 

@@ -2,16 +2,16 @@
 
 [Docs home](../README.md)
 
-**2026-12-25. Steps 0 and 1 are done. Step 2 (the agent): slices 0 to 11 are done. Slice 12 became the redesign, and it is BUILT on the branch
-`refactor/redesign`, made from `main` (b029f86). It is not merged.**
+**2026-12-25. Steps 0 and 1 are done. Step 2 (the agent): slices 0 to 11 are done. Slice 12 became the redesign. It is built, reviewed and
+on `main` since 2026-12-25 ([pull request 5](https://github.com/a1mohamad/labpilot/pull/5)).**
 
 **Next, in this order (the user):**
 
-1. **The user merges** [pull request 5](https://github.com/a1mohamad/labpilot/pull/5) (`refactor/redesign`). The docs were revised and all its new code was reviewed on the same branch (2026-12-25): the repairs are D212, the places where the code is not as planned are [listed on 41](../step2/41-the-redesign.md#where-the-code-is-not-as-planned).
-2. Make it better in accuracy and speed, with new test pairs → [43, the optimization plan](../step2/43-the-optimization-plan.md) (V43 to V46).
-3. Slice 13: the big measurement of every model on every new task.
+1. Make it better in accuracy and speed, with new test pairs → [43, the optimization plan](../step2/43-the-optimization-plan.md) (V43 to V46). The review of the
+   redesign made the repairs D212, and the places where the code is not as planned are [listed on 41](../step2/41-the-redesign.md#where-the-code-is-not-as-planned).
+2. Slice 13: the big measurement of every model on every new task.
 
-Next free numbers: **D213, M101, V47**.
+Next free numbers: **D213, M101, V52**.
 
 ## Where the truth stands
 
@@ -66,4 +66,4 @@ The smoke test with real models passed 6 of 6 earlier the same day, BEFORE the r
   ([29.20](../step2/29b-slice-9-followups.md)). D207 repairs only their form.
 - Slice 13 measures everything on many pairs ([27.1 and 27.2](../step2/27-slice-7-decisions-and-slice-13.md), [33.5](../step2/33-slice-11-routing.md)).
 
-After slice 13: slice 14 (Jev for decisions), the citations, Step 2.5 (web search, MCP), Step 3 (deployment, UI), Step 4 (fine-tuning).
+After slice 13: slice 14 (Jev for decisions), the citations, Step 2.5 (web search, MCP), Step 3 (deployment, [the new page and the login](../step3/frontend-and-login.md)), Step 4 (fine-tuning).
