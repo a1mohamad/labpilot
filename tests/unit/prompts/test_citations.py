@@ -1,7 +1,9 @@
 import re
 
+import pytest
+
 from labpilot.ingest import Chunk
-from labpilot.prompts import ONE_FILE, REFERENCE, TWO_FILES, find_citations, resolve
+from labpilot.prompts import find_citations, instructions_for, repaired, resolve
 from labpilot.prompts.citations import unescape
 
 BODY = "def fit():\n    loss.backward()\n    step()"
@@ -87,7 +89,7 @@ def test_a_quote_that_spans_a_wrapped_line_still_resolves():
 
 
 def test_our_own_example_citation_can_be_parsed():
-    assert find_citations(TWO_FILES.header) == [
+    assert find_citations(instructions_for("AB", "differ", everything=False)) == [
         ("B-17", "one line copied exactly from that part"),
     ]
 
@@ -125,10 +127,70 @@ def test_the_citation_shape_each_template_teaches_is_the_shape_we_parse():
     That is not hypothetical: cutting this rule to one line on 2026-08-17 made a
     whole run unresolvable, because the model wrote the id without the quote.
     """
-    for instructions in (ONE_FILE, REFERENCE, TWO_FILES):
-        taught = find_citations(instructions.header)
+    for sides in ("A", "B", "AB"):
+        taught = find_citations(instructions_for(sides, "explain", everything=False))
 
-        assert taught, f"{instructions.name} teaches a shape we cannot parse"
+        assert taught, f"{sides} teaches a shape we cannot parse"
         for chunk_id, quote in taught:
-            assert re.fullmatch(r"[AB]-\d+", chunk_id), instructions.name
-            assert quote.strip(), instructions.name
+            assert re.fullmatch(r"[AB]-\d+", chunk_id) and quote.strip()
+
+
+def test_two_citations_joined_by_and_in_one_bracket_are_both_found():
+    # Seen in a real answer on 2026-12-25: 0 of 2 citations resolved.
+    answer = (
+        'the same [A-2 "return total / len(relevant)" and B-7 "return x / len(good)"].'
+    )
+    assert find_citations(answer) == [
+        ("A-2", "return total / len(relevant)"),
+        ("B-7", "return x / len(good)"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "written",
+    [
+        "B calls `loss.backward()` [B-0].",
+        "B calls `loss.backward()` (B-0).",
+        "B calls [B-0 loss.backward()].",
+        "B calls [B-0 `loss.backward()`].",
+        "B calls [B-0: loss.backward()].",
+    ],
+)
+def test_a_citation_in_another_form_is_put_right(written):
+    # Seen in real answers on 2026-12-25: 0 citations of a whole answer resolved.
+    assert repaired(written, _chunks()) == 'B calls [B-0 "loss.backward()"].'
+
+
+@pytest.mark.parametrize(
+    "written",
+    [
+        'B calls [B-0 "loss.backward()"].',
+        "B calls `loss.sum()` [B-0].",
+        "B calls `loss.backward()` [A-7].",
+        "See [B-0] and the list [1, 2].",
+    ],
+    ids=["right already", "no such line", "the other side", "no line"],
+)
+def test_a_citation_that_is_right_or_wrong_stays_as_it_is(written):
+    assert repaired(written, _chunks()) == written
+
+
+def test_a_real_line_with_a_wrong_part_number_gets_the_right_one():
+    # Seen on 2026-12-25: [B-36 "..."] where only three parts exist.
+    wrong = 'B calls [B-36 "loss.backward()"] and `loss.backward()` [B-7].'
+    right = 'B calls [B-0 "loss.backward()"] and [B-0 "loss.backward()"].'
+    assert repaired(wrong, _chunks()) == right
+
+
+def test_a_line_that_stands_in_two_parts_keeps_its_wrong_number():
+    # Which of the two did the model mean? Nobody knows, so nothing is changed.
+    twice = (*_chunks(), *_chunks())
+    wrong = 'B calls [B-36 "loss.backward()"].'
+    assert repaired(wrong, twice) == wrong
+
+
+@pytest.mark.parametrize("word", ["vs", "vs.", "versus", "and", "but", ",", ";"])
+def test_two_citations_in_one_bracket_are_two(word):
+    # One answer wrote six of them with "vs", and none could be opened.
+    answer = f'[B-8 "x = \\"a\\"" {word} A-6 "y = 2"]'
+    assert [chunk_id for chunk_id, _ in find_citations(answer)] == ["B-8", "A-6"]

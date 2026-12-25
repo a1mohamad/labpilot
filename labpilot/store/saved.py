@@ -7,6 +7,13 @@ import psycopg
 # read: `api/` turns the values into bytes and back.
 _READ = "select kind, payload from saved_results where key = %s"
 
+# The keys are ours and hold no wildcard, but `_` is one in LIKE: so left() compares.
+_READ_LIKE = """
+    select kind, payload from saved_results
+    where left(key, length(%s)) = %s
+    order by created_at desc
+    limit %s
+"""
 _WRITE = """
     insert into saved_results (key, kind, payload, artifact_a, artifact_b)
     values (%s, %s, %s, %s, %s)
@@ -23,6 +30,16 @@ def read_saved(conn: psycopg.Connection, key: str) -> tuple[str, bytes] | None:
     if row is None:
         return None
     return row[0], bytes(row[1])
+
+
+def read_saved_like(
+    conn: psycopg.Connection, prefix: str, *, limit: int = 30
+) -> list[tuple[str, bytes]]:
+    """Everything saved under a key that starts with `prefix`, the newest first."""
+    if not prefix:
+        raise ValueError("an empty prefix would read the results of every file")
+    rows = conn.execute(_READ_LIKE, (prefix, prefix, limit)).fetchall()
+    return [(kind, bytes(payload)) for kind, payload in rows]
 
 
 def write_saved(

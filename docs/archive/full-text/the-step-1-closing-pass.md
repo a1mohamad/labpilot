@@ -5,7 +5,7 @@
 ### Slice 8 decides the embedder AND the reranker — recorded 2026-08-28
 
 > **It now decides a third thing: exact vs HNSW.** Added 2026-09-05 — see
-> [slice 8's job grew](../../step1/vector-store.md#slice-8s-job-grew--three-measurements-not-one).
+> [slice 8's job grew](../step1/vector-store.md#slice-8s-job-grew--three-measurements-not-one).
 
 *Written at the user's request, before the second fixture exists, so the rule
 cannot be bent after the numbers arrive.*
@@ -317,7 +317,7 @@ $$
 $$
 
 So the operational cost that
-[open question 2](../../llm/embedder-chain.md#three-open-questions--answer-them-at-step-1-with-measurements)
+[open question 2](../llm/embedder-chain.md#three-open-questions--answer-them-at-step-1-with-measurements)
 exists to avoid is **less than half** what was assumed. Condition 1 of the
 routing rule is now met; **condition 2 looks much weaker than it did**. Still not
 decided — it needs a real repository, which is slice 2. Recorded so the decision
@@ -496,7 +496,7 @@ BGE Base EN v1.5: 3 text(s) exceed the 512 token input limit
 > tokens (mean 21.6), so 3 of 78 chunks cross the cap.
 
 **This is not only an embedding problem.** The 510 number exists because
-[Cohere auto-splits longer documents](../../llm/reranker-chain.md#chain-3--reranker-true-fallback), which
+[Cohere auto-splits longer documents](../llm/reranker-chain.md#chain-3--reranker-true-fallback), which
 silently multiplies the billed document count. The rerank budget arithmetic in
 this file assumes documents stay under 510. **For 4% of chunks it is already
 wrong**, and nothing would ever have reported it.

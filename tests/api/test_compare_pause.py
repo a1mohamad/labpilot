@@ -49,7 +49,6 @@ def answered() -> Comparison:
     return Comparison(
         result=LLMResult(text="the report", model="m", tier=1, finish_reason="STOP"),
         chunks=(),
-        selected=(),
         prompt="p",
     )
 

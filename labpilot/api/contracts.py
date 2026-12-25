@@ -16,16 +16,12 @@ class Artifact:
 @dataclass(frozen=True, slots=True)
 class Comparison:
     result: LLMResult
+    # The parts the answer was made from. Its citations are resolved against them.
     chunks: tuple[Chunk, ...]
-    selected: tuple[Chunk, ...]
     prompt: str
 
-    # How many chunks each side really HOLDS, when that is more than we read.
-    # None on the stuff path, where `chunks` already is the whole corpus.
-    #
-    # Without it the response counts what retrieval returned and calls it the
-    # total, so a 120-chunk file reports "25 of 25" and the count that exists
-    # to prove the file was read becomes a claim that it was read whole.
+    # How many parts each side HOLDS, so the page can say "25 of 120" and never that
+    # a work was read whole when it was not. None for a chat answer.
     totals: dict[str, int] | None = None
 
     # D104: the steps whose results were READ from an earlier analysis of the

@@ -4,25 +4,25 @@
 
 ## Current Status
 
-**Status of 2026-11-24 (routing made fast): the fix of the slow runs is built, tested (2,488 unit and api tests, 191 database tests) and measured in the scratch copy l3 (files in `artifacts/slice11-waits/l3/`): a race between models inside each call, a memory of bad providers, quick-and-nearly-as-good models first (D130 to D133). The worst case takes about 4 minutes with quotas and 4 to 5.5 minutes with most daily quotas empty; under 5 minutes always is NOT proven. The repository has none of it and nothing is committed. See [section 33.7](../../step2/33-slice-11-routing.md#337-routing-made-fast-the-race-the-memory-of-bad-providers-and-the-new-order--2026-11-24).**
+**Status of 2026-11-24 (routing made fast): the fix of the slow runs is built, tested (2,488 unit and api tests, 191 database tests) and measured in the scratch copy l3 (files in `artifacts/slice11-waits/l3/`): a race between models inside each call, a memory of bad providers, quick-and-nearly-as-good models first (D130 to D133). The worst case takes about 4 minutes with quotas and 4 to 5.5 minutes with most daily quotas empty; under 5 minutes always is NOT proven. The repository has none of it and nothing is committed. See [section 33.7](../step2/33-slice-11-routing.md#337-routing-made-fast-the-race-the-memory-of-bad-providers-and-the-new-order--2026-11-24).**
 
-**Status of 2026-11-23 (routing, streaming and the wait rules): streaming was tested live on every provider and fixed, and the wait and retry rules were chosen from 497 measured calls (D129: 10 s for the first piece, 15 s of silence, no retry of a 503, one retry after 1 s of another fast failure). All of it is in the scratch copy l2 only (a copy is in `artifacts/slice11-waits/`); the repository has none of it and nothing is committed. Google was overloaded, so arms A, B and C were not compared. See [section 33.6](../../step2/33-slice-11-routing.md#336-streaming-its-wait-limits-and-the-retry-rule-tested-and-measured--2026-11-23).**
+**Status of 2026-11-23 (routing, streaming and the wait rules): streaming was tested live on every provider and fixed, and the wait and retry rules were chosen from 497 measured calls (D129: 10 s for the first piece, 15 s of silence, no retry of a 503, one retry after 1 s of another fast failure). All of it is in the scratch copy l2 only (a copy is in `artifacts/slice11-waits/`); the repository has none of it and nothing is committed. Google was overloaded, so arms A, B and C were not compared. See [section 33.6](../step2/33-slice-11-routing.md#336-streaming-its-wait-limits-and-the-retry-rule-tested-and-measured--2026-11-23).**
 
-**Status of 2026-11-21 (routing, lesson 2 and the tools): lesson 2 (one computed route for every task, the bench of every model on every task) is built and measured in a scratch copy and handed to the user to type; the repository does not have it yet. `scripts/` was reorganised into folders by job, and the measuring tools are in `scripts/routing/`. Nothing is committed. See [section 33](../../step2/33-slice-11-routing.md#33-slice-11-lesson-2-one-computed-route-for-every-task-and-the-tools-that-keep-it-up-to-date--2026-11-20-and-21).**
+**Status of 2026-11-21 (routing, lesson 2 and the tools): lesson 2 (one computed route for every task, the bench of every model on every task) is built and measured in a scratch copy and handed to the user to type; the repository does not have it yet. `scripts/` was reorganised into folders by job, and the measuring tools are in `scripts/routing/`. Nothing is committed. See [section 33](../step2/33-slice-11-routing.md#33-slice-11-lesson-2-one-computed-route-for-every-task-and-the-tools-that-keep-it-up-to-date--2026-11-20-and-21).**
 
-**Status of 2026-11-19 (routing, lesson 1 DONE): the user typed lesson 1 on branch `feat/routing` (made from `feat/stored-summaries`): the spreader (rooms, skip a busy tier, no waiting), the retry rule of 1 s and 3 s, the stop of a hung call, and the labels on the tiers. It is checked and tested: 329 tests of `tests/unit/llm` and the four api and script test files that touch it pass, 8 deliberate breaks were all caught, `ruff` is clean. The full suite was NOT run. The routes (`labpilot/llm/routes.py`) and the wiring are lesson 2 and are not in the repository yet. Nothing is committed. See [section 31.22](../../step2/31e-spreader.md#3122-routing-lesson-1-typed-checked-and-tested--2026-11-19).**
+**Status of 2026-11-19 (routing, lesson 1 DONE): the user typed lesson 1 on branch `feat/routing` (made from `feat/stored-summaries`): the spreader (rooms, skip a busy tier, no waiting), the retry rule of 1 s and 3 s, the stop of a hung call, and the labels on the tiers. It is checked and tested: 329 tests of `tests/unit/llm` and the four api and script test files that touch it pass, 8 deliberate breaks were all caught, `ruff` is clean. The full suite was NOT run. The routes (`labpilot/llm/routes.py`) and the wiring are lesson 2 and are not in the repository yet. Nothing is committed. See [section 31.22](../step2/31e-spreader.md#3122-routing-lesson-1-typed-checked-and-tested--2026-11-19).**
 
-**Status of 2026-11-16 (the spreader and the routes): the spreader and one route for each of the 20 tasks are built and tested in a scratch copy ([section 31.20](../../step2/31e-spreader.md#3120-the-spreader-and-the-routing-chain-built-in-a-scratch-copy-2026-11-16-lesson-1-follows-the-repository-has-none-of-this-code-yet)); the repository has none of that code yet and nothing is committed. The rules (D112 to D116): a tier is asked again after 1 s and after 3 s and then the walk goes to the next tier at once; a busy tier (a full minute room, one call already open, an account that must rest) is skipped and never waited for; every task has its own route with the stop of a hung call; the tiers that may be read by the provider (Token Harbor) are left out by default. NEXT: the user types lesson 1 (the spreader), then lesson 2 (the routes and the wiring); the Gemma models on Google are measured again.**
+**Status of 2026-11-16 (the spreader and the routes): the spreader and one route for each of the 20 tasks are built and tested in a scratch copy ([section 31.20](../step2/31e-spreader.md#3120-the-spreader-and-the-routing-chain-built-in-a-scratch-copy-2026-11-16-lesson-1-follows-the-repository-has-none-of-this-code-yet)); the repository has none of that code yet and nothing is committed. The rules (D112 to D116): a tier is asked again after 1 s and after 3 s and then the walk goes to the next tier at once; a busy tier (a full minute room, one call already open, an account that must rest) is skipped and never waited for; every task has its own route with the stop of a hung call; the tiers that may be read by the provider (Token Harbor) are left out by default. NEXT: the user types lesson 1 (the spreader), then lesson 2 (the routes and the wiring); the Gemma models on Google are measured again.**
 
 **Status of 2026-11-16 (the measurement): every model was measured for speed and trust ([section 31.19](../../step2/31d-model-measurement.md#3119-the-measurement-of-every-model-speed-trust-long-prompts-and-hidden-limits--2026-11-16)): 71 models, five calls each (100, 200, 500, 4,000 tokens and one long prompt of up to 20,000), no timeout and no output limit of ours. 64 models are trusted by the rule (4 of 5 valid) and 7 are not. The input length changes the speed very little (median 3.8 s at 100 tokens, 5.0 s at 20,000). The hidden limits found: Mistral allows 2 requests a minute for each model (and Nemo is Ministral 8B), Requesty takes one request at a time, Cloudflare GPT-OSS 120B stops at 256 output tokens when no limit is sent, LiteRouter wants 7 s between the starts of two messages, Gemini 3.8 Flash needs 155 to 579 s, and one Token Harbor call hung for 40 minutes. Everything is in `artifacts/slice11-measure/results.jsonl`. The registry was NOT changed and the spreader copy is still in the scratch folder. NEXT: the user decides the chain changes of 31.19, then the routing design.**
 
 **Status of 2026-11-16 (later): TOKEN HARBOR IS IN THE CHAIN (section 31.17). Its four `:free` models (DeepSeek V4.1 Flash, DeepSeek V4 Flash, MiMo V2.6 Flash, MiMo V2.5) answered 20 of 20 calls in 2.8 to 7.3 s. Its own FAQ gives 60 requests a minute and 1,800 an hour per account, no limit on concurrent requests, and a value-based free allowance on a rolling 7 days whose size is not published. `CHAIN` has 112 tiers. These four are for small jobs only, because staff may read free-route conversations and the providers may train on them. The key variable is `TOKEN_HARBOR_API_KEY`. Nothing is committed.**
 
-**Status of 2026-11-16: the first job of the rest of slice 11 (the chain cleanup) is done and the ROUTING GUIDE is written ([section 31.18](../../step2/31c-routing-guide.md#3118-the-routing-guide-tasks-limits-of-every-provider-and-what-can-serve-what--2026-11-16-the-basis-of-the-routing-design-of-slice-11)): the 18 tasks with difficulty and call counts, the limits of every provider, and what each provider can serve. Nine LiteRouter tiers and two more (Beam on Cline, Ling on Kilo) are in `KNOWN_DEAD` (36 names), Gemini 3.7 and 3.5 Flash left the chain (Google redirects them), a new category `NOT_TRUSTED` (9 tiers since 2026-11-17: the three Google Gemma 4 31B tiers, the four OrcaRouter ones and both Muse Glimmer routes) sits at the end of the chain, and Hy4 preview (OrcaRouter) joined after a 5-of-5 test; `CHAIN` has 112 tiers (108 until Token Harbor joined, 2026-11-16). Nothing is committed on `feat/stored-summaries`. NEXT: design the routing table from 31.17 and 31.18, starting with the room spreader (D70).**
+**Status of 2026-11-16: the first job of the rest of slice 11 (the chain cleanup) is done and the ROUTING GUIDE is written ([section 31.18](../step2/31c-routing-guide.md#3118-the-routing-guide-tasks-limits-of-every-provider-and-what-can-serve-what--2026-11-16-the-basis-of-the-routing-design-of-slice-11)): the 18 tasks with difficulty and call counts, the limits of every provider, and what each provider can serve. Nine LiteRouter tiers and two more (Beam on Cline, Ling on Kilo) are in `KNOWN_DEAD` (36 names), Gemini 3.7 and 3.5 Flash left the chain (Google redirects them), a new category `NOT_TRUSTED` (9 tiers since 2026-11-17: the three Google Gemma 4 31B tiers, the four OrcaRouter ones and both Muse Glimmer routes) sits at the end of the chain, and Hy4 preview (OrcaRouter) joined after a 5-of-5 test; `CHAIN` has 112 tiers (108 until Token Harbor joined, 2026-11-16). Nothing is committed on `feat/stored-summaries`. NEXT: design the routing table from 31.17 and 31.18, starting with the room spreader (D70).**
 
-**Status of 2026-11-15: D110 (the first job of slice 11) is BUILT, measured and mutation-checked ([section 31.16](../../step2/31b-slice-10-built.md#3116-d110-is-built-the-summaries-and-the-gate-verdict-are-stored--2026-11-15)). The two summaries are made when a file is uploaded and stored in `saved_results`, and the gate verdict is made at the first question that has both files and stored too. A question about a stored pair now makes 2 model calls instead of 5. The gate stays AFTER the planner (the plan is read by `halted()`). The branch is `feat/stored-summaries`; nothing is committed. The rest of slice 11 (routing, the chain cleanup, the fast chain for a chat question) is NOT started. The real database had no `saved_results` table until `create_schema` was run on 2026-11-15, so D104 never saved anything there before.**
+**Status of 2026-11-15: D110 (the first job of slice 11) is BUILT, measured and mutation-checked ([section 31.16](../step2/31b-slice-10-built.md#3116-d110-is-built-the-summaries-and-the-gate-verdict-are-stored--2026-11-15)). The two summaries are made when a file is uploaded and stored in `saved_results`, and the gate verdict is made at the first question that has both files and stored too. A question about a stored pair now makes 2 model calls instead of 5. The gate stays AFTER the planner (the plan is read by `halted()`). The branch is `feat/stored-summaries`; nothing is committed. The rest of slice 11 (routing, the chain cleanup, the fast chain for a chat question) is NOT started. The real database had no `saved_results` table until `create_schema` was run on 2026-11-15, so D104 never saved anything there before.**
 
-**Status of 2026-11-14: slices 0 to 10 of Step 2 are DONE (slice 10 closed: sections 31.11 to 31.15). Slice 10 was REDESIGNED on 2026-11-12 ([section 31](../../step2/31a-slice-10-design.md#31-slice-10-redesigned--2026-11-12)): there is NO `extract_outcomes` node and NO comparability node (D108); instead the timer (S1, 08d16b4), the COMPARABLE sentence, the ask-the-user pause (D109, B), and ONE planner change with four choices (D107): `ask`, `about`, `files` and `fresh`, used by the graph (a chat question and a one-file question run less; `fresh` adds one new check of B, D111). Lessons 1 to 5 are typed by the user and the tests are in the repository; the full suite on the repository was NOT reported by the user when this was written (the scratch build gave 2279 passed, 0 failed), so run `python -m pytest tests -q` once. Nothing of slice 10 is committed yet. C of D109 (ask while the agent works) stays in Step 3; D110 (summaries and the gate verdict stored) was built at the start of slice 11 on 2026-11-15 (31.16). **Next: the rest of slice 11 (routing).**
+**Status of 2026-11-14: slices 0 to 10 of Step 2 are DONE (slice 10 closed: sections 31.11 to 31.15). Slice 10 was REDESIGNED on 2026-11-12 ([section 31](../step2/31a-slice-10-design.md#31-slice-10-redesigned--2026-11-12)): there is NO `extract_outcomes` node and NO comparability node (D108); instead the timer (S1, 08d16b4), the COMPARABLE sentence, the ask-the-user pause (D109, B), and ONE planner change with four choices (D107): `ask`, `about`, `files` and `fresh`, used by the graph (a chat question and a one-file question run less; `fresh` adds one new check of B, D111). Lessons 1 to 5 are typed by the user and the tests are in the repository; the full suite on the repository was NOT reported by the user when this was written (the scratch build gave 2279 passed, 0 failed), so run `python -m pytest tests -q` once. Nothing of slice 10 is committed yet. C of D109 (ask while the agent works) stays in Step 3; D110 (summaries and the gate verdict stored) was built at the start of slice 11 on 2026-11-15 (31.16). **Next: the rest of slice 11 (routing).**
 
 **Phase: STEP 2 HAS STARTED — 2026-09-22. STEP 1 IS COMPLETE AND CLOSED; ALL
 NINE SLICES — 1, 1b, 2, 3, 4, 5, 6, 7 AND 8 — ARE DONE, AND SLICE 8 RAN THREE
@@ -35,7 +35,7 @@ been measured on the search path, and the planner cannot use `build_context`.**
 
 **936 passed, 87 skipped (82 smoke + 5 environment), ruff clean - measured
 2026-09-28, just before the three fixes in
-[section 12.6](../../step2/12-planner-map.md#126-three-small-debts-closed--2026-09-28).** The RAG system ingests a
+[section 12.6](../step2/12-planner-map.md#126-three-small-debts-closed--2026-09-28).** The RAG system ingests a
 file, a `.zip` or a git URL; stores it in pgvector; and answers a question by
 stuffing when the pair fits and by search + fusion + gate + rerank when it does
 not. Every constant in that sentence was measured — see
@@ -105,7 +105,7 @@ generation-time problem below — it cannot generate.
 > by quality and quota, never once by speed — and it must handle EVERY tier,
 > because the chain falls back and any tier can serve any node.
 >
-> **Read [the Step 2 time block](../../agent/design.md#agent-design--step-2-recorded-2026-08-11)
+> **Read [the Step 2 time block](../agent/design.md#agent-design--step-2-recorded-2026-08-11)
 > before designing a single node.**
 
 > ### ✅ STEP 1 IS CLOSED — 2026-09-19. ALL NINE SLICES, MEASURED AND SHIPPED
@@ -287,7 +287,7 @@ repository whatever its recall.**
 **`codestral-embed` STAYS PRIMARY, and not because it wins: no embedder wins
 on all three corpora and the averages are within 0.013. It stays because it
 is the only strong one that can actually ingest 10,000 chunks.**
-**PIECES 1-3 SHIPPED 2026-09-14 on `feat/selector`: the rebuilt embedding-time estimator, `ingest_artifact()`, and `POST /api/v1/artifacts`. PIECE 4 - THE ASK PATH - IS NEXT, and every decision it needs is already taken in [section 10](../../step1/ask-path.md#10-the-ask-path--decided-2026-09-14-before-piece-4-was-written).**
+**PIECES 1-3 SHIPPED 2026-09-14 on `feat/selector`: the rebuilt embedding-time estimator, `ingest_artifact()`, and `POST /api/v1/artifacts`. PIECE 4 - THE ASK PATH - IS NEXT, and every decision it needs is already taken in [section 10](../step1/ask-path.md#10-the-ask-path--decided-2026-09-14-before-piece-4-was-written).**
 **SLICE 6 IS FINISHED 2026-09-11. `labpilot/rerank/` is the seventh package: four cross-encoder
 tiers proven live, an LLM reranker that takes a CALLABLE so the package still never imports `llm/`,
 the margin gate in `retrieval/`, and a chain that ends in `skip` instead of an exception.**
@@ -384,7 +384,7 @@ breaks this file's own "LabPilot is not MLPilot" rule. Queries are to be GENERAT
 from a FIXED, VERSIONED instruction with the checklist as a hint - and the generated queries MUST be
 logged beside the report, because the chain falls back and a different model writes different
 queries. It must be MEASURED against `EXPECTED.md`, not assumed. See
-[the fixed checklist is domain-locked](../../retrieval/design.md#the-fixed-checklist-is-domain-locked--corrected-2026-09-09).**
+[the fixed checklist is domain-locked](../retrieval/design.md#the-fixed-checklist-is-domain-locked--corrected-2026-09-09).**
 **FAN-OUT is now complete: six sub-queries, ONE merged pile, ONE rerank against the ORIGINAL
 question - and it applies to `answer_question`, NOT to `verify`, where N claims need N verdicts.**
 **Two counting errors in this file are corrected: `r = 5` was the `verify` BATCHING number, not the
@@ -417,7 +417,7 @@ fusion, CombMNZ and ADAPTIVE were restored to it 2026-09-07 after being lost.**
 recall 1.00 BY DEFINITION, and costs 2.5x less storage. HNSW is faster and was measured on five
 real repositories, but speed is not what we are short of. SLICE 8 RE-MEASURES IT on real
 artifacts, and TIME is the only thing that can overturn it — not recall, not storage. See
-[the final decision](../../step1/vector-store.md#the-final-decision--exact-search-ships-2026-09-05).**
+[the final decision](../step1/vector-store.md#the-final-decision--exact-search-ships-2026-09-05).**
 **Step 1 is NINE slices: 1 · 1b · 2 … 8. Slice 4 (pgvector) is COMPLETE and MERGED into `main`.**
 **The table, the WRITE PATH and EXACT SEARCH exist, proven against the real Supabase project.**
 **`store/` is the sixth package: contracts · errors · defaults · schema.sql · connection · writer · search · keyword.**
@@ -430,12 +430,12 @@ artifacts, and TIME is the only thing that can overturn it — not recall, not s
 `StorageUnavailable` (503, never 404 — the database being down is OUR failure, not a
 missing upload). `UnknownArtifact` and `ModelMismatch` are STILL named in
 `ALLOWED_TO_ESCAPE`, because `search()` has no caller yet. PIECE 4 gives it one and
-must take them off that list — see [the closing review](../../step1/vector-store.md#the-slice-4-closing-review--2026-09-05).**
+must take them off that list — see [the closing review](../step1/vector-store.md#the-slice-4-closing-review--2026-09-05).**
 **The FLAKY SUITE IS FIXED — THREE causes, all in the test fixture, none in `store/`:
 a pooler reset threw away `set search_path` silently · a pooled connection was held per module ·
 and every run shared ONE schema name, so two runs at once deleted each other's tables.
 Verified with CONCURRENT runs, which is the case the first "20 green runs" never touched. See
-[the flaky suite](../../step1/vector-store.md#the-flaky-suite-and-the-three-causes-behind-it--2026-09-0405).**
+[the flaky suite](../step1/vector-store.md#the-flaky-suite-and-the-three-causes-behind-it--2026-09-0405).**
 **HNSW IS NOT REJECTED, IT IS ON THE SHELF WITH ITS NUMBERS: `ef_search = 100`, 30-110x
 faster at recall 1.00, measured on 81,493 really-embedded chunks from five real repositories.
 `halfvec` and a partition-per-artifact are the shape to build IF slice 8 says exact is too slow.
@@ -453,13 +453,13 @@ benchmark to the machine you wish you had — run that class of work on a LOCAL 
 **⚠ CHECK THE EXIT ISP BEFORE ANY LLM WORK — see [the network precondition](../../rules/sources-and-network.md#network-precondition--check-the-exit-isp-before-any-llm-work).**
 **Slice 4 calls NO model, so the ISP probe is NOT needed for it. A database is not a model.**
 **`DATABASE_URL` now exists in `.env` — SESSION POOLER, port 5432. Direct connection is IPv6-only and DEAD from here.**
-**Read [slice 4, the theory](../../step1/vector-store.md#slice-4--the-theory-recorded-2026-09-03) then
-[slice 4, what is built](../../step1/vector-store.md#slice-4-first-half--done-2026-09-04-the-table-and-the-write-path).**
+**Read [slice 4, the theory](../step1/vector-store.md#slice-4--the-theory-recorded-2026-09-03) then
+[slice 4, what is built](../step1/vector-store.md#slice-4-first-half--done-2026-09-04-the-table-and-the-write-path).**
 **CLINE IS THE EIGHTH PLATFORM AND NOW LEADS CHAIN 1 — `z-ai/glm-5.3-flash`, tier 1,
 FREE and consuming ZERO CREDITS, proven against a paid control that deducted instantly.
 `labpilot/llm/cline.py` unwraps Cline's `{"data": ...}` envelope; everything else is
 reused. 22 tiers now. See
-[Cline, the eighth platform](../../llm/gateways.md#cline--the-eighth-platform-and-the-free-tier-that-costs-no-credits-2026-09-13).**
+[Cline, the eighth platform](../llm/gateways.md#cline--the-eighth-platform-and-the-free-tier-that-costs-no-credits-2026-09-13).**
 **⚠ ITS QUOTA IS PUBLISHED NOWHERE AND IT SENDS NO RATE-LIMIT HEADERS, so the five-way
 rule cannot tell busy from spent there and will retire the pool on the first 429. It is
 the only tier in the project flying blind.**
@@ -495,7 +495,7 @@ user's, two overturning claims this file already made - `max_tokens` vs
 a thinking preset must restrict the CHAIN, not only the numbers; a scarce tier
 belongs in an expensive chain and NEVER a cheap one; and reserving the strongest
 tier for the report is an ASSUMPTION that session 10 already measured against. See
-[the output budget](../../step1/ask-path.md#11-the-output-budget--nine-decisions-taken-2026-09-14).**
+[the output budget](../step1/ask-path.md#11-the-output-budget--nine-decisions-taken-2026-09-14).**
 **`GEMMA_4_26B` IS NOW IN `llm/registry.py`. It was named in `LLM_RERANK_ORDER`,
 measured second best of everything slice 6 scored, and existed ONLY inside
 `tests/smoke/`, so no production code could build it. Limits read from
@@ -504,7 +504,7 @@ whether it is a good GENERATOR is a separate question with no evidence yet.**
 **SLICE 7 BUILD STEPS 1, 2 AND 3 ARE SHIPPED — `store/reader.py`, the outline
 LADDER, and a selector that privileges NEITHER SIDE. 787 passed, 48 skipped,
 1 xfailed, ruff clean. 11 mutations, 10 real. See
-[section 14](../../step1/ask-path.md#14-slice-7-build-steps-1-3-are-shipped--2026-09-14).**
+[section 14](../step1/ask-path.md#14-slice-7-build-steps-1-3-are-shipped--2026-09-14).**
 **TWO RECORDED DECISIONS WERE OVERTURNED BY THE USER: "fill A before B" is dead
 (it leaves A UNCAPPED, so a large reference starves B to zero — section 13.2),
 and the pre-rerank cut is now PER TIER rather than a global 25, because the cut
@@ -526,7 +526,7 @@ Cohere, whose free tier is 1,000 calls a MONTH and is the rerank primary. It hid
 because `_best` takes its chain as a DEFAULT ARGUMENT captured at import time, so
 monkeypatching the module attribute never reached it. Spending quota makes a
 suite slower, never redder. See
-[the review pass](../../step1/ask-path.md#16-slice-7-is-closed--the-review-pass-2026-09-15).**
+[the review pass](../step1/ask-path.md#16-slice-7-is-closed--the-review-pass-2026-09-15).**
 **THE API ALSO LIED ABOUT COVERAGE: on the search path it reported `25 of 25` for
 a 120-chunk corpus, because `Comparison` never carried the totals `ask()` had
 already computed for the PROMPT. Fixed; the prompt and the response now agree.**
@@ -604,46 +604,46 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > > **Next is slice 2** (the skeleton - and it must ship a CHECKPOINTER and a
 > > `thread_id`, per D15, or the product cannot have a second turn).
 > > **2026-10-06: the decisions about chat memory, where to save it, and old
-> > artifacts are in [section 17](../../step2/17a-chat-memory.md#17-chat-memory-storage-and-cleanup--decided-2026-10-06)
+> > artifacts are in [section 17](../step2/17a-chat-memory.md#17-chat-memory-storage-and-cleanup--decided-2026-10-06)
 > > - read it before slice 2.** Artifacts are NEVER deleted today, and all chats
 > > share one 500 MB.
 > > **2026-10-07: SLICE 2, LESSON 1 OF 4 WAS DONE (lesson 2 followed, see the 2026-10-08 line below).** Read
-> > [section 17.9](../../step2/17b-slice-2.md#179-where-we-stopped--slice-2-lesson-1-is-done-2026-10-07)
+> > [section 17.9](../step2/17b-slice-2.md#179-where-we-stopped--slice-2-lesson-1-is-done-2026-10-07)
 > > first: it says what the user already knows, which three answers were wrong,
 > > and what lesson 2 must teach.
 > > **2026-10-09: LESSONS 2 AND 3 ARE DONE. Resume at lesson 4.** Read
-> > [section 17.10](../../step2/17b-slice-2.md#1710-lesson-2-was-taught-2026-10-08) (lesson 2: what the user knows,
-> > both check questions answered), [section 17.11](../../step2/17b-slice-2.md#1711-lesson-3-was-taught-2026-10-08)
+> > [section 17.10](../step2/17b-slice-2.md#1710-lesson-2-was-taught-2026-10-08) (lesson 2: what the user knows,
+> > both check questions answered), [section 17.11](../step2/17b-slice-2.md#1711-lesson-3-was-taught-2026-10-08)
 > > (lesson 3: what the user knows, the rule for reading a key) and
-> > [section 19](../../step2/19-design-decisions.md#19-design-decisions-of-2026-10-08--made-while-teaching-slice-2-lesson-2)
+> > [section 19](../step2/19-design-decisions.md#19-design-decisions-of-2026-10-08--made-while-teaching-slice-2-lesson-2)
 > > (D29-D34 and clarifications: ReAct + plan-and-execute, where function calling is
 > > used, the planner, one final node `respond`, the Effort and Strength controls, two
 > > web search kinds).
 > >
 > > **2026-10-11: LESSON 4, PART 1 OF 3 IS DONE (TAUGHT AND RUN), AND D35 WAS DECIDED.** Read
-> > [section 17.12](../../step2/17b-slice-2.md#1712-lesson-4-was-started-2026-10-11) first (what was taught, what the
+> > [section 17.12](../step2/17b-slice-2.md#1712-lesson-4-was-started-2026-10-11) first (what was taught, what the
 > > user did not understand, the D19 check, D35) and
-> > [section 20](../../step2/20-free-model-sweep.md#20-the-free-model-list-moves--the-sweep-of-2026-10-11) (the availability
+> > [section 20](../step2/20-free-model-sweep.md#20-the-free-model-list-moves--the-sweep-of-2026-10-11) (the availability
 > > sweep, the Gemini redirect, LiteRouter, and the chain of 73 tiers). The part 1 script
 > > is committed (`5cb6388` on `main`, `4fb6b48` on `feat/agent-nodes`). As of 2026-10-12
 > > `main` and `origin/main` are the same commit (`5cb6388`), `main` is the checked-out
 > > branch, and the branch of lesson 4 is `feat/agent-nodes` (`4fb6b48`, also on origin).
 > >
 > > **2026-10-12: LESSON 4, PART 2 IS DONE.** Read
-> > [section 17.13](../../step2/17b-slice-2.md#1713-lesson-4-part-2-was-done-2026-10-12) first: the conditional edge, the
+> > [section 17.13](../step2/17b-slice-2.md#1713-lesson-4-part-2-was-done-2026-10-12) first: the conditional edge, the
 > > real graph in `labpilot/agent/graph.py` that `ask()` now runs, the 5 decisions, the 12 new tests,
 > > the 8 deliberate breaks, and the two rules the user set (they type ALL product code, and a step is
 > > given WHOLE in one message). The full suite is 1113 passed and 115 skipped. The work is committed on
 > > `feat/agent-nodes` (`74fb3b6`, `b1f4ba3`, pushed), three commits ahead of `main`. Next is part 3.
 > >
-> > **2026-10-14: LESSON 4, PART 3 IS DONE AND SLICE 2 IS CLOSED.** Read [section 17.14](../../step2/17b-slice-2.md#1714-lesson-4-part-3-was-done-and-slice-2-is-closed--2026-10-13-and-2026-10-14) first: the Postgres chat
+> > **2026-10-14: LESSON 4, PART 3 IS DONE AND SLICE 2 IS CLOSED.** Read [section 17.14](../step2/17b-slice-2.md#1714-lesson-4-part-3-was-done-and-slice-2-is-closed--2026-10-13-and-2026-10-14) first: the Postgres chat
 > > saver, `thread_id` in the request and the reply, `durability="exit"`, the prune after each message, the closing
 > > review (five real gaps in the prune query, a page that could forget the chat id, an unpinned package) and the 11
 > > tests it added. The full suite without `--run-smoke` is 1151 passed and 115 skipped. Decisions D36 to D38. Everything was
 > > replayed onto `main`, one file per commit. **Slice 3 is next.**
 > >
 > > **2026-10-14 (LATER, AFTER SLICE 2 WAS CLOSED): THE TABLES ARE LOCKED AND THE LESSON SCRIPTS MOVED.** Read
-> > [section 17.15](../../step2/17b-slice-2.md#1715-after-slice-2-closed-the-lock-on-the-tables-and-the-examples-folder--2026-10-14): the
+> > [section 17.15](../step2/17b-slice-2.md#1715-after-slice-2-closed-the-lock-on-the-tables-and-the-examples-folder--2026-10-14): the
 > > chat tables and the artifact tables got row level security (Supabase's web API sees nothing in them, and the
 > > app is not affected), and the five lesson scripts moved from `scripts/` to `examples/langgraph/`. Six commits
 > > on `main`, `d0492d4` to `6a32137`. `feat/agent-nodes` is now `b72955a`; it holds the lock as ONE commit, and
@@ -651,11 +651,11 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > > at the end of Step 2.
 > >
 > > **2026-10-14 (LATER STILL): THE FINAL STEP 2 DESIGN IS AGREED AND THE SLICE LIST WAS REWRITTEN (FOURTEEN
-> > SLICES, 0 TO 13).** Read [section 21](../../step2/21-final-design.md#21-the-final-design-and-the-new-slice-list--agreed-2026-10-14) first:
+> > SLICES, 0 TO 13).** Read [section 21](../step2/21-final-design.md#21-the-final-design-and-the-new-slice-list--agreed-2026-10-14) first:
 > > the 10-step flow (the planner's queries are the front door, claims are a safety net, `find_missing` and
 > > `find_bugs` cover problems in B alone, a merge step removes duplicate chunks), decisions D39 to D44, the map
 > > from every planned node to its slice, and the size gate for big repositories. The new slice table is in
-> > [section 4](../../step2/00-plan.md#4-the-slices--fourteen-since-2026-10-14-nine-before). **Slice 3 (`summarize` and parallel
+> > [section 4](../step2/00-plan.md#4-the-slices--fourteen-since-2026-10-14-nine-before). **Slice 3 (`summarize` and parallel
 > > nodes) is next.** Nothing in it is built.
 > >
 > > **2026-09-29: ROUTEWAY IS IN THE CHAIN — 54 TIERS, MERGED: `main`,
@@ -665,19 +665,19 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > > probed live first. Its free routes have HARD context caps (42,000 and
 > > 62,000, over prompt PLUS output), so DeepSeek cannot serve a report. MiniMax
 > > and Muse Glimmer were measured and left out. Read
-> > [section 13](../../step2/13-routeway.md#13-routeway--probed-live-2026-09-29-and-what-the-limits-decided).
+> > [section 13](../step2/13-routeway.md#13-routeway--probed-live-2026-09-29-and-what-the-limits-decided).
 > >
 > > **2026-09-29: JEV HAS A FREE ROUTE, THROUGH NETLIFY, LIVE.** OpenRouter
 > carries our Jev calls on an unpaid balance ($0 credits), so a Netlify proxy
 > now sits right behind it as rerank tier 4. See
-> [section 12.7](../../step2/12-planner-map.md#127-jev-has-a-free-second-route-through-netlify--2026-09-29-live).
+> [section 12.7](../step2/12-planner-map.md#127-jev-has-a-free-second-route-through-netlify--2026-09-29-live).
 >
 > **2026-09-28: THE PLANNER'S MAP IS BUILT (C5 is closed in code) and
 > > `PLANNER_BUDGET` is 12,000, not 8,000.** Seven LiteRouter/OrcaRouter tiers
 > > and a `KNOWN_DEAD` tail rule landed with it. **The suite was re-run
 > > 2026-09-29 and is green: 941 passed, 96 skipped, ruff clean.** Every
 > > GitHub secret the smoke workflow maps now exists. Read
-> > [section 12](../../step2/12-planner-map.md#12-the-planner-map-is-built-and-its-budget-was-corrected--2026-09-28).
+> > [section 12](../step2/12-planner-map.md#12-the-planner-map-is-built-and-its-budget-was-corrected--2026-09-28).
 >
 > > **2026-09-29: THE WEEKLY SMOKE RUN HAD BEEN RED FOR FOUR MONDAYS.** About
 > > half of its 41 failures were not dead providers - a missing Voyage mapping,
@@ -685,7 +685,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > > and a dead-tier list that had drifted from the registry. Fixed, and
 > > committed by the user on 2026-09-29 (small commits, pushed); NOT YET RUN ON
 > > GITHUB. Read
-> > [section 14](../../step2/14-smoke-run.md#14-the-weekly-smoke-run-was-red-for-a-month--2026-09-29).
+> > [section 14](../step2/14-smoke-run.md#14-the-weekly-smoke-run-was-red-for-a-month--2026-09-29).
 >
 > > ## ✅ STEP 1 IS DONE — 2026-09-19. STEP 2, THE AGENT, IS NEXT
 > >
@@ -776,7 +776,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > > the old `MAX_ARCHIVE_BYTES` xfail became a real test when the limit moved
 > > 50MB -> 10MB. That is why the suite has no xfail left.
 > >
-> > ### The review pass found THREE real defects — see [section 16](../../step1/ask-path.md#16-slice-7-is-closed--the-review-pass-2026-09-15)
+> > ### The review pass found THREE real defects — see [section 16](../step1/ask-path.md#16-slice-7-is-closed--the-review-pass-2026-09-15)
 > >
 > > | # | defect | fixed? |
 > > |---|---|---|
@@ -834,9 +834,9 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > >
 > > The table, the write path and **exact search** all exist and are proven
 > > against the real database, and the index question is settled with numbers.
-> > Read [the store](../../step1/vector-store.md#slice-4-first-half--done-2026-09-04-the-table-and-the-write-path),
-> > [exact search](../../step1/vector-store.md#slice-4-step-2--done-2026-09-05-exact-search) and
-> > [the final decision](../../step1/vector-store.md#the-final-decision--exact-search-ships-2026-09-05).
+> > Read [the store](../step1/vector-store.md#slice-4-first-half--done-2026-09-04-the-table-and-the-write-path),
+> > [exact search](../step1/vector-store.md#slice-4-step-2--done-2026-09-05-exact-search) and
+> > [the final decision](../step1/vector-store.md#the-final-decision--exact-search-ships-2026-09-05).
 > > **Exact search ships; HNSW is on the shelf with its numbers**, and only
 > > TIME measured on real artifacts at slice 8 can overturn that — not recall,
 > > not storage.
@@ -849,7 +849,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > > was the obvious fix and is the wrong one: CI runs on every push, and two
 > > concurrent jobs sharing one database would both
 > > `drop schema labpilot_test cascade`, which is exactly
-> > [the flake](../../step1/vector-store.md#the-flaky-suite-and-the-three-causes-behind-it--2026-09-0405)
+> > [the flake](../step1/vector-store.md#the-flaky-suite-and-the-three-causes-behind-it--2026-09-0405)
 > > reintroduced by concurrency. Verified locally against a real container:
 > > **533 passed in ~15s**, against ~40s over the VPN to Supabase.
 > > `test_ci_really_runs_the_database_tests` fails the build if the workflow
@@ -927,7 +927,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 >
 > ~~**The cap bug is still open**~~ **— FIXED 2026-09-05, and the timing was the
 > whole point. See
-> [the chunk cap fix](../../step1/vector-store.md#the-chunk-cap-fix--2026-09-05-the-last-cheap-moment).**
+> [the chunk cap fix](../step1/vector-store.md#the-chunk-cap-fix--2026-09-05-the-last-cheap-moment).**
 > The cap is now reserved for the header *before* splitting, `split_recursive`
 > takes a budget, and **0 of 4,889 chunks** across the whole repository exceed
 > it. Recall did not move.
@@ -974,7 +974,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > **Then slice 2 — read a repository**, which exists because **today's fixture
 > fits the prompt budget**: retrieval cannot be proven until a corpus is too
 > large to stuff. Slice 2 is also what finally measures the routing threshold
-> in [open question 2](../../llm/embedder-chain.md#three-open-questions--answer-them-at-step-1-with-measurements).
+> in [open question 2](../llm/embedder-chain.md#three-open-questions--answer-them-at-step-1-with-measurements).
 >
 > **`queries.json` is now the instrument for the whole of Step 1.** 17 graded
 > queries over `B_train.py`, ground truth stored as **line numbers** so it
@@ -993,16 +993,16 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > currently **accepted and silently mangled**, which is why slice 3 exists.
 >
 > **Three things are already decided and must be read before writing any code:**
-> [Retrieval design](../../retrieval/design.md#retrieval-design--recorded-2026-08-13) (the user's question
+> [Retrieval design](../retrieval/design.md#retrieval-design--recorded-2026-08-13) (the user's question
 > is never the search query) ·
-> [Chain 2](../../llm/embedder-chain.md#chain-2--embedder-migration-not-fallback) (the embedder is a
+> [Chain 2](../llm/embedder-chain.md#chain-2--embedder-migration-not-fallback) (the embedder is a
 > migration, never a fallback) ·
-> [the three open questions](../../llm/embedder-chain.md#three-open-questions--answer-them-at-step-1-with-measurements)
+> [the three open questions](../llm/embedder-chain.md#three-open-questions--answer-them-at-step-1-with-measurements)
 > (settle `codestral-embed` vs `mistral-embed` by measurement first — if
 > `mistral-embed` wins, two of the three questions disappear).
 >
 > **Two Step 1 debts recorded elsewhere, easy to miss:** `select()` must fill
-> **⚠ OVERTURNED 2026-09-14 — see [the selector](../../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14). The selector shares the leftover instead: A before B leaves A UNCAPPED, so a large reference starves B entirely, and it biases every code-vs-code comparison by upload order. When A fits, the two rules give the identical answer.**
+> **⚠ OVERTURNED 2026-09-14 — see [the selector](../step1/ask-path.md#13-the-selector-and-the-scenario-matrix-behind-it--decided-2026-09-14). The selector shares the leftover instead: A before B leaves A UNCAPPED, so a large reference starves B entirely, and it biases every code-vs-code comparison by upload order. When A fits, the two rules give the identical answer.**
 > 
 > **A before B** (dropping part of A loses a statement we never learn exists),
 > and the outline must list **files, not chunks** — 2,000 chunks would cost
@@ -1067,14 +1067,14 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > 15–16. See [the measurement](../../step0/prompt-experiments.md#the-prompt-fixes-were-measured-and-they-failed--2026-08-17).
 > **Google's "~1,500 RPD" was wrong**: every Flash model is **20/day**, Flash-Lite
 > is 500, Gemma is 14,400 — see
-> [the real numbers](../../llm/quotas-and-pools.md#the-real-free-tier-numbers--measured-2026-08-16-and-they-overturned-a-lot).
+> [the real numbers](../llm/quotas-and-pools.md#the-real-free-tier-numbers--measured-2026-08-16-and-they-overturned-a-lot).
 > **`quota_pool` separates the bucket from the API key**, recovering ~40
 > requests/day. **`max_input_tokens` turns a limit into a schedule** — Gemma and
 > Groq are refused locally now and light up by themselves once retrieval shrinks
 > the prompt. **The chain is 15 tiers ordered purely on measured score.**
 > Two Step 2 designs were recorded at the user's request:
-> [model routing](../../agent/design.md#model-routing--a-chain-per-task-not-a-model-per-task) and
-> [thinking presets](../../agent/design.md#thinking-level--a-user-preset-never-a-per-model-switch).
+> [model routing](../agent/design.md#model-routing--a-chain-per-task-not-a-model-per-task) and
+> [thinking presets](../agent/design.md#thinking-level--a-user-preset-never-a-per-model-switch).
 > Smoke tests now **parametrize over `CHAIN`**, so a new tier cannot be forgotten.
 
 > **2026-08-16, session 8 — no prompt work: the LLM layer was repaired and
@@ -1084,12 +1084,12 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > see How the chain decides ·
 > **the chain is ten tiers**, led by `gemini-3.7-flash`, with two Mistral
 > **reasoning** models nobody had noticed —
-> see [Chain 1](../../llm/chains.md#chain-1--generator-true-fallback) ·
+> see [Chain 1](../llm/chains.md#chain-1--generator-true-fallback) ·
 > **`_extract_message` handles the reasoning content shape**, which is a list of
 > blocks, not a string — see
-> [The reasoning content shape](../../llm/failure-rules-and-limits.md#the-reasoning-content-shape--found-2026-08-16) ·
+> [The reasoning content shape](../llm/failure-rules-and-limits.md#the-reasoning-content-shape--found-2026-08-16) ·
 > **the adjacency invariant was retired** and replaced by three better ones —
-> see [Why the adjacency rule was retired](../../llm/quotas-and-pools.md#why-the-adjacency-rule-was-retired--2026-08-16).
+> see [Why the adjacency rule was retired](../llm/quotas-and-pools.md#why-the-adjacency-rule-was-retired--2026-08-16).
 > **198 unit tests, 9 of 10 tiers proven live, ruff clean.**
 > **Next is unchanged: measure the four prompt fixes against the stuffed 11/18
 > baseline** — now on `gemini-3.7-flash`, so record the model with the score.
@@ -1098,7 +1098,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > `labpilot/prompts/` now holds `_ids`, `context`, `instructions`, `builder` and
 > `citations`; `GeminiProvider` gained `thinking`, `OpenAICompatibleProvider`
 > gained `extra_body`, and both stay unset until a live request proves each
-> host's shape. See [What slice 4 built](../../prompts/comparison-template.md#what-slice-4-built--labpilotprompts)
+> host's shape. See [What slice 4 built](../prompts/comparison-template.md#what-slice-4-built--labpilotprompts)
 > and the four sections after it.
 > **168 unit tests, 10 smoke tests, ruff clean.** `test_pipeline.py` and the smoke
 > test were rewritten; the smoke test now runs three times — `FULL`, `CORE` and
@@ -1115,13 +1115,13 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > Scoring the answers row by row produced the finding that matters:
 > **every finding the model wrote has an A citation, and every miss has no anchor
 > in A.** The prompt never asks the model to walk B. See
-> [Why coverage is stuck](../../prompts/comparison-template.md#why-coverage-is-stuck--diagnosed-2026-08-14) and
-> [The four prompt fixes](../../prompts/comparison-template.md#the-four-prompt-fixes--built-2026-08-14-not-yet-measured).
+> [Why coverage is stuck](../prompts/comparison-template.md#why-coverage-is-stuck--diagnosed-2026-08-14) and
+> [The four prompt fixes](../prompts/comparison-template.md#the-four-prompt-fixes--built-2026-08-14-not-yet-measured).
 > **Next: apply the four fixes and re-measure against the 11/18 stuffed
 > baseline.** Code state unchanged.
 
 > **2026-08-14, session 6 — no code: slice 4's output template was designed.**
-> Recorded in [The Comparison Template](../../prompts/comparison-template.md#the-comparison-template--designed-2026-08-14).
+> Recorded in [The Comparison Template](../prompts/comparison-template.md#the-comparison-template--designed-2026-08-14).
 > The design was rewritten **twice** after the user rejected it: first for being
 > written from `EXPECTED.md` (training on the test set), then for assuming the
 > domain is machine learning and the code is Python. LabPilot is not MLPilot. The
@@ -1174,7 +1174,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > **2026-08-13, session 4 — no code, by design: the RAG gap was taught and the
 > retrieval design was decided.** Lessons 1 (what RAG is) and 2 (chunking) were
 > delivered, and the decisions they produced are recorded in two new sections,
-> [Retrieval Design](../../retrieval/design.md#retrieval-design--recorded-2026-08-13) and
+> [Retrieval Design](../retrieval/design.md#retrieval-design--recorded-2026-08-13) and
 > [Chunking](../../retrieval/chunking.md#chunking--decided-2026-08-13-built-in-slice-3). The headline
 > decisions: **the user's question is never the search query** — **NARROWED
 > 2026-09-22, see [Step 2](../../step2/00-plan.md#step-2--the-plan-recorded-2026-09-22) C4: true for the
@@ -1194,7 +1194,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > `base.py` was then extracted from the two providers, and every provider gained
 > `context_window` + `max_output_tokens` with a pre-flight validator. Every token
 > limit in the chain is now a **measured** number, read from each provider's own
-> API or docs — see [Token limits](../../llm/failure-rules-and-limits.md#token-limits--measured-2026-08-12).
+> API or docs — see [Token limits](../llm/failure-rules-and-limits.md#token-limits--measured-2026-08-12).
 > **Suite: 73 unit tests, 7 smoke tests, ruff clean.**
 >
 > **Nothing above the `LLMClient` seam exists yet.** No retrieval, no vector DB,
@@ -1206,13 +1206,13 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > chain. Mistral joined and became central. The generator chain was re-ordered on
 > two independent benchmark sources, which **demoted Nemotron 3 Ultra from tier 1
 > to tier 4**. Embedder and reranker chains were designed for the first time.
-> The Step 2 [agent design](../../agent/design.md#agent-design--step-2-recorded-2026-08-11) was also
+> The Step 2 [agent design](../agent/design.md#agent-design--step-2-recorded-2026-08-11) was also
 > recorded — intent→plan, the correspondence gate, and the citation rule.
 
 **Where the code actually stands (end of session 3):**
 
 - **`CHAIN` holds all seven generator tiers, every one proven live** — see the
-  table under [Chain 1](../../llm/chains.md#chain-1--generator-true-fallback).
+  table under [Chain 1](../llm/chains.md#chain-1--generator-true-fallback).
 - **`LLMClient` exists and is the seam.** `generate(prompt) -> LLMResult`,
   walking the chain, catching `LLMError`, recording an `Attempt` per tier and
   raising `AllFreeTiersExhausted` when every tier is spent.
@@ -1395,7 +1395,7 @@ smoke tests for both Gemini models and North Mini Code. Suite was **27 passed,
 **Verified live 2026-08-11:** all four providers that existed then — Nemotron 3
 Ultra, both Gemini Flash models, and North Mini Code — answered. *(Tier numbers
 in this paragraph are the pre-reorder ones; see the current table under
-[Chain 1](../../llm/chains.md#chain-1--generator-true-fallback).)*
+[Chain 1](../llm/chains.md#chain-1--generator-true-fallback).)*
 
 **Then, later the same day, three more providers landed** — `glm-5-2` and
 `devstral-2512` on Mistral, and `@cf/openai/gpt-oss-120b` on Cloudflare — and
@@ -1415,7 +1415,7 @@ Two bugs the renumbering exposed, both worth remembering:
 ### Where to pick up — the rest of slice 2
 
 *Rewritten 2026-08-11. Cerebras is dead; Mistral replaces it and the chain was
-re-ordered on measured benchmarks — see [The three chains](../../llm/chains.md#the-three-chains--restructured-2026-08-11).*
+re-ordered on measured benchmarks — see [The three chains](../llm/chains.md#the-three-chains--restructured-2026-08-11).*
 
 **1. ~~Reorder `registry.py` and add the Mistral and Cloudflare providers.~~**
 **DONE 2026-08-11.** `CHAIN` now holds all seven tiers, every one proven live.

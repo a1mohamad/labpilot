@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -71,6 +72,7 @@ _MATCHES = f"""
         from unnest(c.tsv)
     ) t
     where c.artifact_id = %s and c.tsv @@ {_TSQUERY}
+        and (%s::text[] is null or c.source = any(%s::text[]))
     group by c.chunk_index
 """
 
@@ -111,7 +113,14 @@ def bm25_search(
     limit: int = SEARCH_LIMIT,
     k1: float = BM25_K1,
     b: float = BM25_B,
+    sources: Collection[str] | None = None,
 ) -> tuple[SearchHit, ...]:
+    """The best chunks by words; with `sources`, only those of these files (D173).
+
+    How rare a word is still counts over the WHOLE artifact, so a word keeps its
+    weight when one file is searched.
+    """
+    only = None if sources is None else list(sources)
     created_at = _guard(conn, artifact_id, query, limit)
 
     with conn.cursor() as cur:
@@ -124,7 +133,7 @@ def bm25_search(
         if not corpus.n or not corpus.average_length:
             return ()
 
-        cur.execute(_MATCHES, (terms, terms, artifact_id, query))
+        cur.execute(_MATCHES, (terms, terms, artifact_id, query, only, only))
         matches = cur.fetchall()
         if not matches:
             return ()

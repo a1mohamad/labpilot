@@ -1,10 +1,11 @@
+from collections.abc import Callable
 from typing import Any
 
 from langgraph.types import interrupt
 
-from labpilot.agent.plan import Plan
+from labpilot.agent.state import State
 
-# What the person typed is capped, because it goes into the prompt as it is.
+# What the person typed is capped, because it goes into the prompts as it is.
 MAX_REPLY_CHARS = 1_000
 
 # A skip is the empty text. It is NOT None: `Command(resume=None)` crashes
@@ -20,21 +21,17 @@ def clean_reply(reply: Any) -> str:
     return reply.strip()[:MAX_REPLY_CHARS]
 
 
-def ask_the_user(state: dict[str, Any]) -> str:
-    """Pause the graph with the planner's question and return the exchange.
+def make_ask_user_node() -> Callable[[State], dict[str, Any]]:
+    """Pause the graph with the offer of the rewrite, and keep the reply (D109, V33).
 
-    The result is "Asked: <question>" and "Answer: <reply>" on two lines, or ""
-    when there was no question or the person skipped it.
-
-    No question in the plan means no pause. LangGraph saves the graph at the
-    pause, the run returns to the caller with the question, and the next call
-    with `Command(resume=reply)` starts THIS function again from its first
-    line: `interrupt` then returns the reply at once. So nothing may come
-    before it that is slow or not repeatable.
+    LangGraph saves the graph at the pause, the run returns to the caller with the
+    question, and the next call with `Command(resume=reply)` starts THIS function again
+    from its first line: `interrupt` then returns the reply at once. So nothing may
+    come before it that is slow or not repeatable.
     """
-    plan = state.get("plan")
-    question = plan.ask if isinstance(plan, Plan) else ""
-    if not question:
-        return SKIPPED
-    reply = clean_reply(interrupt({"question": question}))
-    return f"Asked: {question}\nAnswer: {reply}" if reply else SKIPPED
+
+    def ask_user_node(state: State) -> dict[str, Any]:
+        reply = clean_reply(interrupt({"question": state["ask"]}))
+        return {"user_reply": reply}
+
+    return ask_user_node

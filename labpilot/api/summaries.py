@@ -86,12 +86,12 @@ def make_summarizer(
     conn: psycopg.Connection, client: LLMClient
 ) -> Callable[[str], str]:
     def summarize(artifact_id: str) -> str:
-        read = read_parts(conn, artifact_id, limit=None, error=StorageUnavailable)
+        read = read_parts(conn, artifact_id, error=StorageUnavailable)
         parts = [(chunk.source, chunk.text) for chunk in read.chunks]
         text, sections = map_reduce(client, parts)
         if sections:
-            # D151: the section summaries are kept too (the planner does not
-            # read them, D153; they are there for the next uses).
+            # D151: the section summaries are kept too. No step reads them today
+            # (D153); they are there for the next uses.
             SavedResults(conn).get_or_make(
                 PARTS,
                 parts_key(artifact_id),
@@ -107,11 +107,8 @@ def make_summarizer(
 def stored_summary(saved: SavedResults) -> Callable[[str], str]:
     """The summary that is saved, read only; "" when there is none.
 
-    The planner reads the summaries this way. It runs after the summarize steps
-    of the graph, which read the summary the upload stored, or make it once when
-    the upload missed it, and save it. So the planner reads what they saved and
-    never makes a summary itself: a summary that failed stays "" and costs no
-    second call.
+    The rewrite and the decision read the summaries this way, before any other step.
+    They never make one: a summary that failed stays "" here and costs no second call.
     """
 
     def summary(artifact_id: str) -> str:

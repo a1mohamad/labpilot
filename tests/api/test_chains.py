@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from labpilot.api.chains import for_task
+from labpilot.api.chains import for_task, two_voices
 from labpilot.llm import CHAIN, LLMClient, LLMError, routes
 from labpilot.llm.routes import ROUTES
 from labpilot.prompts import GATE_MAX_TOKENS, SUMMARY_FINAL_TOKENS, SUMMARY_MAX_TOKENS
@@ -39,10 +39,10 @@ def test_a_client_with_its_own_short_chain_keeps_it_and_takes_the_stop():
     fake = SimpleNamespace(name="fake", model="m")
     client = LLMClient(chain=(fake,))
 
-    led = for_task(client, "audit")
+    led = for_task(client, "compare")
 
     assert led.chain == (fake,)
-    assert led.call_stop == routes.ROUTES["audit"].stop
+    assert led.call_stop == routes.ROUTES["compare"].stop
 
 
 # ---- the summary and the gate: small jobs that must fit a room --------------
@@ -68,3 +68,18 @@ def test_the_groq_qwen_only_takes_a_job_with_a_very_short_answer():
         with pytest.raises(LLMError):
             groq._check_fits("x" * 3_000, max_tokens)
     groq._check_fits("x" * 3_000, 1_000)
+
+
+def test_two_judges_are_two_different_models():
+    # Two votes of one model were equal in 17 of 17 cases, also when both were wrong.
+    one, two = two_voices(for_task(LLMClient(chain=CHAIN), "judge"))
+    assert routes.family_of(one.chain[0]) != routes.family_of(two.chain[0])
+    assert sorted(names(one.chain)) == sorted(names(two.chain))
+    assert routes.family_of(two.chain[-1]) == routes.family_of(one.chain[0])
+
+
+def test_a_client_with_one_model_votes_twice_with_it():
+    fake = SimpleNamespace(name="fake", model="m")
+    one, two = two_voices(LLMClient(chain=(fake,)))
+    assert names(one.chain) == names(two.chain) == ["fake"]
+    assert two_voices("a stand-in") == ("a stand-in", "a stand-in")

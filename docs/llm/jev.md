@@ -38,13 +38,20 @@ project already has.** It is absent from `GET /api/v1/models` (447 chat models,
  chat/completions endpoint. Use the /api/alpha/decisions endpoint instead."
 ```
 
-A **Netlify AI Gateway proxy** was designed and built first, because Netlify
-injects `TYPESAFE_API_KEY` into its own compute and is the genuine no-card
-route. It is **not used** and is not in the repository. Keep it only as the
-fallback if OpenRouter ever refuses: Netlify Free is 300 credits/month with no
-card, 180 credits to the dollar, but AI Gateway runs **only on Netlify
-compute** — so it needs a proxy function and a second deployment target, and a
-production deploy costs 15 of those 300 credits.
+**A second, free route is live since 2026-09-29.** The OpenRouter route is billed, and that account was never paid (`total_credits $0.00`, `total_usage $0.0417`), so it can
+stop at any time. Netlify's AI Gateway gives its own TypeSafe key to code that runs on Netlify. So a tiny function there is the bridge:
+
+```
+LabPilot --Bearer JEV_PROXY_SECRET--> labpilot-jev-0e3591.netlify.app/api/jev --Netlify's key--> TypeSafe POST /v1/systemone (jev-1.13.0)
+```
+
+- The function is the separate folder `../labpilot-jev-proxy`, not in this repository. It holds no LabPilot logic, so a changed question needs no new deployment (a deployment costs 15 of
+  the 300 free credits a month; 180 credits are $1 of model use).
+- In the code it is `JEV_NETLIFY_RERANK`, directly behind `JEV_RERANK`. The address is read from `JEV_PROXY_URL` at the call; without it the step is skipped and no request is sent.
+- Proven live (exit AS24940 Hetzner, Nuremberg): it works on the free plan. A call without the secret answers 403. A new Netlify site sits behind a login by default; that was turned off
+  for this one site, so the shared secret protects it.
+
+The first test, with more detail → [12.7 in the archive](../archive/step2/12-planner-map.md#127-jev-has-a-free-second-route-through-netlify--2026-09-29-live).
 
 #### THE BALANCE LIED FOR A MINUTE, and it nearly became a false finding
 
@@ -162,42 +169,16 @@ order instead of the `dN` index fires alone.
 
 #### WHERE ELSE IT FITS — Step 2, and none of it is built
 
-Reranking is the only thing Jev does here today, and it is the smallest of its
-uses. Read the capability library by OUTPUT TYPE rather than by task, and six
-Step 2 nodes stop being prose:
+*The heading keeps its old words because other pages link to it.* A decision model fits every question whose answer is a choice, a yes or no, or a step on a scale. It cannot write a sentence.
 
-| Step 2 node | output | Jev primitive |
-|---|---|---|
-| **the correspondence gate** | FULL / PARTIAL / NONE | `choice`, 3 options |
-| **`verify(claim, code)`** | match / mismatch / absent | `choice`, 3 options |
-| **§6 comparability** | YES / NO / CANNOT TELL | `choice`, 3 options |
-| **`find_missing`** | is this B decision in A? | `noul` per column |
-| **the `representation` check** | same idea, different language? | `noul` |
-| **the four finding axes** | kind · box · basis · direction · magnitude | 7-way, 5-way, 3-way, 3-way `choice` + `score` |
-| `summarize` · `find_bugs` · `explain_divergence` · `propose_next` | prose | ❌ impossible |
+| job | state |
+|---|---|
+| is a claim right, wrong or missing in the code? | tried once (M15): 27 to 29 of 32 right, 10 to 30 times faster than a normal model ([25.5](../step2/25-slice-7-measurements.md)). Not proven |
+| what does this question need? | measured (M93): 120 of 122 "files needed", 92 of 100 sides, 118 of 122 wishes. The Gemini decision models do this job in the product (D204) |
+| the gate; "were two results measured in the same way?"; does a proof support a cause? | not tried |
 
-**Three of those are places this project has already MEASURED a failure**,
-which is the real argument rather than the neatness:
-
-- **§6 broke and we watched it break.** Slice 8 job 9: flash-lite wrote in §6
-  that the two F1 numbers are not comparable, then compared them in §9. Prose
-  can contradict itself across sections; **a typed value read by code cannot**.
-- **The gate cannot live in a prompt** — this file's own rule: *"the model will
-  find something, being unhelpful is against its training."* Jev has no urge to
-  be helpful; it returns a distribution.
-- **`verify` batches 5 claims per call only to save quota**, and this file says
-  merging claims destroys detail. Jev removes the reason to batch.
-
-It also brings **calibrated confidence** free, which axis 4 needs and which a
-model's opinion of itself is not.
-
-**Two limits, and the first is the one that matters.** Jev cannot write the
-report, so it does **not** touch the 98.2% — it attacks the nine cheap calls,
-not the expensive one. And it is unmeasured on all six: reranking asks *"is
-this relevant?"*, `verify` asks *"does the code do what the claim says?"*, and
-that is a harder question. **Build the typed nodes behind a small interface so
-Jev is a second implementation later, not a rewrite** — that costs nothing and
-is good design regardless.
+**All work on Jev itself stays in slice 14** (the user). Its question types are those of the Gemini models, and one small client serves all of them (`llm/decisions/`, D197).
+Two reasons for a typed answer are still good: a text can contradict itself three sections later, a value that code reads cannot; and Jev has no wish to be helpful, so it does not invent a result.
 
 #### A new instrument: `--cached-only`
 
@@ -220,8 +201,3 @@ at window 30, which is cached only at 50.
 - **`alpha` is in the endpoint path**, which is the provider's own warning.
   Route, shape and billing can change without notice; a 402 falls through and
   costs one request.
-- **Step 2 owns the rest of it.** `verify` (match/mismatch/absent), the
-  correspondence gate, §6 comparability and the four classification axes are
-  all typed decisions Jev fits, and **none is built** — the capability library
-  does not exist yet. Jev cannot write the report, so it does not touch the
-  400-second problem.

@@ -34,6 +34,15 @@ def index(value: object, below: int) -> int | None:
     return found if found is not None and 0 <= found < below else None
 
 
+def counted(value: object, count: int) -> int | None:
+    """The place (from 0) of a thing that a prompt numbers from 1 to `count`. Some
+    models write the number as a text, "2": that is the same number."""
+    if isinstance(value, str) and value.strip().isdecimal():
+        value = int(value)
+    found = number(value)
+    return found - 1 if found is not None and 1 <= found <= count else None
+
+
 def is_located(item: object) -> bool:
     """An item with a text, a part number and a quote, each of the right type."""
     return (

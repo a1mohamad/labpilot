@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from labpilot.ingest import chunk_bytes, chunk_file
+from labpilot.ingest import chunk_bytes, chunk_file, read_text
 from labpilot.ingest.chunker import LOADERS
 from labpilot.ingest.defaults import MAX_CHUNK_TOKENS, MIN_CHUNK_TOKENS
 from labpilot.ingest.errors import LoaderError, LooksGenerated, NotUtf8Text
@@ -182,3 +182,12 @@ def test_our_own_loaded_documents_stay_under_the_generated_file_limit():
     for name in ("pdf/two_column.pdf", "docx/ddos_ensemble.docx"):
         raw = (Path("data/samples") / name).read_bytes()
         assert chunk_bytes(raw, source=Path(name).name, side="A", artifact_id="x")
+
+
+def test_the_whole_text_of_a_windows_file_has_plain_line_ends():
+    assert read_text(b"import os\r\n\r\nx = 1\r\n", "a.py") == "import os\n\nx = 1\n"
+
+
+def test_the_whole_text_is_refused_for_the_same_reasons_as_the_chunks():
+    with pytest.raises(LooksGenerated):
+        read_text(b"x" * 90_000, "app.min.js")

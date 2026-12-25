@@ -147,7 +147,7 @@ generator tiers and the whole Google embedding option were unreachable; **nothin
 
 `max_input_tokens` (added so a truncating model refuses loudly) fired immediately: `BGE Base EN v1.5: 3 text(s) exceed the 512 token input limit and would be silently truncated:
 [(28, 525), (53, 523), (54, 526)]`. **`MAX_CHUNK_TOKENS = 510` was enforced on `chunk.text`, but what is embedded is `chunk.embed_text` — text *plus header*** (headers 10-31 tokens,
-mean 21.6; 3 of 78 chunks crossed). Not only an embedding problem: 510 exists because [Cohere auto-splits longer documents](../llm/reranker-chain.md#chain-3--reranker-true-fallback), silently multiplying billed
+mean 21.6; 3 of 78 chunks crossed). Not only an embedding problem: 510 exists because [Cohere auto-splits longer documents](../archive/llm/reranker-chain.md#chain-3--reranker-true-fallback), silently multiplying billed
 documents, so the rerank arithmetic was wrong for 4% of chunks with nothing reporting it. The fix belonged to slice 3 (done 2026-09-05, "the chunk cap fix"). **Enforce a limit on the
 string you actually send; a cap on an intermediate value is a cap on nothing.**
 

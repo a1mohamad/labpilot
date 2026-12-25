@@ -10,7 +10,21 @@ import logging
 
 import pytest
 
-from labpilot.agent import Bug, Claim, Correspondence, Difference, Plan, Query
+from labpilot.agent import (
+    BUG,
+    CHANGES,
+    PROVEN,
+    Action,
+    Claim,
+    Correspondence,
+    Finding,
+    Guess,
+    Look,
+    Need,
+    Notes,
+    Place,
+    Proof,
+)
 from labpilot.api.checkpoints import SERDE, _OneAtATime, open_saver
 from labpilot.ingest import Chunk
 from labpilot.llm import Attempt, LLMResult
@@ -36,25 +50,21 @@ RESULT = LLMResult(
     attempts=(Attempt(tier=1, model="other", error="HTTP 429"),),
 )
 STORED = StoredArtifact(artifact=RECORD, chunks=1, files=1, characters=9)
-PLAN = Plan(
-    steps=("find_differences",),
-    queries=(Query("B", "CLIP_NORM"),),
-)
 CORRESPONDENCE = Correspondence("NONE", "they are about different things")
 CLAIM = Claim(
     "the time step is 0.01 s",
     "[paper.md · 4 Setup · lines 10-19]",
     "time step is 0.01 s",
 )
-DIFFERENCE = Difference(
-    "differs",
-    "B uses a bigger step",
-    "[solver.py · lines 1-3]",
-    "dt = 0.05",
-    fact="the time step is 0.01 s",
-    evidence=CHUNK,
+PLACE = Place("B", "train.py", 1, 9, "fit")
+FINDING = Finding(
+    BUG, "the step is lost", CHANGES, "it never learns", b=Proof(PLACE, "t = 0")
 )
-BUG = Bug("logic", "the step is never updated", "[solver.py]", "t = 0", evidence=CHUNK)
+GUESS = Guess("the step", "supported", "it is lost", (0,))
+ACTION = Action("read", b=("train.py::fit",), places=(PLACE,))
+NOTES = Notes((GUESS,), (FINDING,), ("read fit",), ("read||fit|",), (PLACE,), True)
+NEED = Need(True, ("A", "B"), "differ")
+LOOK = Look("compared", (PLACE,), (FINDING,))
 
 
 def round_trip(value):
@@ -63,7 +73,21 @@ def round_trip(value):
 
 @pytest.mark.parametrize(
     "value",
-    [CLAIM, DIFFERENCE, BUG, CHUNK, RESULT, STORED, RECORD, PLAN, CORRESPONDENCE],
+    [
+        CLAIM,
+        CHUNK,
+        RESULT,
+        STORED,
+        RECORD,
+        CORRESPONDENCE,
+        NEED,
+        NOTES,
+        GUESS,
+        FINDING,
+        PLACE,
+        ACTION,
+        LOOK,
+    ],
     ids=lambda value: type(value).__name__,
 )
 def test_every_class_in_the_state_comes_back_as_itself(value, caplog):
@@ -80,25 +104,39 @@ def test_a_class_nested_inside_another_comes_back_as_itself_too():
     assert isinstance(back.attempts[0], Attempt)
 
 
-@pytest.mark.parametrize("value", [DIFFERENCE, BUG], ids=lambda v: type(v).__name__)
-def test_a_finding_comes_back_with_its_part_as_a_chunk(value):
-    back = round_trip(value)
+def test_the_notes_come_back_with_their_real_values_and_not_as_dicts():
+    back = round_trip(NOTES)
 
-    assert type(back.evidence) is Chunk
-    assert back == value
+    assert back == NOTES
+    assert type(back.findings[0].b.place) is Place and PROVEN
+
+
+def test_an_object_of_a_class_that_is_gone_is_read_without_an_error(monkeypatch):
+    """An old chat holds the plan and the findings of the old graph. Their classes are
+    gone. Reading such a chat must not crash: those values are of no use any more."""
+    import sys
+    import types
+    from dataclasses import dataclass
+
+    from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+
+    @dataclass
+    class Plan:
+        steps: tuple = ()
+
+    Plan.__module__, Plan.__qualname__ = "labpilot.agent.plan", "Plan"
+    old = types.ModuleType("labpilot.agent.plan")
+    old.Plan = Plan
+    monkeypatch.setitem(sys.modules, "labpilot.agent.plan", old)
+    state = {"plan": Plan(("find_bugs",)), "history": ["why?"]}
+    saved = JsonPlusSerializer(allowed_msgpack_modules=[Plan]).dumps_typed(state)
+    monkeypatch.delitem(sys.modules, "labpilot.agent.plan")
+
+    assert SERDE.loads_typed(saved)["history"] == ["why?"]
 
 
 def test_the_saver_uses_our_list_of_classes():
     assert open_saver(object()).serde is SERDE
-
-
-def test_a_plan_comes_back_with_its_queries_as_queries():
-    back = round_trip(PLAN)
-
-    assert [type(query) for query in back.queries] == [Query]
-    assert list(back.steps) == list(PLAN.steps)
-    assert list(back.queries) == list(PLAN.queries)
-    assert back.source == PLAN.source
 
 
 def test_the_saver_does_not_use_pipeline_mode():

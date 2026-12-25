@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from itertools import batched
 
 import psycopg
 
 from labpilot.store.contracts import ArtifactRecord, ChunkRecord
 from labpilot.store.defaults import INSERT_BATCH_SIZE
+from labpilot.store.files import write_files
 
 _INSERT_ARTIFACT = """
     insert into artifacts (id, name, side, embedding_model, dim)
@@ -25,7 +26,10 @@ def write_artifact(
     conn: psycopg.Connection,
     artifact: ArtifactRecord,
     chunks: Iterable[ChunkRecord],
+    files: Mapping[str, str] | None = None,
 ) -> int:
+    """Store an artifact whole or not at all: its row, its chunks, and the texts of its
+    files. An artifact with the same id is replaced."""
     written = 0
 
     with conn.transaction(), conn.cursor() as cur:
@@ -50,6 +54,7 @@ def write_artifact(
                 f"artifact {artifact.id!r} has no chunks: storing it would "
                 f"give a corpus that returns empty results and says nothing"
             )
+        write_files(conn, artifact.id, files or {})
 
     return written
 

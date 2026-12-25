@@ -15,12 +15,13 @@ from labpilot.store import (
     make_pool,
     measure,
     read_chunks,
-    read_headers,
+    read_files,
     read_saved,
     search,
     write_saved,
 )
-from tests.integration.test_ask import FakeClient, stored
+from tests.fakes import TRAIN_A, TRAIN_B, FakeModel, investigator
+from tests.integration.test_ask import store
 
 pytestmark = pytest.mark.database
 
@@ -33,13 +34,13 @@ def pool(schema_url):
 
 
 def test_the_store_reads_the_same_through_the_pool(db, pool):
-    b = stored(db, "B", parts=4, words=20)
+    b = store(db, "B", {"b.py": TRAIN_B, "c.py": TRAIN_A})
     write_saved(db, "bugs:p", "msgpack", b"x", artifacts=(b,))
     conn = PooledConnection(pool)
 
     assert measure(conn, b) == measure(db, b)
     assert read_chunks(conn, b) == read_chunks(db, b)
-    assert read_headers(conn, b) == read_headers(db, b)
+    assert read_files(conn, b) == {"b.py": TRAIN_B, "c.py": TRAIN_A}
     assert read_saved(conn, "bugs:p") == ("msgpack", b"x")
     found = measure(db, b).artifact
     vector = (1.0,) + (0.0,) * (found.dim - 1)
@@ -48,7 +49,7 @@ def test_the_store_reads_the_same_through_the_pool(db, pool):
 
 
 def test_a_write_through_the_pool_is_really_committed(db, pool):
-    b = stored(db, "B", parts=2, words=20)
+    b = store(db, "B", {"b.py": TRAIN_B, "c.py": TRAIN_A})
 
     write_saved(PooledConnection(pool), "bugs:w", "msgpack", b"kept", artifacts=(b,))
 
@@ -87,17 +88,23 @@ def test_the_counter_sees_a_connection_that_is_taken(pool, borrowed):
 
 
 def test_no_connection_is_out_while_a_model_answers(db, pool, borrowed):
-    a = stored(db, "A", parts=3, words=20)
-    b = stored(db, "B", parts=3, words=20)
+    a = store(db, "A", {"a.py": TRAIN_A})
+    b = store(db, "B", {"b.py": TRAIN_B, "c.py": TRAIN_A})
     out = []
 
-    class Watching(FakeClient):
+    class Watching(FakeModel):
         def generate(self, *args, **kwargs):
             out.append(len(borrowed))
             return super().generate(*args, **kwargs)
 
+    model = investigator()
     answer = asking.ask(
-        PooledConnection(pool), a, b, question="why?", client=Watching(), pool=pool
+        PooledConnection(pool),
+        a,
+        b,
+        question="why?",
+        client=Watching(model.text, **model.tools),
+        pool=pool,
     )
 
     assert answer.result.text
@@ -106,7 +113,7 @@ def test_no_connection_is_out_while_a_model_answers(db, pool, borrowed):
 
 
 def test_a_chat_is_saved_over_the_pool_with_no_shared_connection(db, pool, chat_tables):
-    b = stored(db, "B", parts=3, words=20)
+    b = store(db, "B", {"b.py": TRAIN_B, "c.py": TRAIN_A})
     conn = PooledConnection(pool)
 
     for question in ("first?", "second?"):
@@ -115,7 +122,7 @@ def test_a_chat_is_saved_over_the_pool_with_no_shared_connection(db, pool, chat_
             "",
             b,
             question=question,
-            client=FakeClient(),
+            client=investigator(),
             thread_id="pooled-chat",
             pool=pool,
         )
@@ -127,7 +134,7 @@ def test_a_chat_is_saved_over_the_pool_with_no_shared_connection(db, pool, chat_
 
 
 def test_many_steps_at_once_wait_for_a_connection_and_none_fails(db, pool):
-    b = stored(db, "B", parts=3, words=20)
+    b = store(db, "B", {"b.py": TRAIN_B, "c.py": TRAIN_A})
     conn, done = PooledConnection(pool), []
 
     def read():
@@ -139,4 +146,4 @@ def test_many_steps_at_once_wait_for_a_connection_and_none_fails(db, pool):
     for thread in threads:
         thread.join(60)
 
-    assert done == [3] * 20
+    assert done == [2] * 20

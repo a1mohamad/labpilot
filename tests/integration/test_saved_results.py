@@ -1,17 +1,15 @@
-"""D104: saved results in Postgres, and two real ask() calls on the same files."""
+"""D104: the table of the saved results in Postgres."""
 
 import pytest
 
-from labpilot.agent import Bug
-from labpilot.api import asking
 from labpilot.store import (
     ArtifactRecord,
     ChunkRecord,
     read_saved,
+    read_saved_like,
     write_artifact,
     write_saved,
 )
-from tests.integration.test_ask import PLAN, FakeClient
 
 pytestmark = pytest.mark.database
 
@@ -78,59 +76,12 @@ def test_a_saved_result_needs_one_or_two_artifacts(db):
         write_saved(db, "k", "msgpack", b"x", artifacts=())
 
 
-BUG = Bug("logic", "the step is never updated", "[B.py - part 0]", "word word")
-
-
-def test_the_second_message_reads_the_bug_hunt_and_says_so(db, monkeypatch):
-    a = stored(db, "A")
-    b = stored(db, "B")
-    hunts = []
-
-    def fake_bug_finder(conn, **clients):
-        def find(artifact, summary):
-            hunts.append(artifact)
-            return (BUG,)
-
-        return find
-
-    monkeypatch.setattr(asking, "make_bug_finder", fake_bug_finder)
-    first_plan = {**PLAN, "steps": ["find_bugs"]}
-
-    first = asking.ask(db, a, b, question="why?", client=FakeClient(first_plan))
-    # A follow-up planned with no step at all: the saved hunt is added, read
-    # from the database, and the hunt does not run again.
-    second = asking.ask(db, a, b, question="explain the bug", client=FakeClient(PLAN))
-
-    assert hunts == [b]
-    assert first.reused == ()
-    assert second.reused == ("bugs",)
-
-
-class LongAnswerClient(FakeClient):
-    """The report is long: its start is far more than 2,000 characters back."""
-
-    ANSWER = "START OF THE REPORT: bug 1 is the clip norm. " + "x" * 9_000 + " END."
-
-    def generate(self, prompt, *, max_tokens=0, tool=None, problem_with=None):
-        result = super().generate(
-            prompt, max_tokens=max_tokens, tool=tool, problem_with=problem_with
-        )
-        if result.text == "an answer":
-            return type(result)(
-                text=self.ANSWER, model="fake", tier=1, finish_reason="STOP"
-            )
-        return result
-
-
-def test_a_follow_up_in_a_saved_chat_sees_the_whole_last_answer(db, chat_tables):
-    # D104: "fix bug 1" needs the part of the report that names bug 1, which is
-    # at its START. The old design kept only the last 2,000 characters.
-    a = stored(db, "A")
-    b = stored(db, "B")
-    client = LongAnswerClient()
-
-    for question in ("why?", "fix bug 1"):
-        asking.ask(db, a, b, question=question, client=client, thread_id="d104")
-
-    assert "START OF THE REPORT: bug 1 is the clip norm." in client.prompts[1]
-    assert "START OF THE REPORT" in client.follow_up_prompts[0]
+def test_rows_are_read_by_the_start_of_their_key_the_newest_first(db):
+    a, b = stored(db, "A"), stored(db, "B")
+    for key in ("look:A+B:compare:v3:1", "look:A+B:compare:v3:2", "look:A_B:x"):
+        write_saved(db, key, "msgpack", key.encode(), artifacts=(a, b))
+    write_saved(db, "summary:A", "msgpack", b"no", artifacts=(a,))
+    found = [payload for _, payload in read_saved_like(db, "look:A+B:")]
+    assert found == [b"look:A+B:compare:v3:2", b"look:A+B:compare:v3:1"]
+    # "_" is a wildcard of LIKE: a key with one must not match another key.
+    assert [p for _, p in read_saved_like(db, "look:A_B")] == [b"look:A_B:x"]

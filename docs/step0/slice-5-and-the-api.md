@@ -2,6 +2,8 @@
 
 [Docs home](../README.md)
 
+*The report of August 2026. Still true: the four decisions, the error form, the two middlewares, the page without a build step. The pipeline behind the API is another one since the redesign → [the flow of today](../status/current.md#the-flow-of-one-question-today).*
+
 ## Slice 5 — DONE 2026-08-17
 
 **The last box of the walking skeleton: one compare endpoint over the pipeline that already worked.** It took

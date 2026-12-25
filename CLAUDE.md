@@ -50,13 +50,20 @@ A question about existing code gets a plain walk-through, not a lesson.
   Both without being asked.
 - **Secrets** never in code, docs or git. `.env` is never committed.
 
-## Docs rules (since 2026-11-24)
+## Docs rules (since 2026-11-24, the second one since 2026-12-25)
 
 - **One truth:** each fact is on ONE page of `docs/`. There is no DETAILS.md any more.
+- **"Write it in the docs" means REVISE, not only add** (the user). Before you write: read the whole
+  page and search `docs/` for the same subject. Then change the old sentence, join what is said
+  twice, take out what is not true any more, and add only what is new. A page says what is true
+  TODAY; it is not a diary. **But no fact may get lost.** Text that you take out must stand on
+  another page, or it goes to `docs/archive/` with its date and what replaced it. A measurement is
+  always kept, also a bad one. A row D.., M.. or V.. is never deleted: it gets "replaced by D..".
+  When you are not sure, keep it. In the report say what you removed and where it stands now.
+- **`docs/archive/` is history.** Do not read it to learn how something works today, and never copy a rule from it.
 - New work: write it on the page of its slice (`docs/step2/`), then update
   [current status](docs/status/current.md) and the row in
-  [Step 2 progress](docs/status/step2-progress.md). Old text is corrected with a dated UPDATE
-  note, not deleted.
+  [Step 2 progress](docs/status/step2-progress.md).
 - New decisions are table rows `| **D134** | ... |`, new measurements `| **M35** | ... |`, and
   numbers already used are never reused. After a docs change run
   `python -m scripts.repo.build_docs_index`, then `python -m pytest tests/unit/test_docs.py -q`.
@@ -69,16 +76,16 @@ A question about existing code gets a plain walk-through, not a lesson.
 | task | pages |
 |---|---|
 | start any session | [current status](docs/status/current.md), the brief or page of the running slice |
-| the running slice (12) | **[the redesign, 2026-12-22](docs/step2/41-the-redesign.md)** (decided, to build on `refactor/redesign`), [why we redesign](docs/step2/40-the-system-design.md), [what is left](docs/step2/39-slice-12-what-is-left.md), the [slice 12 brief](docs/step2/slice-12-brief.md) |
-| the whole Step 2 plan and slice list | [plan](docs/step2/00-plan.md), [final design](docs/step2/21-final-design.md), [progress](docs/status/step2-progress.md) |
+| the running slice (12) | **[the redesign](docs/step2/41-the-redesign.md)** (built on `refactor/redesign`, not merged), [its measurements and what is not good yet](docs/step2/42-the-redesign-measured.md), **[the optimization plan](docs/step2/43-the-optimization-plan.md)** (next), [why we redesigned](docs/step2/40-the-system-design.md) |
+| the Step 2 plan, what is still to measure, the slices | [plan](docs/step2/00-plan.md), [rules and numbers for slice 13](docs/step2/27-slice-7-decisions-and-slice-13.md), [progress](docs/status/step2-progress.md) |
 | a decision (D..) or measurement (M..) | [decisions](docs/reference/decisions.md), [measurements](docs/reference/measurements.md) |
 | write or review code | [code style and tests](docs/development/code-style-and-tests.md), [layers](docs/development/architecture-layers.md), [traps](docs/rules/traps.md) |
-| models, quotas, routes | [slice 11](docs/step2/33-slice-11-routing.md), [routing guide](docs/step2/31c-routing-guide.md), [provider limits](docs/step2/30-chain-update-and-limits.md), `scripts/routing/README.md` |
-| the prompts and the answer | [prompt rules](docs/step0/prompt-experiments.md), [comparison template](docs/prompts/comparison-template.md), [slice 6](docs/step2/17f-slice-6.md) |
-| differences and bugs | [slice 9](docs/step2/29a-slice-9-findings.md), [follow-ups and saved results](docs/step2/29b-slice-9-followups.md) |
-| search, rerank, embedding | [retrieval design](docs/retrieval/design.md), [ask path](docs/step1/ask-path.md), [Step 1 measurements](docs/step1/measurements.md) |
-| chat memory and the database | [chat memory](docs/step2/17a-chat-memory.md), [vector store](docs/step1/vector-store.md) |
-| the page, Step 3 | [UI](docs/product/ui.md), [build plan](docs/product/build-plan.md) |
+| models, quotas, routes | [routing](docs/step2/33-slice-11-routing.md), [the limits of each provider](docs/llm/limits.md), [gateways](docs/llm/gateways.md), [when a call fails](docs/llm/failure-rules-and-limits.md), [the weekly job](docs/step3/daily-chain-update.md), `scripts/routing/README.md` |
+| the prompts and the answer | [prompt rules](docs/step0/prompt-experiments.md), the shapes on [the redesign](docs/step2/41-the-redesign.md#the-answer-shapes-d180) |
+| compare, bug check, judge | [the redesign](docs/step2/41-the-redesign.md) (D202, D203, D206), [what we measured](docs/step2/29a-slice-9-findings.md), [saved results](docs/step2/29b-slice-9-followups.md), [claims](docs/step2/23-claims.md) |
+| search, rerank, embedding | [the search today](docs/step1/ask-path.md), [the ideas behind it](docs/retrieval/design.md), [embedders](docs/llm/embedder-chain.md), [rerankers](docs/llm/reranker-chain.md), [Step 1 measurements](docs/step1/measurements.md) |
+| upload, chat memory, the database | [what an upload makes](docs/step2/37-slice-12-built.md), [chat memory](docs/step2/17a-chat-memory.md), [vector store](docs/step1/vector-store.md), [LangGraph rules](docs/step2/17b-langgraph.md) |
+| the page, Step 3, web search | [UI](docs/product/ui.md), [build plan](docs/product/build-plan.md), [web search and MCP](docs/product/web-search-and-mcp.md) |
 | git history, branches | [branches](docs/status/git-and-branches.md) |
 
 ## Commands
@@ -88,7 +95,7 @@ source .venv/Scripts/activate        # Python 3.13; plain `python` outside it is
 python -m pytest tests/unit tests/api -q      # no network, no database
 python -m pytest tests/integration -q         # real Postgres (DATABASE_URL)
 ruff check . && ruff format --check .
-python -m scripts.setup.setup_checkpoints     # once per database (chat tables)
+python -m scripts.setup.setup_checkpoints     # all tables; safe to repeat
 python -m scripts.repo.build_docs_index       # after every docs change
 ```
 

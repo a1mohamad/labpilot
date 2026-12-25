@@ -14,7 +14,7 @@ they are cheap to fix, instead of after each layer is separately "finished."
 | **0** | Walking skeleton: one hardcoded paper+code pair → dumb retrieval → single-pass agent (not the full graph) → bare API endpoint. No frontend polish, no fine-tuning. | `requests`, FastAPI |
 | **1** | Real retrieval: chunking, embeddings, reranking | Supabase + pgvector |
 | **2** | Full agent orchestration + observability | LangGraph, MLflow |
-| **3** | Real deployment, session persistence, frontend polish. **At its END: the daily update of the chain and the routes ([section 32](../step3/daily-chain-update.md#32-the-daily-update-of-the-chain-and-the-routes--an-idea-of-the-user-2026-11-18-for-the-end-of-step-3))** | Docker, Render/Fly.io, Airflow or a scheduled workflow |
+| **3** | Real deployment, session persistence, frontend polish. The update of the models was planned here and is built already ([the weekly job](../step3/daily-chain-update.md)) | Docker, Render/Fly.io |
 | **4** | Fine-tuning — **last** | Unsloth, Kaggle |
 
 **Step 0's real goal** is to prove the core idea produces something useful, and

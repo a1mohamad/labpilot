@@ -44,15 +44,14 @@ import math
 import statistics
 from dataclasses import dataclass, replace
 
-from labpilot.llm.accuracy import ACCURACY  # noqa: F401 (the tests patch it)
+from labpilot.llm.accuracy import ACCURACY
 from labpilot.llm.ratings import RATINGS, Rating
 from labpilot.llm.registry import CHAIN, KNOWN_DEAD, NOT_TRUSTED
-from labpilot.llm.stand_ins import bench
 
 
 @dataclass(frozen=True, slots=True)
 class Task:
-    kind: str  # small | many | serial | hidden | answer
+    kind: str  # small | many | turn | serial | hidden | answer
     min_strength: int
     prompt_tokens: int  # the biggest prompt the task sends
     max_tokens: int  # what the task asks for
@@ -64,33 +63,26 @@ class Task:
 
 
 TASKS: dict[str, Task] = {
-    "rewrite": Task("small", 2, 8_000, 3_000, 1, 30, simple=True, alone=True),
-    # D144/D155: plan reads summaries + file maps (not alone: it may wait for a
-    # summary); summary parts go out at once; compare reads chosen files whole.
-    "plan": Task("small", 3, 24_000, 4_000, 1, 30),
+    # made once for a file, at upload
     "summary": Task("many", 2, 26_000, 10_000, 6, 60, simple=True),
-    "gate": Task("small", 2, 3_000, 3_000, 1, 30, simple=True, alone=True),
-    "compare": Task("hidden", 3, 62_000, 14_000, 1, 100, reads_files=True),
-    "checklist": Task("serial", 3, 4_000, 6_000, 2, 50),
-    "fresh": Task("small", 2, 1_500, 1_000, 1, 30, simple=True),
-    "judge": Task("serial", 2, 12_000, 12_000, 4, 50),
-    "merge": Task("small", 2, 5_000, 4_000, 2, 30, simple=True),
-    "merge_strong": Task("small", 4, 5_000, 4_000, 1, 30),
     "claims": Task("many", 2, 3_000, 6_000, 11, 45),
     "claims_rank": Task("small", 3, 30_000, 12_000, 1, 40),  # D167, M55
-    "trace": Task("many", 2, 4_000, 12_000, 20, 45),
-    "scan": Task("many", 2, 23_000, 8_000, 20, 45),
-    "audit": Task("serial", 3, 28_000, 12_000, 8, 50, reads_files=True),
-    "checklist_audit": Task("serial", 3, 28_000, 16_000, 2, 50, reads_files=True),
-    "skeptic": Task("serial", 3, 31_000, 8_000, 2, 50, reads_files=True),
-    "method": Task("hidden", 3, 25_000, 12_000, 2, 100, reads_files=True),
-    "concept": Task("hidden", 3, 25_000, 12_000, 2, 100, reads_files=True),
+    # the fixed steps before the investigation
+    "rewrite": Task("small", 2, 24_000, 3_000, 1, 30, alone=True),
+    "decide": Task("small", 2, 2_000, 2_000, 1, 20, simple=True, alone=True),
+    "gate": Task("small", 2, 3_000, 3_000, 1, 30, simple=True, alone=True),
+    # the agent: its choice of places and its turns, then its tools
+    "investigate": Task("turn", 3, 26_000, 6_000, 4, 45, reads_files=True, alone=True),
+    "compare": Task("hidden", 3, 36_000, 14_000, 2, 100, reads_files=True),
+    "bug_check": Task("hidden", 4, 24_000, 14_000, 1, 100, reads_files=True),
+    "judge": Task("serial", 3, 20_000, 8_000, 2, 50, reads_files=True),
+    # the answer
     "respond_chat": Task("answer", 2, 8_000, 8_000, 1, 45, simple=True, alone=True),
     "respond_one": Task(
-        "answer", 3, 34_200, 16_000, 1, 150, reads_files=True, alone=True
+        "answer", 3, 36_000, 12_000, 1, 120, reads_files=True, alone=True
     ),
     "respond_two": Task(
-        "answer", 4, 34_200, 32_000, 1, 180, reads_files=True, alone=True
+        "answer", 3, 26_000, 24_000, 1, 120, reads_files=True, alone=True
     ),
 }
 
@@ -124,6 +116,11 @@ def why_not(rating: Rating, tier, task: Task) -> str | None:
     if seconds > task.stop / 2:
         return f"it takes {seconds:.0f} s, too slow for a {task.stop:.0f} s stop"
     return None
+
+
+def bench(task_name: str) -> dict[str, tuple[float, float, int]]:
+    """The measured results of this task; empty for one that nobody measured."""
+    return ACCURACY.get(task_name, {})
 
 
 # A result on few cases is pulled toward the guess, as if 3 guessed cases were added.
@@ -185,6 +182,7 @@ def seconds(rating: Rating, task_name: str) -> float:
 # kind of task: speed matters most where a person waits for a quick step, least
 # for the long report. First guesses; lesson 3 sweeps them (section 33).
 SPEED_WEIGHT = {
+    "turn": 0.05,
     "small": 0.05,
     "many": 0.04,
     "serial": 0.04,
@@ -192,6 +190,7 @@ SPEED_WEIGHT = {
     "answer": 0.03,
 }
 NORMAL_SECONDS = {
+    "turn": 8.0,
     "small": 5.0,
     "many": 5.0,
     "serial": 20.0,
@@ -255,7 +254,14 @@ def _model(name: str) -> str:
 
 # The time a tier may take to count as QUICK for a kind of task, in seconds: a
 # little more than the quickest accurate family of the bench.
-TARGET = {"small": 15.0, "many": 40.0, "serial": 60.0, "hidden": 100.0, "answer": 100.0}
+TARGET = {
+    "small": 15.0,
+    "turn": 20.0,
+    "many": 40.0,
+    "serial": 60.0,
+    "hidden": 100.0,
+    "answer": 100.0,
+}
 NEARLY_AS_GOOD = 0.20  # how far below the best a quick tier may be
 
 
@@ -334,12 +340,26 @@ def route(task_name: str) -> tuple[str, ...]:
 
 # When a call of this kind is LATE: a second tier is started beside it and the
 # first good answer wins (D130). A few seconds more than a normal answer.
-HEDGE = {"small": 6.0, "many": 12.0, "serial": 18.0, "hidden": 30.0, "answer": 10.0}
+HEDGE = {
+    "small": 6.0,
+    "turn": 12.0,
+    "many": 12.0,
+    "serial": 18.0,
+    "hidden": 30.0,
+    "answer": 10.0,
+}
 HEDGE_REPORT = 40.0  # an answer about one or two files is long by nature
 # A whole `generate`, with every tier it walks, ends here. A step waits for its
 # slowest call, so one unlucky call must not hold the step: the caller goes on
 # without that answer (every step does that already when all tiers fail).
-BUDGET = {"small": 40.0, "many": 60.0, "serial": 60.0, "hidden": 100.0, "answer": 90.0}
+BUDGET = {
+    "small": 40.0,
+    "turn": 60.0,
+    "many": 60.0,
+    "serial": 60.0,
+    "hidden": 100.0,
+    "answer": 90.0,
+}
 BUDGET_REPORT = 300.0
 
 
@@ -362,6 +382,12 @@ def _route(name: str, task: Task) -> Route:
 
 
 ROUTES: dict[str, Route] = {name: _route(name, task) for name, task in TASKS.items()}
+
+
+def family_of(tier) -> str:
+    """The model behind a tier, whoever serves it."""
+    rating = RATINGS.get(tier.name)
+    return rating.family if rating is not None else tier.name
 
 
 def left_out() -> dict[str, str]:
@@ -392,10 +418,24 @@ def _thinking_less(tier):
     return replace(tier, extra_body={**body, "reasoning": {"effort": ANSWER_EFFORT}})
 
 
+# The tasks whose Gemini tiers think at the highest level. Two focused comparison
+# calls stated 101 instead of 86 of 172 items with it, for 4 s more (M84).
+THINK_HARD = frozenset({"compare", "bug_check"})
+
+
+def _thinking_more(tier):
+    """Only a tier that takes a thinking level gets a higher one."""
+    if getattr(tier, "thinking", None) is None:
+        return tier
+    return replace(tier, thinking="HIGH")
+
+
 def resolve(task_name: str, chain=CHAIN) -> tuple:
     """The tiers of `chain` that the route of this task names, in route order."""
     by_name = {getattr(t, "name", None): t for t in chain}
     found = tuple(by_name[n] for n in ROUTES[task_name].tiers if n in by_name)
+    if task_name in THINK_HARD:
+        return tuple(_thinking_more(t) for t in found)
     if TASKS[task_name].kind == "answer":
         return tuple(_thinking_less(t) for t in found)
     return found

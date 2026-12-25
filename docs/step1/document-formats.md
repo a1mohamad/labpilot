@@ -255,7 +255,7 @@ markers in three files with no `MERGE_HEAD`, so git gave no warning — the only
 ### What slice 3 still owes
 
 *(History.)* `.docx` and the other code languages followed (below); the `MAX_CHUNK_TOKENS` cap bug was fixed on 2026-09-05
-([the chunk cap fix](vector-store.md#the-chunk-cap-fix--2026-09-05-the-last-cheap-moment)).
+([the chunk cap fix](../archive/step1/vector-store.md#the-chunk-cap-fix--2026-09-05-the-last-cheap-moment)).
 
 ## `.docx` — DONE 2026-08-30, measured on 18 real Word files
 

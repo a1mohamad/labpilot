@@ -2,7 +2,8 @@
 fixed list. One small client for every provider, and their own list. They are never in
 CHAIN and in no chat route.
 
-Not connected to any step of the app yet: that is the redesign (its phase C, D182).
+`decide_with` is the door for the app: it walks the models and their keys. `decide` is
+one call to one model, for the weekly check and for a measurement.
 """
 
 from labpilot.llm.decisions.client import (
@@ -15,13 +16,16 @@ from labpilot.llm.decisions.client import (
     yes_no,
 )
 from labpilot.llm.decisions.models import DECISION_MODELS, working
+from labpilot.llm.decisions.walk import Decided, decide_with
 
 __all__ = [
     "DECISION_MODELS",
     "Answer",
+    "Decided",
     "DecisionModel",
     "choice",
     "decide",
+    "decide_with",
     "on_key",
     "score",
     "working",

@@ -1,13 +1,35 @@
+"""Step 6, the answer: from the notes and the real code of their places (D180)."""
+
 from __future__ import annotations
 
-from collections.abc import Callable
+import logging
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, replace
 
+from labpilot.agent import CHECK, EXPLAIN, Case, Load, Notes, Place, State, case_of
 from labpilot.api.chains import for_task
 from labpilot.api.errors import GenerationUnavailable
+from labpilot.api.finding_lines import notes_text
+from labpilot.api.start_facts import StartFacts
+from labpilot.api.tools.showing import within
+from labpilot.ingest import Chunk
 from labpilot.llm import AllFreeTiersExhausted, LLMClient, LLMResult, routes
+from labpilot.prompts import build_answer_prompt, build_chat_prompt, repaired
 
-# The route of the answer, by how many files the question has.
-ANSWER_TASKS = ("respond_chat", "respond_one", "respond_two")
+logger = logging.getLogger(__name__)
+
+# The code that the answer reads, when the works are not read whole.
+ANSWER_CODE_TOKENS = 14_000
+
+
+@dataclass(slots=True)
+class Shown:
+    """What the answer of ONE question was made from. It stays outside the saved chat:
+    `ask()` hands it to the page, which resolves the citations against `chunks`."""
+
+    prompt: str = ""
+    chunks: tuple[Chunk, ...] = ()
+    totals: dict[str, int] | None = None
 
 
 def generate(client: LLMClient, prompt: str, *, max_tokens: int) -> LLMResult:
@@ -20,13 +42,63 @@ def generate(client: LLMClient, prompt: str, *, max_tokens: int) -> LLMResult:
         ) from exc
 
 
-def answerer(client: LLMClient, files: int) -> Callable[[str], LLMResult]:
-    """The function that writes the answer to a question about `files` files."""
-    task = ANSWER_TASKS[min(files, 2)]
-    routed = for_task(client, task)
-    max_tokens = routes.TASKS[task].max_tokens
+def answer_task(sides: Sequence[str], wants: str) -> str:
+    """The route of the answer: a chat, a short one, or the report on a cause."""
+    if not sides:
+        return "respond_chat"
+    if len(sides) == 1 or wants in (CHECK, EXPLAIN):
+        return "respond_one"
+    return "respond_two"
 
-    def answer(prompt: str) -> LLMResult:
-        return generate(routed, prompt, max_tokens=max_tokens)
+
+def answer_places(case: Case, notes: Notes) -> tuple[Place, ...]:
+    """The places the answer reads: those of the findings that matter first, then what
+    is still open, the newest first."""
+    behind = [place for _, finding in notes.ordered for place in finding.places]
+    opened = list(reversed(notes.open))
+    mine = [p for p in dict.fromkeys((*behind, *opened)) if p.side in case.works]
+    return within(case.works, mine, ANSWER_CODE_TOKENS)[0]
+
+
+def make_answerer(
+    client: LLMClient, load: Load, facts: StartFacts, shown: Shown
+) -> Callable[[State], LLMResult]:
+    def answer(state: State) -> LLMResult:
+        need, last_answer = state["need"], state.get("last_answer", "")
+        if not need.files:
+            shown.prompt = build_chat_prompt(
+                state["question"], last_answer, state.get("history", ())
+            )
+        else:
+            shown.prompt = _with_files(state, last_answer)
+        task = answer_task(need.sides if need.files else (), need.wants)
+        result = generate(
+            for_task(client, task),
+            shown.prompt,
+            max_tokens=routes.TASKS[task].max_tokens,
+        )
+        return replace(result, text=repaired(result.text, shown.chunks))
+
+    def _with_files(state: State, last_answer: str) -> str:
+        case, need = case_of(state, load), state["need"]
+        notes = state.get("notes") or Notes()
+        whole = bool(state.get("read_all"))
+        works = case.works.values()
+        places = [p for work in works for p in work.whole()]
+        if not whole:
+            places = list(answer_places(case, notes))
+        shown.chunks = tuple(c for work in works for c in work.parts_at(places))
+        shown.totals = {side: w.part_count for side, w in case.works.items()}
+        return build_answer_prompt(
+            case.question,
+            sides=need.sides,
+            wants=need.wants,
+            everything=need.everything,
+            notes=notes_text(notes),
+            facts=facts.for_answer(case, notes),
+            chunks=shown.chunks,
+            whole=whole,
+            last_answer=last_answer if state.get("history") else "",
+        )
 
     return answer

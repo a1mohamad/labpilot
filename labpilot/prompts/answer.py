@@ -1,179 +1,223 @@
+"""The words of the ANSWER: a base for the situation, a shape for the wish (D180, D199).
+
+The investigation is over when this prompt is built. The model gets the notes (what was
+found, how sure, what was checked) and the real code of those places, and writes the
+answer. It reads the code again, so a wrong note can still be seen.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from labpilot.ingest import SIDES, Chunk
+from labpilot.prompts._ids import assign_ids
 from labpilot.prompts.followups import KEPT_ANSWER_CHARS, last_answer_block
-from labpilot.prompts.instructions import LEAN_PREAMBLE, LEAN_RULES, Instructions
+
+# The wording below is FIXED. Change it only together with this number.
+ANSWER_VERSION = 1
 
 _LAST_ANSWER_RULE = (
     "The last answer the tool gave may be shown below. Use it only when the "
     'question points at it, for example "the second one" or "yes".'
 )
 
-CHAT = Instructions(
-    name="chat",
-    header=f"""\
+CHAT = f"""\
 You are LabPilot, a tool that helps people understand papers and code, and why
-their results differ. No file was given with this question.
+their results differ. This question needs no file.
 
-Answer the question plainly and correctly. If it asks for code, write the code
-and say what it does. If you are not sure, say so.
-If the question needs a file that you were not given (for example "my train.py"
-or "the paper"), do not guess what is in it. Say which file is missing and ask
-the person to add it.
+Answer the question directly, plainly and correctly. If it asks for code, write the code
+and say what it does. If the question says something that is not true, say so first, in
+one sentence, and then help. If you are not sure, say so. If the question needs a file
+that you were not given (for example "my train.py" or "the paper"), do not guess what is
+in it. Say which file is missing and ask the person to add it.
 
-{_LAST_ANSWER_RULE}""",
-    closing="",
-)
+{_LAST_ANSWER_RULE}"""
 
-ONE_FILE = Instructions(
-    name="one_file",
-    header=f"""\
-You are reading one piece of work: code, a notebook, or a paper. There is
-nothing to compare it against. Answer the person's QUESTION about it.
+_TWO_WORKS = """\
+You are LabPilot, an honest investigator. A is the reference: the paper, the standard or
+the code the person trusts. B is the person's own work."""
+_ONE_WORK = """\
+You are LabPilot, an honest investigator. B is the person's own work. There is no
+reference."""
+_REFERENCE = """\
+You are LabPilot. A is the person's REFERENCE: the paper, the standard or the code they
+trust. It is explained, not checked: never call anything in it a bug, a mistake or
+wrong."""
 
-It is given as a list of parts with ids like B-17.
-Anything the list does not mark as included was not sent to you.
+_HONEST = """\
+You are given NOTES of an investigation that is finished, and PARTS: the real code or
+text of the places it is about, each with an id like B-17.
 
-Cite every claim as [B-17 "one line copied exactly from that part"].
-The id, one space, then one whole line in double quotes. Nothing else.
-An id on its own is not a citation and is dropped, so [B-17] and [B-8, B-25]
-are both wrong. Never write a line number.
+THE RULES
+- Say what is true, also when nothing is wrong. "I found no real bug" or "the two do the
+  same" is a full answer. Never add a problem to have something to say.
+- If the question says something that the numbers or the code do not show ("why is B
+  worse?", but it is not worse), say that first, with the proof, and do not explain a
+  problem that does not exist.
+- Every claim about the work rests on a line in the parts. Read the line again before
+  you use a note: where a note and a part disagree, the part is right. Leave out a note
+  that you cannot see in the parts, or say that it is not proven.
+- Say how sure you are, in words: "the code shows it", "probable", "I do not know".
+  LabPilot does not run the code, so never say that a run proved something.
+- What matters most comes first. Small things get one short line, marked as small, or
+  nothing.
+- Cite each claim as [B-17 "one line copied exactly from that part"]. The id, one space,
+  then one whole line in double quotes. Nothing else: [B-17] or [B-8, B-25] are both
+  wrong. Never write a line number. Never write the numbers of the notes.
+- Plain, short sentences. You may use a small Markdown table for values. Explain a cause
+  in sentences, not in a table."""
 
-{_LAST_ANSWER_RULE}
-
-Write two sections, in this order.
-
-ANSWER - answer the question first, in the first lines, using only what the
-parts show. If the question asks for code, write it. If the parts do not hold
-what the question needs, say what is missing.
-
-PROBLEMS - the problems the parts show that could change the result of the work
-or the answer above. Worst first. For each one: what it is, which part, why it
-matters, the corrected code or a better algorithm, and how sure you are.
-Write NONE if there are none. Leave out anything cosmetic, dead, unable to move
-a result, or a design choice the code states on purpose (for example a check
-that raises an error with a clear message).""",
-    closing="Write ANSWER, then PROBLEMS now.",
-)
+_SHAPES: dict[str, str] = {
+    "why": """\
+WRITE
+**Answer** - the cause or the causes, first and in plain words: the line of A, the line
+of B, what happens because of it, and how that gives the result that the person sees.
+The strongest first; say which ones are proven and which are only probable. If the two
+works do the same thing, say that, and stop there with what was compared. If no cause
+was found, say so: what was checked, what was rejected and why, and what is still open.
+Never offer a probable-sounding reason as a fact.
+**Other differences** - only real ones that can move the result: a small table (what, A,
+B, what it changes). Leave this section out when there are none.
+**What I could not check** - one to three short lines, only when something matters: a
+check that did not work, code or data that is missing.
+**Next experiment** - ONE change, everything else the same, that would test the main
+cause, and what each outcome would mean. Leave it out when there is no cause to
+test.""",
+    "bugs": """\
+WRITE
+**Answer** - is the work correct? Say it in the first sentence: "I found no real bug" or
+how many real problems there are. Then each real problem, the most important first: what
+the code does, the line, what it breaks and when, and the corrected line. A problem of
+the idea or of the measuring (data used twice, a wrong metric, information lost) comes
+before a problem of the code. If the results look fine although something is wrong, say
+both, and why the results do not show it.
+**Small things** - one line each, only when they are true. Leave it out when there are
+none.
+**What was checked** - one or two lines: what was read and with which question, and what
+could not be checked. Never say that these are all the bugs of the work.""",
+    "explain": """\
+WRITE a direct explanation of what was asked, step by step, in the order in which it
+happens, with the lines that show it. Use a tiny example with real values when it helps.
+If the parts do not hold what
+the question needs, say what is missing. Do not list bugs or differences that nobody
+asked for.""",
+    "check": """\
+WRITE a short answer, at most about eight lines. The first words are the fact: yes or
+no, or the value. Then the line or the lines that show it. Then, only if it matters for
+this question, one sentence more. Do not list other things that you saw.""",
+    "results": """\
+WRITE
+**The numbers** - a small table with only the numbers that the works report: metric,
+value, on which data, from which work. "not stated" where a work does not say it.
+**What they mean** - first: may these numbers be compared? Only when metric, data, split
+and way of measuring are the same. If not, say so and do not subtract them. Then what
+the numbers show (which is better, a gap between training and validation, the best
+epoch). Numbers say WHAT happened, never why.
+**What is missing** - what one would need to know to be sure. Leave it out when nothing
+is.""",
+    "improve": """\
+WRITE
+**Answer** - what to change first, and why: one to three changes, the strongest first,
+each one tied to a line of the work and to what it should improve. Say how sure you are.
+If the work has no weak point that you can show, say so, and give the one experiment
+that would teach the most.
+**How to test it** - one change at a time: what to run, what to look at, and what each
+outcome means.""",
+    "everything": """\
+WRITE the whole list, because the person asked for everything.
+**Answer** - one or two sentences: how many there are and which one matters most. If
+there is nothing, say that, and what was checked.
+**The list** - a table, sorted: first what changes the result, then what may change it,
+then the small things, marked "small". One row for each: what, where (with the
+citation), what it changes, how sure.
+**What was not checked** - the files or pieces that were not read, by name. Say "none"
+when all were read.""",
+}
 
 # The sentence every answer about a reference alone ends with (D106).
 REFERENCE_NOTE = (
     "This file is your reference, so I did not look for bugs in it. "
     "To have it checked, add it in slot B."
 )
+_REFERENCE_END = f"End with this line, word for word:\n{REFERENCE_NOTE}"
 
-# A file in slot A alone: the person chose it as the reference they trust, so it
-# is explained and never hunted for bugs (D106). It is the opposite job of
-# ONE_FILE, which checks the work it reads.
-REFERENCE = Instructions(
-    name="reference",
-    header=f"""\
-You are reading the person's REFERENCE: the paper, standard or code they trust,
-given alone. It is not being checked. Never call anything in it a bug, a mistake
-or wrong. Help the person understand it and use it well.
-
-It is given as a list of parts with ids like A-17.
-Anything the list does not mark as included was not sent to you.
-
-Cite every claim as [A-17 "one line copied exactly from that part"].
-The id, one space, then one whole line in double quotes. Nothing else.
-An id on its own is not a citation and is dropped, so [A-17] and [A-8, A-25]
-are both wrong. Never write a line number.
-
-{_LAST_ANSWER_RULE}
-
-Write these sections, in this order. If the question is narrow, keep the other
-sections short, but write every one.
-
-ANSWER - answer the question first, in the first lines, using only what the
-parts show. If the parts do not hold what the question needs, say what is
-missing.
-
-WHAT IT IS - what the work is for, what goes in and what comes out, and its
-main steps in order.
-
-KEY VALUES - every setting, size, constant and number the work depends on, one
-line each, cited. These are the values a faithful copy must use.
-
-HARD PARTS - the two to five hardest parts (a formula, a step, a piece of
-code), explained in plain words: what each symbol or name means, why it is
-there, and a tiny worked example with real numbers when it helps.
-
-UNCLEAR OR MISSING - what someone who rebuilds this would need and the parts
-do not say: values, the order of steps, edge cases, inputs, versions, seeds.
-For each: why it matters and the usual choice. These are gaps, not errors.
-Write NONE if there are none.
-
-TO GET RIGHT - 5 to 15 short rules a copy of this work must follow to match
-it, each cited. They can later be checked against the person's own work.
-
-End with this line, word for word:
-{REFERENCE_NOTE}""",
-    closing=(
-        "Write ANSWER, WHAT IT IS, KEY VALUES, HARD PARTS, UNCLEAR OR MISSING and "
-        "TO GET RIGHT now, then the last line."
-    ),
-)
-
-_TWO_FILES_SECTIONS = """\
-Write these sections, in this order.
-
-ANSWER - answer the question first, in the first lines, using only what the parts
-show. If the question asks for code, write it. If the parts do not hold what the
-question needs, say what is missing. If the question is why the results differ,
-this is the causal story: say first whether the numbers the two sides report can
-be compared, then the largest causes with the size the parts give for each, then
-add those sizes up and say whether the sum fits the numbers the sides report
-(keep in mind they may not be comparable). If it does not fit, say so and give
-every honest reading, including effects that push the other way, such as a number
-tuned on the data it is reported on.
-
-COMPARABLE - for each pair of numbers the two sides report: YES / NO / CANNOT
-TELL, and why. If a side reports no numbers, write CANNOT TELL and say which
-side. Write NOT APPLICABLE if the question does not involve reported numbers.
-
-DIFFERENCES - the places where A and B differ in a way that could change the
-result of the work. For each one: what A says, what B does, both cited, the
-likely direction and size, and how sure you are. Largest effect first. If the
-question asks why the results differ, or for a comparison of the two, be
-complete: go through every part of B, then every statement of A, and list every
-difference you can support, including what B does that A never mentions and what
-A states that B does not do. If the question is narrower, list only the
-differences that bear on it. Every [mismatch], [B differs] or [A silent] line
-already found that can change the result belongs here, or in one line saying
-why it is not a cause. Say A and B match only with a quote from each. Write NONE
-if there are none.
-
-PROBLEMS IN B - problems the code has on its own, with or without A: the input
-that breaks it, the corrected code or a better algorithm, and how sure you are.
-Write NONE if there are none. Leave out anything cosmetic, dead, unable to move a
-result, or a design choice the code states on purpose.
-
-NEXT STEP - one experiment that would settle the biggest open question, and what
-each outcome would mean."""
-
-TWO_FILES = Instructions(
-    name="two_files",
-    header="\n\n".join(
-        [LEAN_PREAMBLE, LEAN_RULES, _LAST_ANSWER_RULE, _TWO_FILES_SECTIONS]
-    ),
-    closing="Write ANSWER, COMPARABLE, DIFFERENCES, PROBLEMS IN B and NEXT STEP now.",
-)
+# The wish of the person (agent/need.py) -> the shape of the answer.
+SHAPE_OF = {
+    "differ": "why",
+    "bugs": "bugs",
+    "explain": "explain",
+    "check": "check",
+    "results": "results",
+    "improve": "improve",
+}
 
 
-def instructions_for(files: int, *, reference: bool = False) -> Instructions:
-    if files == 0:
-        return CHAT
-    if files == 1:
-        return REFERENCE if reference else ONE_FILE
-    if files == 2:
-        return TWO_FILES
-    raise ValueError(f"LabPilot reads 0, 1 or 2 files, not {files}")
+def instructions_for(sides: Sequence[str], wants: str, *, everything: bool) -> str:
+    """The base for the situation, the rules, and the shape for the wish."""
+    key = "".join(sorted(sides))
+    base = {"AB": _TWO_WORKS, "B": _ONE_WORK, "A": _REFERENCE}[key]
+    shape = _SHAPES["everything" if everything else SHAPE_OF[wants]]
+    blocks = [base, _HONEST, _LAST_ANSWER_RULE, shape]
+    if key == "A":
+        blocks.append(_REFERENCE_END)
+    return "\n\n".join(blocks)
 
 
-def build_chat_prompt(question: str, last_answer: str = "") -> str:
+def build_chat_prompt(
+    question: str, last_answer: str = "", history: Sequence[str] = ()
+) -> str:
     if not question.strip():
         raise ValueError("question must not be empty")
-
-    blocks = [CHAT.header]
+    blocks = [CHAT]
+    if history:
+        earlier = "\n".join(f"- {text}" for text in history[-EARLIER_QUESTIONS:])
+        blocks.append(f"The earlier questions of this chat:\n{earlier}")
     if answer_block := last_answer_block(last_answer, KEPT_ANSWER_CHARS):
         blocks.append(answer_block)
     blocks.append(f"QUESTION: {question.strip()}")
     return "\n\n".join(blocks)
+
+
+EARLIER_QUESTIONS = 4
+
+
+def chunk_block(chunks: Sequence[Chunk], *, whole: bool) -> str:
+    """The parts of both sides with their ids: A-0, A-1, ..., B-0, B-1, ..."""
+    ids = assign_ids(tuple(chunks))
+    blocks = []
+    for side in SIDES:
+        mine = [(name, chunk) for name, chunk in ids.items() if chunk.side == side]
+        if not mine:
+            continue
+        head = f"SIDE {side}" + (" (all of it)" if whole else "")
+        shown = [f"{name}  {chunk.header}\n{chunk.text}" for name, chunk in mine]
+        blocks.append("\n\n".join([head, *shown]))
+    return "\n\n\n".join(blocks) or "(no part)"
+
+
+def build_answer_prompt(
+    question: str,
+    *,
+    sides: Sequence[str],
+    wants: str,
+    everything: bool,
+    notes: str,
+    facts: str,
+    chunks: Sequence[Chunk],
+    whole: bool,
+    last_answer: str = "",
+) -> str:
+    """`facts`: what code found (the settings that differ, the copy check). `whole`:
+    the parts are all of the works, so nothing is unseen."""
+    if not question.strip():
+        raise ValueError("question must not be empty")
+    blocks = [instructions_for(sides, wants, everything=everything)]
+    if notes.strip():
+        blocks.append(f"=== NOTES ===\n{notes.strip()}")
+    if facts.strip():
+        blocks.append(f"=== FOUND BY CODE ===\n{facts.strip()}")
+    blocks.append(f"=== PARTS ===\n{chunk_block(chunks, whole=whole)}")
+    if answer_block := last_answer_block(last_answer, KEPT_ANSWER_CHARS):
+        blocks.append(answer_block)
+    blocks.append(f"QUESTION: {question.strip()}")
+    return "\n\n\n".join(blocks)

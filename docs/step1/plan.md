@@ -65,7 +65,7 @@ a few; slice 8 the expensive one (full reports, and Flash models give 20 per day
 
 ### Slice 8 decides the embedder AND the reranker — recorded 2026-08-28
 
-> **It later decided a third thing: exact vs HNSW** (added 2026-09-05, see [slice 8's job grew](vector-store.md#slice-8s-job-grew--three-measurements-not-one)). All three were then settled: see
+> **It later decided a third thing: exact vs HNSW** (added 2026-09-05, see [slice 8's job grew](../archive/step1/vector-store.md#slice-8s-job-grew--three-measurements-not-one)). All three were then settled: see
 > [SLICE 8 — MEASURED](measurements.md#slice-8--measured-2026-09-16-step-1-is-complete) and `docs/slice8v3/DECISIONS.md`.
 
 *Written at the user's request before the second fixture existed, so the rule could not be bent after the numbers arrived.* Every embedder number then came from **17 hand-written

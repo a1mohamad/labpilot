@@ -1,0 +1,153 @@
+"""The words of the BUG CHECK tool (D173, D199): one wide reading, one strict judge.
+
+The reading asks the three questions of the old hunt in one call (the idea, the
+experiments, the code), in that order, because the hidden causes stand in the first two
+and no error message shows them. It may collect suspects that are not sure. The judge
+sees the code again and decides; only what the judge confirms is shown as a bug.
+The three questions are the measured wording of page 29 (29.7).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from labpilot.prompts.parts import Part, parts_text
+
+# The wording below is FIXED: change it only together with this number. It is in the
+# key of the saved findings.
+BUG_CHECK_VERSION = 4
+JUDGE_BUGS_VERSION = 4
+
+BUG_CHECK_MAX_TOKENS = 14_000
+JUDGE_BUGS_MAX_TOKENS = 8_000
+
+BUG_CHECK = """\
+You are three independent expert reviewers of the work below. Do the three reviews one
+after another, each one fresh: what one review finds does not end or replace another
+review.
+{purpose}
+The person asks: {question}
+
+{shown}
+
+First think about the work as a whole: what is it for, what data does it handle, what
+should its method compute, and what does it report?
+
+REVIEW 1 - THE IDEA (kind "concept")
+Code can run without any error and still be built on a wrong idea. Look for a choice
+that defeats the purpose of the work (it removes or hides information that the task
+needs, or changes the meaning of the data); a choice that an expert of the field knows
+is wrong or unsafe; an algorithm that is not the one it says it is; an assumption that
+is false for this data; a known pitfall of the method.
+
+REVIEW 2 - THE EXPERIMENT AND ITS NUMBERS (kind "method" or "numbers")
+Look at how the work is measured: data used twice; anything calculated on test or
+validation data and used before the final score (a mean, a scale, a vocabulary, a
+threshold, a choice); a metric that does not measure what is claimed; a comparison that
+is not fair. Read every reported number and compare the ones that describe the same
+thing.
+
+REVIEW 3 - THE CODE AND ITS LOGIC (kind "code" or "logic")
+Go through every function: what should it compute (its name, its comments, the known
+formula), and does it? Compare a known formula term by term: constants, signs,
+exponents, indexes, the order of the steps. Run it in your head on the first call and on
+edge inputs (zero, empty, one element, the last index). Does every setting really take
+effect? Do two parts that must agree really agree?
+
+FOR EACH SUSPECT: first copy ONE line that shows it, letter by letter. Then say what is
+wrong, and then what it changes in the result.
+- "changes": the result is wrong because of it; "may change": only with some inputs;
+  "changes nothing": wrong, but no result moves.
+- You may give a suspect that you are not sure about: a judge checks each one.
+- Leave out style, names, comments, types, logging, missing tests, speed, and a choice
+  that the code makes on purpose and explains.
+
+A good work has no suspects. Then return an empty list: that is a complete and good
+answer.
+
+=== THE WORK ===
+{parts}
+
+Call list_suspects once, the one that matters most first."""
+
+JUDGE_BUGS = """\
+You are the judge. Reviewers suspect defects in a work. They were told to give
+everything they are not sure about, so many suspects are wrong. Read the code for each
+suspect and decide:
+- "real": the code really does this, AND it is wrong for what the work is meant to do.
+  You can name an input or a situation, and the wrong result that comes out;
+- "minor": the code really does this, but no result that matters moves: a message, a log
+  line, a case that normal use never reaches, a resource, a small speed cost;
+- "intended": the code does this on purpose, or it is an accepted way to do it;
+- "false": the code does not do what the suspect says (a misreading), or the reason is
+  wrong;
+- "unclear": the code that you see is not enough to decide. Also when the suspect rests
+  on how a library or a parent class behaves that is not shown: a memory of a library is
+  often wrong.
+
+FOR EACH SUSPECT, in this order:
+1. "example": work ONE tiny example by hand. Take a small input that triggers the
+   suspect, with real numbers when the code calculates something, and follow it to the
+   LAST value that the work reports, not only to the suspicious line: what does the code
+   give, and what would be right? A later step often repairs a strange one: an index
+   that starts one too low is harmless when the caller adds one.
+2. "reason": try to DISPROVE the suspect. Are the two results of your example the same?
+   Is there a line that handles the case, a caller that never passes such a value, a
+   documentation that defines it so? Then it is not real.
+3. "verdict": "real" only when the code's result and the right result differ in your
+   example. A defect of the idea or of the experiment (data used twice, a choice made on
+   the data that is reported, information thrown away that the task needs) is real even
+   when the code runs without an error; its example is what the reported number then
+   means. "It is common practice" is no reason for "intended".
+A suspect that repeats an EARLIER one (the same cause) is "false", with the reason
+"repeat of N".
+{purpose}
+The person asks: {question}
+
+=== THE CODE ===
+{parts}
+
+=== THE SUSPECTS ===
+{suspects}
+
+Judge every suspect by its number, and for a real one say in "how" what goes wrong in
+the result."""
+
+WHOLE_WORK = "Below is the WHOLE work."
+PART_OF_WORK = (
+    "Below is a part of the work. It has more code that you do not see: never report "
+    "that something is missing when it may stand there."
+)
+# What of the summary such a call reads: the purpose, not the details.
+PURPOSE_CHARS = 1_200
+
+
+def _purpose(summary: str) -> str:
+    text = " ".join(summary.split())[:PURPOSE_CHARS]
+    return f"What the work is (a summary that may be wrong): {text}\n" if text else ""
+
+
+def build_bug_check_prompt(
+    question: str, parts: Sequence[Part], *, whole: bool, summary: str = ""
+) -> str:
+    if not parts:
+        raise ValueError("a bug check needs at least one piece")
+    return BUG_CHECK.format(
+        question=question.strip(),
+        purpose=_purpose(summary),
+        shown=WHOLE_WORK if whole else PART_OF_WORK,
+        parts=parts_text(parts, "B"),
+    )
+
+
+def build_judge_bugs_prompt(
+    question: str, parts: Sequence[Part], suspects: Sequence[str], *, summary: str = ""
+) -> str:
+    if not suspects:
+        raise ValueError("the judge needs at least one suspect")
+    return JUDGE_BUGS.format(
+        question=question.strip(),
+        purpose=_purpose(summary),
+        parts=parts_text(parts, "B"),
+        suspects="\n".join(f"{n}. {line}" for n, line in enumerate(suspects, start=1)),
+    )

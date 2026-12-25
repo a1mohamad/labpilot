@@ -1,259 +1,530 @@
-import inspect
+"""The whole graph with fakes: which steps run, in every situation (D170, D171)."""
 
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
 
-from labpilot.agent import Plan, build_graph
+from labpilot.agent import Correspondence, Finding, Need, Place, Proof, build_graph
+from labpilot.agent.action import READ, TEXT_SEARCH, Action
+from labpilot.agent.clear_schema import ClearQuestion
+from labpilot.agent.errors import (
+    ClearError,
+    DecideError,
+    GateError,
+    TurnError,
+)
+from labpilot.agent.finding import CHANGES, DIFFERENCE, PROVEN
+from labpilot.agent.graph import MAX_STEPS
+from labpilot.agent.guess import SUPPORTED, Guess
+from labpilot.agent.need import BUGS, CHECK, DIFFER, EXPLAIN
+from labpilot.agent.start import Copied
+from labpilot.agent.stop_rules import MAX_TURNS, MODEL_FAILED, TURN_LIMIT
+from labpilot.agent.tools import Look
+from labpilot.agent.turn_schema import Turn
 from labpilot.ingest import Chunk
+from tests.fakes import FakeTool, Graph, work
 
-SIDES = {"A": "stored A", "B": "stored B"}
-TOTALS = {"A": 5, "B": 900}
-
-
-class Boom(Exception):
-    pass
-
-
-def chunk(index, *, side="B"):
-    return Chunk(
-        text=f"text {index}",
-        source="train.py",
-        start_line=index,
-        end_line=index + 1,
-        side=side,
-        artifact_id=f"{side}-1",
-        chunk_index=index,
-    )
+A_PLACE, B_PLACE = Place("A", "a.py", 1, 1), Place("B", "b.py", 1, 1)
+RATE = Finding(
+    DIFFERENCE,
+    "the rate differs",
+    CHANGES,
+    "it learns faster",
+    a=Proof(A_PLACE, "RATE = 0.1"),
+    b=Proof(B_PLACE, "RATE = 0.5"),
+    sure=PROVEN,
+)
+# About 45,000 estimated tokens: far over what is read whole.
+BIG = {
+    "big.py": "\n".join(f"def f{n}():\n    return '{'x' * 90}'" for n in range(1400))
+}
 
 
-STUFFED = (chunk(900), chunk(901))
-FOUND_A = chunk(10, side="A")
-FOUND_B = chunk(20, side="B")
-NO_QUERY = Plan(steps=(), queries=())
+def run(graph, question="why?", a="A-1", b="B-1", **given):
+    built = build_graph(graph.parts())
+    return built.invoke({"question": question, "a": a, "b": b, **given})
 
 
-def run(*, fits_value, fail_in=None):
-    calls = []
-
-    def fail(name):
-        if fail_in == name:
-            raise Boom(name)
-
-    def plan(question, a, b):
-        calls.append(("plan", question, a, b))
-        return NO_QUERY
-
-    def measure(a, b):
-        calls.append(("measure", a, b))
-        fail("measure")
-        return SIDES
-
-    def fits(sides, question, last_answer):
-        calls.append(("fits", sides, question))
-        return fits_value
-
-    def stuff(sides, question):
-        calls.append(("stuff", sides, question))
-        return STUFFED, None
-
-    def search_one(sides, query):
-        calls.append(("search_one", query.side, query.text))
-        fail("search_one")
-        return (FOUND_A if query.side == "A" else FOUND_B,)
-
-    def rank_side(question, pile):
-        calls.append(("rank_side", question, pile))
-        return pile
-
-    def totals_of(sides):
-        calls.append(("totals_of", sides))
-        return TOTALS
-
-    def make_prompt(chunks, question, totals, summaries, files, last_answer, **_):
-        calls.append(("make_prompt", chunks, question, totals))
-        fail("make_prompt")
-        return "the prompt", chunks[:1]
-
-    def generate(prompt):
-        calls.append(("generate", prompt))
-        fail("generate")
-        return "the result"
-
-    graph = build_graph(
-        measure=measure,
-        fits=fits,
-        stuff=stuff,
-        search_one=search_one,
-        totals_of=totals_of,
-        rank_side=rank_side,
-        plan=plan,
-        make_prompt=make_prompt,
-        generate=generate,
-    )
-    final = graph.invoke({"question": "why?", "a": "A-1", "b": "B-1"})
-    return final, calls
+def steps(graph):
+    return [c for c in graph.calls if not str(c).startswith(("summarize", "claims"))]
 
 
-def names(calls):
-    return [call[0] for call in calls]
+def look_again(text):
+    action = Action(TEXT_SEARCH, text=text)
+    return Turn(guesses=(), seen=(), actions=(action,), done=False)
 
 
-def test_a_pair_that_fits_is_stuffed_and_never_searched():
-    _, calls = run(fits_value=True)
+# ---- the situations
 
-    assert names(calls) == [
-        "plan",
-        "measure",
-        "fits",
-        "stuff",
-        "make_prompt",
-        "generate",
+
+def test_a_small_pair_is_compared_whole_and_the_agent_takes_one_turn():
+    graph = Graph()
+    graph.compare = FakeTool("compare", Look("compared", findings=(RATE,)))
+    final = run(graph)
+    assert steps(graph) == ["clear", "decide", "gate", "copies", "turn", "answer"]
+    (action,) = graph.compare.actions
+    assert {place.source for place in action.places} == {"a.py", "b.py"}
+    assert final["result"] == "answer to why?"
+    assert final["notes"].findings == (RATE,)
+
+
+def test_a_chat_without_files_goes_straight_to_the_answer():
+    graph = Graph()
+    run(graph, a="", b="")
+    assert steps(graph) == ["answer"]
+
+
+def test_a_question_that_needs_no_file_is_answered_at_once():
+    graph = Graph()
+    graph.need = Need(files=False, sides=())
+    run(graph)
+    assert steps(graph) == ["clear", "decide", "answer"]
+
+
+def test_a_follow_up_that_the_notes_answer_looks_at_nothing_new():
+    graph = Graph()
+    graph.need = Need(True, ("A", "B"), DIFFER, saved=True)
+    final = run(graph, notes_of="A-1+B-1")
+    assert steps(graph) == ["clear", "decide", "answer"] and not graph.compare.actions
+    assert final["notes_of"] == "A-1+B-1"
+
+
+@pytest.mark.parametrize("before", ["A-1+B-0", "+B-1", "", None])
+def test_the_notes_about_another_file_never_answer_a_question(before):
+    # "Is it fixed now?" after a new upload of B: the old notes name the old bug.
+    graph = Graph()
+    graph.need = Need(True, ("A", "B"), DIFFER, saved=True)
+    given = {} if before is None else {"notes_of": before}
+    final = run(graph, **given)
+    assert len(graph.compare.actions) == 1 and final["need"].saved is False
+
+
+def test_a_question_about_one_side_skips_the_gate_and_never_compares():
+    graph = Graph()
+    graph.need = Need(True, ("B",), BUGS)
+    run(graph)
+    assert "gate" not in graph.calls and not graph.compare.actions
+    assert len(graph.bug_check.actions) == 1
+
+
+def test_a_reference_alone_is_read_and_never_checked_for_bugs():
+    graph = Graph()
+    graph.need = Need(True, ("A",), BUGS)
+    final = run(graph, b="")
+    assert final["need"].wants == EXPLAIN
+    assert not graph.bug_check.actions and not graph.compare.actions
+
+
+def test_is_it_correct_on_two_works_compares_and_checks_for_bugs():
+    graph = Graph()
+    graph.need = Need(True, ("A", "B"), BUGS)
+    run(graph)
+    assert len(graph.compare.actions) == len(graph.bug_check.actions) == 1
+
+
+def test_a_fact_in_a_small_work_is_read_whole_and_needs_no_turn():
+    graph = Graph()
+    graph.need = Need(True, ("A", "B"), CHECK)
+    final = run(graph)
+    assert steps(graph) == ["clear", "decide", "gate", "copies", "answer"]
+    assert final["read_all"] is True
+
+
+def test_a_big_pair_first_chooses_places_and_searches_inside_them():
+    graph = Graph(b=work("B", BIG))
+    graph.choice = graph.choice.__class__(("a.py",), ("big.py::f3",), (), ())
+    run(graph)
+    assert steps(graph)[3:] == [
+        "copies",
+        "choose",
+        "search",
+        "search",
+        "turn",
+        "answer",
     ]
+    (action,) = graph.compare.actions
+    assert {place.name for place in action.on("B")} == {"f3"}
 
 
-def test_a_pair_that_does_not_fit_is_searched_ranked_and_never_stuffed():
-    _, calls = run(fits_value=False)
-
-    # the two searches (the question on A and on B) run together, so only
-    # their place in the line is fixed, not which one is written first
-    assert names(calls) == [
-        "plan",
-        "measure",
-        "fits",
-        "search_one",
-        "search_one",
-        "rank_side",
-        "rank_side",
-        "totals_of",
-        "make_prompt",
-        "generate",
-    ]
+def test_a_big_file_that_was_chosen_only_says_where_to_search():
+    # As a place it would swallow the pieces that the search found in it, and then be
+    # too big to show: a comparison of two notebooks read nothing (2026-12-25).
+    b = work("B", BIG)
+    at = b.find("big.py::f3")
+    graph = Graph(b=b)
+    graph.choice = graph.choice.__class__(("a.py",), ("big.py",), (), ())
+    graph.found = (Chunk("def f3():", "big.py", at.start, at.start, "B", "B-1", 7),)
+    run(graph)
+    (action,) = graph.compare.actions
+    assert [place.name for place in action.on("B")] == ["f3"]
+    assert [place.source for place in action.on("A")] == ["a.py"]
 
 
-def test_every_function_gets_what_the_one_before_it_made():
-    _, calls = run(fits_value=True)
-
-    assert calls == [
-        ("plan", "why?", "A-1", "B-1"),
-        ("measure", "A-1", "B-1"),
-        ("fits", SIDES, "why?"),
-        ("stuff", SIDES, "why?"),
-        ("make_prompt", STUFFED, "why?", None),
-        ("generate", "the prompt"),
-    ]
+def test_the_first_round_still_runs_when_the_search_finds_nothing():
+    graph = Graph(b=work("B", BIG))
+    graph.choice = graph.choice.__class__(("a.py",), ("big.py",), (), ())
+    run(graph)
+    assert [place.source for place in graph.compare.actions[0].on("B")] == ["big.py"]
 
 
-def test_the_stuff_path_says_nothing_was_left_out():
-    final, _ = run(fits_value=True)
-
-    assert final["totals"] is None
-
-
-def test_the_search_path_hands_its_ranked_chunks_and_totals_to_the_prompt():
-    final, calls = run(fits_value=False)
-
-    assert ("make_prompt", (FOUND_A, FOUND_B), "why?", TOTALS) in calls
-    assert final["totals"] == TOTALS
+def test_everything_asked_for_goes_over_all_files_without_the_agent():
+    graph = Graph(b=work("B", {**BIG, "small.py": "x = 1"}))
+    graph.need = Need(True, ("B",), BUGS, everything=True)
+    run(graph)
+    assert "turn" not in graph.calls and "choose" not in graph.calls
+    assert len(graph.bug_check.actions) > 1
 
 
-def test_the_question_is_searched_on_each_side_and_ranked_once_for_each():
-    _, calls = run(fits_value=False)
-
-    assert sorted(call[1:] for call in calls if call[0] == "search_one") == [
-        ("A", "why?"),
-        ("B", "why?"),
-    ]
-    assert [call[:3] for call in calls if call[0] == "rank_side"] == [
-        ("rank_side", "why?", (FOUND_A,)),
-        ("rank_side", "why?", (FOUND_B,)),
-    ]
+def test_identical_files_end_the_comparison_by_code_alone():
+    graph = Graph()
+    graph.copied = Copied("all files are identical", same=True)
+    final = run(graph)
+    assert not graph.compare.actions and "turn" not in graph.calls
+    assert "all files are identical" in final["notes"].looked
 
 
-def test_the_final_state_holds_everything_ask_returns():
-    final, _ = run(fits_value=True)
-
-    assert final["result"] == "the result"
-    assert final["chunks"] == STUFFED
-    assert final["selected"] == STUFFED[:1]
-    assert final["prompt"] == "the prompt"
-
-
-@pytest.mark.parametrize("stage", ["measure", "search_one", "generate", "make_prompt"])
-def test_an_error_from_a_function_reaches_the_caller_unchanged(stage):
-    with pytest.raises(Boom, match=stage):
-        run(fits_value=False, fail_in=stage)
+def test_identical_files_are_still_checked_when_the_question_is_about_bugs():
+    graph = Graph()
+    graph.copied = Copied("all files are identical", same=True)
+    graph.need = Need(True, ("B",), BUGS)
+    run(graph)
+    assert len(graph.bug_check.actions) == 1
 
 
-@pytest.mark.parametrize("name", ["search_one", "totals_of", "rank_side", "plan"])
-def test_the_functions_of_the_search_path_are_required_and_not_optional(name):
-    # Optional ones made two ways to search, and the old one-shot `search` was
-    # the way nothing used any more (D53). A default here would bring it back.
-    parameter = inspect.signature(build_graph).parameters[name]
-
-    assert parameter.default is inspect.Parameter.empty
-
-
-def test_the_old_one_shot_search_is_not_a_parameter_any_more():
-    assert "search" not in inspect.signature(build_graph).parameters
+def test_a_changed_copy_compares_only_the_changed_places():
+    graph = Graph(b=work("B", {**BIG, "b.py": "x = 1"}))
+    graph.copied = Copied("one changed copy", places=(A_PLACE, B_PLACE))
+    run(graph)
+    assert "choose" not in graph.calls
+    assert graph.compare.actions[0].places == (A_PLACE, B_PLACE)
 
 
-def chat_graph(saver=None, *, generate=None):
-    return build_graph(
-        measure=lambda a, b: SIDES,
-        fits=lambda sides, question, last_answer: True,
-        stuff=lambda sides, question: (STUFFED, None),
-        search_one=lambda sides, query: (FOUND_B,),
-        totals_of=lambda sides: TOTALS,
-        rank_side=lambda question, pile: pile,
-        plan=lambda question, a, b: NO_QUERY,
-        make_prompt=lambda chunks, **_: ("the prompt", chunks[:1]),
-        generate=generate or (lambda prompt: "the result"),
-        checkpointer=saver,
-    )
+def test_fast_gives_the_answer_after_the_first_round():
+    graph = Graph()
+    run(graph, fast=True)
+    assert len(graph.compare.actions) == 1 and "turn" not in graph.calls
 
 
-def say(graph, question, chat="chat-7"):
-    config = {"configurable": {"thread_id": chat}}
-    return graph.invoke({"question": question, "a": "A-1", "b": "B-1"}, config)
+# ---- the gate
 
 
-def test_a_second_message_in_the_same_chat_remembers_the_first():
-    graph = chat_graph(InMemorySaver())
-
-    say(graph, "first?")
-    final = say(graph, "second?")
-
-    assert final["history"] == ["first?", "second?"]
-
-
-def test_two_chats_do_not_share_a_history():
-    graph = chat_graph(InMemorySaver())
-
-    say(graph, "first?", chat="chat-7")
-    final = say(graph, "other?", chat="chat-8")
-
-    assert final["history"] == ["other?"]
+def test_two_works_that_do_not_belong_together_stop_with_a_prepared_answer():
+    graph = Graph()
+    graph.verdict = Correspondence("NONE", "one is about birds")
+    final = run(graph)
+    assert final["result"] == "halt: one is about birds"
+    assert "answer" not in graph.calls and not graph.compare.actions
 
 
-def test_a_graph_with_no_saver_remembers_only_the_current_message():
-    final = chat_graph().invoke({"question": "first?", "a": "A-1", "b": "B-1"})
+def test_a_gate_that_cannot_judge_lets_the_run_go_on():
+    graph = Graph()
+    graph.verdict = GateError("no tier")
+    assert run(graph)["result"] == "answer to why?"
 
-    assert final["history"] == ["first?"]
+
+# ---- the loop
 
 
-def test_a_message_that_fails_is_not_remembered():
-    outcomes = iter([Boom("model down"), "the result"])
+def test_an_action_that_the_agent_chose_runs_and_the_next_turn_sees_its_result():
+    graph = Graph()
+    graph.turns = [look_again("RATE"), graph.turns[0]]
+    final = run(graph)
+    assert graph.calls.count("turn") == 2
+    assert any('"RATE"' in line for line in final["notes"].looked)
+    assert any('"RATE"' in line for line in graph.states[1]["notes"].looked)
 
-    def generate(prompt):
-        outcome = next(outcomes)
-        if isinstance(outcome, Exception):
-            raise outcome
-        return outcome
 
-    graph = chat_graph(InMemorySaver(), generate=generate)
+def test_an_action_that_finds_nothing_is_noted_as_nothing_and_not_as_an_error():
+    graph = Graph()
+    graph.turns = [look_again("no_such_name"), graph.turns[0]]
+    notes = run(graph)["notes"]
+    assert any("nowhere in A (all of it was searched)" in line for line in notes.looked)
+    assert notes.failed == ()
 
-    with pytest.raises(Boom):
-        say(graph, "fails?")
-    final = say(graph, "works?")
 
-    assert final["history"] == ["works?"]
+def test_the_same_action_never_runs_twice():
+    graph = Graph()
+    graph.turns = [look_again("RATE")]
+    final = run(graph)
+    assert graph.calls.count("turn") == 2
+    assert sum('"RATE"' in line for line in final["notes"].looked) == 1
+
+
+def test_a_loop_that_never_says_done_ends_at_the_turn_limit():
+    graph = Graph()
+    graph.turns = [look_again(f"word{n}") for n in range(40)]
+    final = run(graph)
+    assert graph.calls.count("turn") == MAX_TURNS
+    assert final["notes"].stopped == TURN_LIMIT and final["result"]
+
+
+def test_the_longest_run_fits_under_the_hard_limit_of_steps():
+    # LangGraph would raise GraphRecursionError at MAX_STEPS.
+    assert 2 * MAX_TURNS + 12 < MAX_STEPS < 60
+
+
+def test_a_model_that_fails_in_the_middle_ends_the_loop_and_not_the_answer():
+    graph = Graph()
+    graph.compare = FakeTool("compare", Look("compared", findings=(RATE,)))
+    graph.turns = [TurnError("no tier")]
+    final = run(graph)
+    assert final["notes"].stopped == MODEL_FAILED
+    assert final["notes"].findings == (RATE,) and final["result"] == "answer to why?"
+
+
+def test_a_slow_question_starts_no_new_turn(monkeypatch):
+    from labpilot.agent import stop_rules
+
+    graph = Graph()
+    graph.turns = [look_again("RATE")]
+    monkeypatch.setattr(stop_rules, "LOOP_SECONDS", 0.0)
+    assert run(graph)["notes"].stopped == "the time limit"
+
+
+# ---- the honest cases (D199): "nothing found" is a full result everywhere
+
+
+def test_nothing_found_by_the_first_check_is_an_answer_and_no_retry():
+    graph = Graph()
+    final = run(graph)
+    assert len(graph.compare.actions) == 1
+    assert final["notes"].findings == () and final["notes"].checked
+    assert final["result"] == "answer to why?"
+
+
+def test_a_check_that_failed_is_not_told_as_nothing_found():
+    graph = Graph()
+    graph.compare = FakeTool("compare", Look("compare: no model answered", failed=True))
+    notes = run(graph)["notes"]
+    assert notes.failed == ("compare: no model answered",)
+
+
+def test_a_clean_work_ends_without_a_guess_and_without_a_finding():
+    graph = Graph()
+    graph.need = Need(True, ("B",), BUGS)
+    final = run(graph)
+    assert final["notes"].guesses == () and final["notes"].findings == ()
+
+
+# ---- the steps that may fail
+
+
+def test_a_rewrite_that_fails_leaves_the_persons_words():
+    graph = Graph()
+    graph.clear = ClearError("no tier")
+    assert run(graph)["question"] == "why?"
+
+
+def test_a_decision_that_fails_reads_everything_there_is():
+    graph = Graph()
+    graph.need = DecideError("no tier")
+    found = run(graph)["need"]
+    assert found == Need(True, ("A", "B"), DIFFER)
+
+
+def test_a_choice_that_fails_is_replaced_by_the_search():
+    graph = Graph(b=work("B", BIG))
+    graph.choice = TurnError("no tier")
+    graph.found = (graph.works["B"].chunks[0],)
+    assert run(graph)["result"] == "answer to why?"
+
+
+def test_an_error_of_our_own_reaches_the_caller():
+    graph = Graph()
+    graph.turns = [KeyError("a bug")]
+    with pytest.raises(KeyError):
+        run(graph)
+
+
+# ---- the chat
+
+
+def chat(graph, saver=None):
+    built = build_graph(graph.parts(), checkpointer=saver or InMemorySaver())
+    config = {"configurable": {"thread_id": "c"}}
+
+    def say(given):
+        if isinstance(given, str):
+            given = {"question": given, "a": "A-1", "b": "B-1"}
+        return built.invoke(given, config)
+
+    return say
+
+
+def test_a_chat_remembers_the_clear_questions_the_answer_and_the_notes():
+    graph = Graph()
+    graph.compare = FakeTool("compare", Look("compared", findings=(RATE,)))
+    say = chat(graph)
+    say("first")
+    second = say("second")
+    assert second["history"] == ["first", "second"]
+    assert second["last_answer"] == "answer to second"
+
+
+def test_the_saved_chat_holds_no_code_and_no_prompt():
+    graph = Graph()
+    graph.turns = [Turn((), (), (Action(READ, b=("b.py",)),), False), graph.turns[0]]
+    final = chat(graph)("first")
+    assert "RATE = 0.5" not in str({k: v for k, v in final.items() if k != "result"})
+    assert final["notes"].open == () and not {"prompt", "chunks"} & set(final)
+
+
+def test_a_new_question_starts_with_new_notes():
+    graph = Graph()
+    graph.compare = FakeTool("compare", Look("one", findings=(RATE,)), Look("two"))
+    say = chat(graph)
+    say("first")
+    assert say("second")["notes"].findings == ()
+
+
+def test_an_old_verdict_never_decides_a_later_question():
+    graph = Graph()
+    graph.verdict = Correspondence("NONE", "birds")
+    say = chat(graph)
+    assert say("first")["result"].startswith("halt")
+    graph.need = Need(True, ("B",), BUGS)
+    assert say("second")["result"] == "answer to second"
+
+
+def test_a_file_left_out_of_a_message_leaves_no_summary_behind():
+    say = chat(Graph())
+    say("first")
+    final = say({"question": "chat", "a": "", "b": ""})
+    assert final["summary_a"] == "" == final["summary_b"]
+
+
+def test_an_offer_to_ask_pauses_the_chat_and_the_reply_reaches_the_agent():
+    graph = Graph()
+    graph.clear = ClearQuestion("why?", ask="Which F1 did you get?")
+    say = chat(graph)
+    paused = say("why?")
+    assert paused["__interrupt__"][0].value == {"question": "Which F1 did you get?"}
+    assert "decide" not in graph.calls
+    final = say(Command(resume="  0.82  "))
+    assert final["user_reply"] == "0.82" and final["result"]
+    assert graph.calls.count("clear") == 1
+
+
+def test_a_skip_goes_on_without_a_reply():
+    graph = Graph()
+    graph.clear = ClearQuestion("why?", ask="Which F1?")
+    say = chat(graph)
+    say("why?")
+    assert say(Command(resume=""))["user_reply"] == ""
+
+
+def test_without_a_saved_chat_nobody_is_asked():
+    graph = Graph()
+    graph.clear = ClearQuestion("why?", ask="Which F1?")
+    assert run(graph)["result"] == "answer to why?"
+
+
+# ---- the shape of the graph
+
+
+def test_a_supported_guess_reaches_the_answer():
+    graph = Graph()
+    graph.compare = FakeTool("compare", Look("compared", findings=(RATE,)))
+    guess = Guess("the rate", SUPPORTED, "it is five times bigger", (0,))
+    graph.turns = [Turn((guess,), (), (), True)]
+    assert run(graph)["notes"].supported == (guess,)
+
+
+def test_every_node_of_the_graph_runs_in_some_situation(caplog):
+    import logging
+
+    caplog.set_level(logging.INFO, logger="labpilot.timing")
+    test_a_big_pair_first_chooses_places_and_searches_inside_them()
+    test_everything_asked_for_goes_over_all_files_without_the_agent()
+    test_two_works_that_do_not_belong_together_stop_with_a_prepared_answer()
+    test_an_action_that_the_agent_chose_runs_and_the_next_turn_sees_its_result()
+    test_a_skip_goes_on_without_a_reply()
+    ran = {r.timing["name"] for r in caplog.records if r.timing["kind"] == "step"}
+    nodes = set(build_graph(Graph().parts()).get_graph().nodes)
+    assert nodes - {"__start__", "__end__"} == ran
+
+
+def test_a_work_with_holes_is_told_to_the_answer_as_not_checked():
+    from labpilot.agent import Work
+
+    chunks = [Chunk("x = 1", "b.py", 40, 40, "B", "B-1", 100)]
+    notes = run(Graph(b=Work("B", "B-1", chunks)))["notes"]
+    assert "about 39 of its lines are missing" in notes.failed[0]
+
+
+def test_the_full_check_never_starts_all_its_calls_at_one_moment():
+    import threading
+
+    from labpilot.agent.run_actions import ACTIONS_AT_ONCE
+
+    running, most, lock = [], [], threading.Lock()
+
+    class Slow:
+        name = "bug_check"
+
+        def run(self, action, case):
+            with lock:
+                running.append(1)
+                most.append(len(running))
+            threading.Event().wait(0.01)
+            with lock:
+                running.pop()
+            return Look("bug_check: nothing was found")
+
+    files = {f"m{n}.py": f"x = '{'y ' * 9000}'" for n in range(12)}
+    graph = Graph(b=work("B", files))
+    graph.need = Need(True, ("B",), BUGS, everything=True)
+    graph.bug_check = Slow()
+    run(graph, a="")
+    assert 1 < max(most) <= ACTIONS_AT_ONCE
+
+
+def test_the_files_beside_the_work_are_checked_last():
+    files = {"tests/test_net.py": "x = 1", "docs/conf.py": "y = 1", "net.py": "z = 1"}
+    graph = Graph(b=work("B", files))
+    graph.need = Need(True, ("B",), BUGS, everything=True)
+    run(graph, a="")
+    (action,) = graph.bug_check.actions
+    assert [place.source for place in action.places][0] == "net.py"
+
+
+def test_the_file_that_the_person_names_is_opened_also_when_the_model_forgets_it():
+    files = {**BIG, "ppo.py": "RATE = 0.5"}
+    graph = Graph(b=work("B", files))
+    graph.choice = graph.choice.__class__(("a.py",), ("big.py::f3",), (), ())
+    run(graph, "Why is my PPO worse?")
+    (action,) = graph.compare.actions
+    assert "ppo.py" in [place.source for place in action.on("B")]
+
+
+def test_the_answer_after_a_full_check_reads_the_code_that_was_checked():
+    # "Find ALL bugs" with no finding: the answer said that no code was supplied.
+    graph = Graph(b=work("B", {"b.py": "x = 1", "c.py": "y = 2"}))
+    graph.need = Need(True, ("B",), BUGS, everything=True)
+    run(graph, a="")
+    opened = graph.states[-1]["notes"].open
+    assert {place.source for place in opened} == {"b.py", "c.py"}
+
+
+def test_a_chat_question_beside_a_new_file_does_not_give_it_the_old_notes():
+    graph = Graph()
+    graph.compare = FakeTool("compare", Look("compared", findings=(RATE,)))
+    say = chat(graph)
+    say("why?")
+    graph.need = Need(files=False, sides=())
+    say({"question": "thanks", "a": "A-1", "b": "B-2"})
+    # The notes are still about B-1, so they may not answer a question about B-2.
+    graph.need = Need(True, ("A", "B"), DIFFER, saved=True)
+    say({"question": "is it fixed now?", "a": "A-1", "b": "B-2"})
+    assert len(graph.compare.actions) == 2
+
+
+def test_the_same_files_after_a_chat_question_still_have_their_notes():
+    graph = Graph()
+    say = chat(graph)
+    say("why?")
+    graph.need = Need(files=False, sides=())
+    say("thanks")
+    graph.need = Need(True, ("A", "B"), DIFFER, saved=True)
+    say("say it shorter")
+    assert len(graph.compare.actions) == 1

@@ -1,7 +1,7 @@
 """The match table and the one-side lists of a pair, made by code (D153, D155)."""
 
-from labpilot.prompts import build_candidates, build_match, match_table, one_side_lists
-from labpilot.prompts._code_facts import settings_of
+from labpilot.prompts import match_table, one_side_lists
+from labpilot.retrieval import settings_of
 
 A_DQN = """\
 class DQN:
@@ -112,18 +112,27 @@ def test_go_constants_are_settings_too():
     assert found == {("Digits", "6"), ("Period", "30")}
 
 
-def test_the_planner_gets_the_table_only_and_only_when_both_sides_are_code():
-    a, b = {"rl/dqn.py": A_DQN}, {"algos/dqn.py": B_DQN}
+def test_the_table_can_show_the_real_line_of_each_setting():
+    a = {"train.py": "p.add_argument('--epochs', default=90, type=int)\nlr = 0.1\n"}
+    b = {"train.py": "g.add_argument('--epochs', type=int, default=300)\nlr = 0.1\n"}
+    table = match_table(a, b, quoted=True)
+    assert "(A: `p.add_argument('--epochs', default=90, type=int)`)" in table
+    assert "(B: `g.add_argument('--epochs', type=int, default=300)`)" in table
+    assert "lr" not in table.split("\n")[-1] and "(A L1)" not in table
 
-    assert build_match(a, b) == match_table(a, b)
-    assert build_match({"paper.md": "# Method"}, b) == ""
+
+def test_the_shown_line_of_a_setting_is_the_line_that_sets_it():
+    # Its value stands some lines below "def": a model can only quote what it is shown.
+    code = "class Net:\n    def __init__(\n        self,\n        lr={},\n    ): ...\n"
+    table = match_table(
+        {"n.py": code.format(0.1)}, {"n.py": code.format(0.2)}, quoted=True
+    )
+    assert "(A: `lr=0.1,`)" in table and "(B: `lr=0.2,`)" in table
 
 
-def test_the_answer_step_gets_the_table_and_the_lists():
-    a, b = {"rl/dqn.py": A_DQN}, {"algos/dqn.py": B_DQN}
-
-    candidates = build_candidates(a, b)
-
-    assert match_table(a, b) in candidates
-    assert one_side_lists(a, b) in candidates
-    assert build_candidates({"paper.md": "# Method"}, b) == ""
+def test_the_line_of_an_option_is_the_one_with_its_default():
+    code = "p.add_argument(\n    '--epochs',\n    default={},\n)\n"
+    table = match_table(
+        {"t.py": code.format(90)}, {"t.py": code.format(300)}, quoted=True
+    )
+    assert "default=90," in table and "default=300," in table

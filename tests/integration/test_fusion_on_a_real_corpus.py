@@ -3,12 +3,12 @@
 Two halves of this were covered and the seam between them was not:
 
     tests/integration/test_store_keyword.py   bm25_search against a real db
-    tests/api/test_fusion_is_on.py            the wiring, with both channels stubbed
+    tests/api/test_side_search.py             the wiring, with both channels stubbed
 
-So `bm25_search` is known to work, and `_fused` is known to call something -
+So `bm25_search` is known to work, and `_ranked` is known to call something -
 and nothing ran the real query builder against a really-ingested corpus. That
 gap has a specific failure behind it: if the keyword channel returned NOTHING
-on real rows, `_fused` takes its `if not sparse: return dense` branch, every
+on real rows, `_ranked` gives the order of the vectors, every
 answer is vector-alone, every test above stays green, and the decision slice 8
 v3 shipped after 20 corpora and 423 queries would be quietly doing nothing.
 
@@ -35,7 +35,7 @@ import math
 
 import pytest
 
-from labpilot.api import searching
+from labpilot.api import side_search
 from labpilot.store import (
     ArtifactRecord,
     ChunkRecord,
@@ -112,6 +112,12 @@ def corpus(db) -> str:
     return artifact_id
 
 
+def ranked(db, corpus: str, question: str) -> list[int]:
+    return list(
+        side_search._ranked(db, corpus, question, QUERY_VECTOR, MODEL, sources=None)
+    )
+
+
 def places(hits) -> dict[int, int]:
     return {hit.chunk_index: place for place, hit in enumerate(hits)}
 
@@ -131,9 +137,9 @@ def test_the_keyword_channel_lifts_what_cosine_buried(db, corpus):
         "for the keyword channel to rescue and this test proves nothing"
     )
 
-    fused = searching._fused(db, corpus, QUESTION, dense)
+    fused = ranked(db, corpus, QUESTION)
 
-    assert places(fused)[ANSWER_AT] < places(dense)[ANSWER_AT], (
+    assert fused.index(ANSWER_AT) < places(dense)[ANSWER_AT], (
         "the keyword channel returned nothing, or the fusion discarded it - "
         "either way every answer is vector-alone and the slice 8 v3 decision "
         "is not in effect"
@@ -150,6 +156,6 @@ def test_a_question_matching_no_lexeme_still_answers_on_vector_alone(db, corpus)
     """
     dense = search(db, corpus, QUERY_VECTOR, model=MODEL, limit=50)
 
-    fused = searching._fused(db, corpus, "zzzqqq unrelatedgibberish", dense)
+    fused = ranked(db, corpus, "zzzqqq unrelatedgibberish")
 
-    assert [hit.chunk_index for hit in fused] == [hit.chunk_index for hit in dense]
+    assert fused == [hit.chunk_index for hit in dense]

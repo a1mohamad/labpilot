@@ -96,9 +96,11 @@ def test_every_quick_good_tier_stands_before_every_slow_one(task):
     assert flags == sorted(flags)
 
 
-def test_a_slow_model_never_leads_the_audit_although_it_is_the_most_accurate():
-    # Hy4: 1.00 right in 221 s. It stood second, and one question waited for it.
-    names = tiers("audit")
+def test_a_slow_model_never_leads_a_check_although_it_is_the_most_accurate(monkeypatch):
+    # Hy4 was right in 100% in 221 s. It stood second, and one question waited for it.
+    rows = {"Hy4": (1.0, 221.0, 9), "Gemini 3.5 Flash-Lite": (0.9, 14.0, 9)}
+    monkeypatch.setitem(routes.ACCURACY, "compare", rows)
+    names = routes.route("compare")
     assert names[0] == "Gemini 3.5 Flash-Lite"
     assert "Hy4 preview (OrcaRouter)" not in names[:6]
 
@@ -118,7 +120,7 @@ def test_only_the_answer_thinks_less():
         }
 
     assert efforts("respond_two") == {"low"}
-    assert "high" in efforts("method")
+    assert "high" in efforts("judge")
 
 
 @pytest.mark.parametrize("task", TASKS)
@@ -167,7 +169,7 @@ def test_the_answer_routes_ask_what_the_answer_prompts_ask():
         routes.TASKS[t].max_tokens
         for t in ("respond_chat", "respond_one", "respond_two")
     )
-    assert asked == (8_000, 16_000, 32_000)
+    assert asked == (8_000, 12_000, 24_000)
 
 
 @pytest.mark.parametrize("task", TASKS)
@@ -238,7 +240,7 @@ def test_resolve_keeps_the_route_order_and_drops_names_the_chain_lacks():
 def test_the_stop_is_longer_for_a_bigger_job():
     assert (
         routes.ROUTES["gate"].stop
-        < routes.ROUTES["audit"].stop
+        < routes.ROUTES["judge"].stop
         < routes.ROUTES["respond_two"].stop
     )
 
@@ -281,7 +283,7 @@ def test_a_family_the_bench_did_not_measure_takes_its_own_speed_test():
     base = RATINGS["Gemini 3.5 Flash-Lite"]
     rating = replace(base, family="never measured", seconds=1.0, big_seconds=50.0)
     assert routes.seconds(rating, "gate") == 1.0
-    assert routes.seconds(rating, "audit") == 50.0
+    assert routes.seconds(rating, "compare") == 50.0
 
 
 def test_one_at_a_time_costs_only_in_a_step_that_runs_beside_others():
@@ -289,7 +291,7 @@ def test_one_at_a_time_costs_only_in_a_step_that_runs_beside_others():
     for task in ("rewrite", "respond_two"):  # nothing else runs then
         assert routes.TASKS[task].alone
         assert routes.key(rating, task, one_at_a_time=True) == routes.key(rating, task)
-    for task in ("audit", "judge"):  # they run beside the other finders
+    for task in ("compare", "judge"):  # they run beside other calls
         assert not routes.TASKS[task].alone
         gap = routes.key(rating, task) - routes.key(rating, task, one_at_a_time=True)
         assert gap == pytest.approx(routes.BUSY_PENALTY)
@@ -303,10 +305,12 @@ def test_a_close_tier_that_is_often_busy_drops_below_a_free_one(monkeypatch):
     base = RATINGS["Gemini 3.5 Flash-Lite"]
     busy, free = replace(base, family="busy"), replace(base, family="free")
     monkeypatch.setitem(
-        routes.ACCURACY, "audit", {"busy": (0.84, 100.0, 20), "free": (0.80, 100.0, 20)}
+        routes.ACCURACY,
+        "compare",
+        {"busy": (0.84, 100.0, 20), "free": (0.80, 100.0, 20)},
     )
-    assert not routes.TASKS["audit"].alone
-    assert routes.key(busy, "audit", one_at_a_time=True) < routes.key(free, "audit")
+    assert not routes.TASKS["compare"].alone
+    assert routes.key(busy, "compare", one_at_a_time=True) < routes.key(free, "compare")
 
 
 def test_a_much_stronger_tier_still_leads_although_it_takes_one_call_at_a_time(
@@ -318,10 +322,12 @@ def test_a_much_stronger_tier_still_leads_although_it_takes_one_call_at_a_time(
     strong, weak = replace(base, family="strong"), replace(base, family="weak")
     monkeypatch.setitem(
         routes.ACCURACY,
-        "audit",
+        "compare",
         {"strong": (0.95, 100.0, 20), "weak": (0.70, 100.0, 20)},
     )
-    assert routes.key(strong, "audit", one_at_a_time=True) > routes.key(weak, "audit")
+    assert routes.key(strong, "compare", one_at_a_time=True) > routes.key(
+        weak, "compare"
+    )
 
 
 def test_each_provider_has_one_vote_in_the_speed_of_its_family(monkeypatch):
@@ -349,10 +355,6 @@ def test_each_provider_has_one_vote_in_the_speed_of_its_family(monkeypatch):
     assert routes.seconds(routes.RATINGS["d"], "gate") == 10.0
     monkeypatch.setitem(routes.RATINGS, "f", tier("fast", 2.0))  # a fourth key
     assert routes.seconds(routes.RATINGS["d"], "gate") == 10.0
-
-
-def test_plan_is_not_alone_because_it_can_run_beside_the_summaries():
-    assert not routes.TASKS["plan"].alone
 
 
 def test_no_two_tasks_walk_the_same_route():
@@ -393,3 +395,13 @@ def test_a_model_placed_many_times_is_not_pushed_down_for_it(task):
         for n in leaders
     ]
     assert scores == sorted(scores, reverse=True)
+
+
+def test_the_two_checks_think_harder_and_only_where_a_tier_takes_a_level():
+    # M84: the two comparison calls stated 101 instead of 86 of 172 items with it.
+    for task in ("compare", "bug_check"):
+        levels = {getattr(t, "thinking", None) for t in routes.resolve(task)}
+        assert levels <= {"HIGH", None} and "HIGH" in levels
+    assert "HIGH" not in {
+        getattr(t, "thinking", None) for t in routes.resolve("investigate")
+    }

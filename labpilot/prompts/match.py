@@ -12,8 +12,8 @@ Names are compared after lower-casing and removing "_" and "-"; a name that
 starts another name of 5 letters or more also matches (train_freq and
 train_frequency). A renamed setting is not found, and both texts say so.
 
-The planner reads the match table (D153). The answer step reads both as a list
-of candidates to check (D155).
+The agent reads the table in every turn, a comparison gets both as candidates to check,
+and the answer copies its values from the table (D155, D174).
 """
 
 from __future__ import annotations
@@ -24,20 +24,25 @@ from bisect import bisect_left
 from collections.abc import Iterable, Mapping
 
 from labpilot.ingest import is_code
-from labpilot.prompts._code_facts import names_of, settings_of
+from labpilot.retrieval import is_config, names_of, settings_of
 from labpilot.tokens import estimate_tokens
 
-MATCH_VERSION = 1
+MATCH_VERSION = 2  # 2: config files (YAML, TOML, INI, JSON) are read too
 
 MAX_FILE_PAIRS = 12
 MAX_DIFFS = 14
 MAX_TABLE_TOKENS = 3_000
+LINE_CHARS = 110  # what is shown of the line of a setting
 MAX_ONLY_PAIRS = 8
 MAX_ONLY_NAMES = 10
 MAX_LONE_FILES = 10
 MAX_ONLY_TOKENS = 1_400
 GENERIC = {"py", "go", "rs", "ipynb", "init", "main", "src", "lib", "utils", "util"}
 GENERIC |= {"common", "test", "tests"}
+
+
+def _has_settings(source: str) -> bool:
+    return is_code(source) or is_config(source)
 
 
 def _norm(name: str) -> str:
@@ -151,10 +156,20 @@ def _pairs(
     return sorted(out, key=lambda t: -t[0])
 
 
-def match_table(files_a: Mapping[str, str], files_b: Mapping[str, str]) -> str:
-    """Settings with the same name and a different value, by pair of files."""
-    a = {f: settings_of(f, t) for f, t in files_a.items() if is_code(f)}
-    b = {f: settings_of(f, t) for f, t in files_b.items() if is_code(f)}
+def match_table(
+    files_a: Mapping[str, str], files_b: Mapping[str, str], *, quoted: bool = False
+) -> str:
+    """Settings with the same name and a different value, by pair of files. `quoted`
+    shows the real line of each instead of its number, so a model can quote it."""
+
+    def shown(side: str, name: str, value: str, text: str, line: int) -> str:
+        if not quoted:
+            return f"{name} = {value} ({side} L{line})"
+        code = text.split("\n")[line - 1].strip()[:LINE_CHARS]
+        return f"{name} = {value} ({side}: `{code}`)"
+
+    a = {f: settings_of(f, t) for f, t in files_a.items() if _has_settings(f)}
+    b = {f: settings_of(f, t) for f, t in files_b.items() if _has_settings(f)}
     a, b = {f: s for f, s in a.items() if s}, {f: s for f, s in b.items() if s}
     a_names = {f: [_norm(n) for _, n, _, _ in s] for f, s in a.items()}
     b_names = {f: [_norm(n) for _, n, _, _ in s] for f, s in b.items()}
@@ -169,10 +184,9 @@ def match_table(files_a: Mapping[str, str], files_b: Mapping[str, str]) -> str:
                     if _number(value_a) == _number(value_b):
                         kept_same += 1
                     else:
-                        diffs.append(
-                            f"{name_a} = {value_a} (A L{line_a}) | "
-                            f"{name_b} = {value_b} (B L{line_b})"
-                        )
+                        one = shown("A", name_a, value_a, files_a[fa], line_a)
+                        other = shown("B", name_b, value_b, files_b[fb], line_b)
+                        diffs.append(f"{one} | {other}")
                     break
         key = (fa, tuple(dict.fromkeys(diffs)))
         if key[1]:
@@ -240,18 +254,3 @@ def one_side_lists(files_a: Mapping[str, str], files_b: Mapping[str, str]) -> st
         "keyword, check or setting can explain a difference; a rename can also look "
         "like this, so check before you trust it.\n" + "\n".join(lines)
     )
-
-
-def build_match(files_a: Mapping[str, str], files_b: Mapping[str, str]) -> str:
-    """The match table for the planner: "" unless both sides hold code."""
-    if not any(is_code(f) for f in files_a) or not any(is_code(f) for f in files_b):
-        return ""
-    return match_table(files_a, files_b)
-
-
-def build_candidates(files_a: Mapping[str, str], files_b: Mapping[str, str]) -> str:
-    """The checklist of the answer step: the match table and the one-side lists."""
-    if not any(is_code(f) for f in files_a) or not any(is_code(f) for f in files_b):
-        return ""
-    parts = [match_table(files_a, files_b), one_side_lists(files_a, files_b)]
-    return "\n\n".join(p for p in parts if p)

@@ -19,3 +19,18 @@ def for_task(client: Any, task: str) -> Any:
         hedge_after=found.hedge,
         total_budget=found.budget,
     )
+
+
+def two_voices(client: Any) -> tuple[Any, Any]:
+    """The client, and the same one with its leading MODEL at the end of the chain.
+
+    Two votes of one model are one vote: in 17 of 17 saved cases they were equal, also
+    when both were wrong (2026-12-25). The order of the route itself does not change.
+    """
+    chain = getattr(client, "chain", None)
+    if not chain:
+        return client, client
+    lead = routes.family_of(chain[0])
+    others = tuple(tier for tier in chain if routes.family_of(tier) != lead)
+    leaders = tuple(tier for tier in chain if routes.family_of(tier) == lead)
+    return client, replace(client, chain=(*others, *leaders))

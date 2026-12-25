@@ -3,7 +3,7 @@
 [Docs home](../README.md)
 
 
-**UPDATE 2026-11-24 (D142):** `keyword_search` (`ts_rank`) and `weighted_rrf` are deleted: only `bm25_search` and `score_fusion` run. The text below is the history. See [the cleanup](../step2/34-cleanup-before-slice-12.md).
+*The report of September 2026. **Today: every search uses both, meaning and words, `0.85 x meaning + 0.15 x words` → [the search](ask-path.md).*** `keyword_search` (`ts_rank`) and `weighted_rrf` are deleted (D142): only `bm25_search` and `score_fusion` run. See [the cleanup](../step2/34-cleanup-before-slice-12.md).
 
 ## Slice 5 — the theory, recorded 2026-09-06
 

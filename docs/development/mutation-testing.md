@@ -29,7 +29,7 @@ ask for it.
 1. edit the source to break EXACTLY what the test guards   (one line)
 2. run the suite
 3. read which test failed - not merely that one did
-4. git checkout -- <file>            (undo, always)
+4. copy the kept file back           (undo, always; never git checkout)
 5. report the outcome in the message that delivers the test
 ```
 
@@ -87,22 +87,8 @@ travels with the code — committed as `17db968`.
 **A skill is read at session start.** So writing it does not arm it in the same
 session — the rule below is what binds until the next session begins.
 
-The checklist above becomes a **skill** (`SKILL.md`): written once, fired every
-time a new invariant is written. A skill is *reusable instructions loaded on
-demand*; this file is 5,000 lines and always loaded, which makes any single rule
-inside it easy to skim past. **The gain is not new ability — it is a rule that
-does not get skipped.**
-
-**Write it after slice 3, not before.** Slice 3 produces new invariants (the
-token cap moving onto `embed_text`, the notebook and PDF splitters), so its
-content comes from real cases rather than a guess — the same rule this project
-already applies to `base.py`: *extract the abstraction after the second case
-exists.*
+**The gain is not a new ability. It is a rule that does not get skipped.**
 
 **And skills stay out of LabPilot itself.** They are a Claude-platform feature,
 while the chain runs on Google, Mistral, OpenRouter and Cloudflare — the same
-provider-neutrality argument that rejected the Claude Agent SDK. The Step 2
-[capability library](../agent/design.md#the-capability-library) is already this idea implemented
-across providers, with one deliberate difference: **our planner chooses in
-code**, because *"never burn a generation call to decide how to spend generation
-calls."*
+provider-neutrality argument that rejected the Claude Agent SDK.

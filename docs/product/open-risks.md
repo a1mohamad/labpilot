@@ -15,7 +15,7 @@
   **Partly resolved 2026-08-11:** MCP now has a concrete justification — search +
   fetch exposed as an MCP server for the web-search capability, extensible later
   to a linter or package-index lookup. See
-  [Web search](../agent/design.md#web-search--step-25-opt-in-and-where-mcp-finally-fits).
+  [Web search](web-search-and-mcp.md#web-search--step-25-opt-in-and-where-mcp-finally-fits).
   It remains *scheduled* late (Step 2.5), but it is no longer purposeless.
 - **Dataset construction is tedious and should not wait for week 4** — start it
   in parallel with week 1, since it does not depend on the agent/RAG system.

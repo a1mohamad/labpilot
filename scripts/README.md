@@ -7,11 +7,11 @@ Run them from the repository root, for example
 
 | folder | what is in it |
 |---|---|
-| `setup/` | one-time setup: the chat tables, loading and embedding a corpus |
+| `setup/` | all tables of a database (safe to repeat), loading and embedding a corpus |
 | `routing/` | keep the model routes up to date: free lists, speed, accuracy bench (see its README) |
 | `models/` | probes of single providers and tiers: latency, tool calls, Routeway |
 | `retrieval/` | Step 1 measurements: embedders, fusion, reranking, chunking, corpora |
-| `answers/` | scoring of whole answers and claims against the answer keys |
+| `answers/` | the sizes of claims (the old scoring of answers left with the redesign) |
 | `timing/` | the clock of one question, node by node, and the benchmarks of time |
 | `repo/` | repository chores (`merge_per_file.py`) |
 | `pairs/` | build the big test pairs of slice 12 (`build_pairs.py`) |

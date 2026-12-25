@@ -11,7 +11,7 @@ from collections.abc import Sequence
 #   loses >= 1 query on   0 corpora        <- the property a permanently-on
 #   net   +8.7 queries MRR, +6.0 r@50         channel has to have
 #
-# docs/slice8v3/DECISIONS.md rows 1-4.
+# docs/archive/slice8v3/DECISIONS.md rows 1-4.
 SCORE_ALPHA = 0.85
 
 

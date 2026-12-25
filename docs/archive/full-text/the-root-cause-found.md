@@ -163,7 +163,7 @@ Identical prompt, identical model, only `thinkingLevel` changed:
 **MEDIUM produced 2.5× more report and a better one.** The user proposed MEDIUM;
 this file's author argued for HIGH "to hold one variable" and lost the run.
 
-This retires the note under [thinking presets](../../agent/design.md#thinking-level--a-user-preset-never-a-per-model-switch)
+This retires the note under [thinking presets](../agent/design.md#thinking-level--a-user-preset-never-a-per-model-switch)
 that every measurement ran at HIGH. It also explains `20-42`, `20-45` and `21-24`
 — **four runs killed by thinking burn, not by provider failure.**
 

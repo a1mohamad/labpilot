@@ -2,6 +2,8 @@
 
 [Docs home](../README.md)
 
+*The report of September 2026. **Today: reranking is on, for the first search of a question; the order of the rerankers → [rerankers](../llm/reranker-chain.md).** The skip gate, Cloudflare's reranker and the local one are deleted.*
+
 ## Slice 6 — the theory, recorded 2026-09-09
 
 *Session 19 wrote no source: the lesson came first, the user pushed back on the cost arithmetic four times and every push was right.

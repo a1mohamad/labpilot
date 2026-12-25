@@ -23,19 +23,14 @@ FOLDERS = (
     ("product", "Product"),
     ("development", "Development"),
     ("architecture", "Architecture"),
-    ("agent", "Agent"),
     ("llm", "Models, providers and quotas"),
     ("retrieval", "Retrieval"),
-    ("prompts", "Prompts"),
     ("step0", "Step 0: the walking skeleton"),
     ("step1", "Step 1: the RAG system"),
     ("step2", "Step 2: the agent"),
     ("step3", "Step 3: the deployment"),
     ("step4", "Step 4: the fine-tuning"),
     ("reference", "Reference"),
-    ("slice8", "Evidence: slice 8, run 1"),
-    ("slice8v2", "Evidence: slice 8, run 2"),
-    ("slice8v3", "Evidence: slice 8, run 3"),
     ("archive", "Archive: older full text"),
 )
 
@@ -71,13 +66,22 @@ def in_order(paths: Iterable[Path]) -> list[Path]:
 
 def pages() -> list[Path]:
     """Every hand-kept page (not the archive, which repeats older text)."""
-    # slice8*: those reports number their own decisions D1.. and M1.. again.
-    skip = {"archive", "reference", "slice8", "slice8v2", "slice8v3"}
+    skip = {"archive", "reference"}
     return in_order(
         path
         for path in ROOT.rglob("*.md")
         if path.relative_to(ROOT).parts[0] not in skip and path.parent != ROOT
     )
+
+
+def archived() -> list[Path]:
+    """Step 2 pages that moved to the archive: rows and sections may stand only there.
+
+    The rest is not read: `full-text` repeats older text, and the `slice8` reports
+    have their own D1.. and M1.. again.
+    """
+    folders = (ROOT / "archive" / name for name in ("status", "step2", "step3"))
+    return in_order(path for folder in folders for path in folder.rglob("*.md"))
 
 
 def summary() -> str:
@@ -92,13 +96,19 @@ def summary() -> str:
 
 
 def section_map() -> str:
-    rows = []
-    for path in pages():
+    rows: list[tuple[str, str, str, str]] = []
+    live: set[str] = set()
+    for path in [*pages(), *archived()]:
         where = path.relative_to(ROOT).as_posix()
+        old = where.startswith("archive/")
         for heading in headings(path):
             match = re.match(r"(\d+[a-z]?(?:\.\d+[a-z]?)?)\.? (.+)", heading)
             if match and path.parent.name in ("step2", "step3"):
                 part = match.group(1)
+                if old and part in live:
+                    continue
+                if not old:
+                    live.add(part)
                 rows.append((part, match.group(2), where, slug(heading)))
 
     def order(row: tuple[str, str, str, str]) -> list[tuple[int, str]]:
@@ -114,7 +124,7 @@ def section_map() -> str:
         "[Docs home](../README.md)",
         "",
         "The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in "
-        "[the ask path](../step1/ask-path.md).",
+        "[the old ask path](../archive/step1/ask-path.md).",
         "",
         "| section | title | page |",
         "|---|---|---|",
@@ -130,9 +140,15 @@ def numbered(letter: str, name: str) -> str:
     """The table rows that define D1, D2, ... (or M1, ...), and their page."""
     row = re.compile(rf"^\|\s*(?:\*\*)?({letter}\d+)(?:\*\*)?\s*\|\s*(.+)")
     found: dict[str, list[tuple[str, str]]] = {}
-    for path in pages():
+    live: set[str] = set()
+    for path in [*pages(), *archived()]:
+        old = path.is_relative_to(ROOT / "archive")
         for line in path.read_text(encoding="utf-8").splitlines():
             if match := row.match(line):
+                if old and match.group(1) in live:
+                    continue
+                if not old:
+                    live.add(match.group(1))
                 text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", match.group(2))
                 text = re.sub(r"[*|~]", "", text).strip()
                 short = text if len(text) <= 160 else text[:157].rstrip() + "..."
@@ -146,7 +162,8 @@ def numbered(letter: str, name: str) -> str:
         "",
         f"The first words only: open the page for the whole text. A number that was "
         f"changed later has more than one row. {letter} numbers written only in "
-        f"running text are not in this table; search docs/ for them.",
+        f"running text are not in this table; search docs/ for them. A page in "
+        f"`archive/` is history: the number is kept, but it is replaced or closed.",
         "",
         "| # | starts with | page |",
         "|---|---|---|",

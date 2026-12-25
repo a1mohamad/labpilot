@@ -108,6 +108,8 @@ slice 7 and had no `/api/v1/artifacts` at all.
 
 #### 10.4 TWO LIMITS WE DO NOT MODEL, AND BOTH BIT TODAY
 
+*Both are in the code since slice 11: a time limit for each provider and each task, and "one call at a time" (`max_concurrent`) → [routing](33-slice-11-routing.md).*
+
 **TIMEOUT belongs on the provider.** We already model `context_window`,
 `max_output_tokens`, `max_input_tokens` and `quota_pool` per provider. Timeout
 is global: `DEFAULT_TIMEOUT = (10.0, 600.0)` against a 900s budget.
@@ -224,7 +226,7 @@ considered and rejected: real answers were measured at 2.86, 3.21, 3.99 and
 | # | decision |
 |---|---|
 | **D14** | **Jargon and acronym expansion is a NAMED GAP.** The research listed three cases where professionals rewrite a query; D5 covers multi-turn and D2 covers decomposition, and **nothing covers the third**. It is the one that fits us worst: a claim from A is written in the paper's words (*"attention pooling over hidden states"*) and B is written in the programmer's (`_attn_pool`, `CLIP_NORM`). BM25 and the reranker compensate by accident; nothing bridges the two vocabularies on purpose |
-| **D15** | **SLICE 2 MUST SHIP A CHECKPOINTER AND A `thread_id`, not only nodes and edges.** LabPilot is a CHAT, and no slice built conversation state. D5 would have a node with nothing to read, and CLAUDE.md's own UI example - *"now compare **it** with my code"* - cannot work without it. LangGraph's checkpointer is the mechanism: `compile(checkpointer=...)` plus `config={"configurable": {"thread_id": ...}}` makes turn 2 read turn 1's state. **Refined 2026-10-06 in [section 17](17a-chat-memory.md#17-chat-memory-storage-and-cleanup--decided-2026-10-06)** |
+| **D15** | **SLICE 2 MUST SHIP A CHECKPOINTER AND A `thread_id`, not only nodes and edges.** LabPilot is a CHAT, and no slice built conversation state. D5 would have a node with nothing to read, and CLAUDE.md's own UI example - *"now compare **it** with my code"* - cannot work without it. LangGraph's checkpointer is the mechanism: `compile(checkpointer=...)` plus `config={"configurable": {"thread_id": ...}}` makes turn 2 read turn 1's state. **Refined 2026-10-06 in [section 17](../archive/step2/17a-chat-memory.md#17-chat-memory-storage-and-cleanup--decided-2026-10-06)** |
 | **D16** | **Adding a gateway is not just a registry entry.** Each new platform needs its provider wiring, its place in `CHAIN` argued on measured capability, its env var in `.env.example` AND in `smoke.yaml` (which `test_every_chain_env_var_is_mapped_in_the_smoke_workflow` enforces), and a liveness case. `test_every_gateway_tier_is_free` already exists for exactly this class of drift |
 
 #### 10.8 THE METHOD LESSON, EARNED THREE TIMES IN ONE SESSION

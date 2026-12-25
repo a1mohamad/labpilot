@@ -1,35 +1,47 @@
 import operator
 from typing import Annotated, Any, TypedDict
 
-from labpilot.agent.bug import Bug
+from labpilot.agent.action import Action
 from labpilot.agent.claim import Claim
 from labpilot.agent.correspondence import Correspondence
-from labpilot.agent.difference import Difference
-from labpilot.agent.plan import Plan
-from labpilot.ingest import Chunk
-
-Chunks = tuple[Chunk, ...]
-Totals = dict[str, int] | None
+from labpilot.agent.need import Need
+from labpilot.agent.notes import Notes
 
 
 class State(TypedDict):
+    """What one chat keeps (D177). It never holds code: the notes hold places, and the
+    prompt and the parts of an answer stay outside (api/answering.py)."""
+
+    # The question: the clear one, the person's own words, an offer to ask, a reply.
     question: str
+    asked: str
+    ask: str
+    user_reply: str
+    fast: bool
+    # The files.
     a: str
     b: str
-    history: Annotated[list[str], operator.add]
-    last_answer: str
-    plan: Plan
-    claims: tuple[Claim, ...]
-    differences: Annotated[list[Difference], operator.add]
-    bugs: Annotated[list[Bug], operator.add]
     summary_a: str
     summary_b: str
+    claims: tuple[Claim, ...]
     correspondence: Correspondence | None
-    sides: Any
+    # The investigation of this question.
+    need: Need
+    notes: Notes
     fits: bool
-    found: Annotated[list[Chunks], operator.add]
-    chunks: Chunks
-    totals: Totals
-    prompt: str
-    selected: Chunks
+    copied: bool
+    read_all: bool
+    started: float
+    turn: int
+    actions: tuple[Action, ...]
+    # The answer and the chat.
     result: Any
+    history: Annotated[list[str], operator.add]
+    last_answer: str
+    # The works that the notes are about (see works_of).
+    notes_of: str
+
+
+def works_of(state: State) -> str:
+    """The works of this message as one text. A changed file has another id."""
+    return f"{state.get('a', '')}+{state.get('b', '')}"

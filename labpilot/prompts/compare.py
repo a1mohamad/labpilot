@@ -1,165 +1,146 @@
-"""The comparison prompt, answer v2 (D155; M46, M47).
+"""The words of the COMPARE tool (D173, D199).
 
-One call reads what the planner chose on each side (the named files WHOLE, and
-+S: the definitions they use from other files) and lists the differences. Two
-changes made v2 better than v1 (66/68 items against 52/55, M46): it works FILE
-PAIR BY FILE PAIR and writes every difference, and it CHECKS a list of
-candidates made by code (the match table and the one-side lists).
+Two readings of the same pieces at the same time, each with its own job, found half
+again as much as one (M84: 101 against 67.5 of 172). The wording starts from there and
+adds the rules of the honest investigator: the proof first, then what differs, then
+what that changes; and "nothing" is a complete answer.
 
-The answer is plain lines, one difference per line:
-    <what> | A: <what A does, file> | B: <what B does, file>
+A paper or a standard as A has its own two jobs: every statement of A against the code,
+and what the code does that A never says (from the audit and the scan, page 29).
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
+from dataclasses import dataclass
 
-from labpilot.tokens import estimate_tokens
+from labpilot.prompts.parts import Part, parts_text
 
-# The wording below is FIXED: change it only together with this number. It is
-# in the key of the saved differences.
-COMPARE_VERSION = 1
+# The wording below is FIXED: change it only together with this number. It is in the
+# key of the saved findings.
+COMPARE_VERSION = 4
 
-# A thinking tier spends tokens before it writes 40 lines (the study: 12,000;
-# 14,000 here, a number no other step asks for, so a test fake can tell it apart).
+# A thinking model spends tokens before it writes its list.
 COMPARE_MAX_TOKENS = 14_000
 
-# What one side may send. The study (M47) read ~20K tokens a pair with no cap;
-# these caps only stop a huge file (a notebook with its data) from filling the
-# prompt. A named file that does not fit is left out, and the prompt says so.
-COMPARE_FILE_TOKENS = 20_000  # the named files of one side, whole
-CANDIDATES_TOKENS = 4_000  # the candidate list (match table + one-side lists)
-
-LINE_SEPARATOR = " | "
-
 COMPARE = """\
-You compare two works. A is the reference. B is the work being checked. The \
-user asks: {question}
+You compare two works. A is the reference. B is the person's own work. The person asks:
+{question}
 
-Below is the code that was chosen for this question from each side (whole \
-files, and some definitions they use), and a list of CANDIDATES made by code.
+{shown}
+
+YOUR JOB IN THIS READING: {job}
+Another reading looks at the rest, so stay with your job.
 
 HOW TO WORK
-1. Go file by file. For each file of B, find the file of A that does the same \
-job. Compare the two part by part: first the settings and default values, then \
-each function or step in order (what is computed, by which formula, when \
-something repeats, stops or is skipped, what is checked), then what one side \
-has and the other lacks.
-2. Check every CANDIDATE: read the code of both sides and keep it only when it \
-is a real difference (a renamed setting with the same value is not a difference).
-3. Write EVERY difference you find that could change the result. Two works of \
-this size often differ in 10 to 30 places; do not stop at the first few.
+1. For each piece of B, find the piece of A that does the same job (the names may
+   differ).
+2. Compare the pair step by step, for your job. Give the last pieces the same care as
+   the first ones.
+3. For each difference: first copy ONE line of A and ONE line of B that show it, letter
+   by letter. Then say what is different. Then say how that changes the result of the
+   work.
 
-Rules: only what the code below shows; never guess; one line per difference, \
-in the form "<what> | A: <what A does, file> | B: <what B does, file>". At most \
-40 lines, the most important first.
+WHAT IS A DIFFERENCE
+- Both sides do the thing, but in another way; or one side does it and the other never
+  does.
+- NOT a difference: another name for the same value; the same computation written in
+  another form or order; a value that is set again later to the same thing; the
+  framework, logging, messages, comments, types. Calculate before you decide: "decay
+  0.9" and "1 - 0.1" are the same.
+- Only what the code below shows. Never write about code that you do not see. When one
+  side seems to lack a step, give in "look_for" the exact name or words to search in ALL
+  of that side.
 
-=== CANDIDATES (made by code; check each one) ===
-{candidates}
+THE EFFECT, for the question of the person
+- "changes": the result is different because of it, and you can say how;
+- "may change": it can matter, but it depends on something you do not see;
+- "changes nothing": true, but no result moves.
 
-=== CODE OF A ===
+If the two sides do the same thing here, return an empty list. That is a complete and
+good answer: many works are faithful copies, and an invented difference harms the person
+more than a missing one.
+{found}
+=== A: THE REFERENCE ===
 {a}
 
-=== CODE OF B ===
+=== B: THE PERSON'S WORK ===
 {b}
 
-Write the list now."""
+Call list_differences once, the difference that matters most for the question first."""
 
-NOTHING = "(nothing chosen)"
-NO_CANDIDATES = "(none)"
-
-# A slice of a file: (source, first line, last line), as retrieval.Slice gives it.
-LineRange = tuple[str, int, int]
-
-
-def _lines(text: str, start: int, end: int) -> str:
-    return "\n".join(text.split("\n")[start - 1 : end])
-
-
-def reading_text(
-    files: Mapping[str, str],
-    named: Sequence[str],
-    slices: Sequence[LineRange] = (),
-    *,
-    limit: int = COMPARE_FILE_TOKENS,
-) -> tuple[str, tuple[str, ...]]:
-    """What one side sends: its named files whole, then its slices.
-
-    Returns the text and the named files that did not fit `limit` (they are
-    named in the text too, so the model knows they were not read).
-    """
-    blocks: list[str] = []
-    left_out: list[str] = []
-    used = 0
-    for source in named:
-        if source not in files:
-            continue
-        block = f"--- file {source} ---\n{files[source]}"
-        cost = estimate_tokens(block)
-        if used + cost > limit:
-            left_out.append(source)
-            continue
-        blocks.append(block)
-        used += cost
-    for source, start, end in slices:
-        if source in files:
-            text = _lines(files[source], start, end)
-            blocks.append(f"--- from {source}, lines {start}-{end} ---\n{text}")
-    if left_out:
-        listed = ", ".join(left_out)
-        blocks.append(f"(too big to send, not read: {listed})")
-    return ("\n\n".join(blocks) or NOTHING), tuple(left_out)
+_SETTINGS = """\
+only SETTINGS. Go through every parameter, constant, default value, size and limit of
+the pieces, one by one, first those of A, then those of B, and find each one whose VALUE
+differs."""
+_BEHAVIOUR = """\
+only BEHAVIOUR, not default values. What is computed and by which formula, on which
+data, in which order, how often it runs, when it stops or is skipped, what happens at
+the first step, at a limit or at the end, what is checked, and what only ONE side
+does."""
+_STATEMENTS = """\
+A is a text (a paper, a standard). Take EVERY statement of A that says how the work must
+be done: a value, a formula, a step, an order, a rule, a way of measuring. For each one,
+look at what the code of B really does, and report the ones where B does it in another
+way or never does it. A statement that only describes or defines something is not a
+rule."""
+_UNSAID = """\
+A is a text (a paper, a standard). Read B line by line and report what B DOES that A
+never says and that can move the result: something is masked, dropped, capped, added,
+reused or measured in a way that A does not describe. For these, A has no line: leave
+a_piece and a_line out and set missing_in to "A"."""
 
 
-def _cut(text: str, budget: int) -> str:
-    if estimate_tokens(text) <= budget:
-        return text
-    kept: list[str] = []
-    used = 0
-    for line in text.split("\n"):
-        cost = estimate_tokens(line + "\n")
-        if used + cost > budget:
-            break
-        kept.append(line)
-        used += cost
-    return "\n".join([*kept, "... (more candidates not shown)"])
+@dataclass(frozen=True, slots=True)
+class Reading:
+    """One of the two jobs that run at the same time."""
+
+    name: str
+    job: str
+
+
+CODE_READINGS = (Reading("settings", _SETTINGS), Reading("behaviour", _BEHAVIOUR))
+TEXT_READINGS = (Reading("statements", _STATEMENTS), Reading("unsaid", _UNSAID))
+
+ALL_SHOWN = "Below is ALL the code and text of A and of B."
+SOME_SHOWN = (
+    "Below are the pieces of A and of B that were chosen for this question. Both works "
+    "have more code that you do not see."
+)
+
+
+def readings_for(a_is_text: bool) -> tuple[Reading, ...]:
+    return TEXT_READINGS if a_is_text else CODE_READINGS
 
 
 def build_compare_prompt(
-    question: str, a_text: str, b_text: str, candidates: str
+    question: str,
+    a: Sequence[Part],
+    b: Sequence[Part],
+    reading: Reading,
+    *,
+    whole: bool,
+    found_by_code: str = "",
 ) -> str:
+    """`found_by_code`: the settings that differ, the names of one side only, the
+    changed places of a copied file. They are candidates, never findings."""
     if not question.strip():
         raise ValueError("a comparison needs the question")
-    listed = _cut(candidates.strip(), CANDIDATES_TOKENS) or NO_CANDIDATES
+    hints = ""
+    if found_by_code.strip():
+        hints = (
+            "\n=== FOUND BY CODE ===\n"
+            "These lines are copied from the files, so they are true, also when their "
+            "place is not among the pieces. Report every one that can move the result "
+            "and belongs to your job, and quote its line. What code cannot know: two "
+            "equal names may mean different things; leave such a pair out.\n"
+            f"{found_by_code.strip()}\n"
+        )
     return COMPARE.format(
         question=question.strip(),
-        candidates=listed,
-        a=a_text.strip() or NOTHING,
-        b=b_text.strip() or NOTHING,
+        shown=ALL_SHOWN if whole else SOME_SHOWN,
+        job=reading.job,
+        found=hints,
+        a=parts_text(a, "A"),
+        b=parts_text(b, "B"),
     )
-
-
-def compare_lines(answer: str) -> list[tuple[str, str, str]]:
-    """The answer's difference lines as (what, A's side, B's side).
-
-    A line counts when it has at least two `|` separators, so a heading, a
-    blank line or a sentence is skipped. List marks and numbers in front are
-    removed, and so are the `A:` and `B:` labels. A markdown table works too:
-    its outer bars are removed, and its heading and rule rows are skipped.
-    """
-    found: list[tuple[str, str, str]] = []
-    for raw in answer.split("\n"):
-        line = raw.strip().strip("`").strip().strip("|").strip()
-        parts = [p.strip() for p in line.split("|")]
-        if len(parts) < 3:
-            continue
-        what = parts[0].lstrip("-*0123456789.): ").strip().strip('"*').strip()
-        a_side = LINE_SEPARATOR.join(parts[1:-1])
-        b_side = parts[-1]
-        if a_side.upper() in ("A", "") and b_side.upper() in ("B", ""):
-            continue  # a table heading such as "what | A | B"
-        a_side = a_side[2:].strip() if a_side[:2].upper() == "A:" else a_side
-        b_side = b_side[2:].strip() if b_side[:2].upper() == "B:" else b_side
-        if what and (a_side or b_side):
-            found.append((what, a_side, b_side))
-    return found

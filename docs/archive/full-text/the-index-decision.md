@@ -8,7 +8,7 @@
 between 10k and 25k chunks. **81,493 chunks were really embedded** with
 `mistral-embed` (1024-dim, 22.7M tokens, ~45 minutes) and loaded into a local
 `pgvector:pg17` container. Not the real project — see
-[the outage](../../step1/vector-store.md#the-index-question-remeasured--2026-09-05-hnsw-wins-at-real-repo-size).*
+[the outage](../step1/vector-store.md#the-index-question-remeasured--2026-09-05-hnsw-wins-at-real-repo-size).*
 
 
 ### Speed and recall: HNSW wins, and it is not close

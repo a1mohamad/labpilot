@@ -2,6 +2,8 @@
 
 [Docs home](../README.md)
 
+*What our tests taught us about writing prompts. **The part that holds today is [the prompt design rules](#prompt-design-rules-earned-2026-08-17)**; the prompts of today follow them. The rest is the report of August 2026, on one test pair with all code in one prompt.*
+
 ### Where to pick up — slice 4's coverage problem
 
 *Written 2026-08-14, session 7; replaced the slice 4 plan below, whose four items were all delivered. Its line "the four prompt fixes are written but never scored" was overtaken:
@@ -26,7 +28,7 @@ empty shapes: `21-24 B-45 / B-46 / B-47 ...` (bare ids, no verdict) · `23-50 B-
 does not already mention` (**B-18 does hold a finding**). **A shape check is not a content check** — grading the shape is how a failed fix passed for three days.
 
 **Two new problems the fixes created:** (1) **it merged findings** (`D7` = weight decay *and* clip norm; `D8` = no test split *and* threshold re-tuned: the failure
-[claim extraction](../retrieval/design.md#claim-extraction--how-side-a-becomes-queries) names, "merged, a partial match reads as a match and two real mismatches disappear"; the count held only because they
+[claim extraction](../archive/retrieval/design.md#claim-extraction--how-side-a-becomes-queries) names, "merged, a partial match reads as a match and two real mismatches disappear"; the count held only because they
 were unpacked by hand); (2) **citation resolution fell 99% → 80%** (more citations written, 74 → 148, a larger share wrong).
 
 **The scoring lesson, which cost an hour:** a regex screen said the baseline lacked findings #5 and #6; it had both, in *words* ("B unfreezes at epoch 4", not `UNFREEZE_EPOCH`).
@@ -105,7 +107,7 @@ equal. **Add an impact column before scoring anything again.**
 
 Identical prompt and model, only `thinkingLevel` changed: **HIGH** → visible answer 2,253, spent thinking ~29,747 (**93%**), `MAX_TOKENS`; **MEDIUM** → visible **5,655**, thinking
 ~26,345, `STOP`. **MEDIUM produced 2.5× more report and a better one** (the user proposed MEDIUM; this file's author argued HIGH "to hold one variable" and lost the run). It
-retires the note under [thinking presets](../agent/design.md#thinking-level--a-user-preset-never-a-per-model-switch) that every measurement ran at HIGH, and explains `20-42`, `20-45` and `21-24`
+retires the note under [thinking presets](../archive/agent/design.md#thinking-level--a-user-preset-never-a-per-model-switch) that every measurement ran at HIGH, and explains `20-42`, `20-45` and `21-24`
 — **four runs killed by thinking burn, not provider failure.** > **More thinking is not more answer; past some point it is less.** `MEDIUM` is the default for report-sized outputs;
 `HIGH` must be justified by a measurement.
 
@@ -218,7 +220,7 @@ Transferable beyond LabPilot; each cost a real run.
 the throwaway selector would *hide* the failure that motivates Step 1). It had to produce: (1) **instructions** (what the tool is, the five things every report contains — bugs ·
 design differences · missing details · the causal story · the next experiment — and the output shape), (2) **a citation mechanism that actually works** (a design decision about how
 chunks are rendered, not a sentence), (3) **a rule about comparing numbers** (check two numbers were measured the same way before subtracting), (4) **real `max_tokens` values** and
-the `thinking` field on `GeminiProvider` ([Thinking models](../llm/failure-rules-and-limits.md#thinking-models--the-count-is-at-least-four-of-seven); get the REST field name from `<> Get code` in AI Studio). Measure
+the `thinking` field on `GeminiProvider` ([Thinking models](../archive/llm/failure-rules-and-limits.md#thinking-models--the-count-is-at-least-four-of-seven); get the REST field name from `<> Get code` in AI Studio). Measure
 the same way (smoke test, score against `EXPECTED.md`, compare with the 5/10 baseline: the baseline is the point).
 
 ### Where to pick up — slice 3, dumb retrieval *(closed — kept for the reasoning)*

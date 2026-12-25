@@ -8,8 +8,8 @@ same time, and one FINAL call joins the sections into the summary (at most ~700
 words, five fixed sections). A side that fits one group gets the final call on
 its text directly: one call in all.
 
-The section summaries are stored too (D151), but the planner does not read them
-(D153: they did not help it choose files).
+The section summaries are stored too (D151), but no step reads them (D153: they did not
+help to choose files).
 """
 
 from __future__ import annotations

@@ -4,7 +4,8 @@ import pytest
 
 from labpilot.agent import Correspondence, GateError
 from labpilot.agent.gate import make_gate_node
-from labpilot.agent.halt import halted, make_halt_node
+from labpilot.agent.halt import make_halt_node
+from labpilot.agent.route import after_gate
 
 NONE = Correspondence("NONE", "different things")
 
@@ -72,42 +73,23 @@ def test_a_bug_in_the_gate_is_not_hidden():
 
 
 @pytest.mark.parametrize(
-    ("found", "expected"),
+    ("found", "following"),
     [
-        (Correspondence("NONE", "x"), True),
-        (Correspondence("PARTIAL", "x"), False),
-        (Correspondence("FULL", "x"), False),
-        (None, False),
+        (Correspondence("NONE", "x"), "halt"),
+        (Correspondence("PARTIAL", "x"), "start"),
+        (Correspondence("FULL", "x"), "start"),
+        (None, "start"),
     ],
 )
-def test_only_a_clear_none_halts(found, expected):
-    assert halted({"correspondence": found}) is expected
+def test_only_a_clear_none_halts(found, following):
+    assert after_gate({"correspondence": found}) == following
 
 
 def test_a_state_with_no_verdict_does_not_halt():
-    assert halted({}) is False
+    assert after_gate({}) == "start"
 
 
-def test_the_halt_clears_what_the_message_before_left_in_the_four_keys():
-    state = {
-        "summary_a": "about memory",
-        "summary_b": "about images",
-        "correspondence": NONE,
-        "chunks": ("old chunk",),
-        "selected": ("old chunk",),
-        "prompt": "an old prompt",
-        "totals": {"A": 5, "B": 900},
-    }
-
-    out = make_halt_node(lambda a, b, reason: "the halt answer")(state)
-
-    assert out["chunks"] == ()
-    assert out["selected"] == ()
-    assert out["prompt"] == ""
-    assert out["totals"] is None
-
-
-def test_the_halt_answers_from_the_summaries_and_the_reason_and_clears_four_keys():
+def test_the_halt_answers_from_the_summaries_and_the_reason():
     seen = []
 
     def halt_answer(summary_a, summary_b, reason):
@@ -120,13 +102,5 @@ def test_the_halt_answers_from_the_summaries_and_the_reason_and_clears_four_keys
         "correspondence": NONE,
     }
 
-    out = make_halt_node(halt_answer)(state)
-
+    assert make_halt_node(halt_answer)(state) == {"result": "the halt answer"}
     assert seen == [("about memory", "about images", "different things")]
-    assert out == {
-        "result": "the halt answer",
-        "chunks": (),
-        "selected": (),
-        "prompt": "",
-        "totals": None,
-    }

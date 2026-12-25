@@ -1,193 +1,224 @@
-"""The question embed: which model, which task, and how it fails.
-
-No database and no network: these pin the pure decisions inside the search
-path, which are the ones that fail SILENTLY rather than loudly. The rerank
-cut and the two number spaces live in test_rank_pile.py.
-"""
-
-from __future__ import annotations
+"""ask(): whole questions through the real graph, the real tools and the real prompts.
+Only the database, the embedder and the models are faked."""
 
 import pytest
+from langgraph.checkpoint.memory import InMemorySaver
 
-from labpilot.api import searching
-from labpilot.api.errors import EmbeddingUnavailable
-from labpilot.embed import EmbeddingError
-from labpilot.embed.contracts import EmbeddingBatch
-
-# --- the query embed: which model, which task, and how it fails -------------
-
-
-class FakeEmbedder:
-    """Records what it was asked for. Nothing here reaches a provider."""
-
-    def __init__(self, model: str, value: float = 1.0) -> None:
-        self.model = model
-        self.name = f"Fake {model}"
-        self.value = value
-        self.calls: list[tuple[tuple[str, ...], str]] = []
-
-    def embed(self, texts, *, task: str = "document"):
-        self.calls.append((tuple(texts), task))
-        return EmbeddingBatch(
-            vectors=((self.value, 0.0, 0.0),),
-            model=self.model,
-            dim=3,
-            prompt_tokens=0,
-        )
+from labpilot.api import asking, saved, works
+from labpilot.api.contracts import Question
+from labpilot.api.errors import (
+    ArtifactSidesClash,
+    GenerationUnavailable,
+    InvalidQuestion,
+    NothingToAnswer,
+    UnknownArtifactId,
+)
+from labpilot.store import StoredChunk, UnknownArtifact
+from tests.fakes import CLEAR, NEED, TRAIN_A, TRAIN_B, investigator
 
 
-def only(monkeypatch, *embedders: FakeEmbedder) -> None:
-    monkeypatch.setattr(searching, "MIGRATION", tuple(embedders))
+@pytest.fixture
+def stored(monkeypatch):
+    """The database as dicts: the stored files, the saved results, the chats."""
+    files = {"A-1": {"a.py": TRAIN_A}, "B-1": {"b.py": TRAIN_B}}
+    rows, saver = {}, InMemorySaver()
+
+    def read_chunks(conn, artifact_id):
+        if artifact_id not in files:
+            raise UnknownArtifact(f"no artifact {artifact_id!r}")
+        return [
+            StoredChunk(
+                chunk_index=100 + n,
+                text=text,
+                source=source,
+                start_line=1,
+                end_line=text.count("\n") + 1,
+                header=f"[{source}]",
+            )
+            for n, (source, text) in enumerate(files[artifact_id].items())
+        ]
+
+    def write(conn, key, kind, payload, *, artifacts):
+        rows[key] = (kind, payload)
+
+    monkeypatch.setattr(works, "read_chunks", read_chunks)
+    monkeypatch.setattr(
+        works, "read_files", lambda conn, artifact_id: files[artifact_id]
+    )
+    monkeypatch.setattr("labpilot.api.file_parts.read_chunks", read_chunks)
+    monkeypatch.setattr(saved, "read_saved", lambda conn, key: rows.get(key))
+    monkeypatch.setattr(
+        saved,
+        "read_saved_like",
+        lambda conn, prefix: [v for k, v in rows.items() if k.startswith(prefix)],
+    )
+    monkeypatch.setattr(saved, "write_saved", write)
+    monkeypatch.setattr(asking, "open_saver", lambda place: saver)
+    monkeypatch.setattr(asking, "prune", lambda place, thread_id: None)
+    return files
 
 
-def test_a_question_is_embedded_as_a_QUERY_and_never_as_a_document(monkeypatch):
-    """A question is a REQUEST; a chunk is a STATEMENT.
-
-    The providers that model that asymmetry rank measurably better for it, and
-    getting it wrong costs NOTHING VISIBLE - the search still returns fifty
-    rows, just worse ones. Nothing raises, so only a test can hold it.
-    """
-    embedder = FakeEmbedder("codestral-embed")
-    only(monkeypatch, embedder)
-
-    searching._embed_question("why do they diverge?", model="codestral-embed")
-
-    ((texts, task),) = embedder.calls
-    assert task == "query"
-    assert texts == ("why do they diverge?",)
+def ask(client, question="why worse?", a="A-1", b="B-1", **given):
+    return asking.ask(object(), a, b, question=question, client=client, **given)
 
 
-def test_the_question_goes_to_the_embedder_THAT_MATCHES_the_stored_model(monkeypatch):
-    """Two artifacts may hold two different embedders, and mixing is allowed.
-
-    The lookup is by model NAME, not by position, so the corpus decides. Using
-    the first embedder in MIGRATION instead would put the question in a
-    different vector space from the rows it is compared against - and cosine
-    similarity across two spaces is noise that still sorts and still returns
-    a confident top fifty.
-    """
-    first = FakeEmbedder("codestral-embed", value=1.0)
-    second = FakeEmbedder("mistral-embed", value=2.0)
-    only(monkeypatch, first, second)
-
-    vector = searching._embed_question("a question", model="mistral-embed")
-
-    assert vector == (2.0, 0.0, 0.0)
-    assert first.calls == [], "the wrong space must not be asked"
-    assert len(second.calls) == 1
+def test_a_small_pair_is_compared_and_the_answer_reads_the_code_of_the_finding(stored):
+    client = investigator()
+    out = ask(client)
+    prompt = client.prompts_of("")[-1]
+    assert out.result.text.startswith("The rate is higher") and out.prompt == prompt
+    assert "SUPPORTED: the rate" in prompt and "RATE = 0.5" in prompt
+    assert "Why is B worse?" in prompt
+    assert {chunk.side for chunk in out.chunks} == {"A", "B"}
+    assert out.totals == {"A": 1, "B": 1}
 
 
-def test_a_corpus_whose_embedder_is_gone_is_refused_and_not_searched_anyway(
-    monkeypatch,
-):
-    """MIGRATION is a migration ORDER, and models leave it.
-
-    A corpus stored with a model we no longer carry cannot be questioned at
-    all - there is no way to put the question in its space. Falling back to
-    any other embedder would search noise and answer confidently, so the only
-    honest outcome is a refusal that names the model.
-    """
-    only(monkeypatch, FakeEmbedder("codestral-embed"))
-
-    with pytest.raises(EmbeddingUnavailable, match="retired-embed"):
-        searching._embed_question("a question", model="retired-embed")
+def test_the_numbers_that_both_works_report_stand_in_the_prompt(stored):
+    client = investigator()
+    ask(client)
+    prompt = client.prompts_of("")[-1]
+    assert "Test accuracy: 0.91" in prompt and "Test accuracy: 0.72" in prompt
 
 
-def test_an_embedder_that_fails_is_OUR_outage_not_the_users_mistake(monkeypatch):
-    """EmbeddingError is not an ApiError, so unmapped it reaches the 500
-    handler and reads as our bug. It IS our bug in a sense - the provider is
-    down - but the caller needs a 503 that says so, not an opaque 500."""
-
-    class Broken(FakeEmbedder):
-        def embed(self, texts, *, task="document"):
-            raise EmbeddingError("codestral is down")
-
-    only(monkeypatch, Broken("codestral-embed"))
-
-    with pytest.raises(EmbeddingUnavailable, match="codestral is down"):
-        searching._embed_question("a question", model="codestral-embed")
+def test_nothing_found_ends_in_an_answer_that_still_sees_the_code(stored):
+    client = investigator(
+        list_differences={"differences": []},
+        take_turn={"guesses": [], "actions": [], "done": True},
+    )
+    out = ask(client)
+    prompt = client.prompts_of("")[-1]
+    assert "(nothing was found)" in prompt and "RATE = 0.5" in prompt
+    assert out.chunks and len(client.prompts_of("list_differences")) == 2
 
 
-class Busy(FakeEmbedder):
-    def __init__(self, model, failures, status):
-        super().__init__(model)
-        self.failures = failures
-        self.status = status
-        self.tries = 0
-
-    def embed(self, texts, *, task="document"):
-        self.tries += 1
-        if self.tries <= self.failures:
-            raise EmbeddingError("busy", status=self.status)
-        return super().embed(texts, task=task)
+def test_when_every_check_fails_the_answer_is_told_that_nothing_was_checked(stored):
+    client = investigator(list_differences=None, take_turn=None)
+    ask(client)
+    assert "DID NOT WORK (so it is NOT checked)" in client.prompts_of("")[-1]
 
 
-def test_a_busy_embedder_is_waited_for_and_asked_again(monkeypatch):
-    # R10: a 429 on a query embed lost the whole answer on 2026-10-24.
-    waits = []
-    monkeypatch.setattr(searching.time, "sleep", waits.append)
-    busy = Busy("codestral-embed", failures=2, status=429)
-    only(monkeypatch, busy)
-
-    searching._embed_question("a question", model="codestral-embed")
-
-    assert busy.tries == 3
-    assert waits == list(searching.EMBED_WAITS)
+def test_identical_files_are_answered_from_the_copy_check(stored):
+    stored["B-1"] = {"copy.py": TRAIN_A}
+    client = investigator()
+    ask(client)
+    assert client.prompts_of("list_differences") == []
+    assert "identical to a file of A: 1 (copy.py)" in client.prompts_of("")[-1]
 
 
-def test_an_embedder_still_busy_after_the_waits_is_an_outage(monkeypatch):
-    monkeypatch.setattr(searching.time, "sleep", lambda s: None)
-    busy = Busy("codestral-embed", failures=9, status=503)
-    only(monkeypatch, busy)
-
-    with pytest.raises(EmbeddingUnavailable):
-        searching._embed_question("a question", model="codestral-embed")
-
-    assert busy.tries == len(searching.EMBED_WAITS) + 1
-
-
-def test_a_refusal_that_waiting_cannot_fix_is_not_waited_for(monkeypatch):
-    monkeypatch.setattr(searching.time, "sleep", lambda s: pytest.fail("no wait"))
-    busy = Busy("codestral-embed", failures=9, status=401)
-    only(monkeypatch, busy)
-
-    with pytest.raises(EmbeddingUnavailable):
-        searching._embed_question("a question", model="codestral-embed")
-
-    assert busy.tries == 1
+def test_a_changed_copy_sends_the_changed_lines_to_the_comparison(stored):
+    same = "\n".join(f"value_{n} = compute({n})" for n in range(20))
+    stored["A-1"] = {"m.py": same}
+    stored["B-1"] = {"m.py": same.replace("compute(3)", "compute(99)")}
+    client = investigator(list_differences={"differences": []})
+    ask(client)
+    prompt = client.prompts_of("list_differences")[0]
+    assert "is a changed copy of A's m.py" in prompt
+    assert "A: value_3 = compute(3)" in prompt and "B: value_3 = compute(99)" in prompt
 
 
-class TimesOut(FakeEmbedder):
-    def __init__(self, model, failures, cause):
-        super().__init__(model)
-        self.failures = failures
-        self.cause = cause
-        self.tries = 0
-
-    def embed(self, texts, *, task="document"):
-        self.tries += 1
-        if self.tries <= self.failures:
-            raise EmbeddingError("request failed") from self.cause
-        return super().embed(texts, task=task)
+def test_a_chat_without_files_asks_one_model_once(stored):
+    client = investigator()
+    out = ask(client, "what is Adam?", a="", b="")
+    assert len(client.prompts) == 1 and out.chunks == () and out.totals is None
 
 
-def test_a_query_embed_that_got_no_answer_is_waited_for_and_asked_again(monkeypatch):
-    # 2026-10-24: one read timeout on a query embed lost the whole answer.
-    import requests
-
-    monkeypatch.setattr(searching.time, "sleep", lambda s: None)
-    slow = TimesOut("codestral-embed", 1, requests.exceptions.ReadTimeout("10 s"))
-    only(monkeypatch, slow)
-
-    searching._embed_question("a question", model="codestral-embed")
-
-    assert slow.tries == 2
+def test_a_fact_about_a_small_pair_reads_everything_and_asks_no_agent(stored):
+    client = investigator(decide_need={**NEED, "wants": "check"})
+    ask(client)
+    names = [name for name, _ in client.prompts]
+    assert "take_turn" not in names and "list_differences" not in names
+    assert "(all of it)" in client.prompts_of("")[-1]
 
 
-def test_an_error_with_no_status_and_no_network_cause_is_not_waited_for(monkeypatch):
-    monkeypatch.setattr(searching.time, "sleep", lambda s: pytest.fail("no wait"))
-    broken = TimesOut("codestral-embed", 1, ValueError("a bug of ours"))
-    only(monkeypatch, broken)
+def test_the_same_question_again_reads_the_saved_check(stored):
+    ask(investigator())
+    client = investigator()
+    out = ask(client)
+    assert client.prompts_of("list_differences") == [] and out.reused == ("compare",)
 
-    with pytest.raises(EmbeddingUnavailable):
-        searching._embed_question("a question", model="codestral-embed")
+
+def test_a_reference_alone_is_explained_and_never_checked(stored):
+    client = investigator(decide_need={**NEED, "wants": "bugs"})
+    ask(client, b="")
+    assert client.prompts_of("list_suspects") == []
+    assert "It is explained, not checked" in client.prompts_of("")[-1]
+
+
+@pytest.mark.parametrize("slots", [("B-1", ""), ("", "B-1")])
+def test_a_lone_work_stands_in_the_slot_of_its_own_side(stored, slots):
+    client = investigator(decide_need={**NEED, "wants": "check"})
+    out = ask(client, a=slots[0], b=slots[1])
+    assert out.totals == {"B": 1}
+
+
+def test_two_works_in_the_wrong_slots_are_put_right(stored):
+    assert ask(investigator(), a="B-1", b="A-1").totals == {"A": 1, "B": 1}
+
+
+def test_two_works_of_one_side_are_refused(stored):
+    with pytest.raises(ArtifactSidesClash):
+        ask(investigator(), a="B-1", b="B-2")
+
+
+def test_an_unknown_work_is_a_404(stored):
+    with pytest.raises(UnknownArtifactId):
+        ask(investigator(), a="A-9")
+
+
+def test_a_blank_question_is_refused(stored):
+    with pytest.raises(InvalidQuestion):
+        ask(investigator(), " ")
+
+
+def test_when_nobody_writes_the_answer_the_error_reaches_the_page(stored):
+    with pytest.raises(GenerationUnavailable):
+        ask(investigator(text=None))
+
+
+# ---- the chat
+
+
+def test_a_follow_up_gets_the_earlier_question_and_the_last_answer(stored):
+    ask(investigator(), thread_id="c")
+    client = investigator()
+    ask(client, "and the second?", thread_id="c")
+    rewrite = client.prompts_of("write_question")[0]
+    assert "Why is B worse?" in rewrite and "The rate is higher" in rewrite
+
+
+def test_an_offer_to_ask_pauses_and_the_reply_reaches_the_checks(stored):
+    client = investigator(write_question={**CLEAR, "ask": "Which score did you get?"})
+    paused = ask(client, thread_id="c")
+    assert paused == Question(text="Which score did you get?")
+    assert client.prompts_of("list_differences") == []
+    ask(client, thread_id="c", reply="0.72")
+    assert "said: 0.72" in client.prompts_of("list_differences")[0]
+
+
+def test_a_skip_goes_on_and_the_checks_hear_nothing_of_it(stored):
+    client = investigator(write_question={**CLEAR, "ask": "Which score?"})
+    ask(client, thread_id="c")
+    ask(client, thread_id="c", reply="")
+    assert "was asked and said" not in client.prompts_of("list_differences")[0]
+
+
+def test_a_reply_to_a_chat_that_is_not_waiting_is_refused(stored):
+    with pytest.raises(NothingToAnswer):
+        ask(investigator(), thread_id="new", reply="0.72")
+    client = investigator()
+    ask(client, thread_id="c")
+    with pytest.raises(NothingToAnswer):
+        ask(client, thread_id="c", reply="0.72")
+
+
+def test_the_old_copies_of_a_chat_are_deleted_after_every_message(stored, monkeypatch):
+    cleaned = []
+    monkeypatch.setattr(asking, "prune", lambda place, chat: cleaned.append(chat))
+    ask(investigator(), thread_id="c")
+    assert cleaned == ["c"]
+
+
+def test_fast_gives_the_answer_without_a_turn_of_the_agent(stored):
+    client = investigator()
+    ask(client, fast=True)
+    assert client.prompts_of("take_turn") == [] and client.prompts_of("")

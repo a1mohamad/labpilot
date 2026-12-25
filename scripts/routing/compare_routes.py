@@ -5,7 +5,7 @@
 
 Calls no model. It computes every route twice: with the tables in labpilot/llm/
 (today) and with the tables in artifacts/routing-bench/proposed/ (what
-write_ratings.py and analyze_bench.py wrote). A task whose first models change is
+write_ratings.py and bench_tasks.py wrote). A task whose first models change is
 printed with both lists. Review those before you run the scripts with --apply.
 weekly.py uses `changes` for the same question about its own proposal.
 
@@ -92,10 +92,7 @@ def main() -> None:
         if path.exists():
             tables[name] = runpy.run_path(str(path))[name]
     if not tables:
-        print(
-            f"nothing proposed in {PROPOSED}: "
-            "run write_ratings.py or analyze_bench.py write"
-        )
+        print(f"nothing proposed in {PROPOSED}: run write_ratings.py or bench_tasks.py")
         return
     before = first_models(args.top)
     with _other_tables(**tables):

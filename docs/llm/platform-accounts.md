@@ -4,108 +4,24 @@
 
 ## Platform Accounts — Verified August 2026
 
-*Table rewritten 2026-08-11 after Cerebras died and Mistral was added.*
-**"Verified" now means a request returned a token — not that an account exists.**
+*The heading keeps its old name because other pages link to it; the table is of 2026-12-25. "Works" means that a request was answered, not that an account exists. No account has a card, ever. Limits →
+[one page](limits.md); what is special about each gateway → [gateways](gateways.md). The table of August, and the first calls to each provider → [the archive](../archive/llm/platform-accounts.md).*
 
-| Platform | Role | Limits | Card? | Proven live? |
-|---|---|---|---|---|
-| **Cline** | **Generator t1** — `z-ai/glm-5.3-flash` | **UNKNOWN — published nowhere, and no rate-limit headers.** Free models cost **0 credits** | No | ✅ 2026-09-13 |
-| **OpenRouter** | Generator t4 + t5 | 50/day, 20 RPM | No | ✅ 2026-08-10 |
-| **Google AI Studio** | Generator t1/t2/t3/t6/t8/t15, **embedder t3 — now proven** | **per model**: Flash 20/day · Flash-Lite 500/day · Gemma 14,400/day | No — see restriction note | ✅ 2026-08-27 |
-| **Mistral** | Generator t4/t5/t7/t9, **embedder primary** | **per-model** TPM/RPS + a monthly cap | No — **phone verification** | ✅ 2026-08-16 |
-| **Cohere** | **Reranker t1**, embedder last resort | 10 req/min rerank, **1,000 calls/month total** | No | ✅ 2026-08-11 |
-| **Voyage AI** | **Reranker t2** | **200M tokens, one-time, SERIES 3 ONLY** · **3 RPM / 10K TPM** on a card-free account — the "4M TPM / 2,000 RPM" here was the BILLED tier. Both read from its own Rate Limits dashboard | No | ✅ 2026-09-11 |
-| **Cloudflare Workers AI** | Reranker t3, embedder t4, generator t7 | 10,000 neurons/day, resets 00:00 UTC | No | ✅ 2026-08-11 |
-| **Groq** | Generator t12 · **Step 2 small jobs** | **1,000 req/day** · **8,000 tokens/min total** | No | ✅ 2026-08-17 |
-| ~~**Cerebras Cloud**~~ | ~~tier 5~~ | — | **YES — blocked** | ❌ `402` |
-| **Kaggle** | Fine-tuning (Step 4) | ~30 GPU-hrs/week, 2×T4 or P100, 12h sessions | No (phone verification) | — |
-| **Lightning AI** | One-shot escape hatch for a bigger GPU | **5 credits, one-time** (~2 A100-hrs) | No (phone verification) | — |
-| **Hugging Face** | LoRA adapter hosting + **the public demo** | ZeroGPU: max 2 Spaces, small daily GPU-seconds quota | No | — |
-| **Modal** | **Fine-tuned model serving only** — no longer a chain tier | $30 credit (Starter) | No | ❌ |
+| platform | what for | sign-up |
+|---|---|---|
+| Google AI Studio (6 keys) | writers, rerankers, embedders, decision models | no card |
+| LiteRouter, OrcaRouter, Token Harbor, Kilo, OpenRouter, Requesty, Routeway, Bazaarlink, Cline | writers | no card; LiteRouter asked for a verification on 2026-12-23 |
+| Groq, Cloudflare | small writers; Cloudflare also an embedder and a decision model | no card |
+| Mistral | the first embedder, small writers | **phone number**, no card |
+| Cohere, Voyage | rerankers; Cohere also an embedder | no card |
+| Netlify | the free way to Jev | no card |
+| Supabase | the database | no card |
+| Kaggle | fine-tuning (Step 4), about 30 GPU hours a week | phone number |
+| Lightning AI | one try on a bigger GPU, 5 credits once | phone number |
+| Hugging Face | keeps the fine-tuned model and the public demo | no card |
+| Modal | serves the fine-tuned model, $30 of credit | no card |
 
-**Rejected after testing, 2026-08-11:**
-- **Groq** — free TPM (6K–12K) is smaller than one LabPilot prompt; no embeddings.
-- **Z.ai** — made redundant: GLM-5.2 (stronger than their free GLM-4.7-Flash) is
-  already reachable on the Mistral key, so the signup was never needed.
-- **llm7.io** — the largest free allowance found (100 req/hr, 1M tokens/24h, email
-  only, no card) but it resells frontier models with **no stated data-logging
-  policy**, and LabPilot sends users' code. Acceptable as a *development
-  workhorse*; never in the shipped chain.
-
-**Mistral needs phone verification.** That is stricter than this project's
-preferred "no card, no phone" rule, but the account already exists and Mistral is
-now central — it holds the embedder primary and two generator tiers.
-
-### What was verified live on 2026-08-11 (Mistral)
-
-`GET /v1/models` → **HTTP 200**, 55 models. Then actual calls:
-
-| Model | Result |
-|---|---|
-| `glm-5-2` | ✅ **HTTP 200**, returned text |
-| `codestral-embed` | ✅ **HTTP 200**, **1536 dimensions** |
-| `mistral-embed` | ✅ **HTTP 200**, **1024 dimensions** |
-| any reranker | ❌ **none exist** — zero matches in the model list |
-
-Also present: `zai-glm-5-2`, `codestral-embed-2505`, `devstral-2512`,
-`devstral-medium-latest`, `mistral-large-2512`, `codestral-2508`.
-
-**Still unconfirmed:** whether the account is on Free mode, and the exact monthly
-token cap. Both are on the account's own `Subscription` / `Limits` pages. Record
-them here once read — the cap decides how much of the chain rests on Mistral.
-
-### What was verified live on 2026-08-11 (Cohere, Voyage, Cloudflare)
-
-Every remaining platform was proven with a real call. **Nothing in the project is
-unproven now.**
-
-| Provider | Model | Result | Latency | Cost signal |
-|---|---|---|---|---|
-| Cohere | `rerank-v4.0-fast` | ✅ 200 | ~1 s | `billed_units.search_units: 1` |
-| Voyage | `rerank-2.5-lite` | ✅ 200 | 3.8 s | `usage.total_tokens: 28` |
-| Cloudflare | `@cf/openai/gpt-oss-120b` | ✅ 200 | ~2 s | **6.0 neurons** |
-| Cloudflare | `@cf/baai/bge-base-en-v1.5` | ✅ 200 | 1.2 s | **768 dimensions** |
-| Cloudflare | `@cf/baai/bge-reranker-base` | ✅ 200 | 1.1 s | **0.0124 neurons** |
-
-Both rerankers ranked correctly — the `lr = 3e-4` document scored highest every
-time, the irrelevant `import os` lowest.
-
-**Cohere is fast; a 96-second reading was a local network fault.** A repeat gave
-`HTTP 000` at 21 s (curl never completed the connection) then `HTTP 200` at
-0.97 s. When timing a provider, take more than one sample — and remember `000` is
-a client-side failure, not a provider response.
-
-#### `@cf/openai/gpt-oss-120b` is a thinking model — the Gemini trap, again
-
-With `max_tokens: 20` it returned:
-
-```json
-"finish_reason": "length",
-"message": {"content": null,
-            "reasoning": "User asks: \"Reply with one word: ok\". So we need to"}
-```
-
-`content: null` — the whole budget went to reasoning. With `max_tokens: 800` it
-answered `"ok"`, still spending **54 completion tokens on one word**.
-
-So tier 7 needs a `max_tokens` floor exactly like the Gemini tiers, and it hides
-its thoughts in a **`reasoning`** field rather than Gemini's
-`usageMetadata.thoughtsTokenCount`. Two families, two field names, same failure:
-our `_extract_message` sees an empty answer and falls through for no real reason.
-**Assume any modern model may be a thinking model until proven otherwise.**
-
-#### Neuron economics — measured, not estimated
-
-The live call confirms the published rates exactly: 73 in + 54 out = 6.0 neurons.
-
-| Job | Real call size | Neurons | Per day (10,000) |
-|---|---|---|---|
-| **Generation** | 20K in + 4K out | **909** | **~11** |
-| **Reranking** | 25K tokens | **~7** | **~1,400** |
-
-**Reranking is roughly 130× cheaper per token than generation on Cloudflare.**
-That measurement is the hard evidence for the quota allocation: Cloudflare is a
-rerank/embed home, and its generation tier is outage insurance only.
+**Dead:** Cerebras (402, wants a payment method; tested again on 2026-09-19).
 
 ### Google AI Studio — the account restriction of 2026-08-11
 
@@ -131,8 +47,7 @@ they were verified against the live model list.
 A per-request check cannot restrict a project that has made no requests. So the
 flag was on the **Google account**, and every project it created inherited it.
 
-**The fix: a different Google account.** Tiers 2 and 3 then passed on the first
-try. `GOOGLE_API_KEY` in `.env` now belongs to that second account.
+**The fix: a different Google account.** There are six keys now (D192); the risk of the same flag stays, and the user knows it.
 
 **Rule going forward: do not use this account through a VPN or a location-
 switcher extension.** The flagged account was being used with one; the working
@@ -233,4 +148,3 @@ research is never repeated.
 | Google Colab | Terms forbid serving a notebook as a web service |
 | Incus | Not a hosting service — it organises a Linux machine you already own. No GPU, no server, no public URL. Would also need WSL2 on this 8GB machine. Genuinely useful only for sandboxing agents that *execute* code — a v2 concern, since v1 only reads code. |
 | Octopus Deploy | A deployment orchestration tool, not a host. Provides no compute. |
-

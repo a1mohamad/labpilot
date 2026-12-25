@@ -92,3 +92,24 @@ def test_the_pages_every_session_needs_are_linked_from_the_front_page():
     front = CLAUDE.read_text(encoding="utf-8")
     for needed in ("docs/README.md", "docs/status/current.md", "docs/rules/"):
         assert needed in front
+
+
+def test_a_row_or_section_of_an_archived_page_is_listed_only_when_no_page_has_it(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(index, "ROOT", tmp_path)
+    for name, text in {
+        "step2/01-now.md": "# Now\n\n## 7.1 Today\n\n| D1 | in force |\n",
+        "archive/step2/01-old.md": "# Old\n\n## 7.1 Before\n\n## 7.2 Gone\n\n"
+        "| D1 | the old words |\n| D2 | replaced by D1 |\n",
+        "archive/full-text/a.md": "# Copy\n\n| D3 | a copy |\n",
+    }.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+
+    decisions, sections = index.numbered("D", "Decisions"), index.section_map()
+
+    assert "in force" in decisions and "the old words" not in decisions
+    assert "| D2 | replaced by D1 | [archive/step2/01-old.md]" in decisions
+    assert "a copy" not in decisions
+    assert "Today" in sections and "Before" not in sections and "Gone" in sections

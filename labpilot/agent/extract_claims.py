@@ -10,7 +10,7 @@ from labpilot.agent.state import State
 def make_claims_node(
     extract: Callable[[str], tuple[Claim, ...]],
 ) -> Callable[[State], dict[str, tuple[Claim, ...]]]:
-    """A's claims, before the planner (D165).
+    """A's claims, before the question is made clear (D165).
 
     The upload stored them, so this normally only reads them; when the upload
     missed them, `extract` makes them once and saves them. A question with no A

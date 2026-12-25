@@ -92,8 +92,8 @@ jobs:
           ARTIFICIAL_ANALYSIS_API_KEY: ${{ secrets.ARTIFICIAL_ANALYSIS_API_KEY }}
 
       # LATER (slice 13), one step comes HERE, between the calls and the tests: the
-      # accuracy test of new models on every task: scripts.routing.bench, then
-      # scripts.routing.analyze_bench write --apply (accuracy.py)
+      # accuracy test of new models on every task: scripts.routing.bench_tasks
+      # (it writes its rows for accuracy.py)
 
       # A pull request that GitHub's own token opens starts no CI, so the tests run
       # here and their result is written in it. A failure does not hide the table.

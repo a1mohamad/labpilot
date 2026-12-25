@@ -6,7 +6,7 @@ The routes of `labpilot/llm/routes.py` are computed. Three files feed them:
 |---|---|---|
 | `labpilot/llm/registry/state.py` | which models are dead or not trusted, one line each | the weekly job, or you by hand |
 | `labpilot/llm/ratings.py` | one row per model: strength, seconds, calls a day | `write_ratings.py` |
-| `labpilot/llm/accuracy.py` | how well each model did each task | `analyze_bench.py` |
+| `labpilot/llm/accuracy.py` | how well each model did each task | you, with the rows of `bench_tasks.py report` |
 
 Run every script from the repository root, with the virtual environment active. They
 write only under `artifacts/routing-bench/` (git-ignored), except with `--apply`, and
@@ -80,34 +80,31 @@ failures in a row stop a provider, and its other models are UNKNOWN, never dead.
 
 ## When a model, a prompt or a task changes (accuracy)
 
-Not part of the weekly job yet (slice 13).
-
-| script | what it does | quota |
-|---|---|---|
-| `collect_data.py` | gathers the labelled cases of the bench into one folder (once) | none |
-| `bench.py` | accuracy of every model on every task, rounds `r1` and `r2` | about 1,300 calls for round 1 |
-| `analyze_bench.py` | the accuracy table, the round 2 plan, proposes `accuracy.py` | none |
+`bench_tasks.py` asks each model DIRECTLY and ALONE (no route, no fallback), with the same
+real prompts, and scores the answers with the points of the key. Not part of the weekly job
+yet (slice 13).
 
 ```
-python -m scripts.routing.collect_data        # once, or when a study folder changes
-python -m scripts.routing.bench r1 all
-python -m scripts.routing.analyze_bench plan
-python -m scripts.routing.bench r2 all
-python -m scripts.routing.analyze_bench table
-python -m scripts.routing.analyze_bench write
+python -m scripts.routing.bench_tasks run <cases> "<tier name>" "<tier name>"
+python -m scripts.routing.bench_tasks report <cases>     # the rows for accuracy.py
 python -m scripts.routing.compare_routes
-python -m scripts.routing.analyze_bench write --apply
 ```
 
-A new model only: `bench.py r1 all all "Model family"`, after adding it to `F`
-in `bench.py`. Results already in the log are not measured again; delete the
-lines of a model to measure it again (for example after a prompt change).
+`<cases>` is a folder with one JSON file for each task; the format is at the top of the
+script. The cases of 2026-12-25 are in `artifacts/redesign/bench/tasks` (made by
+`make_tasks.py` there, from saved prompts). Every answer is saved, so a run can be stopped,
+and a corrected pattern of a key scores the saved answers again without a new call.
+
+The old bench (`collect_data.py`, `bench.py`, `analyze_bench.py`) measured the tasks of the
+planner and left with them (2026-12-25); it is in the git history.
 
 Rules that keep the numbers honest:
 
 - every script that calls a model checks the network first (the exit ISP and a
   Google probe);
 - a call refused for quota counts neither as right nor as wrong;
+- read what a prompt really asks before you score it: one model got 0 because it obeyed
+  ("only behaviour") and the key asked for values;
 - a score rests on few cases: a result on 1 or 2 cases is pulled toward the
   guess from the model's strength in `routes.accuracy`;
 - the answer keys were written before any model was scored. Never change a key

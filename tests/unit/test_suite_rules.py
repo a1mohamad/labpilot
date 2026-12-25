@@ -17,8 +17,7 @@ import pathlib
 import pytest
 import requests
 
-from labpilot.api import searching
-from labpilot.ingest import Chunk
+from labpilot.api import reranking
 
 TESTS = pathlib.Path(__file__).resolve().parents[1]
 FREE_OF_CREDENTIALS = ("unit", "api")
@@ -100,7 +99,7 @@ def test_no_default_test_can_reach_a_real_reranker(monkeypatch):
     primary. Nothing caught it, because spending quota makes a suite slower
     and never redder.
 
-    It hid behind a Python detail worth remembering: rank_pile takes its chain as
+    It hid behind a Python detail worth remembering: the old caller took its chain as
     a DEFAULT ARGUMENT, evaluated once at import time, so monkeypatching the
     module attribute rebinds the name and never reaches the captured object.
     A test that looked stubbed was not.
@@ -115,22 +114,9 @@ def test_no_default_test_can_reach_a_real_reranker(monkeypatch):
 
     monkeypatch.setattr(requests, "post", blocked)
 
-    pile = tuple(
-        Chunk(
-            text=f"chunk {index}",
-            source="train.py",
-            start_line=index,
-            end_line=index,
-            side="B",
-            artifact_id="B-1",
-            chunk_index=100 + index,
-        )
-        for index in range(3)
-    )
+    ranking = reranking.rank("why do the results diverge?", ["one", "two", "three"])
 
-    kept = searching.rank_pile("why do the results diverge?", pile)
-
-    assert [chunk.chunk_index for chunk in kept] == [100, 101, 102]
+    assert ranking.order == (0, 1, 2)
 
 
 def test_no_default_test_can_open_the_real_pool(monkeypatch):
