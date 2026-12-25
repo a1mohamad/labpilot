@@ -91,8 +91,9 @@ def _by_decision_model(text: str, sides: tuple[str, ...]) -> Need | None:
     if wants.probabilities.get(wants.value, 0.0) < SURE_CHOICE:
         return None
     about = sides
-    if "about" in got and got["about"].probabilities[got["about"].value] >= SURE_CHOICE:
-        about = tuple(side for side in sides if side in got["about"].value)
+    side = got.get("about")
+    if side is not None and side.probabilities.get(side.value, 0.0) >= SURE_CHOICE:
+        about = tuple(one for one in sides if one in side.value)
     return Need(
         files=True,
         sides=about,

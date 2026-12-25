@@ -90,7 +90,7 @@ def read_choice(arguments: dict[str, object], *, works: Works) -> Choice:
     searches = []
     found = arguments.get("searches")
     for item in found if isinstance(found, list) else []:
-        if isinstance(item, dict) and item.get("side") in works:
+        if isinstance(item, dict) and item.get("side") in tuple(works):
             words = item.get("words")
             if isinstance(words, str) and words.strip():
                 searches.append((item["side"], " ".join(words.split())))

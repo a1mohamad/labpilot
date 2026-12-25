@@ -171,3 +171,9 @@ def test_the_first_question_of_a_chat_has_no_notes_to_ask_about(decisions):
     decisions[0].append(SURE)
     decide()
     assert len(decisions[1]) == 1
+
+
+def test_a_side_without_its_own_chance_means_both(decisions):
+    about = {"about": Answer("choice", "B", {"A": 0.2})}
+    decisions[0].append({**SURE, **about})
+    assert decide().sides == ("A", "B")

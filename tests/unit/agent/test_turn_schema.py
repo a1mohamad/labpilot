@@ -100,3 +100,9 @@ def test_a_need_is_read_with_the_sides_that_are_there():
     assert (found.sides, found.wants, found.everything) == (("B",), "bugs", True)
     with pytest.raises(DecideError):
         read_need({**given, "wants": "gossip"}, ("A", "B"))
+
+
+def test_a_search_whose_side_is_no_text_is_left_out():
+    works = {"A": work("A", {"a.py": "x = 1"})}
+    given = {"a_places": ["a.py"], "searches": [{"side": ["A"], "words": "x"}]}
+    assert read_choice(given, works=works).searches == ()
