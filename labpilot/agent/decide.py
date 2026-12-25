@@ -1,10 +1,11 @@
 import logging
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
 from labpilot.agent.errors import DecideError
 from labpilot.agent.need import Need, present_sides, safe_need, settled
-from labpilot.agent.state import State
+from labpilot.agent.state import State, works_of
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +25,10 @@ def make_decide_node(decide: Decide) -> Callable[[State], dict[str, Any]]:
             logger.warning("nobody could decide, the safe default runs: %s", exc)
             made = safe_need(sides)
         need = settled(made, sides)
+        if need.saved and state.get("notes_of") != works_of(state):
+            # The person sent another file since: "is it fixed now?" may not be answered
+            # from what was found in the old one.
+            need = replace(need, saved=False)
         logger.info("need: %s", need)
         return {"need": need}
 

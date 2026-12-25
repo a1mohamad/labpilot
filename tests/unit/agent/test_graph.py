@@ -84,8 +84,19 @@ def test_a_question_that_needs_no_file_is_answered_at_once():
 def test_a_follow_up_that_the_notes_answer_looks_at_nothing_new():
     graph = Graph()
     graph.need = Need(True, ("A", "B"), DIFFER, saved=True)
-    run(graph)
+    final = run(graph, notes_of="A-1+B-1")
     assert steps(graph) == ["clear", "decide", "answer"] and not graph.compare.actions
+    assert final["notes_of"] == "A-1+B-1"
+
+
+@pytest.mark.parametrize("before", ["A-1+B-0", "+B-1", "", None])
+def test_the_notes_about_another_file_never_answer_a_question(before):
+    # "Is it fixed now?" after a new upload of B: the old notes name the old bug.
+    graph = Graph()
+    graph.need = Need(True, ("A", "B"), DIFFER, saved=True)
+    given = {} if before is None else {"notes_of": before}
+    final = run(graph, **given)
+    assert len(graph.compare.actions) == 1 and final["need"].saved is False
 
 
 def test_a_question_about_one_side_skips_the_gate_and_never_compares():

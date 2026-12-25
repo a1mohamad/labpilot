@@ -135,3 +135,20 @@ def test_the_two_places_of_one_change_stay_together_when_only_b_has_the_line():
     works, places = changed_copy(files=2, tokens=8_000)
     swapped = [places[1], places[0], places[2], places[3]]  # B is named first
     assert [len(group) for group in copy_groups(swapped, works)] == [2, 2]
+
+
+def test_all_changes_of_one_file_stay_in_one_comparison():
+    code = "\n\n".join(f"def {n}():\n    return '{'word ' * 5_000}'" for n in "fg")
+    text = {"m0.py": code, "m1.py": code}
+    works = {"A": work("A", text), "B": work("B", text)}
+    places = [
+        works[side].find(f"{name}::{unit}")
+        for name in text
+        for unit in "fg"
+        for side in ("A", "B")
+    ]
+    groups = copy_groups(places, works)
+    assert [{place.source for place in group} for group in groups] == [
+        {"m0.py"},
+        {"m1.py"},
+    ]

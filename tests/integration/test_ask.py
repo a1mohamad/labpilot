@@ -17,7 +17,7 @@ from langgraph.types import interrupt
 from typing_extensions import TypedDict
 
 from labpilot.agent import Finding, Guess, Need, Notes, Place, first_round
-from labpilot.api import asking, side_search
+from labpilot.api import asking, deciding, side_search
 from labpilot.api.checkpoints import open_saver
 from labpilot.api.contracts import Comparison, Question
 from labpilot.api.errors import ArtifactChanged, NothingToAnswer, UnknownArtifactId
@@ -65,10 +65,12 @@ def embedder(monkeypatch) -> Embedder:
     return fake
 
 
-def store(db, side: str, files: dict[str, str], *, whole: bool = True) -> str:
+def store(
+    db, side: str, files: dict[str, str], *, whole: bool = True, name: str = ""
+) -> str:
     """Store a work as an upload does. `whole=False` is a work of an older version: its
     chunks only."""
-    artifact_id = f"{side}-ask"
+    artifact_id = name or f"{side}-ask"
     chunks = [
         chunk
         for source, text in files.items()
@@ -146,6 +148,7 @@ def big_pair(db, embedder, monkeypatch) -> tuple[str, str]:
     """Two works that do not fit whole, because the limit is small here: a real big
     pair would cost hundreds of rows over the network."""
     monkeypatch.setattr(first_round, "WHOLE_TOKENS", 1_000)
+    monkeypatch.setattr("labpilot.agent.choose.SMALL_FILE_TOKENS", 500)
 
     def files(rate: float, word: str) -> dict[str, str]:
         body = "".join(f"    {word}_{n} = {word}({n}) * offset\n" for n in range(30))
@@ -270,6 +273,21 @@ def test_a_follow_up_gets_the_whole_last_answer(db, chat_tables, pair):
     client = investigator()
     ask(db, pair, client, "fix bug 1", thread_id="long")
     assert "START: bug 1 is the clip norm." in client.prompts_of("write_question")[0]
+
+
+def test_a_corrected_file_in_the_same_chat_is_checked_and_not_remembered(
+    db, chat_tables, pair, monkeypatch
+):
+    ask(db, pair, investigator(), thread_id="fixed")
+    monkeypatch.setattr(deciding, "_saved_is_enough", lambda state: True)
+    same = investigator()
+    ask(db, pair, same, "say it shorter", thread_id="fixed")
+    assert same.prompts_of("list_differences") == []
+    fixed = store(db, "B", {"b.py": TRAIN_A}, name="B-fixed")
+    client = investigator(list_differences={"differences": []})
+    ask(db, (pair[0], fixed), client, "is it fixed now?", thread_id="fixed")
+    # The new file is a copy of A, so code itself answers from the copy check.
+    assert "identical" in client.prompts_of("")[-1]
 
 
 def test_only_the_newest_copy_of_a_chat_stays(db, chat_tables, pair):

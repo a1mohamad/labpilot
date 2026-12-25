@@ -3,7 +3,7 @@ from dataclasses import replace
 from typing import Any
 
 from labpilot.agent.notes import Notes
-from labpilot.agent.state import State
+from labpilot.agent.state import State, works_of
 
 
 def make_remember_node(
@@ -20,6 +20,7 @@ def make_remember_node(
         return {
             "history": [state["question"]],
             "last_answer": answer_text(state["result"]),
+            "notes_of": works_of(state),
             "notes": replace(notes, open=()),
             "claims": (),
             "ask": "",

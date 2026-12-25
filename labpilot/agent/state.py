@@ -38,3 +38,10 @@ class State(TypedDict):
     result: Any
     history: Annotated[list[str], operator.add]
     last_answer: str
+    # The works that the notes and the last answer are about (see works_of).
+    notes_of: str
+
+
+def works_of(state: State) -> str:
+    """The works of this message as one text. A changed file has another id."""
+    return f"{state.get('a', '')}+{state.get('b', '')}"
