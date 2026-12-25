@@ -97,3 +97,9 @@ def test_votes_without_their_numbers_are_in_the_order_of_the_suspects():
 def test_a_judge_that_says_nothing_is_not_a_judge_that_agrees():
     with pytest.raises(BugsError):
         read_verdicts({"verdicts": []}, 2)
+
+
+def test_a_small_thing_that_only_one_judge_saw_is_not_proven():
+    both, alone = [vote("minor"), vote("minor")], [vote("minor"), None]
+    assert judged(ONE, both).sure == PROVEN
+    assert (judged(ONE, alone).sure, judged(ONE, alone).effect) == (PROBABLE, NOTHING)

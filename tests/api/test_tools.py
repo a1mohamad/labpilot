@@ -286,3 +286,12 @@ def test_one_judge_alone_proves_nothing():
     tool = BugCheckTool(one, (one, FakeModel()))
     (kept,) = tool.run(CHECK, CASE).findings
     assert kept.sure == PROBABLE
+
+
+def test_a_suspect_that_every_judge_skipped_is_told_as_not_checked():
+    b, found = many_suspects(2)
+    first = {"n": 1, "example": "e", "reason": "r", "verdict": "real"}
+    model = FakeModel(list_suspects=found, judge_suspects={"verdicts": [first]})
+    look = check(model, Action(BUG_CHECK, places=b.whole()), Case("ok?", {"B": b}))
+    assert len(look.findings) == 1 and look.failed
+    assert "1 without a judge (NOT checked)" in look.line

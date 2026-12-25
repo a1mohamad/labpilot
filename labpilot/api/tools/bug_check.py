@@ -143,9 +143,11 @@ class BugCheckTool:
                 lost += len(group)
                 continue
             for place, suspect in enumerate(group):
-                one = judged(
-                    suspect, [vote.get(place) if vote else None for vote in mine]
-                )
+                its_votes = [vote.get(place) if vote else None for vote in mine]
+                if not any(its_votes):
+                    lost += 1  # every judge skipped this one
+                    continue
+                one = judged(suspect, its_votes)
                 if one is not None:
                     kept.append(one)
         return kept, lost

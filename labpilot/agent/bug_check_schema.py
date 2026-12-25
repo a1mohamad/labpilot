@@ -155,15 +155,16 @@ def judged(suspect: Finding, votes: Sequence[Vote | None]) -> Finding | None:
     also a suspect that no judge looked at.
     """
     given = [vote for vote in votes if vote is not None]
+    all_voted = len(given) == len(votes)
     said = {verdict for verdict, _, _ in given}
     if REAL in said and not said & {FALSE, INTENDED}:
         how = next((h for v, _, h in given if v == REAL and h), suspect.how)
         effect = MAY_CHANGE if suspect.effect == NOTHING else suspect.effect
-        everybody = said == {REAL} and len(given) == len(votes)
+        everybody = said == {REAL} and all_voted
         if not everybody and effect == CHANGES:
             effect = MAY_CHANGE
         sure = PROVEN if everybody else PROBABLE
         return replace(suspect, how=how, effect=effect, sure=sure)
     if said and said <= {MINOR, REAL}:
-        return replace(suspect, effect=NOTHING, sure=PROVEN)
+        return replace(suspect, effect=NOTHING, sure=PROVEN if all_voted else PROBABLE)
     return None
