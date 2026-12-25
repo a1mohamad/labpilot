@@ -17,8 +17,11 @@ from labpilot.timing import in_this_context
 
 logger = logging.getLogger(__name__)
 
-# A chosen file of at most this size (a config, a short module) is read as it is.
-SMALL_FILE_TOKENS = 2_000
+# A chosen file of at most this size is read as it is: about 400 lines. With 2,000 the
+# comparison of two scripts of 4,500 and 3,200 tokens read nine fragments, more tokens
+# than both files, and not the function with the loss (2026-12-25). The limit of a side
+# (SIDE_TOKENS in api/tools/compare.py) still holds, so many files never come whole.
+SMALL_FILE_TOKENS = 5_000
 
 Choose = Callable[[State, Case], Choice]
 # (the side, the queries, only these files or None) -> its best chunks.
@@ -46,7 +49,7 @@ def make_choose_node(
             choice = Choice((), (), (), ())
         sides = list(case.works)
         with ThreadPoolExecutor(max(1, len(sides))) as pool:
-            look = partial(_look, case, choice, search)
+            look = partial(_look, case, choice, search, state.get("asked", ""))
             looks = list(pool.map(in_this_context(look), sides))
         found = [place for places in looks for place in places]
         notes = replace(state["notes"], guesses=choice.guesses).with_open(found)
@@ -57,16 +60,18 @@ def make_choose_node(
 
 
 def _look(
-    case: Case, choice: Choice, search: SearchInside, side: str
+    case: Case, choice: Choice, search: SearchInside, asked: str, side: str
 ) -> tuple[Place, ...]:
     work = case.works[side]
     named = work.find_all(choice.a if side == "A" else choice.b)
     words = [text for of, text in choice.searches if of == side]
     files = {place.source for place in named} or None
     chunks = search(work, [case.question, *words], files)
-    # What the model named comes first: it read the map of the whole work. A big file
-    # only says WHERE to search: as a place it would swallow the pieces found in it.
-    opened = [p for p in named if p.name or work.cost(p) <= SMALL_FILE_TOKENS]
+    # What the model named comes first: it read the map of the whole work. Then what the
+    # person named: the model once chose the parent classes of PPO and not ppo.py. A big
+    # file only says WHERE to search: as a place it would swallow the pieces in it.
+    wanted = (*named, *work.called_in(f"{case.question} {asked}"))
+    opened = [p for p in wanted if p.name or work.cost(p) <= SMALL_FILE_TOKENS]
     found = [work.of_chunk(chunk) for chunk in chunks]
     # A search that finds nothing must not leave the first round without code.
     return (*opened, *found) or named

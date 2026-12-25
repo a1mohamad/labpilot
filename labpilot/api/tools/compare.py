@@ -44,9 +44,10 @@ LIST_DIFFERENCES = Tool(
     description="List the real differences between A and B, or an empty list.",
     parameters=compare_schema(),
 )
-# What one call may read of each side when the work does not fit whole (a guess; the
-# old way sent about 31,000 tokens for both, M87).
-SIDE_TOKENS = 9_000
+# What one call may read of each side when the work does not fit whole. Both sides stay
+# under 25,000 tokens: answers were fullest with prompts of 15,000 to 30,000 (M88); the
+# old way sent about 31,000 of whole files (M87).
+SIDE_TOKENS = 12_000
 
 
 class CompareTool:

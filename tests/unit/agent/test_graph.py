@@ -475,3 +475,12 @@ def test_the_files_beside_the_work_are_checked_last():
     run(graph, a="")
     (action,) = graph.bug_check.actions
     assert [place.source for place in action.places][0] == "net.py"
+
+
+def test_the_file_that_the_person_names_is_opened_also_when_the_model_forgets_it():
+    files = {**BIG, "ppo.py": "RATE = 0.5"}
+    graph = Graph(b=work("B", files))
+    graph.choice = graph.choice.__class__(("a.py",), ("big.py::f3",), (), ())
+    run(graph, "Why is my PPO worse?")
+    (action,) = graph.compare.actions
+    assert "ppo.py" in [place.source for place in action.on("B")]

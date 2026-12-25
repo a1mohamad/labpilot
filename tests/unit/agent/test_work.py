@@ -1,3 +1,5 @@
+import pytest
+
 from labpilot.agent import Work
 from labpilot.ingest import Chunk
 
@@ -94,3 +96,22 @@ def test_two_lines_that_a_model_joined_are_still_a_proof_by_the_first():
     proof = b.proof("def train(): ... return Nothing()")
     assert proof.quote == "def train():" and proof.place.name == "train"
     assert b.proof("def nowhere(): ... pass") is None
+
+
+@pytest.mark.parametrize(
+    ("question", "found"),
+    [
+        ("Why is my PPO worse?", ["rl/ppo.py"]),
+        ("Is the Normalizer or run_epoch wrong?", []),
+        ("Is the RunningMean right?", ["rl/ppo.py::RunningMean"]),
+        ("what does clip_by_norm do", ["rl/ppo.py::clip_by_norm"]),
+        ("Why is the test accuracy of my model low?", []),
+        ("PPO, SAC or DQN?", ["rl/ppo.py", "rl/sac.py"]),
+    ],
+)
+def test_what_the_person_names_is_a_place(question, found):
+    ppo = "class RunningMean:\n    pass\n\n\ndef clip_by_norm(x):\n    return x\n"
+    files = {"rl/ppo.py": ppo, "rl/sac.py": "x = 1", "rl/dqn.py": "y = 1"}
+    files |= {"test.py": "z = 1", "model.py": "w = 1"}
+    b = Work("B", "B-1", [], files)
+    assert [place.name_for_a_model for place in b.called_in(question)] == found

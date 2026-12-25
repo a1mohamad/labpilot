@@ -7,8 +7,10 @@ A `Work` lives for one question and is never in the saved state: a side may be u
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from functools import cached_property
+from pathlib import PurePosixPath
 
 from labpilot.agent._quote import has_quote, quote_forms, quoted_lines
 from labpilot.agent.action import Action
@@ -39,6 +41,14 @@ from labpilot.tokens import estimate_tokens
 
 # How a model names a place: "train.py::Trainer.fit".
 SEPARATOR = "::"
+# How many places a question opens by their names, and the names that are also everyday
+# words: "test accuracy" does not mean test.py.
+CALLED = 2
+EVERYDAY = frozenset(
+    """a b code data eval test tests train training main model models run results
+    config utils base common setup init app api core""".split()
+)
+_WORD = re.compile(r"[A-Za-z_]\w{2,}")
 # About how big one part of an answer is: a function or two.
 PART_TOKENS = 700
 
@@ -144,6 +154,20 @@ class Work:
     def find_all(self, names: Iterable[str]) -> tuple[Place, ...]:
         found = (self.find(name) for name in names)
         return tuple(place for place in found if place is not None)
+
+    def called_in(self, question: str) -> tuple[Place, ...]:
+        """What the person names in the question: a file by its name ("my PPO" is
+        ppo.py), or a class or function whose name can only be code. At most two."""
+        words = dict.fromkeys(_WORD.findall(question))
+        stems = {w.lower() for w in words} - EVERYDAY
+        files = [s for s in self.files if PurePosixPath(s).stem.lower() in stems]
+        found = [self._file(source) for source in sorted(files, key=len)]
+        for word in words:
+            if "_" in word.strip("_") or re.search(r"[a-z][A-Z]", word):
+                units = (u for s in self.files for u in self.units_in(s))
+                hit = next((u for u in units if u.name.split(".")[-1] == word), None)
+                found += [hit] if hit is not None else []
+        return tuple(found[:CALLED])
 
     def places_for(self, action: Action) -> tuple[Place, ...]:
         """The places an action means on this side."""
