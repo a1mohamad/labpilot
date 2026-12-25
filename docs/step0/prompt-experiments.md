@@ -2,6 +2,8 @@
 
 [Docs home](../README.md)
 
+*What our tests taught us about writing prompts. **The part that holds today is [the prompt design rules](#prompt-design-rules-earned-2026-08-17)**; the prompts of today follow them. The rest is the report of August 2026, on one test pair with all code in one prompt.*
+
 ### Where to pick up — slice 4's coverage problem
 
 *Written 2026-08-14, session 7; replaced the slice 4 plan below, whose four items were all delivered. Its line "the four prompt fixes are written but never scored" was overtaken:

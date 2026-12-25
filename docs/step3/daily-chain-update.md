@@ -4,11 +4,9 @@
 
 ### 32. THE DAILY UPDATE OF THE CHAIN AND THE ROUTES — an idea of the user, 2026-11-18, for the END of Step 3
 
-*Talked through with the user on 2026-11-18. Nothing is built. It belongs at the end of Step 3 (deployment), where Airflow, the offline job runner of this file, is planned (Architecture and Stack).*
+***It is BUILT and runs every Saturday with GitHub Actions → [what is built](#what-is-built-2026-12-23).** The idea is from 2026-11-18, for the end of Step 3; it was built in December, before the redesign (D185).* Why so early: a month after the last update, 14 of our live tiers had left their gateway's free list, among them Ling 3.1 Flash (one of the first models for the final answer) and OrcaRouter's DeepSeek V4.1 Flash, and new ones appeared (Gemini Helium, DeepSeek V4.1 Flash 1214). The redesign needs models that answer.
 
-**UPDATE 2026-12-23: it is built EARLIER, before the redesign, in its own session (D185 below), and it is BUILT → [what is built](#what-is-built-2026-12-23).** Why now: a month after the last update, 14 of our live tiers had left their gateway's free list, among them Ling 3.1 Flash (one of the first models for the final answer) and OrcaRouter's DeepSeek V4.1 Flash, and new ones appeared (Gemini Helium, DeepSeek V4.1 Flash 1214). The redesign needs models that answer.
-
-**The problem.** Providers change their free lists often. LiteRouter changes them almost every week (nine tiers left its free list on 2026-11-15, models were renamed, new ids appeared), Google changes them less. Today a person reads the lists, probes each model and edits `registry.py` by hand. That does not scale, and a stale id costs a failed call on every request.
+**The problem.** Providers change their free lists often. LiteRouter changes them almost every week (nine tiers left its free list on 2026-11-15, models were renamed, new ids appeared), Google changes them less. Before, a person read the lists, probed each model and edited `registry.py` by hand. That does not scale, and a stale id costs a failed call on every request.
 
 **The idea.** A script runs once a day, updates the model ids and the alive or dead state of the chain and the routes, and opens a pull request. The order of the models in the routes must NOT be damaged by it.
 

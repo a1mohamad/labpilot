@@ -20,13 +20,16 @@ every measurement, and the rules of the project.
 | [retrieval/](retrieval/design.md) | retrieval design and [chunking](retrieval/chunking.md) |
 | [step0/](step0/slices-1-to-4.md), [step1/](step1/plan.md), [step2/](step2/00-plan.md), [step3/](step3/daily-chain-update.md), [step4/](step4/fine-tuning.md) | the work, step by step and slice by slice |
 | [reference/](reference/section-map.md) | generated: [section map](reference/section-map.md), [decisions](reference/decisions.md), [measurements](reference/measurements.md); and [the sample pair](reference/sample-pair.md) |
-| [archive/](archive/README.md) | the longer, older text of Steps 0 and 1, and retired rules |
+| [archive/](archive/README.md) | history: replaced designs, day-by-day reports, the logs of slice 8, retired rules |
 
 ## How to read a page
 
-Until 2026-12-25 pages kept the words and the dates of the day they were written, and a later
-result was only added as a dated note. In those texts the newest dated note wins. Where two pages disagree, this order wins:
-[current status](status/current.md), then the newer section number, then the older one.
+A page says what is true today. A page that begins with "the report of ..." tells what was done and measured then, and says at the top what holds now.
+`archive/` is history: nobody has to read it to work here. Where two pages disagree, this order wins: [current status](status/current.md),
+[the redesign](step2/41-the-redesign.md), then the other pages, then the archive.
+
+**D** numbers are decisions, **M** measurements, **V** points agreed with the user. The tables in [reference/](reference/decisions.md) say where each one stands.
+Many decisions begin with their state: IN FORCE, CHANGED or REPLACED by another one.
 
 ## How to change the docs
 

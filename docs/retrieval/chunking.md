@@ -2,6 +2,8 @@
 
 [Docs home](../README.md)
 
+*How a file is cut into pieces for the SEARCH. It is as in the code. Since 2026-12-25 every other step reads the whole file (D201), so a bad cut can hide a place from the search, but not from the reader.*
+
 ## Chunking — decided 2026-08-13, built in slice 3
 
 *The chunker written in slice 3 is the chunker Step 1 keeps. Nothing else in
@@ -91,7 +93,7 @@ search.** This is the same effect as "lost in the middle", one stage earlier.
 |---|---|---|
 | Markdown / paper | headers (`#`, `##`, `§`) | text scan |
 | Python | functions and classes | `ast.FunctionDef` / `ast.ClassDef` |
-| Notebook | cells | it is JSON — the author already chunked it. **Designed here, never built — it lands in [Step 1 slice 3](../step1/plan.md#step-1--the-plan-recorded-2026-08-20)** |
+| Notebook | cells | it is JSON — the author already chunked it. Built in [Step 1 slice 3](../step1/document-formats.md) |
 | anything else | recursive: `\n\n\n` → `\n\n` → `\n` → ` ` → chars | fallback |
 
 Header or AST splitting comes **first**; the size cap is a **second** pass. A

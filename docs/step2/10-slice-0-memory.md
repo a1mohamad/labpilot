@@ -108,6 +108,8 @@ slice 7 and had no `/api/v1/artifacts` at all.
 
 #### 10.4 TWO LIMITS WE DO NOT MODEL, AND BOTH BIT TODAY
 
+*Both are in the code since slice 11: a time limit for each provider and each task, and "one call at a time" (`max_concurrent`) → [routing](33-slice-11-routing.md).*
+
 **TIMEOUT belongs on the provider.** We already model `context_window`,
 `max_output_tokens`, `max_input_tokens` and `quota_pool` per provider. Timeout
 is global: `DEFAULT_TIMEOUT = (10.0, 600.0)` against a 900s budget.

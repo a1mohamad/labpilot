@@ -3,7 +3,7 @@
 [Docs home](../README.md)
 
 *Agreed with the user on 2026-12-22 in one long talk: web research, reading of our code, and one decision at a time.
-**BUILT on 2026-12-25** on the branch `refactor/redesign` (not merged). This page is the design as it stands in the code; what
+**BUILT on 2026-12-25** (branch `refactor/redesign`). This page is the design as it stands in the code; what
 changed while it was built is in D201 to D211, and the numbers are on [42, the measurements](42-the-redesign-measured.md). The
 reasons (the judgment, V38 to V42) stay on [40, the system design](40-the-system-design.md). A number marked "a guess" is
 not measured yet.*

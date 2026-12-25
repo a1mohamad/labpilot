@@ -2,6 +2,8 @@
 
 [Docs home](../README.md)
 
+*The report of August 2026: how the client for the models began. Today → [routing](../step2/33-slice-11-routing.md).*
+
 ### Slice 1 — DONE 2026-08-10
 
 Step 0 was five slices, finished one at a time (a six-provider client written in one go has six
