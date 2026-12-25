@@ -80,6 +80,15 @@ def pages() -> list[Path]:
     )
 
 
+def archived() -> list[Path]:
+    """Step 2 pages that moved to the archive: rows and sections may stand only there.
+
+    `archive/full-text` repeats older text, so it is not read.
+    """
+    folders = (ROOT / "archive" / name for name in ("status", "step2", "step3"))
+    return in_order(path for folder in folders for path in folder.rglob("*.md"))
+
+
 def summary() -> str:
     lines = ["# Summary", "", NOTE, "[Docs home](README.md)", ""]
     for folder, name in FOLDERS:
@@ -92,13 +101,19 @@ def summary() -> str:
 
 
 def section_map() -> str:
-    rows = []
-    for path in pages():
+    rows: list[tuple[str, str, str, str]] = []
+    live: set[str] = set()
+    for path in [*pages(), *archived()]:
         where = path.relative_to(ROOT).as_posix()
+        old = where.startswith("archive/")
         for heading in headings(path):
             match = re.match(r"(\d+[a-z]?(?:\.\d+[a-z]?)?)\.? (.+)", heading)
             if match and path.parent.name in ("step2", "step3"):
                 part = match.group(1)
+                if old and part in live:
+                    continue
+                if not old:
+                    live.add(part)
                 rows.append((part, match.group(2), where, slug(heading)))
 
     def order(row: tuple[str, str, str, str]) -> list[tuple[int, str]]:
@@ -130,9 +145,15 @@ def numbered(letter: str, name: str) -> str:
     """The table rows that define D1, D2, ... (or M1, ...), and their page."""
     row = re.compile(rf"^\|\s*(?:\*\*)?({letter}\d+)(?:\*\*)?\s*\|\s*(.+)")
     found: dict[str, list[tuple[str, str]]] = {}
-    for path in pages():
+    live: set[str] = set()
+    for path in [*pages(), *archived()]:
+        old = path.is_relative_to(ROOT / "archive")
         for line in path.read_text(encoding="utf-8").splitlines():
             if match := row.match(line):
+                if old and match.group(1) in live:
+                    continue
+                if not old:
+                    live.add(match.group(1))
                 text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", match.group(2))
                 text = re.sub(r"[*|~]", "", text).strip()
                 short = text if len(text) <= 160 else text[:157].rstrip() + "..."
@@ -146,7 +167,8 @@ def numbered(letter: str, name: str) -> str:
         "",
         f"The first words only: open the page for the whole text. A number that was "
         f"changed later has more than one row. {letter} numbers written only in "
-        f"running text are not in this table; search docs/ for them.",
+        f"running text are not in this table; search docs/ for them. A page in "
+        f"`archive/` is history: the number is kept, but it is replaced or closed.",
         "",
         "| # | starts with | page |",
         "|---|---|---|",
