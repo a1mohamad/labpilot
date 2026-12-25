@@ -166,10 +166,24 @@ def test_a_citation_in_another_form_is_put_right(written):
     [
         'B calls [B-0 "loss.backward()"].',
         "B calls `loss.sum()` [B-0].",
-        "B calls `loss.backward()` [B-7].",
+        "B calls `loss.backward()` [A-7].",
         "See [B-0] and the list [1, 2].",
     ],
-    ids=["right already", "no such line", "no such part", "no line"],
+    ids=["right already", "no such line", "the other side", "no line"],
 )
 def test_a_citation_that_is_right_or_wrong_stays_as_it_is(written):
     assert repaired(written, _chunks()) == written
+
+
+def test_a_real_line_with_a_wrong_part_number_gets_the_right_one():
+    # Seen on 2026-12-25: [B-36 "..."] where only three parts exist.
+    wrong = 'B calls [B-36 "loss.backward()"] and `loss.backward()` [B-7].'
+    right = 'B calls [B-0 "loss.backward()"] and [B-0 "loss.backward()"].'
+    assert repaired(wrong, _chunks()) == right
+
+
+def test_a_line_that_stands_in_two_parts_keeps_its_wrong_number():
+    # Which of the two did the model mean? Nobody knows, so nothing is changed.
+    twice = (*_chunks(), *_chunks())
+    wrong = 'B calls [B-36 "loss.backward()"].'
+    assert repaired(wrong, twice) == wrong
