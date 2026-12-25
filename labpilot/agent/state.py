@@ -38,7 +38,7 @@ class State(TypedDict):
     result: Any
     history: Annotated[list[str], operator.add]
     last_answer: str
-    # The works that the notes and the last answer are about (see works_of).
+    # The works that the notes are about (see works_of).
     notes_of: str
 
 

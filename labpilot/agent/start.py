@@ -8,7 +8,7 @@ from labpilot.agent.first_round import fits_whole
 from labpilot.agent.need import DIFFER
 from labpilot.agent.notes import Notes
 from labpilot.agent.place import Place
-from labpilot.agent.state import State
+from labpilot.agent.state import State, works_of
 from labpilot.agent.work import Work, Works
 
 COPY_CHECK = "copy check"
@@ -66,6 +66,9 @@ def make_start_node(
             notes = replace(notes, checked=True)
         return {
             "notes": notes,
+            # Written where the notes are made, so they never pass for the notes of a
+            # file that came later (D210).
+            "notes_of": works_of(state),
             "fits": fits_whole(case.works),
             "copied": bool(copies.places),
             "read_all": False,

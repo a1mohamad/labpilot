@@ -504,3 +504,27 @@ def test_the_answer_after_a_full_check_reads_the_code_that_was_checked():
     run(graph, a="")
     opened = graph.states[-1]["notes"].open
     assert {place.source for place in opened} == {"b.py", "c.py"}
+
+
+def test_a_chat_question_beside_a_new_file_does_not_give_it_the_old_notes():
+    graph = Graph()
+    graph.compare = FakeTool("compare", Look("compared", findings=(RATE,)))
+    say = chat(graph)
+    say("why?")
+    graph.need = Need(files=False, sides=())
+    say({"question": "thanks", "a": "A-1", "b": "B-2"})
+    # The notes are still about B-1, so they may not answer a question about B-2.
+    graph.need = Need(True, ("A", "B"), DIFFER, saved=True)
+    say({"question": "is it fixed now?", "a": "A-1", "b": "B-2"})
+    assert len(graph.compare.actions) == 2
+
+
+def test_the_same_files_after_a_chat_question_still_have_their_notes():
+    graph = Graph()
+    say = chat(graph)
+    say("why?")
+    graph.need = Need(files=False, sides=())
+    say("thanks")
+    graph.need = Need(True, ("A", "B"), DIFFER, saved=True)
+    say("say it shorter")
+    assert len(graph.compare.actions) == 1
