@@ -50,11 +50,12 @@ def case_points(case: Case, points: Mapping[str, float]) -> float | None:
 
 def score(cases: Iterable[Case], points: Mapping[str, float]) -> dict[str, float]:
     """{"works": ..., "chat": ..., "only B": ...}: the two scores, then each kind.
-    A group without an asked question is not in the result."""
+    A group without an asked question is not in the result. The cases that we wrote
+    ourselves (`handmade`) never count (D214)."""
     families: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     for case in cases:
         got = case_points(case, points)
-        if got is None:
+        if got is None or case.is_handmade:
             continue
         kind, family = case.about["kind"], case.about["family"]
         families[kind][family].append(got)

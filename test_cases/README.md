@@ -77,6 +77,9 @@ python -m scripts.cases.fetch            # download the A and B that are missing
 python -m scripts.cases.undo_repairs     # build the changed copies from the history of their projects
 ```
 
+`fetch` needs an address. It cannot get the notebooks of the user (NB1, NB2) and eight texts that were cut or changed a little, so that only the important sections stand in them
+(A of B64, OTP1, PUN1, SEM1, VAR1, WS1 and XXH1, and B of VAR1): these are only on the user's computer, and their `source` says where they come from. Keep a backup of them.
+
 A new case: make the folder with both json files, run `fetch`, then `check --readme`. The licences of the search sets and the sample files are in [SOURCES.md](SOURCES.md).
 
 ## The list

@@ -11,7 +11,9 @@
   "source": "https://arxiv.org/abs/2106.09685",
   "commit": "v2",
   "licence": "arXiv, local use only",
-  "language": "text"
+  "language": "text",
+  "url": "https://arxiv.org/pdf/2106.09685v2",
+  "as": "lora_paper.pdf"
  },
  "B": {
   "what": "loralib",

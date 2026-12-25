@@ -24,8 +24,7 @@ CC-BY-4.0 permits redistribution with attribution, which this file provides.
 taste. It carries the most implementable method detail — named classifiers,
 a stated train/test split, a Kaggle dataset, and 62 decimal result numbers —
 and network security is a genuinely different domain from `quora_siamese`.
-It is intended to become side A of the **second sample pair** that slice 8
-needs.
+In August it was meant for a second sample pair; today the test of the Word reader uses it.
 
 ---
 
@@ -49,8 +48,8 @@ before reusing any of these outside this repository.
 ## `questions/handmade/S3_quora/` and `search/quora_siamese/`
 
 Not third-party. `B_train.py` is the user's own research code, flattened from
-their Quora Question Pairs notebooks. `A_paper.md` and `EXPECTED.md` were
-written for this project.
+their Quora Question Pairs notebooks. `A_paper.md` and the answer key
+(`questions/old_keys/S3_quora.md`) were written for this project.
 
 ---
 

@@ -11,14 +11,18 @@
   "source": "https://tartarus.org/martin/PorterStemmer/c.txt",
   "commit": "2026-11-03",
   "licence": "free to use",
-  "language": "C"
+  "language": "C",
+  "url": "https://tartarus.org/martin/PorterStemmer/c.txt",
+  "as": "porter_stemmer.c"
  },
  "B": {
   "what": "the PHP5 port",
   "source": "https://tartarus.org/martin/PorterStemmer/php.txt",
   "commit": "2026-11-03",
   "licence": "free to use",
-  "language": "PHP"
+  "language": "PHP",
+  "url": "https://tartarus.org/martin/PorterStemmer/php.txt",
+  "as": "PorterStemmer.php"
  },
  "questions": [
   {

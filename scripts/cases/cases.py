@@ -43,6 +43,10 @@ class Case:
         return self.about["id"]
 
     @property
+    def is_handmade(self) -> bool:
+        return self.folder.parent.name == "handmade"
+
+    @property
     def is_chat(self) -> bool:
         return self.about.get("kind") == CHAT
 

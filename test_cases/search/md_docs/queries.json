@@ -20,7 +20,7 @@
     "language": "Markdown",
     "splitter": "markdown-header",
     "domain": "documentation of six unrelated projects",
-    "repo": "the .corpora checkouts already fetched",
+    "repo": "the checkouts in test_cases/search/texts (.corpora until 2026-12-25)",
     "commit": "n/a",
     "licence": "each project's own",
     "note": "Line numbers are valid only for the commit named here. The source is NOT committed: it is third-party or personal material, and the provenance rule keeps it out of the repository. Fetch it and point the env var at the checkout before scoring.",

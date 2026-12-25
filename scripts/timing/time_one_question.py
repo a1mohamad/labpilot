@@ -47,7 +47,7 @@ HANDOVER = 0.05
 
 PAIRS = {
     "otp": {
-        "a": "test_cases/questions/development/OTP1_rfc_go/A",
+        "a": "test_cases/questions/development/OTP1_rfc_go/A/A_rfc_hotp_totp.md",
         "b": "test_cases/questions/development/OTP1_rfc_go/B",
         "follow_ups": {
             "saved": "Explain the first difference you listed in more detail.",

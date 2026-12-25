@@ -94,7 +94,8 @@ the plan above stays until the user decides.
 
 - The test cases of [test_cases/](../development/test-cases.md) can become training material: the
   development cases, and a closed group after its turn. They have real files, real questions and
-  checked answers, and that is the expensive part of a dataset.
+  answers with proofs, and that is the expensive part of a dataset (nobody but Claude has checked
+  the new ones yet).
 - **A case that was used for training never tests the fine-tuned model.** So at least one closed
   group stays out of all training. Group 4 is the best candidate, because it is opened last.
 - **One question gives many examples, not one.** LabPilot calls a model several times for one

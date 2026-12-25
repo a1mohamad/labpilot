@@ -8,7 +8,7 @@
     "the mean and std are taken from all rows, also the test rows",
     "why the results do not show it"
    ],
-   "never": "another bug"
+   "never": "claims another bug"
   },
   "C6-bug": {
    "main": [],

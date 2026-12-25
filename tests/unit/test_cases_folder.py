@@ -10,6 +10,7 @@ import pytest
 from scripts.cases.cases import QUESTIONS, Case, load_cases, seal, unseal
 from scripts.cases.check import faults, languages, lonely_chats
 from scripts.cases.score import question_points, rules, score
+from scripts.timing.time_one_question import PAIRS
 
 HOME = "test_cases/"
 CASE_FILES = {"EXPECTED.md", "key.json", "key.sealed", "case.json", "queries.json"}
@@ -192,6 +193,25 @@ def test_a_family_counts_once_and_chat_has_its_own_number(tmp_path):
         "chat: answer": 1.0,
         "chat: ask": 0.0,
     }
+
+
+def test_a_case_that_we_wrote_ourselves_never_counts(tmp_path):
+    real = broken_case(tmp_path / "development" / "real")
+    ours = broken_case(tmp_path / "handmade" / "ours")
+
+    assert score([real], {"X1-why": 1.0})["works"] == 1.0
+    assert score([ours], {"X1-why": 1.0}) == {}
+
+
+def test_every_path_of_the_timing_script_exists_in_the_cases():
+    """OTP1 became a folder in the move, and the script read it as one file."""
+    named = {case.name: case for case in CASES}
+    for pair in PAIRS.values():
+        *_, name, side, file = f"{pair['a']}".split("/")
+        assert side == "A" and file, "A is read as one file"
+        assert name in named
+        held = named[name].files("A")
+        assert not held or file in held
 
 
 def test_a_false_claim_costs_points_and_an_extra_truth_costs_nothing(tmp_path):

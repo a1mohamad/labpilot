@@ -33,12 +33,14 @@ The gains are estimates. The sources, with what was really read of each, are in 
 | 1 | one clock for the whole question: every call gets only the time that is left, the answer keeps its share, no turn starts when the time is over | [open-code-review](https://github.com/alibaba/open-code-review) of Alibaba (Apache-2.0, code read) | no limit for the whole question, 328 s | no very slow answers | a check may be cut; the answer must say so |
 | 2 | start the second model after about 15 s, not 40 s (`HEDGE_REPORT`) | [a study of 108,261 calls](https://dev.to/folkbench/tail-latency-as-a-first-class-api-metric-9mc) (a simulation), M101 | slow answers | about 25 s on some answers | more calls; the faster model may write a weaker answer |
 | 3 | no turn when nothing is open: everything was read, no open guess, no failed check | M99, M101 | small pairs take too many steps | about 17 s | in 5 of 14 questions the turn still added something |
-| 4 | the gate beside the first steps | [Speculative Actions](https://arxiv.org/abs/2510.04371), [PASTE](https://arxiv.org/abs/2603.18897) | the gate takes 3 to 15 s | 3 to 15 s, once for each pair | one wasted call when the gate says stop |
+| 4 | the gate beside the first steps, or right after the upload (it reads only the two summaries, not the question) | [Speculative Actions](https://arxiv.org/abs/2510.04371), [PASTE](https://arxiv.org/abs/2603.18897) | the gate took 15.2 s on SM1 and 3.4 s on PA1 | 3 to 15 s, once for each pair | one wasted call when the gate says stop |
 | 5 | code gives the answer two lists, "proven" and "probable" | [CalBrief](https://arxiv.org/abs/2606.27383): two labels, not four | a "probable" finding told as a real bug | fewer false alarms | no call; the answer may become too careful |
 | 6 | "Find ALL bugs": a second reader with ANOTHER model and the code in another order, then the same judges | [two models found 57% of planted errors, one model twice 43%](https://arxiv.org/abs/2610.01471); [ten readings: recall +119%](https://arxiv.org/abs/2509.01494); [Bugbot](https://cursor.com/blog/building-bugbot) | 2 of 4 bugs | more bugs found | more calls, more wrong suspects |
 | 7 | big pairs: a second road to the files. Search the whole side with two kinds of words (names, and what happens), and join it with the files that the model named | [BLAgent](https://github.com/afifaniks/BLAgent) (no licence: the idea only) | the wrong files are chosen | more causes on big pairs | 2 to 3 s |
 
 **Ideas that wait** (from us or from the reading): a decision model for the gate, where a normal model confirms every "stop" (its input is about 3,000 tokens; it was never tried);
+code or a decision model in place of a normal model wherever it measures as well, and more calls at the same time (the free strong models are slow, and LiteRouter takes one call at a time);
+one more reading or checking step, better context or better prompts, but only where the error analysis shows a loss of that kind;
 the extracted results saved for the files, as D177 planned; a short path when A and B fit 30,000 tokens (one call reads everything, the judges check only the bugs it claims;
 M98: 8 s against 43 s, but 14 against 17 of 23 causes and one invented bug); one strong model for the whole loop (M41); decision models for "which files first?" and "does this proof
 support this cause?" (the open jobs on [41](41-the-redesign.md#the-jobs-of-the-decision-models-d182)); a judge that asks for no corrected line, because
@@ -86,7 +88,7 @@ puts the user's own words in a clear ORDER for the model that answers. It is ano
 
 | who | what they do | read |
 |---|---|---|
-| [Roo Code](https://docs.roocode.com/features/enhance-prompt), [bolt.new](https://github.com/stackblitz/bolt.new), [Augment](https://docs.augmentcode.com/cli/interactive/prompt-enhancer) | a button. The new text goes into the box, the user reads it, changes it or takes it back, and sends it himself. Roo can add the chat so far. The instruction is only one or two sentences | the code of the first two, the docs of Augment |
+| [Roo Code](https://docs.roocode.com/features/enhance-prompt), [bolt.new](https://github.com/stackblitz/bolt.new), [Augment](https://docs.augmentcode.com/cli/interactive/prompt-enhancer) | a button. The new text goes into the box, the user reads it, changes it or takes it back, and sends it. Roo can add the chat so far. The instruction is only one or two sentences | the code of the first two, the docs of Augment |
 | [prompt-optimizer](https://github.com/linshenkx/prompt-optimizer) (44,000 stars) | the whole product is a prompt optimizer: keep the wish, remove what is unclear, add what is missing, do not answer | its instructions |
 | big chat assistants, for normal text questions in the background | we found no source that says so. For pictures (DALL-E 3) and for search it is known | - |
 
@@ -101,11 +103,10 @@ So the **button is common**. A hidden rewrite of every chat question is not some
 | [BPO](https://arxiv.org/abs/2311.04155), 2023 | 22 points more wins for ChatGPT, 10 for GPT-4 |
 | [Huawei, 2025](https://arxiv.org/abs/2505.08303) | very little on big models: three methods gave DeepSeek V3 and Gemini 2.0 Flash 1 to 3% on average, and BPO moved them by less than 1 point, up or down. (Fixed tests: naming a feeling or a topic, short summaries; not chats) |
 | [a test with 1,900 people](https://mitsloan.mit.edu/ideas-made-to-matter/study-generative-ai-results-depend-user-prompts-much-models) (pictures, DALL-E 3) | **a hidden rewrite made the result 58% worse**, because it added details and changed the meaning |
-
 | [POaaS, 2026](https://arxiv.org/abs/2603.16045): small edits with a limit, on small models (3B and 8B) | questions with 10% of the words missing or mixed up: 3 to 7 points better, and **correcting typos and grammar alone gives most of it** (5.8 of 7.0). Good questions: only 1 to 2 points, so a good question is left alone. The heavy methods made the same models worse |
 
 What we learn: it can help much in open questions, the danger is a changed meaning, and the user should see the new text.
-**Honest:** in the Microsoft study the rewrite was allowed to add assumptions. Ours may do this only a little, so our gain may be smaller than theirs. It is also safer.
+**Honest:** in the Microsoft study the rewrite was allowed to add assumptions. Ours is not, so our gain may be smaller than theirs. It is also safer.
 
 **What we learned from the instructions of others**
 
@@ -180,7 +181,7 @@ The button does not wait for this result, because there the user decides.
 ## How it is measured
 
 1. **First a small check:** the network, the smoke test once, five questions, and a look at the saved calls (D212 ran only with prepared answers).
-2. **The start number:** the code of today, real routes, three runs, on the **core** of the development cases (26 cases, 40 questions; a family counts once), and on the 4 pairs of chat questions, which have their own number. One single call, the first check only ("Fast answer"), and the full agent, on the same questions. If the agent does not win on a kind of pair, it is switched off there. Compare question by question, not only the sums.
+2. **The start number** (the code of today never ran on the full question set): real routes, three runs, on the **core** of the development cases (26 cases, 40 questions; a family counts once), and on the 4 pairs of chat questions, which have their own number. One single call, the first check only ("Fast answer"), and the full agent, on the same questions. The short path (one of the ideas that wait) joins them when it is built. If the agent does not win on a kind of pair, it is switched off there. Compare question by question, not only the sums.
 3. **One change at a time**, against that number, with the time, the calls and the invented findings beside the causes. Keep it when its gain is bigger than the difference between equal runs.
 4. **After each round, one closed group, once** (D215): 11 works and 2 pairs of chat questions. Then the next round. The last closed group is opened at the very end, for the best version and the start version, three runs, counted by hand.
 5. Causes are counted by hand or by a checked judge: the text patterns also counted words under "what I could not check".
