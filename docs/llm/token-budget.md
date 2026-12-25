@@ -272,7 +272,7 @@ between them — about six un-routed reports — while its **cheap** models give
 1,000 and its Gemma models 28,800.
 
 **That is the whole argument for
-[model routing](../agent/design.md#model-routing--a-chain-per-task-not-a-model-per-task).** Spend
+[model routing](../archive/agent/design.md#model-routing--a-chain-per-task-not-a-model-per-task).** Spend
 the 20/day models on `explain_divergence` only, and run the other nine calls on
 Flash-Lite, Gemma and Groq. Same report count, far better report.
 

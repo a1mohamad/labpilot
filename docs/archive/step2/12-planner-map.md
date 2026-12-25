@@ -1,6 +1,8 @@
 # Section 12: the planner map
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** The planner and its map left the product with the redesign ([D172](../../step2/41-the-redesign.md)). Its section 12.7, the free route to Jev, is told on [the Jev page](../../llm/jev.md); what else is still true: [what the planner taught us](../../step2/17g-learned-from-the-planner.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ### 12. THE PLANNER MAP IS BUILT, AND ITS BUDGET WAS CORRECTED — 2026-09-28
 
@@ -55,7 +57,7 @@ OrcaRouter   GLM-5.3 Flash · DeepSeek V4 Flash
 Seven tiers, one quota pool per gateway, `OPENROUTER_REASONING` on all of them
 (GLM-5.3 returns EMPTY without it - reproduced on a third platform). **CHAIN was
 47 tiers, and is 54 since Routeway - see
-[section 13](13-routeway.md#13-routeway--probed-live-2026-09-29-and-what-the-limits-decided).**
+[section 13](../../step2/13-routeway.md#13-routeway--probed-live-2026-09-29-and-what-the-limits-decided).**
 The free-tier smoke guard reads both gateways' catalogues.
 
 **KNOWN_DEAD, at the user's call: dead routes are MOVED TO THE TAIL, never
@@ -82,7 +84,7 @@ half:**
 ```
 
 And Gemma's cap counts **INPUT only** (measured 2026-08-16, see
-[two kinds of limit](../llm/quotas-and-pools.md#two-kinds-of-limit-and-they-are-not-the-same-thing)), so the planner's
+[two kinds of limit](../../llm/quotas-and-pools.md#two-kinds-of-limit-and-they-are-not-the-same-thing)), so the planner's
 answer needs no room there. **Now 12,000.** Still a CEILING: slice 4 computes
 it per call (CC8), and M5 may still find smaller is better.
 

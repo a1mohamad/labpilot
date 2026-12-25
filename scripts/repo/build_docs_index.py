@@ -23,7 +23,6 @@ FOLDERS = (
     ("product", "Product"),
     ("development", "Development"),
     ("architecture", "Architecture"),
-    ("agent", "Agent"),
     ("llm", "Models, providers and quotas"),
     ("retrieval", "Retrieval"),
     ("prompts", "Prompts"),

@@ -94,7 +94,7 @@ app does anything, there is nothing coherent to fine-tune on.
 capability library exists. Two artifacts stay the headline.**
 
 **Cap at 2 for now.** A third slot (the paper's official implementation, found by
-[web search](../agent/design.md#web-search--step-25-opt-in-and-where-mcp-finally-fits)) is a
+[web search](web-search-and-mcp.md#web-search--step-25-opt-in-and-where-mcp-finally-fits)) is a
 Step 2.5 addition and does not change the layout.
 
 **Build order is unchanged.** Step 0 slice 4 still hardcodes exactly two
@@ -106,7 +106,7 @@ Preconditions arrive with LangGraph at Step 2, where they are nearly free.
 - **Mismatched domains** (e.g. a psychology paper + an ML repo): detect and
   report "no meaningful correspondence found" — never hallucinate a comparison.
   **This needs its own gate step, not an instruction inside the main prompt** —
-  see [The correspondence gate](../agent/design.md#the-correspondence-gate--step-2) (redesigned 2026-10-29, D78: [section 28](../step2/28-slice-8-gate.md#28-slice-8--the-correspondence-gate-redesigned-on-summaries--decided-2026-10-29)).
+  see [The correspondence gate](../step2/28-slice-8-gate.md) (redesigned 2026-10-29, D78: [section 28](../step2/28-slice-8-gate.md#28-slice-8--the-correspondence-gate-redesigned-on-summaries--decided-2026-10-29)).
 - **Notebook vs. large repo**: rely on the RAG retrieval layer to narrow the
   repo down to relevant files. Never dump a whole repo into context.
 - **Cross-language comparisons** (e.g. Python vs. C++): a **legitimate**

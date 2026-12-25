@@ -76,7 +76,7 @@ A question about existing code gets a plain walk-through, not a lesson.
 |---|---|
 | start any session | [current status](docs/status/current.md), the brief or page of the running slice |
 | the running slice (12) | **[the redesign](docs/step2/41-the-redesign.md)** (built on `refactor/redesign`, not merged), [its measurements and what is not good yet](docs/step2/42-the-redesign-measured.md), **[the optimization plan](docs/step2/43-the-optimization-plan.md)** (next), [why we redesigned](docs/step2/40-the-system-design.md) |
-| the whole Step 2 plan and slice list | [plan](docs/step2/00-plan.md), [final design](docs/step2/21-final-design.md), [progress](docs/status/step2-progress.md) |
+| the whole Step 2 plan and slice list | [plan](docs/step2/00-plan.md), [final design](docs/archive/step2/21-final-design.md), [progress](docs/status/step2-progress.md) |
 | a decision (D..) or measurement (M..) | [decisions](docs/reference/decisions.md), [measurements](docs/reference/measurements.md) |
 | write or review code | [code style and tests](docs/development/code-style-and-tests.md), [layers](docs/development/architecture-layers.md), [traps](docs/rules/traps.md) |
 | models, quotas, routes | [slice 11](docs/step2/33-slice-11-routing.md), [routing guide](docs/step2/31c-routing-guide.md), [provider limits](docs/step2/30-chain-update-and-limits.md), `scripts/routing/README.md` |

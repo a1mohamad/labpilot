@@ -38,13 +38,20 @@ project already has.** It is absent from `GET /api/v1/models` (447 chat models,
  chat/completions endpoint. Use the /api/alpha/decisions endpoint instead."
 ```
 
-A **Netlify AI Gateway proxy** was designed and built first, because Netlify
-injects `TYPESAFE_API_KEY` into its own compute and is the genuine no-card
-route. It is **not used** and is not in the repository. Keep it only as the
-fallback if OpenRouter ever refuses: Netlify Free is 300 credits/month with no
-card, 180 credits to the dollar, but AI Gateway runs **only on Netlify
-compute** — so it needs a proxy function and a second deployment target, and a
-production deploy costs 15 of those 300 credits.
+**A second, free route is live since 2026-09-29.** The OpenRouter route is billed, and that account was never paid (`total_credits $0.00`, `total_usage $0.0417`), so it can
+stop at any time. Netlify's AI Gateway gives its own TypeSafe key to code that runs on Netlify. So a tiny function there is the bridge:
+
+```
+LabPilot --Bearer JEV_PROXY_SECRET--> labpilot-jev-0e3591.netlify.app/api/jev --Netlify's key--> TypeSafe POST /v1/systemone (jev-1.13.0)
+```
+
+- The function is the separate folder `../labpilot-jev-proxy`, not in this repository. It holds no LabPilot logic, so a changed question needs no new deployment (a deployment costs 15 of
+  the 300 free credits a month; 180 credits are $1 of model use).
+- In the code it is `JEV_NETLIFY_RERANK`, directly behind `JEV_RERANK`. The address is read from `JEV_PROXY_URL` at the call; without it the step is skipped and no request is sent.
+- Proven live (exit AS24940 Hetzner, Nuremberg): it works on the free plan. A call without the secret answers 403. A new Netlify site sits behind a login by default; that was turned off
+  for this one site, so the shared secret protects it.
+
+The first test, with more detail → [12.7 in the archive](../archive/step2/12-planner-map.md#127-jev-has-a-free-second-route-through-netlify--2026-09-29-live).
 
 #### THE BALANCE LIED FOR A MINUTE, and it nearly became a false finding
 

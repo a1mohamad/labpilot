@@ -210,7 +210,7 @@ came from code that no longer exists — is the one nobody writes down.
    threatens its conclusion. Section selection belongs to the planner at Step 2.
 3. **Every claim carries a citation, or it is deleted.** A claim that cannot
    point at provided text was invented — the existing
-   [citation rule](../agent/design.md#the-citation-rule--the-strongest-anti-hallucination-mechanism).
+   [citation rule](../archive/agent/design.md#the-citation-rule--the-strongest-anti-hallucination-mechanism).
 4. **Wording follows the evidence basis mechanically**, per axis 3 above.
 
 ### Chain of thought — why the order of the output is a design decision
@@ -434,6 +434,6 @@ completely" and the model stopped at 9, then 11; the fix is to walk the input by
 §0-§2 yes → `summarize` ×2 · §3 verdict only (cannot halt the graph) → the **correspondence gate**, a real halt (D78: it compares the two summaries, section 28) · §4 yes, general knowledge only → `find_bugs`, walking files · §5-§6 yes
 → the `result` claims and the answer instruction (**`extract_outcomes` was withdrawn on 2026-11-12, D108, section 31**) · §7 one pass over the given context → `verify` + `find_missing`, one search per row · §8-§10 yes → `diff_choices` +
 `explain_divergence` routed to tier 1 · §11 reported only → drives **re-retrieval** · §12 yes → **`propose_fix`** (also not in the library) · §13 yes → `propose_next`. **The template found
-two capabilities the library was missing** — `extract_outcomes` (withdrawn 2026-11-12, section 31) and `propose_fix` — to add to [The capability library](../agent/design.md#the-capability-library) at Step 2. **The honest Step 0 limit:**
+two capabilities the library was missing** — `extract_outcomes` (withdrawn 2026-11-12, section 31) and `propose_fix` — to add to [The capability library](../archive/agent/design.md#the-capability-library) at Step 2. **The honest Step 0 limit:**
 every `not in context` in §7 may be a false alarm caused by the deliberately bad selector; removing that is what Steps 1 and 2 are for.
 

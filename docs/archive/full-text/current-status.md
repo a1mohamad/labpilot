@@ -35,7 +35,7 @@ been measured on the search path, and the planner cannot use `build_context`.**
 
 **936 passed, 87 skipped (82 smoke + 5 environment), ruff clean - measured
 2026-09-28, just before the three fixes in
-[section 12.6](../../step2/12-planner-map.md#126-three-small-debts-closed--2026-09-28).** The RAG system ingests a
+[section 12.6](../step2/12-planner-map.md#126-three-small-debts-closed--2026-09-28).** The RAG system ingests a
 file, a `.zip` or a git URL; stores it in pgvector; and answers a question by
 stuffing when the pair fits and by search + fusion + gate + rerank when it does
 not. Every constant in that sentence was measured — see
@@ -105,7 +105,7 @@ generation-time problem below — it cannot generate.
 > by quality and quota, never once by speed — and it must handle EVERY tier,
 > because the chain falls back and any tier can serve any node.
 >
-> **Read [the Step 2 time block](../../agent/design.md#agent-design--step-2-recorded-2026-08-11)
+> **Read [the Step 2 time block](../agent/design.md#agent-design--step-2-recorded-2026-08-11)
 > before designing a single node.**
 
 > ### ✅ STEP 1 IS CLOSED — 2026-09-19. ALL NINE SLICES, MEASURED AND SHIPPED
@@ -651,7 +651,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > > at the end of Step 2.
 > >
 > > **2026-10-14 (LATER STILL): THE FINAL STEP 2 DESIGN IS AGREED AND THE SLICE LIST WAS REWRITTEN (FOURTEEN
-> > SLICES, 0 TO 13).** Read [section 21](../../step2/21-final-design.md#21-the-final-design-and-the-new-slice-list--agreed-2026-10-14) first:
+> > SLICES, 0 TO 13).** Read [section 21](../step2/21-final-design.md#21-the-final-design-and-the-new-slice-list--agreed-2026-10-14) first:
 > > the 10-step flow (the planner's queries are the front door, claims are a safety net, `find_missing` and
 > > `find_bugs` cover problems in B alone, a merge step removes duplicate chunks), decisions D39 to D44, the map
 > > from every planned node to its slice, and the size gate for big repositories. The new slice table is in
@@ -670,14 +670,14 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > > **2026-09-29: JEV HAS A FREE ROUTE, THROUGH NETLIFY, LIVE.** OpenRouter
 > carries our Jev calls on an unpaid balance ($0 credits), so a Netlify proxy
 > now sits right behind it as rerank tier 4. See
-> [section 12.7](../../step2/12-planner-map.md#127-jev-has-a-free-second-route-through-netlify--2026-09-29-live).
+> [section 12.7](../step2/12-planner-map.md#127-jev-has-a-free-second-route-through-netlify--2026-09-29-live).
 >
 > **2026-09-28: THE PLANNER'S MAP IS BUILT (C5 is closed in code) and
 > > `PLANNER_BUDGET` is 12,000, not 8,000.** Seven LiteRouter/OrcaRouter tiers
 > > and a `KNOWN_DEAD` tail rule landed with it. **The suite was re-run
 > > 2026-09-29 and is green: 941 passed, 96 skipped, ruff clean.** Every
 > > GitHub secret the smoke workflow maps now exists. Read
-> > [section 12](../../step2/12-planner-map.md#12-the-planner-map-is-built-and-its-budget-was-corrected--2026-09-28).
+> > [section 12](../step2/12-planner-map.md#12-the-planner-map-is-built-and-its-budget-was-corrected--2026-09-28).
 >
 > > **2026-09-29: THE WEEKLY SMOKE RUN HAD BEEN RED FOR FOUR MONDAYS.** About
 > > half of its 41 failures were not dead providers - a missing Voyage mapping,
@@ -1073,8 +1073,8 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > Groq are refused locally now and light up by themselves once retrieval shrinks
 > the prompt. **The chain is 15 tiers ordered purely on measured score.**
 > Two Step 2 designs were recorded at the user's request:
-> [model routing](../../agent/design.md#model-routing--a-chain-per-task-not-a-model-per-task) and
-> [thinking presets](../../agent/design.md#thinking-level--a-user-preset-never-a-per-model-switch).
+> [model routing](../agent/design.md#model-routing--a-chain-per-task-not-a-model-per-task) and
+> [thinking presets](../agent/design.md#thinking-level--a-user-preset-never-a-per-model-switch).
 > Smoke tests now **parametrize over `CHAIN`**, so a new tier cannot be forgotten.
 
 > **2026-08-16, session 8 — no prompt work: the LLM layer was repaired and
@@ -1206,7 +1206,7 @@ see START HERE. Branch `feat/hybrid-search`, level with `main`.**
 > chain. Mistral joined and became central. The generator chain was re-ordered on
 > two independent benchmark sources, which **demoted Nemotron 3 Ultra from tier 1
 > to tier 4**. Embedder and reranker chains were designed for the first time.
-> The Step 2 [agent design](../../agent/design.md#agent-design--step-2-recorded-2026-08-11) was also
+> The Step 2 [agent design](../agent/design.md#agent-design--step-2-recorded-2026-08-11) was also
 > recorded — intent→plan, the correspondence gate, and the citation rule.
 
 **Where the code actually stands (end of session 3):**

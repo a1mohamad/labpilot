@@ -609,7 +609,7 @@ mention`"* — so stopping early becomes visible and countable.
 
 **The template found two capabilities the library was missing** —
 `extract_outcomes` (withdrawn 2026-11-12, section 31) and `propose_fix`. Add them to
-[The capability library](../../agent/design.md#the-capability-library) when Step 2 is built.
+[The capability library](../agent/design.md#the-capability-library) when Step 2 is built.
 
 **The honest Step 0 limit:** every `not in context` in §7 may be a false alarm
 caused by the deliberately bad selector. Removing that is exactly what Steps 1

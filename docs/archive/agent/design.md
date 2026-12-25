@@ -1,6 +1,8 @@
 # Agent design
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** The first idea of the agent (August 2026). [The redesign](../../step2/41-the-redesign.md) replaced it. The part about web search is [a page of its own](../../product/web-search-and-mcp.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ## Agent Design — Step 2, recorded 2026-08-11
 
@@ -150,19 +152,19 @@ is what makes 0-, 1- and 2-artifact sessions work through one mechanism:
 
 **Six of these nodes return a TYPED VALUE, not prose, and `typesafe/jev-1.13`
 fits every one — see
-[where else Jev fits](../llm/jev.md#where-else-it-fits--step-2-and-none-of-it-is-built).
+[where else Jev fits](../../llm/jev.md#where-else-it-fits--step-2-and-none-of-it-is-built).
 It is already chain 3's second model. It can write nothing, so
 `explain_divergence` is not on that list.**
 
 When a requested capability's precondition is unmet, the agent **says what is
 missing** rather than failing or improvising — see
-[UI shape](../product/ui.md#ui-shape--step-3-recorded-now).
+[UI shape](../../product/ui.md#ui-shape--step-3-recorded-now).
 
-> **UPDATE 2026-10-08 (D31, [19.7](../step2/19-design-decisions.md#197-one-final-node-respond-ends-every-plan-d31)).**
+> **UPDATE 2026-10-08 (D31, [19.7](../../step2/19-design-decisions.md#197-one-final-node-respond-ends-every-plan-d31)).**
 > The nodes that write for a person (`answer_question`, `explain_divergence`,
 > `propose_next`) are meant to become ONE final node, `respond`, added by code at the end
 > of every plan. The table above is left as it was until that is built. Which nodes return
-> a shape and which return plain text is in [19.3](../step2/19-design-decisions.md#193-where-function-calling-is-used-d13-scope--d29).
+> a shape and which return plain text is in [19.3](../../step2/19-design-decisions.md#193-where-function-calling-is-used-d13-scope--d29).
 
 > **UPDATE 2026-10-14 ([21.3](../step2/21-final-design.md#213-where-every-planned-node-lives)).** Every capability above now
 > has a slice. `summarize` is slice 3, `find_bugs` and `find_missing` are slice 9, `verify` is the
@@ -228,7 +230,7 @@ alone. **Route by model name, never by tier index.**
 *(Designed 2026-08-17, at the user's request. A **Step 3** feature — it needs a
 UI. Recorded now so it is not re-derived.)*
 
-> **UPDATE 2026-10-08 (D32, [19.8](../step2/19-design-decisions.md#198-two-controls-in-the-ui-effort-and-strength-d32-step-3)).**
+> **UPDATE 2026-10-08 (D32, [19.8](../../step2/19-design-decisions.md#198-two-controls-in-the-ui-effort-and-strength-d32-step-3)).**
 > The UI gets TWO controls instead of one Fast/Balanced/Deep preset: **Effort**
 > (this section: thinking level and `max_tokens`) and **Strength** (which chain). The
 > reasoning below about thinking still holds; the single three-value preset is replaced.
@@ -284,7 +286,7 @@ entirely. Check before building a preset that depends on it.
 a finding.~~ **Measured 2026-08-17: HIGH is the wrong default for a long
 answer.** On an identical prompt, HIGH spent 93% of a 32,000-token budget on
 thoughts and returned a truncated report; MEDIUM finished and wrote 2.5× more —
-see [thinking burn](../step0/prompt-experiments.md#thinking-burn-high-is-not-better-measured-2026-08-17).
+see [thinking burn](../../step0/prompt-experiments.md#thinking-burn-high-is-not-better-measured-2026-08-17).
 
 **So the preset table above is wrong where it puts `explain_divergence` at
 `high`.** A knob that produces a *worse* answer when turned up is a broken knob.
@@ -323,7 +325,7 @@ Three more things only the graph can do:
 
 ### The correspondence gate — Step 2
 
-> **REPLACED 2026-10-29 (D78, [section 28](../step2/28-slice-8-gate.md#28-slice-8--the-correspondence-gate-redesigned-on-summaries--decided-2026-10-29)).** The cosine threshold below is NOT the design any more: the gate is ONE function-calling call that compares the two summaries (FULL, PARTIAL or NONE plus a reason), with no claims, no search scores and no threshold for each embedder. The text below is kept as history. What still holds: the gate is a SEPARATE step that can halt the graph (never an instruction inside the main prompt), and on a halt the user gets the two summaries and not an error.
+> **REPLACED 2026-10-29 (D78, [section 28](../../step2/28-slice-8-gate.md#28-slice-8--the-correspondence-gate-redesigned-on-summaries--decided-2026-10-29)).** The cosine threshold below is NOT the design any more: the gate is ONE function-calling call that compares the two summaries (FULL, PARTIAL or NONE plus a reason), with no claims, no search scores and no threshold for each embedder. The text below is kept as history. What still holds: the gate is a SEPARATE step that can halt the graph (never an instruction inside the main prompt), and on a halt the user gets the two summaries and not an error.
 
 **Never put "tell me if they don't correspond" inside the main prompt.** The
 model will find *something* — being unhelpful is against its training. The check
@@ -372,7 +374,7 @@ to Cloudflare.
 
 ### Web search — Step 2.5, opt-in, and where MCP finally fits
 
-> **CLARIFIED 2026-10-08 (D33, [19.9](../step2/19-design-decisions.md#199-web-search-two-kinds-d33)).** The web search
+> **CLARIFIED 2026-10-08 (D33, [19.9](../../step2/19-design-decisions.md#199-web-search-two-kinds-d33)).** The web search
 > described in this section is the **HEAVY** kind (fetch pages, chunk, embed, store,
 > rerank). A plain, fast web search (one search API call, snippets only) is a possible
 > second mode that is not written yet. The UI offers the two as separate choices.

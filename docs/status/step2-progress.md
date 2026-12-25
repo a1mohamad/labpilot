@@ -13,8 +13,8 @@ One line for each slice. The story of a slice stands on its page. The older, lon
 | 1 | how fast is each model? | done 2026-09-30; measured again in slice 11 | [15](../step2/15-slice-1-latency.md), [31d](../step2/31d-model-measurement.md) |
 | 2 | a graph in place of one function, and a chat that is saved | done 2026-10-14 | [17a](../step2/17a-chat-memory.md), [17b](../step2/17b-slice-2.md) |
 | 3 | the summaries of A and B, made at the same time | done 2026-10-18 | [17c](../step2/17c-slice-3.md) |
-| 4 | the planner | done 2026-10-19; **replaced** by the redesign (D172) | [17d](../step2/17d-slice-4.md) |
-| 5 | run the plan: one search for each query | done 2026-10-21; **replaced** by the redesign | [17e](../step2/17e-slice-5.md) |
+| 4 | the planner | done 2026-10-19; **replaced** by the redesign (D172) | [17d](../archive/step2/17d-slice-4.md) |
+| 5 | run the plan: one search for each query | done 2026-10-21; **replaced** by the redesign | [17e](../archive/step2/17e-slice-5.md) |
 | 6 | follow-up questions; 0, 1 or 2 files | done 2026-10-22 | [17f](../step2/17f-slice-6.md) |
 | 7 | the claims of A, and a check of each one | done 2026-10-24; the claims stay, the check became the tool "compare" | [23](../step2/23-slice-7-design.md) to [27](../step2/27-slice-7-decisions-and-slice-13.md) |
 | 8 | the gate: do A and B belong together? | done 2026-10-31 | [28](../step2/28-slice-8-gate.md) |

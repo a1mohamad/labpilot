@@ -461,7 +461,7 @@ generation-time problem below — it cannot generate.
 > by quality and quota, never once by speed — and it must handle EVERY tier,
 > because the chain falls back and any tier can serve any node.
 >
-> **Read [the Step 2 time block](../agent/design.md#agent-design--step-2-recorded-2026-08-11)
+> **Read [the Step 2 time block](../archive/agent/design.md#agent-design--step-2-recorded-2026-08-11)
 > before designing a single node.**
 
 > ### ✅ STEP 1 IS CLOSED — 2026-09-19. ALL NINE SLICES, MEASURED AND SHIPPED

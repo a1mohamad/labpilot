@@ -13,10 +13,9 @@ every measurement, and the rules of the project.
 |---|---|
 | [status/](status/current.md) | where the project stands, what is next, the branches, the history |
 | [rules/](rules/sessions-and-commits.md) | how we work: [sessions and commits](rules/sessions-and-commits.md), [teaching](rules/teaching-and-communication.md), [modularization](rules/modularization.md), [sources and network](rules/sources-and-network.md), [traps](rules/traps.md) |
-| [product/](product/overview.md) | the product, [the UI](product/ui.md), [the memory budget](product/memory-budget.md), [the build plan](product/build-plan.md), [risks](product/open-risks.md), [out of scope](product/out-of-scope.md) |
+| [product/](product/overview.md) | the product, [the UI](product/ui.md), [the memory budget](product/memory-budget.md), [the build plan](product/build-plan.md), [web search and MCP](product/web-search-and-mcp.md), [risks](product/open-risks.md), [out of scope](product/out-of-scope.md) |
 | [development/](development/environment.md) | [environment](development/environment.md), [code style and tests](development/code-style-and-tests.md), [mutation testing](development/mutation-testing.md), [layers](development/architecture-layers.md), [CI](development/ci-and-smoke-tests.md), [git](development/git-and-dependencies.md) |
 | [architecture/](architecture/stack.md) | the stack |
-| [agent/](agent/design.md) | the first agent design of Step 2 (2026-08), with later notes |
 | [llm/](llm/chains.md) | the three chains, gateways, quotas, limits, [failure rules](llm/failure-rules-and-limits.md), accounts |
 | [retrieval/](retrieval/design.md) | retrieval design and [chunking](retrieval/chunking.md) |
 | [prompts/](prompts/comparison-template.md) | the comparison template and citations |

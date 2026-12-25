@@ -1,6 +1,8 @@
 # Section 17.19 to 17.21: slice 4, the planner
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** The planner left the product with the redesign ([D172](../../step2/41-the-redesign.md)). What is still true: [what the planner taught us](../../step2/17g-learned-from-the-planner.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 #### 17.19 Slice 4, lesson 1 (function calling) was done, 2026-10-18
 

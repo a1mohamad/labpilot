@@ -105,7 +105,7 @@ equal. **Add an impact column before scoring anything again.**
 
 Identical prompt and model, only `thinkingLevel` changed: **HIGH** → visible answer 2,253, spent thinking ~29,747 (**93%**), `MAX_TOKENS`; **MEDIUM** → visible **5,655**, thinking
 ~26,345, `STOP`. **MEDIUM produced 2.5× more report and a better one** (the user proposed MEDIUM; this file's author argued HIGH "to hold one variable" and lost the run). It
-retires the note under [thinking presets](../agent/design.md#thinking-level--a-user-preset-never-a-per-model-switch) that every measurement ran at HIGH, and explains `20-42`, `20-45` and `21-24`
+retires the note under [thinking presets](../archive/agent/design.md#thinking-level--a-user-preset-never-a-per-model-switch) that every measurement ran at HIGH, and explains `20-42`, `20-45` and `21-24`
 — **four runs killed by thinking burn, not provider failure.** > **More thinking is not more answer; past some point it is less.** `MEDIUM` is the default for report-sized outputs;
 `HIGH` must be justified by a measurement.
 

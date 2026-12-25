@@ -8,7 +8,7 @@
 slices did not build most of the nodes the capability library promises (`summarize`,
 `find_missing`, `find_bugs`, the final `respond` node and others), and the list was rewritten
 together. The reasons, the new decisions D39 to D44 and the map from every planned node to its
-slice are in [section 21](../../step2/21-final-design.md#21-the-final-design-and-the-new-slice-list--agreed-2026-10-14).
+slice are in [section 21](../step2/21-final-design.md#21-the-final-design-and-the-new-slice-list--agreed-2026-10-14).
 Notes elsewhere in this file that name a Step 2 slice were changed to the new numbers. Notes
 about Step 1 slices (for example "slice 7 wired the ask path") are history and keep theirs.)*
 

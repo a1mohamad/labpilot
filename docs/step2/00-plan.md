@@ -59,7 +59,7 @@ Claude Code indexing (vadim.blog) · Cursor indexing
 | # | decision |
 |---|---|
 | **D1** | **Step 2 is PLAN-AND-EXECUTE as the main shape, and ReAct is used in exactly ONE place (D4).** *(Clarified 2026-10-08: the old wording "not ReAct" misled the user. The design is a mixture with the focus on plan-and-execute. See [19.1](19-design-decisions.md#191-plan-and-execute-and-react-together-d1-clarified).)* This confirms the existing LangGraph choice — but it was taste before and it is evidence now (F9). LabPilot is report generation with a knowable structure and independent, parallelizable steps, which is the exact case the benchmark gives to plan-and-execute |
-| **D2** | **THE PLANNER WRITES THE QUERIES**, from the user's question. Queries are NOT fixed. `extract_claims` stops being the front door and becomes ONE node the planner may choose *(clarified 2026-10-14, [D39](21-final-design.md#212-decisions): claims stay as a safety net for questions with A and B, and a small A merges the planner and the claim call)* |
+| **D2** | **THE PLANNER WRITES THE QUERIES**, from the user's question. Queries are NOT fixed. `extract_claims` stops being the front door and becomes ONE node the planner may choose *(clarified 2026-10-14, [D39](../archive/step2/21-final-design.md#212-decisions): claims stay as a safety net for questions with A and B, and a small A merges the planner and the claim call)* |
 | **D3** | **REVISED BY D13 — read that first.** *(Fixed 2026-10-08: this row used to say "STRUCTURED OUTPUT, not function calling", which was the OLD decision.)* The asking channel is **FUNCTION CALLING first, with first-valid-JSON parsing as the fallback**, for every node whose output code reads. Nodes that write prose for a person use plain text. Scope and table: [19.3](19-design-decisions.md#193-where-function-calling-is-used-d13-scope--d29) |
 | **D4** | **Exactly ONE ReAct loop**: re-search when `verify` reports *not found*. **Max 2 retries**, against a budget (F12) |
 | **D5** | A **decontextualization node** for turn 2 onward, rewriting a follow-up into a standalone query (F11) |
@@ -178,7 +178,7 @@ selector that slice 7 deleted.
 slices did not build most of the nodes the capability library promises (`summarize`,
 `find_missing`, `find_bugs`, the final `respond` node and others), and the list was rewritten
 together. The reasons, the new decisions D39 to D44 and the map from every planned node to its
-slice are in [section 21](21-final-design.md#21-the-final-design-and-the-new-slice-list--agreed-2026-10-14).
+slice are in [section 21](../archive/step2/21-final-design.md#21-the-final-design-and-the-new-slice-list--agreed-2026-10-14).
 Notes elsewhere in this file that name a Step 2 slice were changed to the new numbers. Notes
 about Step 1 slices (for example "slice 7 wired the ask path") are history and keep theirs.)*
 
@@ -314,7 +314,7 @@ aider/coders/base_coder.py:
 > default **2**. Our planner is ALWAYS in that no-files case, because the map is
 > the only view of the repository it gets. So aider's own behaviour argues for
 > MORE room here, not less. See
-> [section 12](12-planner-map.md#12-the-planner-map-is-built-and-its-budget-was-corrected--2026-09-28).
+> [section 12](../archive/step2/12-planner-map.md#12-the-planner-map-is-built-and-its-budget-was-corrected--2026-09-28).
 
 > **aider's repo map defaults to `--map-tokens 1000`.**
 
@@ -370,7 +370,7 @@ costs **zero extra calls**, because the question is embedded for search anyway.
 
 | # | decision |
 |---|---|
-| **D10** | The planner gets its **own budget**, `PLANNER_BUDGET`, not `OUTLINE_BUDGET` - the two compete with different things. Applied **per tier** as `min(PLANNER_BUDGET, what this tier can take)`, which is section 11.1's grid. **35 of 40 tiers hold 250,000+**; the line that matters is **16,000, Gemma's input cap**, which is the largest free quota in the project. **SET TO 12,000 on 2026-09-28** - what is left of that cap after the 10% margin and the rest of the call, not half of it. Slice 4 makes it DYNAMIC per call. See [section 12](12-planner-map.md#12-the-planner-map-is-built-and-its-budget-was-corrected--2026-09-28) |
+| **D10** | The planner gets its **own budget**, `PLANNER_BUDGET`, not `OUTLINE_BUDGET` - the two compete with different things. Applied **per tier** as `min(PLANNER_BUDGET, what this tier can take)`, which is section 11.1's grid. **35 of 40 tiers hold 250,000+**; the line that matters is **16,000, Gemma's input cap**, which is the largest free quota in the project. **SET TO 12,000 on 2026-09-28** - what is left of that cap after the 10% margin and the rest of the call, not half of it. Slice 4 makes it DYNAMIC per call. See [section 12](../archive/step2/12-planner-map.md#12-the-planner-map-is-built-and-its-budget-was-corrected--2026-09-28) |
 | **D11** | The map is **RANKED and ELIDED**, aider-style, built from headers we already store. **Rank only when it does not fit** - most repositories fit, and then ranking is a cost with no benefit. **Cosine first (free), a reranker as a measured upgrade.** And **BIAS, never filter**: every file keeps at least one row, because hiding what the question does not mention is the one failure the map exists to prevent |
 | **D12** | Check the **Jev family and any new decision-model providers** in the catalogue, with M3. Jev is listwise, typed and ~1.2s, so it is a natural ranker for map rows as well as for chunks |
 | **D13** | **D3 IS REVISED, at the user's instruction: use FUNCTION CALLING where the tier supports it, and STRUCTURED OUTPUT where it does not.** The honest cost is **two code paths** in the LLM layer instead of one, and a per-tier capability flag that has to stay true. The honest gain is provider-enforced arguments on the tiers that have them. **M3 decides how many tiers that actually is** - if it is most of them the hybrid is worth it, and if it is few, D3 stands as written. **M3 RESULT: 23 of the 24 tiers that answered, so D13 stands (section 9).** *Scope, written 2026-10-08 as D29: which nodes use it and which do not — [19.3](19-design-decisions.md#193-where-function-calling-is-used-d13-scope--d29).* |

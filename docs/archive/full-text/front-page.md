@@ -67,8 +67,8 @@ Read the two rule sections first — they change *how* everything below is done.
 [Input limits](../../llm/quotas-and-pools.md#two-kinds-of-limit-and-they-are-not-the-same-thing) ·
 [Reasoning shape](../../llm/failure-rules-and-limits.md#the-reasoning-content-shape--found-2026-08-16) ·
 [Adjacency retired](../../llm/quotas-and-pools.md#why-the-adjacency-rule-was-retired--2026-08-16) ·
-[**Model routing**](../../agent/design.md#model-routing--a-chain-per-task-not-a-model-per-task) ·
-[Thinking presets](../../agent/design.md#thinking-level--a-user-preset-never-a-per-model-switch) ·
+[**Model routing**](../agent/design.md#model-routing--a-chain-per-task-not-a-model-per-task) ·
+[Thinking presets](../agent/design.md#thinking-level--a-user-preset-never-a-per-model-switch) ·
 [**Why the fixes failed**](../../step0/prompt-experiments.md#the-prompt-fixes-were-measured-and-they-failed--2026-08-17) ·
 [**Slice 4 DONE**](../../step0/slices-1-to-4.md#slice-4--done-2026-08-17) ·
 [**Slice 5 DONE — Step 0 closed**](../../step0/slice-5-and-the-api.md#slice-5--done-2026-08-17) ·
@@ -135,7 +135,7 @@ Read the two rule sections first — they change *how* everything below is done.
 [**STEP 2 — THE PLAN, 15 slices (0 to 14)**](../../step2/00-plan.md#step-2--the-plan-recorded-2026-09-22) ·
 [**SLICE 10 REDESIGNED — no outcomes nodes, an ask-the-user pause**](../../step2/31a-slice-10-design.md#31-slice-10-redesigned--2026-11-12) ·
 [**The daily chain update — end of Step 3**](../../step3/daily-chain-update.md#32-the-daily-update-of-the-chain-and-the-routes--an-idea-of-the-user-2026-11-18-for-the-end-of-step-3) ·
-[Agent Design](../../agent/design.md#agent-design--step-2-recorded-2026-08-11) ·
+[Agent Design](../agent/design.md#agent-design--step-2-recorded-2026-08-11) ·
 [Build Plan](../../product/build-plan.md#build-plan--walking-skeleton) · [Fine-Tuning](../../step4/fine-tuning.md#fine-tuning-plan) ·
 [Risks](../../product/open-risks.md#open-risks--revisit-before-or-during-the-build) ·
 [Out of Scope](../../product/out-of-scope.md#explicitly-out-of-scope-for-v1)

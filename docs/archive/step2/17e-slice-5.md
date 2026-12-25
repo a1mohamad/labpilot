@@ -1,6 +1,8 @@
 # Section 17.22 and 17.23: slice 5, run the plan
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** "Run the plan" left the product with the redesign ([D172](../../step2/41-the-redesign.md)). What is still true: [what the planner taught us](../../step2/17g-learned-from-the-planner.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 #### 17.22 Slice 5, lesson 1 was done, 2026-10-19
 

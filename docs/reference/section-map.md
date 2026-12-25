@@ -28,14 +28,14 @@ The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in [the
 | 10.7 | THREE MORE DECISIONS | [step2/10-slice-0-memory.md](../step2/10-slice-0-memory.md#107-three-more-decisions) |
 | 10.8 | THE METHOD LESSON, EARNED THREE TIMES IN ONE SESSION | [step2/10-slice-0-memory.md](../step2/10-slice-0-memory.md#108-the-method-lesson-earned-three-times-in-one-session) |
 | 11 | NOT STEP 2 | [step2/00-plan.md](../step2/00-plan.md#11-not-step-2) |
-| 12 | THE PLANNER MAP IS BUILT, AND ITS BUDGET WAS CORRECTED — 2026-09-28 | [step2/12-planner-map.md](../step2/12-planner-map.md#12-the-planner-map-is-built-and-its-budget-was-corrected--2026-09-28) |
-| 12.1 | What was built | [step2/12-planner-map.md](../step2/12-planner-map.md#121-what-was-built) |
-| 12.2 | The gateway work that rode along | [step2/12-planner-map.md](../step2/12-planner-map.md#122-the-gateway-work-that-rode-along) |
-| 12.3 | THE BUDGET WAS WRONG, and the user found it | [step2/12-planner-map.md](../step2/12-planner-map.md#123-the-budget-was-wrong-and-the-user-found-it) |
-| 12.4 | Where file text enters the queries — settled, because it confused us | [step2/12-planner-map.md](../step2/12-planner-map.md#124-where-file-text-enters-the-queries--settled-because-it-confused-us) |
-| 12.5 | Still open | [step2/12-planner-map.md](../step2/12-planner-map.md#125-still-open) |
-| 12.6 | Three small debts closed — 2026-09-28 | [step2/12-planner-map.md](../step2/12-planner-map.md#126-three-small-debts-closed--2026-09-28) |
-| 12.7 | Jev has a FREE second route, through Netlify — 2026-09-29, LIVE | [step2/12-planner-map.md](../step2/12-planner-map.md#127-jev-has-a-free-second-route-through-netlify--2026-09-29-live) |
+| 12 | THE PLANNER MAP IS BUILT, AND ITS BUDGET WAS CORRECTED — 2026-09-28 | [archive/step2/12-planner-map.md](../archive/step2/12-planner-map.md#12-the-planner-map-is-built-and-its-budget-was-corrected--2026-09-28) |
+| 12.1 | What was built | [archive/step2/12-planner-map.md](../archive/step2/12-planner-map.md#121-what-was-built) |
+| 12.2 | The gateway work that rode along | [archive/step2/12-planner-map.md](../archive/step2/12-planner-map.md#122-the-gateway-work-that-rode-along) |
+| 12.3 | THE BUDGET WAS WRONG, and the user found it | [archive/step2/12-planner-map.md](../archive/step2/12-planner-map.md#123-the-budget-was-wrong-and-the-user-found-it) |
+| 12.4 | Where file text enters the queries — settled, because it confused us | [archive/step2/12-planner-map.md](../archive/step2/12-planner-map.md#124-where-file-text-enters-the-queries--settled-because-it-confused-us) |
+| 12.5 | Still open | [archive/step2/12-planner-map.md](../archive/step2/12-planner-map.md#125-still-open) |
+| 12.6 | Three small debts closed — 2026-09-28 | [archive/step2/12-planner-map.md](../archive/step2/12-planner-map.md#126-three-small-debts-closed--2026-09-28) |
+| 12.7 | Jev has a FREE second route, through Netlify — 2026-09-29, LIVE | [archive/step2/12-planner-map.md](../archive/step2/12-planner-map.md#127-jev-has-a-free-second-route-through-netlify--2026-09-29-live) |
 | 13 | ROUTEWAY — probed live 2026-09-29, and what the limits decided | [step2/13-routeway.md](../step2/13-routeway.md#13-routeway--probed-live-2026-09-29-and-what-the-limits-decided) |
 | 13.1 | THE LIMITS ARE THE DECISION — every number from the API | [step2/13-routeway.md](../step2/13-routeway.md#131-the-limits-are-the-decision--every-number-from-the-api) |
 | 13.2 | WHAT WAS MEASURED, model by model | [step2/13-routeway.md](../step2/13-routeway.md#132-what-was-measured-model-by-model) |
@@ -82,11 +82,11 @@ The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in [the
 | 17.16 | Slice 3, lesson 1 was done, 2026-10-17 | [step2/17c-slice-3.md](../step2/17c-slice-3.md#1716-slice-3-lesson-1-was-done-2026-10-17) |
 | 17.17 | Slice 3, lessons 2 and 3 were taught, 2026-10-17 | [step2/17c-slice-3.md](../step2/17c-slice-3.md#1717-slice-3-lessons-2-and-3-were-taught-2026-10-17) |
 | 17.18 | Slice 3 closed: the check of the whole app and the split, 2026-10-18 | [step2/17c-slice-3.md](../step2/17c-slice-3.md#1718-slice-3-closed-the-check-of-the-whole-app-and-the-split-2026-10-18) |
-| 17.19 | Slice 4, lesson 1 (function calling) was done, 2026-10-18 | [step2/17d-slice-4.md](../step2/17d-slice-4.md#1719-slice-4-lesson-1-function-calling-was-done-2026-10-18) |
-| 17.20 | Slice 4, lessons 2 to 5 were done, 2026-10-18 and 19 | [step2/17d-slice-4.md](../step2/17d-slice-4.md#1720-slice-4-lessons-2-to-5-were-done-2026-10-18-and-19) |
-| 17.21 | The closing review of slices 3 and 4, 2026-10-19 | [step2/17d-slice-4.md](../step2/17d-slice-4.md#1721-the-closing-review-of-slices-3-and-4-2026-10-19) |
-| 17.22 | Slice 5, lesson 1 was done, 2026-10-19 | [step2/17e-slice-5.md](../step2/17e-slice-5.md#1722-slice-5-lesson-1-was-done-2026-10-19) |
-| 17.23 | Slice 5 is DONE: lessons 2 and 3, the pool, the move to `search_one` only, and the closing review — 2026-10-20 and 21 | [step2/17e-slice-5.md](../step2/17e-slice-5.md#1723-slice-5-is-done-lessons-2-and-3-the-pool-the-move-to-search_one-only-and-the-closing-review--2026-10-20-and-21) |
+| 17.19 | Slice 4, lesson 1 (function calling) was done, 2026-10-18 | [archive/step2/17d-slice-4.md](../archive/step2/17d-slice-4.md#1719-slice-4-lesson-1-function-calling-was-done-2026-10-18) |
+| 17.20 | Slice 4, lessons 2 to 5 were done, 2026-10-18 and 19 | [archive/step2/17d-slice-4.md](../archive/step2/17d-slice-4.md#1720-slice-4-lessons-2-to-5-were-done-2026-10-18-and-19) |
+| 17.21 | The closing review of slices 3 and 4, 2026-10-19 | [archive/step2/17d-slice-4.md](../archive/step2/17d-slice-4.md#1721-the-closing-review-of-slices-3-and-4-2026-10-19) |
+| 17.22 | Slice 5, lesson 1 was done, 2026-10-19 | [archive/step2/17e-slice-5.md](../archive/step2/17e-slice-5.md#1722-slice-5-lesson-1-was-done-2026-10-19) |
+| 17.23 | Slice 5 is DONE: lessons 2 and 3, the pool, the move to `search_one` only, and the closing review — 2026-10-20 and 21 | [archive/step2/17e-slice-5.md](../archive/step2/17e-slice-5.md#1723-slice-5-is-done-lessons-2-and-3-the-pool-the-move-to-search_one-only-and-the-closing-review--2026-10-20-and-21) |
 | 17.24 | Slice 6 is DONE: follow-ups, `respond` for 0, 1 and 2 files, the door and the closing review — 2026-10-21 and 22 | [step2/17f-slice-6.md](../step2/17f-slice-6.md#1724-slice-6-is-done-follow-ups-respond-for-0-1-and-2-files-the-door-and-the-closing-review--2026-10-21-and-22) |
 | 18 | SLICE 9 — a big repository as side A, decided 2026-10-07 | [step2/18-big-repository.md](../step2/18-big-repository.md#18-slice-9--a-big-repository-as-side-a-decided-2026-10-07) |
 | 18.1 | The project in one picture (the user asked for this reset) | [step2/18-big-repository.md](../step2/18-big-repository.md#181-the-project-in-one-picture-the-user-asked-for-this-reset) |
@@ -110,14 +110,14 @@ The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in [the
 | 20.3 | LiteRouter, read from its own dashboard | [step2/20-free-model-sweep.md](../step2/20-free-model-sweep.md#203-literouter-read-from-its-own-dashboard) |
 | 20.4 | What was changed, and the evidence | [step2/20-free-model-sweep.md](../step2/20-free-model-sweep.md#204-what-was-changed-and-the-evidence) |
 | 20.5 | Open | [step2/20-free-model-sweep.md](../step2/20-free-model-sweep.md#205-open) |
-| 21 | THE FINAL DESIGN AND THE NEW SLICE LIST — agreed 2026-10-14 | [step2/21-final-design.md](../step2/21-final-design.md#21-the-final-design-and-the-new-slice-list--agreed-2026-10-14) |
-| 21.1 | The flow, for one question with A and B both uploaded | [step2/21-final-design.md](../step2/21-final-design.md#211-the-flow-for-one-question-with-a-and-b-both-uploaded) |
-| 21.2 | Decisions | [step2/21-final-design.md](../step2/21-final-design.md#212-decisions) |
-| 21.3 | Where every planned node lives | [step2/21-final-design.md](../step2/21-final-design.md#213-where-every-planned-node-lives) |
-| 21.4 | Old slice numbers and new ones | [step2/21-final-design.md](../step2/21-final-design.md#214-old-slice-numbers-and-new-ones) |
-| 21.5 | Measurements and code that changed | [step2/21-final-design.md](../step2/21-final-design.md#215-measurements-and-code-that-changed) |
-| 21.6 | Still open | [step2/21-final-design.md](../step2/21-final-design.md#216-still-open) |
-| 21.7 | What this changed in older text | [step2/21-final-design.md](../step2/21-final-design.md#217-what-this-changed-in-older-text) |
+| 21 | THE FINAL DESIGN AND THE NEW SLICE LIST — agreed 2026-10-14 | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md#21-the-final-design-and-the-new-slice-list--agreed-2026-10-14) |
+| 21.1 | The flow, for one question with A and B both uploaded | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md#211-the-flow-for-one-question-with-a-and-b-both-uploaded) |
+| 21.2 | Decisions | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md#212-decisions) |
+| 21.3 | Where every planned node lives | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md#213-where-every-planned-node-lives) |
+| 21.4 | Old slice numbers and new ones | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md#214-old-slice-numbers-and-new-ones) |
+| 21.5 | Measurements and code that changed | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md#215-measurements-and-code-that-changed) |
+| 21.6 | Still open | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md#216-still-open) |
+| 21.7 | What this changed in older text | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md#217-what-this-changed-in-older-text) |
 | 22 | BAZAARLINK — probed and added to the chain, 2026-10-18 | [step2/22-bazaarlink.md](../step2/22-bazaarlink.md#22-bazaarlink--probed-and-added-to-the-chain-2026-10-18) |
 | 22.1 | What it is, and which models are free | [step2/22-bazaarlink.md](../step2/22-bazaarlink.md#221-what-it-is-and-which-models-are-free) |
 | 22.2 | The quota: "60 a day" is 60 UNITS for the whole ACCOUNT | [step2/22-bazaarlink.md](../step2/22-bazaarlink.md#222-the-quota-60-a-day-is-60-units-for-the-whole-account) |

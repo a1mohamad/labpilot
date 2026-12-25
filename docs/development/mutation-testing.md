@@ -102,7 +102,7 @@ exists.*
 **And skills stay out of LabPilot itself.** They are a Claude-platform feature,
 while the chain runs on Google, Mistral, OpenRouter and Cloudflare — the same
 provider-neutrality argument that rejected the Claude Agent SDK. The Step 2
-[capability library](../agent/design.md#the-capability-library) is already this idea implemented
+[capability library](../archive/agent/design.md#the-capability-library) is already this idea implemented
 across providers, with one deliberate difference: **our planner chooses in
 code**, because *"never burn a generation call to decide how to spend generation
 calls."*
