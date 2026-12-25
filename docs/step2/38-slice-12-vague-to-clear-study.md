@@ -2,7 +2,7 @@
 
 [Docs home](../README.md)
 
-*Written 2026-12-15. The design is on [current status](../status/current.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11)
+*Written 2026-12-15. The design is on [current status](../status/history.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11)
 (V1 to V16). This page holds what was built in SCRATCH, measured and agreed in the first study session. **Nothing is
 in the product code. No D number is given: D168 comes after the answer measurement (level 3).** Scratch:
 `labpilot-pairs/harness/second_look/vtc_*.py`, results in `sum2_out/vtc_*.json`. Model: Gemini 3.5 Flash-Lite unless

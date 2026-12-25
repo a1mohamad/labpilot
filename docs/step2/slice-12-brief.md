@@ -34,10 +34,10 @@ as one job with its checklist and skeptic, the final answer in slice 13, the rou
 
 **UPDATE 2026-12-11:** the summary part and the claims of a paper are built ([37](37-slice-12-built.md)). The last
 open piece, a vague question turned into a clear one, is designed (a general rewrite node before the planner; not
-built, not measured) → [current status](../status/current.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11).
+built, not measured) → [current status](../status/history.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11).
 
 **UPDATE 2026-11-29:** job 1, one shared size check, is not a job of its own any more (S12-2 was removed). What was agreed
-since is in [the problem list](../status/current.md#slice-12-the-problem-list-2026-11-27).
+since is in [the problem list](../status/history.md#slice-12-the-problem-list-2026-11-27).
 
 | # | job | where the plan is |
 |---|---|---|

@@ -14,7 +14,7 @@ number; "Flash-Lite" is Gemini 3.5 Flash-Lite.
 
 ## Why a second look
 
-On 2026-12-01 the user said that the problems of slice 12 ([the list](../status/current.md#slice-12-the-problem-list-2026-11-27))
+On 2026-12-01 the user said that the problems of slice 12 ([the list](../status/history.md#slice-12-the-problem-list-2026-11-27))
 are tied together, and that most of them should be fixed in a general way, not one by one: **LabPilot does not know
 where to read.** So the study looked for tools that choose what to read, and measured each one.
 
@@ -70,7 +70,7 @@ gain is low noise.
 
 - **A vague question on a rewrite, with a cheap model** (Flash-Lite sweep R3 2-4 of 9). UPDATE 2026-12-11: the
   chosen direction is a rewrite node that turns the vague question into clear ones before the planner (designed, not
-  measured; [current status](../status/current.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11)); the sweep and
+  measured; [current status](../status/history.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11)); the sweep and
   the agent loop are not in the plan. The study of 2026-12-06 on
   [35](35-slice-12-summary-study.md) continues here.
 - **Which files the bug hunt reads on a big B** when there is no question: no method beat a random choice on 2026-12-02.

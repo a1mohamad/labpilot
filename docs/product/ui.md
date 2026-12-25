@@ -59,7 +59,7 @@ The page of Steps 0 to 2 is throwaway. These are the limits it taught us, so the
   the earlier clear questions and the last answer), and it reads the summaries, U2, the match table and A's claims.
   The box gets its `merged` question (one question that may name up to 3 parts); when the node says the question is
   already clear, the page says so instead of changing it. Asking the user with options after sending is a different
-  thing (D109 C) → [current status](../status/current.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11).
+  thing (D109 C) → [current status](../status/history.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11).
 
 #### When to stop and ask the user (V33, 2026-12-18)
 

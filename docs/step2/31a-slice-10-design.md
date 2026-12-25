@@ -44,7 +44,7 @@
 **UPDATE 2026-12-11 (designed, not measured):** the slice 12 rewrite node may also find that a vague question cannot
 be cleared from the pieces (example: "Which part: DQN, PPO or SAC?"); then the user is asked with options, the D109
 pause. Whether the rewrite node or the planner's `ask` field writes that question is open (V14 in
-[current status](../status/current.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11)).
+[current status](../status/history.md#slice-12-vague-to-clear-what-we-agreed-2026-12-11)).
 
 **UPDATE 2026-12-18 (V33):** when to stop for an unclear question, and how the page shows it, is written for Step 3 → [UI](../product/ui.md#when-to-stop-and-ask-the-user-v33-2026-12-18).
 
