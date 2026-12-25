@@ -187,3 +187,10 @@ def test_a_line_that_stands_in_two_parts_keeps_its_wrong_number():
     twice = (*_chunks(), *_chunks())
     wrong = 'B calls [B-36 "loss.backward()"].'
     assert repaired(wrong, twice) == wrong
+
+
+@pytest.mark.parametrize("word", ["vs", "vs.", "versus", "and", "but", ",", ";"])
+def test_two_citations_in_one_bracket_are_two(word):
+    # One answer wrote six of them with "vs", and none could be opened.
+    answer = f'[B-8 "x = \\"a\\"" {word} A-6 "y = 2"]'
+    assert [chunk_id for chunk_id, _ in find_citations(answer)] == ["B-8", "A-6"]

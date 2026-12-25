@@ -6,9 +6,11 @@ from dataclasses import dataclass
 from labpilot.ingest import Chunk
 from labpilot.prompts._ids import assign_ids
 
-# A quote ends before a bracket, a comma, or the "and" that some models write between
-# two citations in one bracket.
-_CITATION = re.compile(r'([AB]-\d+)\s+"(.*?)"(?=\s*(?:[,;\]]|and\s+[AB]-\d))')
+# A quote ends before a bracket, a comma, or the word that some models write between two
+# citations in one bracket: [B-1 "x" vs A-2 "y"].
+_CITATION = re.compile(
+    r'([AB]-\d+)\s+"(.*?)"(?=\s*(?:[,;\]]|(?:and|vs\.?|versus|but|while)\s+[AB]-\d))'
+)
 _MARKDOWN_ESCAPE = re.compile(r"\\(?=[^\w\s]|_)")
 
 

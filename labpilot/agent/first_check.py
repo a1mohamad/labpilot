@@ -31,7 +31,9 @@ def make_first_check_node(
             opened = whole if read_all else places
             notes = replace(notes.with_open(opened), checked=True)
             return {"notes": notes, "read_all": read_all}
-        done = run_actions(first_actions(need, places), case, tools)
+        copied = state["copied"]
+        actions = first_actions(need, places, case.works, copied=copied)
+        done = run_actions(actions, case, tools)
         notes = noted(notes, done)
         # The code around the findings stays open; with no finding, the code that was
         # checked: "nothing is wrong" must be seen in the code too.

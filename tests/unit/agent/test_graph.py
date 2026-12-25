@@ -181,7 +181,7 @@ def test_identical_files_are_still_checked_when_the_question_is_about_bugs():
 
 
 def test_a_changed_copy_compares_only_the_changed_places():
-    graph = Graph(b=work("B", BIG))
+    graph = Graph(b=work("B", {**BIG, "b.py": "x = 1"}))
     graph.copied = Copied("one changed copy", places=(A_PLACE, B_PLACE))
     run(graph)
     assert "choose" not in graph.calls

@@ -2,7 +2,15 @@ import pytest
 
 from labpilot.agent import Need, present_sides, safe_need, settled
 from labpilot.agent.action import ANALYZE, BUG_CHECK, COMPARE, READ
-from labpilot.agent.first_round import WHOLE_TOKENS, fits_whole, main_checks
+from labpilot.agent.first_round import (
+    COPY_GROUP_TOKENS,
+    COPY_GROUPS,
+    WHOLE_TOKENS,
+    copy_groups,
+    first_actions,
+    fits_whole,
+    main_checks,
+)
 from labpilot.agent.full_check import MAX_GROUPS, grouped, pieces
 from tests.fakes import work
 
@@ -85,3 +93,45 @@ def test_what_the_full_check_did_not_reach_is_named():
     (line,) = final["notes"].failed
     assert "NOT checked" in line and f"m{MAX_GROUPS + 1}.py" in line
     assert len(graph.bug_check.actions) == MAX_GROUPS
+
+
+def changed_copy(files: int, tokens: int):
+    """A and B with one changed function of about `tokens` tokens in each file."""
+    text = {
+        f"m{n}.py": f"def f():\n    return '{'word ' * tokens}'" for n in range(files)
+    }
+    works = {"A": work("A", text), "B": work("B", text)}
+    places = [works[side].find(f"{name}::f") for name in text for side in ("A", "B")]
+    return works, places
+
+
+def test_the_changes_of_a_copy_are_compared_in_groups_with_both_sides():
+    works, places = changed_copy(files=6, tokens=2_000)
+    groups = copy_groups(places, works)
+    assert [place for group in groups for place in group] == places
+    assert 1 < len(groups) <= COPY_GROUPS
+    for group in groups:
+        assert {p.source for p in group if p.side == "A"} == {
+            p.source for p in group if p.side == "B"
+        }
+
+
+def test_a_big_copy_gets_bigger_groups_and_never_more_of_them():
+    works, places = changed_copy(files=30, tokens=2_000)
+    groups = copy_groups(places, works)
+    assert len(groups) <= COPY_GROUPS and sum(map(len, groups)) == 60
+
+
+def test_a_small_copy_is_one_comparison_and_so_is_every_other_pair():
+    works, places = changed_copy(files=3, tokens=100)
+    assert sum(works[p.side].cost(p) for p in places) < COPY_GROUP_TOKENS
+    need = Need(True, ("A", "B"), "differ")
+    assert len(first_actions(need, places, works, copied=True)) == 1
+    works, places = changed_copy(files=6, tokens=2_000)
+    assert len(first_actions(need, places, works)) == 1
+
+
+def test_the_two_places_of_one_change_stay_together_when_only_b_has_the_line():
+    works, places = changed_copy(files=2, tokens=8_000)
+    swapped = [places[1], places[0], places[2], places[3]]  # B is named first
+    assert [len(group) for group in copy_groups(swapped, works)] == [2, 2]
