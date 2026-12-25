@@ -41,8 +41,8 @@ class Notes:
     def with_findings(self, found: Sequence[Finding]) -> Notes:
         """The new findings behind the old ones; the numbers never move, because a
         guess names its findings by number. A repeat is left out, but it may bring the
-        effect that the first one did not name."""
-        kept = list(self.findings)
+        effect that the first one did not name. What has no room is told."""
+        kept, no_room = list(self.findings), 0
         for finding in map(honest, found):
             at = next((n for n, k in enumerate(kept) if same(finding, k)), None)
             if at is not None:
@@ -50,7 +50,13 @@ class Notes:
                     kept[at] = replace(kept[at], how=finding.how, effect=finding.effect)
             elif len(kept) < FINDINGS_KEPT:
                 kept.append(finding)
-        return replace(self, findings=tuple(kept))
+            else:
+                no_room += 1
+        failed = self.failed
+        if no_room:
+            line = f"{no_room} more finding(s) had no room here: the list is"
+            failed = (*failed, f"{line} not complete")
+        return replace(self, findings=tuple(kept), failed=failed)
 
     def with_guesses(self, settled: Sequence[Guess]) -> Notes:
         """The guesses of a turn, and behind them the earlier ones that it left out: a

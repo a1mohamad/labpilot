@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 
 from labpilot.agent.action import Action
+from labpilot.agent.finding import honest, weight
 from labpilot.agent.notes import Notes
 from labpilot.agent.tools import Case, Look, Tool
 from labpilot.timing import in_this_context
@@ -35,10 +36,13 @@ def run_actions(
 
 def noted(notes: Notes, done: Sequence[tuple[Action, Look]]) -> Notes:
     """The notes with every look: what was done, what was found, what is open now, and
-    what did not work. "Did not work" is never written as "nothing found"."""
+    what did not work. "Did not work" is never written as "nothing found".
+
+    The findings of all looks go in together, what matters most first: when there is no
+    room for all of them, the small ones are the ones that stay out."""
     for action, look in done:
-        notes = notes.with_look(action.key, look.line)
-        notes = notes.with_findings(look.findings).with_open(look.places)
+        notes = notes.with_look(action.key, look.line).with_open(look.places)
         if look.failed:
             notes = replace(notes, failed=(*notes.failed, look.line))
-    return notes
+    found = [honest(finding) for _, look in done for finding in look.findings]
+    return notes.with_findings(sorted(found, key=weight))

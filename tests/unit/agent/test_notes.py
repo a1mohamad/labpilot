@@ -16,7 +16,8 @@ from labpilot.agent import (
 from labpilot.agent.action import COMPARE, READ, Action
 from labpilot.agent.finding import BUG, NOT_KNOWN, PROBABLE
 from labpilot.agent.guess import SUPPORTED
-from labpilot.agent.notes import GUESSES_KEPT
+from labpilot.agent.notes import FINDINGS_KEPT, GUESSES_KEPT
+from labpilot.agent.run_actions import noted
 from labpilot.agent.stop_rules import (
     DONE,
     LOOP_SECONDS,
@@ -26,6 +27,7 @@ from labpilot.agent.stop_rules import (
     TURN_LIMIT,
     why_stop,
 )
+from labpilot.agent.tools import Look
 
 
 def proof(side="B", quote="x = 1", start=1):
@@ -151,3 +153,20 @@ def test_the_same_line_on_both_sides_does_not_prove_a_difference():
         a=proof("A", quote="x = step(x)"), b=proof(quote="X = step(x)")
     )
     assert honest(same_line).sure == PROBABLE
+
+
+def test_findings_that_have_no_room_are_told_and_the_small_ones_go_first():
+    # 60 findings became 40 without a word, the ones that came first (2026-12-25).
+    small = [
+        difference(f"small {n}", b=proof(quote=f"x = {n}"), how="") for n in range(50)
+    ]
+    big = [difference(f"big {n}", b=proof(quote=f"y = {n}")) for n in range(10)]
+    looks = [
+        (Action(COMPARE, b=("x",)), Look("one", findings=tuple(small))),
+        (Action(COMPARE, b=("y",)), Look("two", findings=tuple(big))),
+    ]
+    notes = noted(Notes(), looks)
+    kept = [finding.what for finding in notes.findings]
+    assert len(kept) == FINDINGS_KEPT and all(f"big {n}" in kept for n in range(10))
+    (line,) = notes.failed
+    assert "20 more" in line and "not complete" in line
