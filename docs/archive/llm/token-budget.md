@@ -1,6 +1,8 @@
 # Token budget
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** The limits stand on one page now: [the limits of each provider](../../llm/limits.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ### Token budget — decided 2026-08-10
 
@@ -183,7 +185,7 @@ Query-time embedding is ~20 tokens per turn and is effectively free.
 #### Reranker — one call per retrieval, three different ceilings
 
 > **CORRECTED 2026-09-09, twice. Both the call size and `r` were wrong — see
-> [the slice 6 theory](../step1/reranking.md#slice-6--the-theory-recorded-2026-09-09).**
+> [the slice 6 theory](../../step1/reranking.md#slice-6--the-theory-recorded-2026-09-09).**
 
 **The call size.** This section assumed 50 chunks × 500 tokens = 25,000. Our
 chunks **measure 229 tokens**, and Voyage publishes the real formula
@@ -272,7 +274,7 @@ between them — about six un-routed reports — while its **cheap** models give
 1,000 and its Gemma models 28,800.
 
 **That is the whole argument for
-[model routing](../archive/agent/design.md#model-routing--a-chain-per-task-not-a-model-per-task).** Spend
+[model routing](../agent/design.md#model-routing--a-chain-per-task-not-a-model-per-task).** Spend
 the 20/day models on `explain_divergence` only, and run the other nine calls on
 Flash-Lite, Gemma and Groq. Same report count, far better report.
 

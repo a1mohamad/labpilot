@@ -1,6 +1,8 @@
 # Constraints
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** The limits stand on one page now: [the limits of each provider](../../llm/limits.md). The rules about failures are on [failure rules](../../llm/failure-rules-and-limits.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ### Constraints
 - **OpenRouter free limits — verified 2026-08-10** from their own docs constants

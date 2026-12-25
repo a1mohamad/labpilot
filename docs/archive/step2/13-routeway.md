@@ -1,6 +1,8 @@
 # Section 13: Routeway
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** Today's facts about this gateway: [gateways](../../llm/gateways.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ### 13. ROUTEWAY — probed live 2026-09-29, and what the limits decided
 

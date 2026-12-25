@@ -235,7 +235,7 @@ Step 1.
 3. **A rule about comparing numbers** — see failure 2 above. Check that two
    numbers were measured the same way before subtracting them.
 4. **Real `max_tokens` values**, and the `thinking` field on `GeminiProvider`
-   that [Thinking models](../../llm/failure-rules-and-limits.md#thinking-models--the-count-is-at-least-four-of-seven)
+   that [Thinking models](../llm/failure-rules-and-limits.md#thinking-models--the-count-is-at-least-four-of-seven)
    defers to this slice. Get the exact REST field name from `<> Get code` in AI
    Studio, not from memory.
 
@@ -284,7 +284,7 @@ see [The sample pair](../../reference/sample-pair.md#the-sample-pair--quora_siam
   `smoke.yaml` maps them correctly. Tier 7 should pass on the next run.**
 - The weekly smoke run should print each raw response body **once**, to settle
   which of tiers 2, 5 and 6 are thinking models — see
-  [Thinking models](../../llm/failure-rules-and-limits.md#thinking-models--the-count-is-at-least-four-of-seven).
+  [Thinking models](../llm/failure-rules-and-limits.md#thinking-models--the-count-is-at-least-four-of-seven).
 
 
 ### The sample pair — `quora_siamese`, built 2026-08-14

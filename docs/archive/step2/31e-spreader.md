@@ -1,6 +1,8 @@
 # Section 31.20 to 31.22: the spreader, lesson 1
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** How the "spreader" (a busy model is skipped) was built. Its decisions D112 to D116 and D152 stand on [routing](../../step2/33-slice-11-routing.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 #### 31.20 THE SPREADER AND THE ROUTING CHAIN: built in a scratch copy, 2026-11-16 (lesson 1 follows; the repository has none of this code yet)
 

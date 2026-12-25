@@ -79,7 +79,7 @@ A question about existing code gets a plain walk-through, not a lesson.
 | the whole Step 2 plan and slice list | [plan](docs/step2/00-plan.md), [final design](docs/archive/step2/21-final-design.md), [progress](docs/status/step2-progress.md) |
 | a decision (D..) or measurement (M..) | [decisions](docs/reference/decisions.md), [measurements](docs/reference/measurements.md) |
 | write or review code | [code style and tests](docs/development/code-style-and-tests.md), [layers](docs/development/architecture-layers.md), [traps](docs/rules/traps.md) |
-| models, quotas, routes | [slice 11](docs/step2/33-slice-11-routing.md), [routing guide](docs/step2/31c-routing-guide.md), [provider limits](docs/step2/30-chain-update-and-limits.md), `scripts/routing/README.md` |
+| models, quotas, routes | [slice 11](docs/step2/33-slice-11-routing.md), [routing guide](docs/archive/step2/31c-routing-guide.md), [provider limits](docs/archive/step2/30-chain-update-and-limits.md), `scripts/routing/README.md` |
 | the prompts and the answer | [prompt rules](docs/step0/prompt-experiments.md), the shapes on [the redesign](docs/step2/41-the-redesign.md#the-answer-shapes-d180); older: [comparison template](docs/prompts/comparison-template.md), [slice 6](docs/step2/17f-slice-6.md) |
 | compare, bug check, judge | [the redesign](docs/step2/41-the-redesign.md) (D202, D203, D206); older: [slice 9](docs/step2/29a-slice-9-findings.md), [follow-ups and saved results](docs/step2/29b-slice-9-followups.md) |
 | search, rerank, embedding | [retrieval design](docs/retrieval/design.md), [ask path](docs/step1/ask-path.md), [Step 1 measurements](docs/step1/measurements.md) |

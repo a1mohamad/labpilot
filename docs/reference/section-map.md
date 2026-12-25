@@ -36,12 +36,12 @@ The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in [the
 | 12.5 | Still open | [archive/step2/12-planner-map.md](../archive/step2/12-planner-map.md#125-still-open) |
 | 12.6 | Three small debts closed — 2026-09-28 | [archive/step2/12-planner-map.md](../archive/step2/12-planner-map.md#126-three-small-debts-closed--2026-09-28) |
 | 12.7 | Jev has a FREE second route, through Netlify — 2026-09-29, LIVE | [archive/step2/12-planner-map.md](../archive/step2/12-planner-map.md#127-jev-has-a-free-second-route-through-netlify--2026-09-29-live) |
-| 13 | ROUTEWAY — probed live 2026-09-29, and what the limits decided | [step2/13-routeway.md](../step2/13-routeway.md#13-routeway--probed-live-2026-09-29-and-what-the-limits-decided) |
-| 13.1 | THE LIMITS ARE THE DECISION — every number from the API | [step2/13-routeway.md](../step2/13-routeway.md#131-the-limits-are-the-decision--every-number-from-the-api) |
-| 13.2 | WHAT WAS MEASURED, model by model | [step2/13-routeway.md](../step2/13-routeway.md#132-what-was-measured-model-by-model) |
-| 13.3 | THREE THINGS THE PROBE CAUGHT THAT A "200" HID | [step2/13-routeway.md](../step2/13-routeway.md#133-three-things-the-probe-caught-that-a-200-hid) |
-| 13.4 | WHAT SHIPPED | [step2/13-routeway.md](../step2/13-routeway.md#134-what-shipped) |
-| 13.5 | STILL OPEN | [step2/13-routeway.md](../step2/13-routeway.md#135-still-open) |
+| 13 | ROUTEWAY — probed live 2026-09-29, and what the limits decided | [archive/step2/13-routeway.md](../archive/step2/13-routeway.md#13-routeway--probed-live-2026-09-29-and-what-the-limits-decided) |
+| 13.1 | THE LIMITS ARE THE DECISION — every number from the API | [archive/step2/13-routeway.md](../archive/step2/13-routeway.md#131-the-limits-are-the-decision--every-number-from-the-api) |
+| 13.2 | WHAT WAS MEASURED, model by model | [archive/step2/13-routeway.md](../archive/step2/13-routeway.md#132-what-was-measured-model-by-model) |
+| 13.3 | THREE THINGS THE PROBE CAUGHT THAT A "200" HID | [archive/step2/13-routeway.md](../archive/step2/13-routeway.md#133-three-things-the-probe-caught-that-a-200-hid) |
+| 13.4 | WHAT SHIPPED | [archive/step2/13-routeway.md](../archive/step2/13-routeway.md#134-what-shipped) |
+| 13.5 | STILL OPEN | [archive/step2/13-routeway.md](../archive/step2/13-routeway.md#135-still-open) |
 | 14 | THE WEEKLY SMOKE RUN WAS RED FOR A MONTH — 2026-09-29 | [step2/14-smoke-run.md](../step2/14-smoke-run.md#14-the-weekly-smoke-run-was-red-for-a-month--2026-09-29) |
 | 14.1 | What the 41 failures of 2026-09-28 really were | [step2/14-smoke-run.md](../step2/14-smoke-run.md#141-what-the-41-failures-of-2026-09-28-really-were) |
 | 14.2 | THE VOYAGE HOLE - a third case of the same mistake | [step2/14-smoke-run.md](../step2/14-smoke-run.md#142-the-voyage-hole---a-third-case-of-the-same-mistake) |
@@ -56,13 +56,13 @@ The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in [the
 | 15.6 | GEMMA IS NOT A BUG OF OURS - and one of our notes was wrong | [step2/15-slice-1-latency.md](../step2/15-slice-1-latency.md#156-gemma-is-not-a-bug-of-ours---and-one-of-our-notes-was-wrong) |
 | 15.7 | INKLING SMALL: a spent shared cap, no free way around it | [step2/15-slice-1-latency.md](../step2/15-slice-1-latency.md#157-inkling-small-a-spent-shared-cap-no-free-way-around-it) |
 | 15.8 | THE RERANKERS use the OLD numbers, on purpose | [step2/15-slice-1-latency.md](../step2/15-slice-1-latency.md#158-the-rerankers-use-the-old-numbers-on-purpose) |
-| 16 | MISTRAL'S CHAT MODELS ARE AT ZERO, AND THE CALL WAS NOT THE PROBLEM — 2026-10-05 | [step2/16-mistral.md](../step2/16-mistral.md#16-mistrals-chat-models-are-at-zero-and-the-call-was-not-the-problem--2026-10-05) |
-| 16.1 | What was ruled out | [step2/16-mistral.md](../step2/16-mistral.md#161-what-was-ruled-out) |
-| 16.2 | What it is: the account may call 11 models and not the rest | [step2/16-mistral.md](../step2/16-mistral.md#162-what-it-is-the-account-may-call-11-models-and-not-the-rest) |
-| 16.3 | Why the names stopped meaning what they meant | [step2/16-mistral.md](../step2/16-mistral.md#163-why-the-names-stopped-meaning-what-they-meant) |
-| 16.4 | Mistral's console and its API DISAGREE | [step2/16-mistral.md](../step2/16-mistral.md#164-mistrals-console-and-its-api-disagree) |
-| 16.5 | What was changed | [step2/16-mistral.md](../step2/16-mistral.md#165-what-was-changed) |
-| 16.6 | What it opens, and what is NOT known | [step2/16-mistral.md](../step2/16-mistral.md#166-what-it-opens-and-what-is-not-known) |
+| 16 | MISTRAL'S CHAT MODELS ARE AT ZERO, AND THE CALL WAS NOT THE PROBLEM — 2026-10-05 | [archive/step2/16-mistral.md](../archive/step2/16-mistral.md#16-mistrals-chat-models-are-at-zero-and-the-call-was-not-the-problem--2026-10-05) |
+| 16.1 | What was ruled out | [archive/step2/16-mistral.md](../archive/step2/16-mistral.md#161-what-was-ruled-out) |
+| 16.2 | What it is: the account may call 11 models and not the rest | [archive/step2/16-mistral.md](../archive/step2/16-mistral.md#162-what-it-is-the-account-may-call-11-models-and-not-the-rest) |
+| 16.3 | Why the names stopped meaning what they meant | [archive/step2/16-mistral.md](../archive/step2/16-mistral.md#163-why-the-names-stopped-meaning-what-they-meant) |
+| 16.4 | Mistral's console and its API DISAGREE | [archive/step2/16-mistral.md](../archive/step2/16-mistral.md#164-mistrals-console-and-its-api-disagree) |
+| 16.5 | What was changed | [archive/step2/16-mistral.md](../archive/step2/16-mistral.md#165-what-was-changed) |
+| 16.6 | What it opens, and what is NOT known | [archive/step2/16-mistral.md](../archive/step2/16-mistral.md#166-what-it-opens-and-what-is-not-known) |
 | 17 | CHAT MEMORY, STORAGE AND CLEANUP — decided 2026-10-06 | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md#17-chat-memory-storage-and-cleanup--decided-2026-10-06) |
 | 17.1 | What was checked first (2026-10-06) | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md#171-what-was-checked-first-2026-10-06) |
 | 17.2 | How the memory works, in plain words | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md#172-how-the-memory-works-in-plain-words) |
@@ -104,12 +104,12 @@ The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in [the
 | 19.7 | One final node, `respond`, ends every plan (D31) | [step2/19-design-decisions.md](../step2/19-design-decisions.md#197-one-final-node-respond-ends-every-plan-d31) |
 | 19.8 | Two controls in the UI: Effort and Strength (D32, Step 3) | [step2/19-design-decisions.md](../step2/19-design-decisions.md#198-two-controls-in-the-ui-effort-and-strength-d32-step-3) |
 | 19.9 | Web search: two kinds (D33) | [step2/19-design-decisions.md](../step2/19-design-decisions.md#199-web-search-two-kinds-d33) |
-| 20 | THE FREE MODEL LIST MOVES — the sweep of 2026-10-11 | [step2/20-free-model-sweep.md](../step2/20-free-model-sweep.md#20-the-free-model-list-moves--the-sweep-of-2026-10-11) |
-| 20.1 | The sweep, and what failed | [step2/20-free-model-sweep.md](../step2/20-free-model-sweep.md#201-the-sweep-and-what-failed) |
-| 20.2 | Gemini 3.5 Flash and 3.7 Flash are REDIRECTED — and our logs would not say so | [step2/20-free-model-sweep.md](../step2/20-free-model-sweep.md#202-gemini-35-flash-and-37-flash-are-redirected--and-our-logs-would-not-say-so) |
-| 20.3 | LiteRouter, read from its own dashboard | [step2/20-free-model-sweep.md](../step2/20-free-model-sweep.md#203-literouter-read-from-its-own-dashboard) |
-| 20.4 | What was changed, and the evidence | [step2/20-free-model-sweep.md](../step2/20-free-model-sweep.md#204-what-was-changed-and-the-evidence) |
-| 20.5 | Open | [step2/20-free-model-sweep.md](../step2/20-free-model-sweep.md#205-open) |
+| 20 | THE FREE MODEL LIST MOVES — the sweep of 2026-10-11 | [archive/step2/20-free-model-sweep.md](../archive/step2/20-free-model-sweep.md#20-the-free-model-list-moves--the-sweep-of-2026-10-11) |
+| 20.1 | The sweep, and what failed | [archive/step2/20-free-model-sweep.md](../archive/step2/20-free-model-sweep.md#201-the-sweep-and-what-failed) |
+| 20.2 | Gemini 3.5 Flash and 3.7 Flash are REDIRECTED — and our logs would not say so | [archive/step2/20-free-model-sweep.md](../archive/step2/20-free-model-sweep.md#202-gemini-35-flash-and-37-flash-are-redirected--and-our-logs-would-not-say-so) |
+| 20.3 | LiteRouter, read from its own dashboard | [archive/step2/20-free-model-sweep.md](../archive/step2/20-free-model-sweep.md#203-literouter-read-from-its-own-dashboard) |
+| 20.4 | What was changed, and the evidence | [archive/step2/20-free-model-sweep.md](../archive/step2/20-free-model-sweep.md#204-what-was-changed-and-the-evidence) |
+| 20.5 | Open | [archive/step2/20-free-model-sweep.md](../archive/step2/20-free-model-sweep.md#205-open) |
 | 21 | THE FINAL DESIGN AND THE NEW SLICE LIST — agreed 2026-10-14 | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md#21-the-final-design-and-the-new-slice-list--agreed-2026-10-14) |
 | 21.1 | The flow, for one question with A and B both uploaded | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md#211-the-flow-for-one-question-with-a-and-b-both-uploaded) |
 | 21.2 | Decisions | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md#212-decisions) |
@@ -118,12 +118,12 @@ The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in [the
 | 21.5 | Measurements and code that changed | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md#215-measurements-and-code-that-changed) |
 | 21.6 | Still open | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md#216-still-open) |
 | 21.7 | What this changed in older text | [archive/step2/21-final-design.md](../archive/step2/21-final-design.md#217-what-this-changed-in-older-text) |
-| 22 | BAZAARLINK — probed and added to the chain, 2026-10-18 | [step2/22-bazaarlink.md](../step2/22-bazaarlink.md#22-bazaarlink--probed-and-added-to-the-chain-2026-10-18) |
-| 22.1 | What it is, and which models are free | [step2/22-bazaarlink.md](../step2/22-bazaarlink.md#221-what-it-is-and-which-models-are-free) |
-| 22.2 | The quota: "60 a day" is 60 UNITS for the whole ACCOUNT | [step2/22-bazaarlink.md](../step2/22-bazaarlink.md#222-the-quota-60-a-day-is-60-units-for-the-whole-account) |
-| 22.3 | What was measured | [step2/22-bazaarlink.md](../step2/22-bazaarlink.md#223-what-was-measured) |
-| 22.4 | What was built | [step2/22-bazaarlink.md](../step2/22-bazaarlink.md#224-what-was-built) |
-| 22.5 | Not tested, and open | [step2/22-bazaarlink.md](../step2/22-bazaarlink.md#225-not-tested-and-open) |
+| 22 | BAZAARLINK — probed and added to the chain, 2026-10-18 | [archive/step2/22-bazaarlink.md](../archive/step2/22-bazaarlink.md#22-bazaarlink--probed-and-added-to-the-chain-2026-10-18) |
+| 22.1 | What it is, and which models are free | [archive/step2/22-bazaarlink.md](../archive/step2/22-bazaarlink.md#221-what-it-is-and-which-models-are-free) |
+| 22.2 | The quota: "60 a day" is 60 UNITS for the whole ACCOUNT | [archive/step2/22-bazaarlink.md](../archive/step2/22-bazaarlink.md#222-the-quota-60-a-day-is-60-units-for-the-whole-account) |
+| 22.3 | What was measured | [archive/step2/22-bazaarlink.md](../archive/step2/22-bazaarlink.md#223-what-was-measured) |
+| 22.4 | What was built | [archive/step2/22-bazaarlink.md](../archive/step2/22-bazaarlink.md#224-what-was-built) |
+| 22.5 | Not tested, and open | [archive/step2/22-bazaarlink.md](../archive/step2/22-bazaarlink.md#225-not-tested-and-open) |
 | 23 | SLICE 7 — THE DESIGN WORK BEFORE LESSON 1 WAS TYPED: claims, a big A, parts, rooms, key 3 — 2026-10-22 | [archive/step2/23-slice-7-design.md](../archive/step2/23-slice-7-design.md#23-slice-7--the-design-work-before-lesson-1-was-typed-claims-a-big-a-parts-rooms-key-3--2026-10-22) |
 | 23.1 | What lesson 1 builds (built and tested in a temp copy FIRST; the user types it) | [archive/step2/23-slice-7-design.md](../archive/step2/23-slice-7-design.md#231-what-lesson-1-builds-built-and-tested-in-a-temp-copy-first-the-user-types-it) |
 | 23.2 | Decisions | [archive/step2/23-slice-7-design.md](../archive/step2/23-slice-7-design.md#232-decisions) |
@@ -204,14 +204,14 @@ The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in [the
 | 29.22 | One planner change for four choices (D107, decided 2026-11-10; the fourth, `ask`, added 2026-11-12; for the end of slice 10) | [step2/29c-speed-and-timer.md](../step2/29c-speed-and-timer.md#2922-one-planner-change-for-four-choices-d107-decided-2026-11-10-the-fourth-ask-added-2026-11-12-for-the-end-of-slice-10) |
 | 29.23 | S1 is built and checked in a scratch copy: the timer (2026-11-11) | [step2/29c-speed-and-timer.md](../step2/29c-speed-and-timer.md#2923-s1-is-built-and-checked-in-a-scratch-copy-the-timer-2026-11-11) |
 | 29.24 | The pure time of every node: our agent with ONE model for each chain kind and no fallback (2026-11-11) | [step2/29c-speed-and-timer.md](../step2/29c-speed-and-timer.md#2924-the-pure-time-of-every-node-our-agent-with-one-model-for-each-chain-kind-and-no-fallback-2026-11-11) |
-| 30 | THE CHAIN UPDATE OF 2026-11-02 — dead tiers moved, new models added | [step2/30-chain-update-and-limits.md](../step2/30-chain-update-and-limits.md#30-the-chain-update-of-2026-11-02--dead-tiers-moved-new-models-added) |
-| 30.1 | What was measured | [step2/30-chain-update-and-limits.md](../step2/30-chain-update-and-limits.md#301-what-was-measured) |
-| 30.2 | Dead tiers: 20 moved to `KNOWN_DEAD` (it has 27 names now) | [step2/30-chain-update-and-limits.md](../step2/30-chain-update-and-limits.md#302-dead-tiers-20-moved-to-known_dead-it-has-27-names-now) |
-| 30.3 | Ranking the new models (Artificial Analysis, read through search results 2026-11-02) | [step2/30-chain-update-and-limits.md](../step2/30-chain-update-and-limits.md#303-ranking-the-new-models-artificial-analysis-read-through-search-results-2026-11-02) |
-| 30.4 | Code and tests | [step2/30-chain-update-and-limits.md](../step2/30-chain-update-and-limits.md#304-code-and-tests) |
-| 30.5 | Open | [step2/30-chain-update-and-limits.md](../step2/30-chain-update-and-limits.md#305-open) |
-| 30.6 | LiteRouter re-read, four tiers added and three revived — 2026-11-08 | [step2/30-chain-update-and-limits.md](../step2/30-chain-update-and-limits.md#306-literouter-re-read-four-tiers-added-and-three-revived--2026-11-08) |
-| 30.7 | Rate limits, waits and other limits of every provider — researched 2026-11-11, for slice 11 | [step2/30-chain-update-and-limits.md](../step2/30-chain-update-and-limits.md#307-rate-limits-waits-and-other-limits-of-every-provider--researched-2026-11-11-for-slice-11) |
+| 30 | THE CHAIN UPDATE OF 2026-11-02 — dead tiers moved, new models added | [archive/step2/30-chain-update-and-limits.md](../archive/step2/30-chain-update-and-limits.md#30-the-chain-update-of-2026-11-02--dead-tiers-moved-new-models-added) |
+| 30.1 | What was measured | [archive/step2/30-chain-update-and-limits.md](../archive/step2/30-chain-update-and-limits.md#301-what-was-measured) |
+| 30.2 | Dead tiers: 20 moved to `KNOWN_DEAD` (it has 27 names now) | [archive/step2/30-chain-update-and-limits.md](../archive/step2/30-chain-update-and-limits.md#302-dead-tiers-20-moved-to-known_dead-it-has-27-names-now) |
+| 30.3 | Ranking the new models (Artificial Analysis, read through search results 2026-11-02) | [archive/step2/30-chain-update-and-limits.md](../archive/step2/30-chain-update-and-limits.md#303-ranking-the-new-models-artificial-analysis-read-through-search-results-2026-11-02) |
+| 30.4 | Code and tests | [archive/step2/30-chain-update-and-limits.md](../archive/step2/30-chain-update-and-limits.md#304-code-and-tests) |
+| 30.5 | Open | [archive/step2/30-chain-update-and-limits.md](../archive/step2/30-chain-update-and-limits.md#305-open) |
+| 30.6 | LiteRouter re-read, four tiers added and three revived — 2026-11-08 | [archive/step2/30-chain-update-and-limits.md](../archive/step2/30-chain-update-and-limits.md#306-literouter-re-read-four-tiers-added-and-three-revived--2026-11-08) |
+| 30.7 | Rate limits, waits and other limits of every provider — researched 2026-11-11, for slice 11 | [archive/step2/30-chain-update-and-limits.md](../archive/step2/30-chain-update-and-limits.md#307-rate-limits-waits-and-other-limits-of-every-provider--researched-2026-11-11-for-slice-11) |
 | 31 | SLICE 10 REDESIGNED — 2026-11-12 | [step2/31a-slice-10-design.md](../step2/31a-slice-10-design.md#31-slice-10-redesigned--2026-11-12) |
 | 31.1 | What was wrong with the old plan, and why — the user's criticism, accepted | [step2/31a-slice-10-design.md](../step2/31a-slice-10-design.md#311-what-was-wrong-with-the-old-plan-and-why--the-users-criticism-accepted) |
 | 31.2 | What others do (web search, 2026-11-12) | [step2/31a-slice-10-design.md](../step2/31a-slice-10-design.md#312-what-others-do-web-search-2026-11-12) |
@@ -231,20 +231,20 @@ The numbers 1 to 16 that older notes call *Step 1, slice 7 sections* are in [the
 | 31.14 | `fresh` measured (old design against new design) and built; the whole of lesson 5 gathered (2026-11-13; scratch copy only, NOT in the repository) | [step2/31b-slice-10-built.md](../step2/31b-slice-10-built.md#3114-fresh-measured-old-design-against-new-design-and-built-the-whole-of-lesson-5-gathered-2026-11-13-scratch-copy-only-not-in-the-repository) |
 | 31.15 | The closing review of slice 10 (2026-11-14, done on the scratch copy that holds the whole of lesson 5) | [step2/31b-slice-10-built.md](../step2/31b-slice-10-built.md#3115-the-closing-review-of-slice-10-2026-11-14-done-on-the-scratch-copy-that-holds-the-whole-of-lesson-5) |
 | 31.16 | D110 is BUILT: the summaries and the gate verdict are stored — 2026-11-15 | [step2/31b-slice-10-built.md](../step2/31b-slice-10-built.md#3116-d110-is-built-the-summaries-and-the-gate-verdict-are-stored--2026-11-15) |
-| 31.17 | The chain cleanup and a smoke test of every tier — 2026-11-15 and 11-16 (first job of the rest of slice 11) | [step2/31c-routing-guide.md](../step2/31c-routing-guide.md#3117-the-chain-cleanup-and-a-smoke-test-of-every-tier--2026-11-15-and-11-16-first-job-of-the-rest-of-slice-11) |
-| 31.18 | THE ROUTING GUIDE: tasks, limits of every provider, and what can serve what — 2026-11-16 (the basis of the routing design of slice 11) | [step2/31c-routing-guide.md](../step2/31c-routing-guide.md#3118-the-routing-guide-tasks-limits-of-every-provider-and-what-can-serve-what--2026-11-16-the-basis-of-the-routing-design-of-slice-11) |
+| 31.17 | The chain cleanup and a smoke test of every tier — 2026-11-15 and 11-16 (first job of the rest of slice 11) | [archive/step2/31c-routing-guide.md](../archive/step2/31c-routing-guide.md#3117-the-chain-cleanup-and-a-smoke-test-of-every-tier--2026-11-15-and-11-16-first-job-of-the-rest-of-slice-11) |
+| 31.18 | THE ROUTING GUIDE: tasks, limits of every provider, and what can serve what — 2026-11-16 (the basis of the routing design of slice 11) | [archive/step2/31c-routing-guide.md](../archive/step2/31c-routing-guide.md#3118-the-routing-guide-tasks-limits-of-every-provider-and-what-can-serve-what--2026-11-16-the-basis-of-the-routing-design-of-slice-11) |
 | 31.19 | THE MEASUREMENT OF EVERY MODEL: speed, trust, long prompts and hidden limits — 2026-11-16 | [step2/31d-model-measurement.md](../step2/31d-model-measurement.md#3119-the-measurement-of-every-model-speed-trust-long-prompts-and-hidden-limits--2026-11-16) |
-| 31.20 | THE SPREADER AND THE ROUTING CHAIN: built in a scratch copy, 2026-11-16 (lesson 1 follows; the repository has none of this code yet) | [step2/31e-spreader.md](../step2/31e-spreader.md#3120-the-spreader-and-the-routing-chain-built-in-a-scratch-copy-2026-11-16-lesson-1-follows-the-repository-has-none-of-this-code-yet) |
-| 31.21 | Gemini 4 Hydrogen, Gemma 31B and the sittings of 2026-11-17 (scratch copy `s11` only; the repository has none of the routes yet) | [step2/31e-spreader.md](../step2/31e-spreader.md#3121-gemini-4-hydrogen-gemma-31b-and-the-sittings-of-2026-11-17-scratch-copy-s11-only-the-repository-has-none-of-the-routes-yet) |
-| 31.22 | Routing, lesson 1: typed, checked and tested — 2026-11-19 | [step2/31e-spreader.md](../step2/31e-spreader.md#3122-routing-lesson-1-typed-checked-and-tested--2026-11-19) |
-| 31.23 | UPDATE 2026-12-06: the room also counts tokens a minute for Flash-Lite (designed in a scratch copy; the repository has none of it yet) | [step2/31e-spreader.md](../step2/31e-spreader.md#3123-update-2026-12-06-the-room-also-counts-tokens-a-minute-for-flash-lite-designed-in-a-scratch-copy-the-repository-has-none-of-it-yet) |
+| 31.20 | THE SPREADER AND THE ROUTING CHAIN: built in a scratch copy, 2026-11-16 (lesson 1 follows; the repository has none of this code yet) | [archive/step2/31e-spreader.md](../archive/step2/31e-spreader.md#3120-the-spreader-and-the-routing-chain-built-in-a-scratch-copy-2026-11-16-lesson-1-follows-the-repository-has-none-of-this-code-yet) |
+| 31.21 | Gemini 4 Hydrogen, Gemma 31B and the sittings of 2026-11-17 (scratch copy `s11` only; the repository has none of the routes yet) | [archive/step2/31e-spreader.md](../archive/step2/31e-spreader.md#3121-gemini-4-hydrogen-gemma-31b-and-the-sittings-of-2026-11-17-scratch-copy-s11-only-the-repository-has-none-of-the-routes-yet) |
+| 31.22 | Routing, lesson 1: typed, checked and tested — 2026-11-19 | [archive/step2/31e-spreader.md](../archive/step2/31e-spreader.md#3122-routing-lesson-1-typed-checked-and-tested--2026-11-19) |
+| 31.23 | UPDATE 2026-12-06: the room also counts tokens a minute for Flash-Lite (designed in a scratch copy; the repository has none of it yet) | [archive/step2/31e-spreader.md](../archive/step2/31e-spreader.md#3123-update-2026-12-06-the-room-also-counts-tokens-a-minute-for-flash-lite-designed-in-a-scratch-copy-the-repository-has-none-of-it-yet) |
 | 32 | THE DAILY UPDATE OF THE CHAIN AND THE ROUTES — an idea of the user, 2026-11-18, for the END of Step 3 | [step3/daily-chain-update.md](../step3/daily-chain-update.md#32-the-daily-update-of-the-chain-and-the-routes--an-idea-of-the-user-2026-11-18-for-the-end-of-step-3) |
-| 33 | SLICE 11, LESSON 2: ONE COMPUTED ROUTE FOR EVERY TASK, AND THE TOOLS THAT KEEP IT UP TO DATE — 2026-11-20 and 21 | [step2/33-slice-11-routing.md](../step2/33-slice-11-routing.md#33-slice-11-lesson-2-one-computed-route-for-every-task-and-the-tools-that-keep-it-up-to-date--2026-11-20-and-21) |
-| 33.1 | The design (D123 to D127) | [step2/33-slice-11-routing.md](../step2/33-slice-11-routing.md#331-the-design-d123-to-d127) |
-| 33.2 | The bench (lesson 3): what was measured | [step2/33-slice-11-routing.md](../step2/33-slice-11-routing.md#332-the-bench-lesson-3-what-was-measured) |
-| 33.3 | The routes (first models; every route has 15 to 57 models) | [step2/33-slice-11-routing.md](../step2/33-slice-11-routing.md#333-the-routes-first-models-every-route-has-15-to-57-models) |
-| 33.4 | `scripts/` reorganised, and the routing tools (2026-11-21, the user's request) | [step2/33-slice-11-routing.md](../step2/33-slice-11-routing.md#334-scripts-reorganised-and-the-routing-tools-2026-11-21-the-users-request) |
+| 33 | Routing: how a model is chosen for each call | [step2/33-slice-11-routing.md](../step2/33-slice-11-routing.md#33-routing-how-a-model-is-chosen-for-each-call) |
+| 33.1 | The design (D123 to D127) | [archive/step2/33-slice-11-routing.md](../archive/step2/33-slice-11-routing.md#331-the-design-d123-to-d127) |
+| 33.2 | The bench (lesson 3): what was measured | [archive/step2/33-slice-11-routing.md](../archive/step2/33-slice-11-routing.md#332-the-bench-lesson-3-what-was-measured) |
+| 33.3 | The routes (first models; every route has 15 to 57 models) | [archive/step2/33-slice-11-routing.md](../archive/step2/33-slice-11-routing.md#333-the-routes-first-models-every-route-has-15-to-57-models) |
+| 33.4 | `scripts/` reorganised, and the routing tools (2026-11-21, the user's request) | [archive/step2/33-slice-11-routing.md](../archive/step2/33-slice-11-routing.md#334-scripts-reorganised-and-the-routing-tools-2026-11-21-the-users-request) |
 | 33.5 | The bench numbers that cannot be trusted, and the plan for slice 13 (the user's call, 2026-11-22) | [step2/33-slice-11-routing.md](../step2/33-slice-11-routing.md#335-the-bench-numbers-that-cannot-be-trusted-and-the-plan-for-slice-13-the-users-call-2026-11-22) |
-| 33.6 | Streaming, its wait limits and the retry rule: tested and measured — 2026-11-23 | [step2/33-slice-11-routing.md](../step2/33-slice-11-routing.md#336-streaming-its-wait-limits-and-the-retry-rule-tested-and-measured--2026-11-23) |
-| 33.7 | Routing made fast: the race, the memory of bad providers and the new order — 2026-11-24 | [step2/33-slice-11-routing.md](../step2/33-slice-11-routing.md#337-routing-made-fast-the-race-the-memory-of-bad-providers-and-the-new-order--2026-11-24) |
-| 33.8 | Slice 11 is CLOSED: the last work and the closing review — 2026-11-24 | [step2/33-slice-11-routing.md](../step2/33-slice-11-routing.md#338-slice-11-is-closed-the-last-work-and-the-closing-review--2026-11-24) |
+| 33.6 | Streaming, its wait limits and the retry rule: tested and measured — 2026-11-23 | [archive/step2/33-slice-11-routing.md](../archive/step2/33-slice-11-routing.md#336-streaming-its-wait-limits-and-the-retry-rule-tested-and-measured--2026-11-23) |
+| 33.7 | Routing made fast: the race, the memory of bad providers and the new order — 2026-11-24 | [archive/step2/33-slice-11-routing.md](../archive/step2/33-slice-11-routing.md#337-routing-made-fast-the-race-the-memory-of-bad-providers-and-the-new-order--2026-11-24) |
+| 33.8 | Slice 11 is CLOSED: the last work and the closing review — 2026-11-24 | [archive/step2/33-slice-11-routing.md](../archive/step2/33-slice-11-routing.md#338-slice-11-is-closed-the-last-work-and-the-closing-review--2026-11-24) |

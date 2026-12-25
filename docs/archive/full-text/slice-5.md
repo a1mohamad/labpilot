@@ -19,7 +19,7 @@ That matches the two named slots in [the UI shape](../../product/ui.md#ui-shape-
 
 **The response carries what this file already required**, not what was
 convenient: `model` / `tier` / `attempts` because
-[the `LLMResult` rule](../../llm/chains.md#llm-serving--fallback-chain) says the user must see which
+[the `LLMResult` rule](../llm/chains.md#llm-serving--fallback-chain) says the user must see which
 tier answered, `chunks` per side because `✓ 42 chunks` is what proves the file
 was really read, `finish_reason` because `MAX_TOKENS` means the report is cut and
 looks complete otherwise, and **the resolved citation list** — `source`, `line`,
@@ -241,7 +241,7 @@ Both are recorded rather than solved, and both belong to Step 3:
 - **The endpoint is synchronous.** A report can take minutes against
   `DEFAULT_TOTAL_BUDGET = 900 s`; any proxy will kill it, Render especially. SSE
   is already scheduled — see
-  [live progress events](../../llm/reranker-chain.md#chain-3--reranker-true-fallback).
+  [live progress events](../llm/reranker-chain.md#chain-3--reranker-true-fallback).
 - **The per-file cap is enforced after Starlette has spooled the upload to disk.**
   The whole-body cap is now checked *before* parsing (see the restructure below),
   but a true streaming limit still belongs in nginx.

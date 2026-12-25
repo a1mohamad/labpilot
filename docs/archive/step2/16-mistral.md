@@ -1,6 +1,8 @@
 # Section 16: Mistral chat models at zero
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** Today's facts about this gateway: [gateways](../../llm/gateways.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ### 16. MISTRAL'S CHAT MODELS ARE AT ZERO, AND THE CALL WAS NOT THE PROBLEM — 2026-10-05
 

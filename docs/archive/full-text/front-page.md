@@ -60,13 +60,13 @@ Read the two rule sections first — they change *how* everything below is done.
 [Status](../../status/history.md#current-status) · [Environment](../../development/environment.md#development-environment) ·
 [Conventions](../../development/code-style-and-tests.md#conventions) · [**Mutation testing**](../../development/mutation-testing.md#mutation-testing--claudes-standing-job-and-it-runs-unasked) ·
 [Architecture](../../architecture/stack.md#architecture--stack) ·
-[LLM Serving](../../llm/chains.md#llm-serving--fallback-chain) · [The Three Chains](../../llm/chains.md#the-three-chains--restructured-2026-08-11) ·
+[LLM Serving](../llm/chains.md#llm-serving--fallback-chain) · [The Three Chains](../llm/chains.md#the-three-chains--restructured-2026-08-11) ·
 **The five-way rule** ·
-[**Real quota numbers**](../../llm/quotas-and-pools.md#the-real-free-tier-numbers--measured-2026-08-16-and-they-overturned-a-lot) ·
-[Quota pools](../../llm/quotas-and-pools.md#a-pool-is-the-bucket-that-runs-out-not-the-api-key) ·
-[Input limits](../../llm/quotas-and-pools.md#two-kinds-of-limit-and-they-are-not-the-same-thing) ·
-[Reasoning shape](../../llm/failure-rules-and-limits.md#the-reasoning-content-shape--found-2026-08-16) ·
-[Adjacency retired](../../llm/quotas-and-pools.md#why-the-adjacency-rule-was-retired--2026-08-16) ·
+[**Real quota numbers**](../llm/quotas-and-pools.md#the-real-free-tier-numbers--measured-2026-08-16-and-they-overturned-a-lot) ·
+[Quota pools](../llm/quotas-and-pools.md#a-pool-is-the-bucket-that-runs-out-not-the-api-key) ·
+[Input limits](../llm/quotas-and-pools.md#two-kinds-of-limit-and-they-are-not-the-same-thing) ·
+[Reasoning shape](../llm/failure-rules-and-limits.md#the-reasoning-content-shape--found-2026-08-16) ·
+[Adjacency retired](../llm/quotas-and-pools.md#why-the-adjacency-rule-was-retired--2026-08-16) ·
 [**Model routing**](../agent/design.md#model-routing--a-chain-per-task-not-a-model-per-task) ·
 [Thinking presets](../agent/design.md#thinking-level--a-user-preset-never-a-per-model-switch) ·
 [**Why the fixes failed**](../../step0/prompt-experiments.md#the-prompt-fixes-were-measured-and-they-failed--2026-08-17) ·
@@ -119,12 +119,12 @@ Read the two rule sections first — they change *how* everything below is done.
 [Instruction bugs](../../step0/prompt-experiments.md#the-instruction-bugs-found-by-experiment-2026-08-17) ·
 [Thinking burn](../../step0/prompt-experiments.md#thinking-burn-high-is-not-better-measured-2026-08-17) ·
 [**Prompt design rules**](../../step0/prompt-experiments.md#prompt-design-rules-earned-2026-08-17) ·
-[**Cline — tier 1, free, zero credits**](../../llm/gateways.md#cline--the-eighth-platform-and-the-free-tier-that-costs-no-credits-2026-09-13) ·
-[**The gateway sweep — Zen, Kilo, Requesty**](../../llm/gateways.md#the-gateway-sweep--zen-kilo-requesty-2026-09-19) ·
-[**Qwen3.8-27B + DeepSeek V4 Flash**](../../llm/gateways.md#qwen38-27b-and-deepseek-v4-flash--added-to-the-chain-2026-09-19) ·
-[**Reviving dead tiers — GLM-5.2, Cline**](../../llm/gateways.md#reviving-the-dead-tiers--investigated-2026-09-19) ·
+[**Cline — tier 1, free, zero credits**](../llm/gateways.md#cline--the-eighth-platform-and-the-free-tier-that-costs-no-credits-2026-09-13) ·
+[**The gateway sweep — Zen, Kilo, Requesty**](../llm/gateways.md#the-gateway-sweep--zen-kilo-requesty-2026-09-19) ·
+[**Qwen3.8-27B + DeepSeek V4 Flash**](../llm/gateways.md#qwen38-27b-and-deepseek-v4-flash--added-to-the-chain-2026-09-19) ·
+[**Reviving dead tiers — GLM-5.2, Cline**](../llm/gateways.md#reviving-the-dead-tiers--investigated-2026-09-19) ·
 [**Jev — a decision model, chain 3 tier 2**](../../llm/jev.md#jev--the-decision-model-and-the-first-paid-tier-2026-09-19) ·
-[Model Ranking](../../llm/model-ranking.md#model-ranking--how-the-order-was-decided-2026-08-11) ·
+[Model Ranking](../llm/model-ranking.md#model-ranking--how-the-order-was-decided-2026-08-11) ·
 [Platform Accounts](../../llm/platform-accounts.md#platform-accounts--verified-august-2026) ·
 [Retrieval Design](../../retrieval/design.md#retrieval-design--recorded-2026-08-13) · [Chunking](../../retrieval/chunking.md#chunking--decided-2026-08-13-built-in-slice-3) ·
 [Sample Pair](../../reference/sample-pair.md#the-sample-pair--quora_siamese-built-2026-08-14) ·

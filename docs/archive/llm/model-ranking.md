@@ -1,6 +1,8 @@
 # Model ranking
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** The order is computed now from the strength, speed and results of each model: [routing](../../step2/33-slice-11-routing.md), D196. The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ### Model ranking — how the order was decided (2026-08-11)
 

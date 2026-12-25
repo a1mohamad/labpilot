@@ -1,6 +1,8 @@
 # Section 30: chain update and provider limits
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** The weekly job does this work now ([the chain update](../../step3/daily-chain-update.md)); the limits of 30.7 are on [one page](../../llm/limits.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ### 30. THE CHAIN UPDATE OF 2026-11-02 — dead tiers moved, new models added
 

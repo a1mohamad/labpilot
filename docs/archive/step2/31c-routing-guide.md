@@ -1,6 +1,8 @@
 # Section 31.17 and 31.18: chain cleanup and the routing guide
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** The guide from which the routes were designed. Today: [routing](../../step2/33-slice-11-routing.md) and [the limits of each provider](../../llm/limits.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 #### 31.17 The chain cleanup and a smoke test of every tier — 2026-11-15 and 11-16 (first job of the rest of slice 11)
 

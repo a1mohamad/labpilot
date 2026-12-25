@@ -1,6 +1,8 @@
 # Section 22: Bazaarlink
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** Today's facts about this gateway: [gateways](../../llm/gateways.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ### 22. BAZAARLINK — probed and added to the chain, 2026-10-18
 

@@ -265,7 +265,7 @@ an OpenRouter cap of 50/day; *re-costed in slice 7 §13.7: the blocker is now la
 ### Output length — `max_tokens` needs a real number
 
 Rough count of the full template on the sample pair: §7 (about 18 rows) 1,100 · §10 explanation + §12 corrections 1,000 · every other section 2,400 · **answer total ~4,500**. Thinking
-tokens sit on top and are not under our control, so **8,000 is probably not enough** ([Thinking models](../llm/failure-rules-and-limits.md#thinking-models--the-count-is-at-least-four-of-seven)); start at 16,000 and treat
+tokens sit on top and are not under our control, so **8,000 is probably not enough** ([Thinking models](../archive/llm/failure-rules-and-limits.md#thinking-models--the-count-is-at-least-four-of-seven)); start at 16,000 and treat
 `finish_reason: length` as the signal, not the look of the text. *(Measured later: 24,000, then 32,000.)*
 
 ### What slice 4 built — `labpilot/prompts/`

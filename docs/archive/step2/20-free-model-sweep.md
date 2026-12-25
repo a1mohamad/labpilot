@@ -1,6 +1,8 @@
 # Section 20: the free model list moves
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** The weekly job does this work now: [the chain update](../../step3/daily-chain-update.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ### 20. THE FREE MODEL LIST MOVES — the sweep of 2026-10-11
 

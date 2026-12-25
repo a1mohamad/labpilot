@@ -1,6 +1,8 @@
 # Google keys and gemini-embedding-2
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** There are six Google keys now (D192). Today: [the limits](../../llm/limits.md) and [the embedders](../../llm/embedder-chain.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ### `gemini-embedding-2` — newer, and the only entry ranked on someone else's benchmark
 
@@ -121,4 +123,4 @@ Google's serving of that model and not the key.
 **The standing caution has not changed.** This project already lost a Google
 account to an anti-fraud flag on 2026-08-11, and several accounts driven from
 one VPN exit is the pattern that triggers it. See
-[the network precondition](../rules/sources-and-network.md#network-precondition--check-the-exit-isp-before-any-llm-work).
+[the network precondition](../../rules/sources-and-network.md#network-precondition--check-the-exit-isp-before-any-llm-work).

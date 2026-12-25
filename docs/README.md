@@ -16,7 +16,7 @@ every measurement, and the rules of the project.
 | [product/](product/overview.md) | the product, [the UI](product/ui.md), [the memory budget](product/memory-budget.md), [the build plan](product/build-plan.md), [web search and MCP](product/web-search-and-mcp.md), [risks](product/open-risks.md), [out of scope](product/out-of-scope.md) |
 | [development/](development/environment.md) | [environment](development/environment.md), [code style and tests](development/code-style-and-tests.md), [mutation testing](development/mutation-testing.md), [layers](development/architecture-layers.md), [CI](development/ci-and-smoke-tests.md), [git](development/git-and-dependencies.md) |
 | [architecture/](architecture/stack.md) | the stack |
-| [llm/](llm/chains.md) | the three chains, gateways, quotas, limits, [failure rules](llm/failure-rules-and-limits.md), accounts |
+| [llm/](llm/chains.md) | [the kinds of models](llm/chains.md), [limits](llm/limits.md), [gateways](llm/gateways.md), [what happens when a call fails](llm/failure-rules-and-limits.md), [accounts](llm/platform-accounts.md) |
 | [retrieval/](retrieval/design.md) | retrieval design and [chunking](retrieval/chunking.md) |
 | [prompts/](prompts/comparison-template.md) | the comparison template and citations |
 | [step0/](step0/slices-1-to-4.md), [step1/](step1/plan.md), [step2/](step2/00-plan.md), [step3/](step3/daily-chain-update.md), [step4/](step4/fine-tuning.md) | the work, step by step and slice by slice |

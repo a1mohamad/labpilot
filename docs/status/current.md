@@ -21,7 +21,7 @@ Next free numbers: **D212, M101, V47**.
 | its numbers, and what is not good yet | [42, the measurements](../step2/42-the-redesign-measured.md) (M93 to M100) |
 | upload: summaries, claims, the match table | [37](../step2/37-slice-12-built.md) |
 | the gate: do A and B belong together? | [28](../step2/28-slice-8-gate.md) |
-| models, routes, quotas | [33](../step2/33-slice-11-routing.md) |
+| models, routes, quotas | [33](../step2/33-slice-11-routing.md), [limits](../llm/limits.md) |
 | the weekly job that updates the models | [the chain update](../step3/daily-chain-update.md) |
 | what a chat remembers | [17a](../step2/17a-chat-memory.md) |
 | the slices, one line each | [Step 2 progress](step2-progress.md) |
@@ -58,7 +58,7 @@ new smoke test 6 of 6 (earlier the same day); ruff clean.
 - **Not better than the old product on the held-out pairs**, and the other eight weak points → [what is not good yet](../step2/42-the-redesign-measured.md#what-is-not-good-yet).
   Two of them wait for a decision of the user: when the race starts a second model for a long answer (`HEDGE_REPORT`), and a quick first answer for a small pair.
 - **"Always under 5 minutes" is not proven.** The mean was 109 s on the development questions; the slowest held-out answer took 328 s (one run each).
-- **A live check of streaming** for Gemini 4 Hydrogen, Token Harbor and Cloudflare is owed ([33.8](../step2/33-slice-11-routing.md#338-slice-11-is-closed-the-last-work-and-the-closing-review--2026-11-24)).
+- **A live check of streaming** for Gemini 4 Hydrogen, Token Harbor and Cloudflare is owed ([33.8](../archive/step2/33-slice-11-routing.md#338-slice-11-is-closed-the-last-work-and-the-closing-review--2026-11-24)).
 - **The upload of a big repository** (time, embedding quota, database space) was never checked (S12-19).
 - **Three database tests failed once** with no known reason ([34](../step2/34-cleanup-before-slice-12.md#ci-after-the-merge-2026-11-24-to-26)).
 - **At the end of Step 2: better citations** (the user's plan), with a check that refuses an answer whose citations cannot be opened

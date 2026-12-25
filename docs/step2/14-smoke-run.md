@@ -20,7 +20,7 @@ and the run could not separate a dead provider from a wrong setting.
 | a secret missing or never passed to the run: Kilo 9, Requesty 3, **Voyage 4** | 16 | **configuration** |
 | Google key 2 answering `403 PERMISSION_DENIED - "Your project has been denied access"` | about 12 | the account-restriction signature of 2026-08-11. The GitHub secret held a key that Google refuses. **Replaced by the user 2026-09-29, unverified** |
 | Google key 1 answering `503 UNAVAILABLE - "This model is currently experiencing high demand. Spikes in demand are usually temporary."`, one Gemma `500`, one connection reset | about 9 | **Google's own capacity, not a key problem.** The same sentence appears in the 09-21 run. The chain retries a 503; the smoke test did not |
-| Mistral answering `429 "Rate limit exceeded"` on Medium, Magistral and Devstral | 3 | ~~a spent MONTHLY quota~~ **WRONG, corrected 2026-10-05: the allowance is back ($0 of $10) and the models still answer 429 with a limit of 0 - see [section 16](16-mistral.md#16-mistrals-chat-models-are-at-zero-and-the-call-was-not-the-problem--2026-10-05).** It appeared in all four runs |
+| Mistral answering `429 "Rate limit exceeded"` on Medium, Magistral and Devstral | 3 | ~~a spent MONTHLY quota~~ **WRONG, corrected 2026-10-05: the allowance is back ($0 of $10) and the models still answer 429 with a limit of 0 - see [section 16](../archive/step2/16-mistral.md#16-mistrals-chat-models-are-at-zero-and-the-call-was-not-the-problem--2026-10-05).** It appeared in all four runs |
 | DeepSeek V4 Flash on OpenRouter answering `404` | 1 | a dead route. It was in the REGISTRY's `KNOWN_DEAD` and not in the smoke test's own copy |
 
 **Google key 1 and key 2 are two different failures, and they were read as
@@ -101,7 +101,7 @@ tests must not do.
 
 - **Nothing here has run on GitHub.** The run that proves it is the next Monday.
 - ~~**Mistral's monthly cap and the embedder primary.**~~ **ANSWERED 2026-10-05
-  ([section 16](16-mistral.md#16-mistrals-chat-models-are-at-zero-and-the-call-was-not-the-problem--2026-10-05)):**
+  ([section 16](../archive/step2/16-mistral.md#16-mistrals-chat-models-are-at-zero-and-the-call-was-not-the-problem--2026-10-05)):**
   it is per MODEL, not a monthly cap. Both embedders answer 200 at 60 requests a
   minute on the same key, so the ingest order in `MIGRATION` is safe.
 - **A tier the account cannot use still costs a call on every report that

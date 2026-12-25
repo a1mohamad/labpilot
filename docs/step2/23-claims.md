@@ -17,7 +17,7 @@ the code ([41](41-the-redesign.md)). The step that checked every claim alone is 
 | **D67** | (REPLACED by D177) What the chat keeps |
 | **D68** | (REPLACED by the measurement below and D167) A big A in parts of 12,000 tokens. That number came from a test with constants, not with claims, and it was wrong: 2,000 is right |
 | **D69** | (REPLACED by D167) The plan for a big A. Its best idea stayed: every claim carries an exact quote, and code drops a claim whose quote is not in its part |
-| **D70** | (BUILT in slice 11, [31e](31e-spreader.md)) "Rooms": the free minute limit of Google counts for each pair of key and model, so calls are spread over the pairs |
+| **D70** | (BUILT in slice 11, [31e](../archive/step2/31e-spreader.md)) "Rooms": the free minute limit of Google counts for each pair of key and model, so calls are spread over the pairs |
 | **D71** | (CHANGED by D152 and D192) Three Google keys. There are six now |
 | **D72** | (REPLACED by the computed routes, [33](33-slice-11-routing.md)) Which model writes the claims |
 | **D73** | **In force, changed by D182.** Jev, the decision model, is tried on every job whose answer is a choice, and all work on Jev stays in slice 14. The decision models of Gemini are already in use. The list of jobs and the limits of Jev → [the first wording](../archive/step2/23-slice-7-design.md#232-decisions) |

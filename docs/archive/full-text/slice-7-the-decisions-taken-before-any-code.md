@@ -137,7 +137,7 @@ for a later version**, and the database already allows it: `v` is an
 undimensioned `vector` and the model lives on the artifact row.
 
 **This file's stated reason for the rule is WRONG, and is corrected here.**
-[Open question 2](../../llm/embedder-chain.md#three-open-questions--answer-them-at-step-1-with-measurements)
+[Open question 2](../llm/embedder-chain.md#three-open-questions--answer-them-at-step-1-with-measurements)
 says mixing would make *"the alignment matrix compare across models — the exact
 `cos(E_A(q), E_B(d))` = noise failure"*. That is too strong, and it was repeated
 for weeks without being checked:

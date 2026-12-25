@@ -218,7 +218,7 @@ Transferable beyond LabPilot; each cost a real run.
 the throwaway selector would *hide* the failure that motivates Step 1). It had to produce: (1) **instructions** (what the tool is, the five things every report contains — bugs ·
 design differences · missing details · the causal story · the next experiment — and the output shape), (2) **a citation mechanism that actually works** (a design decision about how
 chunks are rendered, not a sentence), (3) **a rule about comparing numbers** (check two numbers were measured the same way before subtracting), (4) **real `max_tokens` values** and
-the `thinking` field on `GeminiProvider` ([Thinking models](../llm/failure-rules-and-limits.md#thinking-models--the-count-is-at-least-four-of-seven); get the REST field name from `<> Get code` in AI Studio). Measure
+the `thinking` field on `GeminiProvider` ([Thinking models](../archive/llm/failure-rules-and-limits.md#thinking-models--the-count-is-at-least-four-of-seven); get the REST field name from `<> Get code` in AI Studio). Measure
 the same way (smoke test, score against `EXPECTED.md`, compare with the 5/10 baseline: the baseline is the point).
 
 ### Where to pick up — slice 3, dumb retrieval *(closed — kept for the reasoning)*
