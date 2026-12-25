@@ -34,6 +34,7 @@ A question about existing code gets a plain walk-through, not a lesson.
   Never invent extra lessons: the lesson count of the plan is a promise.
 - **Git.** Only the user commits to `main`. A new branch needs permission, every time. Commit only
   when asked. Commit messages go in ONE file, `artifacts/commit_messages.txt`, overwritten.
+  The user is the only author of commits, issues and pull requests; only a code review is signed by Claude.
   → [Sessions and commits](docs/rules/sessions-and-commits.md)
 - **Network first.** Before any call to a model, report the exit ISP and run a real Google
   `generateContent` probe. → [Sources and network](docs/rules/sources-and-network.md)
