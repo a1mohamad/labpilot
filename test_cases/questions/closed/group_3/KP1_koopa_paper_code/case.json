@@ -1,0 +1,46 @@
+{
+ "id": "KP1",
+ "folder": "KP1_koopa_paper_code",
+ "title": "A paper on time series and its code",
+ "kind": "paper and code",
+ "family": "Koopa",
+ "origin": "real",
+ "A": {
+  "what": "Koopa paper (PDF)",
+  "source": "https://arxiv.org/pdf/2305.18803v2",
+  "licence": "local use only",
+  "language": "text",
+  "url": "https://arxiv.org/pdf/2305.18803v2",
+  "as": "koopa.pdf"
+ },
+ "B": {
+  "what": "Koopa",
+  "source": "https://github.com/thuml/Koopa",
+  "commit": "a2e0bb77ec7c1a25e8e0579ba517ffb41358b844",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "data_provider/__init__.py",
+   "data_provider/data_factory.py",
+   "data_provider/data_loader.py",
+   "exp/__init__.py",
+   "exp/exp_basic.py",
+   "exp/exp_main.py",
+   "models/Koopa.py",
+   "models/__init__.py",
+   "run.py",
+   "utils/__init__.py",
+   "utils/masking.py",
+   "utils/metrics.py",
+   "utils/timefeatures.py",
+   "utils/tools.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "KP1-why",
+   "sides": "AB",
+   "text": "My model (B) follows the paper (A), but the later blocks see something else than the paper describes. What goes into the next block in my code, and what in the paper?"
+  }
+ ]
+}

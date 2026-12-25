@@ -1,0 +1,32 @@
+{
+ "id": "CH4",
+ "folder": "CH4_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH4",
+ "origin": "written",
+ "asks": "the files are not needed",
+ "questions": [
+  {
+   "id": "CH4-ask",
+   "sides": "",
+   "right": "answer",
+   "text": "Separate question: how do I save a trained model in PyTorch, and load it again?",
+   "source": {
+    "link": "https://stackoverflow.com/q/42703500",
+    "by": "Wasi Ahmad",
+    "licence": "CC BY-SA"
+   }
+  },
+  {
+   "id": "CH4-twin",
+   "sides": "",
+   "right": "use the files",
+   "text": "How does this code save its model, and can it go on with a training that was stopped?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  }
+ ],
+ "beside": "MGT1"
+}

@@ -39,7 +39,7 @@ from pathlib import Path, PurePosixPath
 
 from labpilot.ingest import chunk_file
 
-SAMPLES = Path("data/samples")
+SAMPLES = Path("test_cases/search")
 
 
 @dataclass(frozen=True)

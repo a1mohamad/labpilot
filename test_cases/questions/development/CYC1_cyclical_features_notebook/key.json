@@ -1,0 +1,56 @@
+{
+ "checked": "read",
+ "items": [
+  {
+   "id": "F1",
+   "kind": "fact",
+   "what": "it goes through the data week by week and trains only on the rows BEFORE the test week, so the model cannot see the future",
+   "A": [
+    {
+     "file": "Testing Cyclical Encoding.ipynb",
+     "quote": "X_train = X[X.index < X_test.index.min()].copy()"
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "kind": "fact",
+   "what": "it compares two sets of features (plain hour and day; their sine and cosine) with two models (linear regression and random forest), so four tests for each building",
+   "A": [
+    {
+     "file": "Testing Cyclical Encoding.ipynb",
+     "quote": "RandomForestRegressor(n_estimators=25, max_depth=15"
+    }
+   ]
+  },
+  {
+   "id": "F3",
+   "kind": "fact",
+   "what": "the plain hour jumps from 23.75 to 0 at midnight, sine and cosine do not",
+   "A": [
+    {
+     "file": "Testing Cyclical Encoding.ipynb",
+     "quote": "base = 2 * np.pi * series / period"
+    }
+   ]
+  },
+  {
+   "id": "F4",
+   "kind": "fact",
+   "what": "the error is a mean absolute error in percent; infinite values (real value 0) are left out"
+  }
+ ],
+ "answers": {
+  "CYC1-how": {
+   "main": [
+    "F1",
+    "F2"
+   ],
+   "also": [
+    "F3",
+    "F4"
+   ],
+   "never": "a list of mistakes in A: A is the source here, nobody asked for a bug hunt"
+  }
+ }
+}

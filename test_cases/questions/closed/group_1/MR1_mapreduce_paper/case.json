@@ -1,0 +1,23 @@
+{
+ "id": "MR1",
+ "folder": "MR1_mapreduce_paper",
+ "title": "The MapReduce paper",
+ "kind": "only A",
+ "family": "mapreduce",
+ "origin": "real",
+ "A": {
+  "what": "the MapReduce paper (PDF)",
+  "source": "https://static.googleusercontent.com/media/research.google.com/en//archive/mapreduce-osdi04.pdf",
+  "licence": "local use only",
+  "language": "text",
+  "url": "https://static.googleusercontent.com/media/research.google.com/en//archive/mapreduce-osdi04.pdf",
+  "as": "mapreduce.pdf"
+ },
+ "questions": [
+  {
+   "id": "MR1-dead",
+   "sides": "A",
+   "text": "A machine dies after it has finished its map task. Must this work be done again? And what if it had finished a reduce task?"
+  }
+ ]
+}

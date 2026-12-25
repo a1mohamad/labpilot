@@ -1,0 +1,34 @@
+{
+ "id": "PUN1",
+ "folder": "PUN1_rfc_java",
+ "title": "Punycode: a standard and the code of the JDK",
+ "kind": "standard and code",
+ "family": "punycode",
+ "core": false,
+ "origin": "real",
+ "A": {
+  "what": "RFC 3492",
+  "source": "https://www.rfc-editor.org/rfc/rfc3492",
+  "commit": "",
+  "licence": "IETF, local use only",
+  "language": "text"
+ },
+ "B": {
+  "what": "OpenJDK Punycode.java",
+  "source": "https://github.com/openjdk/jdk",
+  "commit": "0a094d7c286ed0b5a35c517391e48c603cb43a68",
+  "licence": "GPL-2.0 with exception",
+  "language": "Java",
+  "files": [
+   "src/java.base/share/classes/jdk/internal/icu/impl/Punycode.java"
+  ],
+  "strip": "src/java.base/share/classes/jdk/internal/icu/impl/"
+ },
+ "questions": [
+  {
+   "id": "PUN1-check",
+   "sides": "AB",
+   "text": "Does my Java code follow the standard?"
+  }
+ ]
+}

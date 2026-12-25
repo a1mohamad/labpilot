@@ -20,7 +20,7 @@ CI_WORKFLOW = pathlib.Path(".github/workflows/ci.yaml")
 SMOKE_WORKFLOW = pathlib.Path(".github/workflows/smoke.yaml")
 
 READERS = {("os", "getenv"), ("os", "environ", "get")}
-SAMPLES = pathlib.Path("data/samples")
+SAMPLES = pathlib.Path("test_cases")
 SOURCES = SAMPLES / "SOURCES.md"
 THIRD_PARTY_SUFFIXES = {".pdf", ".docx", ".doc", ".xlsx", ".pptx", ".zip"}
 
@@ -234,7 +234,7 @@ def test_no_runtime_requirement_would_blow_the_memory_budget():
 
 
 def test_every_committed_fixture_names_its_source_and_its_licence():
-    """Anything in data/samples/ is in git history forever and cannot be
+    """Anything committed to test_cases/ is in git history forever and cannot be
     audited afterwards. SOURCES.md is where provenance lives, and its own rule
     -- record the source and licence in the same commit -- had nothing
     enforcing it.
@@ -253,17 +253,18 @@ def test_every_committed_fixture_names_its_source_and_its_licence():
 
     binaries = {
         path.name
-        for path in SAMPLES.rglob("*")
+        for kind in ("docx", "pdf")
+        for path in (SAMPLES / "files" / kind).iterdir()
         if path.is_file() and path.suffix.lower() in THIRD_PARTY_SUFFIXES
     }
-    fixtures = {path.parent.name for path in SAMPLES.glob("*/queries.json")}
+    fixtures = {path.parent.name for path in SAMPLES.glob("search/*/queries.json")}
 
     undocumented = sorted(
         name for name in binaries | fixtures if name not in documented
     )
 
     assert not undocumented, (
-        f"committed to data/samples/ but not recorded in SOURCES.md: {undocumented}"
+        f"committed to test_cases/ but not recorded in SOURCES.md: {undocumented}"
     )
 
 

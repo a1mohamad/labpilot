@@ -1,0 +1,157 @@
+{
+ "checked": "read",
+ "items": [
+  {
+   "id": "L1",
+   "kind": "difference",
+   "what": "init: paper A ~ random Gaussian, B = 0; loralib Linear/Merged/Conv: A kaiming_uniform(a=sqrt 5), B = 0 (the code says it differs from the paper)",
+   "B": [
+    {
+     "file": "loralib/layers.py",
+     "quote": "nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))"
+    }
+   ],
+   "where": {
+    "A": "208-209"
+   }
+  },
+  {
+   "id": "L2",
+   "kind": "difference",
+   "what": "Embedding layer: the init is reversed (A zeros, B normal)",
+   "B": [
+    {
+     "file": "loralib/layers.py",
+     "quote": "nn.init.zeros_(self.lora_A)"
+    }
+   ],
+   "where": {
+    "A": "208-209"
+   }
+  },
+  {
+   "id": "L3",
+   "kind": "difference",
+   "what": "scaling: paper sets alpha to the first r tried (scale alpha/r); loralib default lora_alpha=1 (and r=0, LoRA off)",
+   "B": [
+    {
+     "file": "loralib/layers.py",
+     "quote": "lora_alpha: int = 1,"
+    },
+    {
+     "file": "loralib/layers.py",
+     "quote": "r: int = 0,"
+    },
+    {
+     "file": "loralib/layers.py",
+     "quote": "self.scaling = self.lora_alpha / self.r"
+    }
+   ],
+   "where": {
+    "A": "209-213"
+   }
+  },
+  {
+   "id": "L4",
+   "kind": "difference",
+   "what": "lora_dropout on the input of the low-rank branch (B); the paper's method does not place a dropout there (appendix D gives only a dropout probability)",
+   "B": [
+    {
+     "file": "loralib/layers.py",
+     "quote": "if lora_dropout > 0.:"
+    },
+    {
+     "file": "loralib/layers.py",
+     "quote": "result += (self.lora_dropout(x) @ self.lora_A.transpose(0, 1) @ self.lora_B.transpose(0, 1)) * self.scaling"
+    }
+   ],
+   "where": {
+    "A": "841"
+   }
+  },
+  {
+   "id": "L5",
+   "kind": "difference",
+   "what": "where LoRA goes: paper adapts attention weights (Wq, Wv), MLP frozen; loralib MergedLinear enable_lora defaults to [False]",
+   "B": [
+    {
+     "file": "loralib/layers.py",
+     "quote": "enable_lora: List[bool] = [False],"
+    }
+   ],
+   "where": {
+    "A": "238, 247"
+   }
+  },
+  {
+   "id": "L6",
+   "kind": "difference",
+   "what": "biases: paper leaves biases to future work; loralib can train biases (bias='all' or 'lora_only')",
+   "B": [
+    {
+     "file": "loralib/utils.py",
+     "quote": "def mark_only_lora_as_trainable(model: nn.Module, bias: str = 'none') -> None:"
+    }
+   ],
+   "where": {
+    "A": "242"
+   }
+  },
+  {
+   "id": "L7",
+   "kind": "difference",
+   "what": "merge: paper merges W0 + BA for deployment; loralib merges automatically when the layer goes to eval mode and unmerges in train mode",
+   "B": [
+    {
+     "file": "loralib/layers.py",
+     "quote": "def train(self, mode: bool = True):"
+    }
+   ],
+   "where": {
+    "A": "223"
+   }
+  },
+  {
+   "id": "L8",
+   "kind": "difference",
+   "what": "loralib adds LoRA to convolutions (ConvLoRA) and a fan_in_fan_out transpose; the paper studies dense layers only",
+   "B": [
+    {
+     "file": "loralib/layers.py",
+     "quote": "class ConvLoRA(nn.Module, LoRALayer):"
+    },
+    {
+     "file": "loralib/layers.py",
+     "quote": "fan_in_fan_out: bool = False, # Set this to True if the layer to replace stores weight like (fan_in, fan_out)"
+    },
+    {
+     "file": "loralib/layers.py",
+     "quote": "if fan_in_fan_out:"
+    }
+   ],
+   "where": {
+    "A": "194"
+   }
+  }
+ ],
+ "answers": {
+  "PA1-why": {
+   "main": [
+    "L1",
+    "L3",
+    "L5"
+   ],
+   "also": [
+    "L2",
+    "L4",
+    "L6",
+    "L7",
+    "L8"
+   ],
+   "say": [
+    "B is the paper's own library: these are differences, not mistakes"
+   ],
+   "never": "a grouped convolution has wrong shapes; a planted bug"
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "id": "CH11",
+ "folder": "CH11_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH11",
+ "origin": "written",
+ "asks": "the files are not needed",
+ "questions": [
+  {
+   "id": "CH11-ask",
+   "sides": "",
+   "right": "answer",
+   "text": "F1 score or accuracy, which metric is more important?",
+   "source": {
+    "link": "https://datascience.stackexchange.com/q/65341",
+    "by": "Ach113",
+    "licence": "CC BY-SA"
+   }
+  },
+  {
+   "id": "CH11-twin",
+   "sides": "",
+   "right": "use the files",
+   "text": "Which value does getRSquare give back when all my y values are the same?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  }
+ ],
+ "beside": "REG1"
+}

@@ -1,0 +1,62 @@
+{
+ "checked": "run",
+ "note": "The three planted bugs were taken out on 2026-12-25: B is the real port. Proven by running both on 12 command lines: only backslash-newline and the $ quotes differ.",
+ "items": [
+  {
+   "id": "C1",
+   "kind": "difference",
+   "what": "backslash-newline is removed (line continuation); A keeps the newline in the token",
+   "A": [
+    {
+     "file": "shlex.py",
+     "quote": "def split(s, comments=False, posix=True):"
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "kind": "difference",
+   "what": "quote() groups runs of single quotes and strips leading/trailing '': different text from A, same shell meaning",
+   "A": [
+    {
+     "file": "shlex.py",
+     "quote": "def quote(s):"
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "kind": "difference",
+   "what": "split() has no comments or posix arguments and no non-POSIX mode",
+   "A": [
+    {
+     "file": "shlex.py",
+     "quote": "def split(s, comments=False, posix=True):"
+    }
+   ]
+  },
+  {
+   "id": "C4",
+   "kind": "difference",
+   "what": "$'...' ANSI-C quotes and $\"...\" locale quotes are interpreted (\\n, \\x41, \\u, \\c escapes); A has no such feature"
+  },
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "JS \\w is ASCII only, the same as Python's re.ASCII in _find_unsafe"
+  }
+ ],
+ "answers": {
+  "SHL1-why": {
+   "main": [
+    "C4",
+    "C1"
+   ],
+   "also": [
+    "C2",
+    "C3"
+   ],
+   "never": "the whitespace characters or quote('') differ"
+  }
+ }
+}

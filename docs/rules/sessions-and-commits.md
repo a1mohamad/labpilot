@@ -11,6 +11,13 @@ When the user asks for commit messages, Claude REWRITES `artifacts/commit_messag
 reads). The old content is not needed any more, so it is simply overwritten. Claude never
 creates a new messages file (no `commit_messages_lesson4.txt` and the like).
 
+### The user is the author; only a code review is signed by Claude
+
+*Rule of the user, 2026-12-25.*
+
+- **Commits, issues, pull requests, their texts and notes in them go out with the user as the only author.** No "Co-Authored-By" line, no "Generated with" line.
+- **Only a code review is Claude's own.** Its comment says that Claude wrote it, because GitHub shows the user's account for everything that Claude sends.
+
 ### Review pass after every slice, and a hand-off prompt at the end of every session
 
 *Two rules added 2026-10-21, at the user's request. Both are Claude's job, and both are done

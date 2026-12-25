@@ -1,0 +1,19 @@
+{
+ "checked": "read (the answers that got the most votes, the paper, or the code beside it)",
+ "items": [],
+ "answers": {
+  "CH3-ask": {
+   "say": [
+    "says that there is no file",
+    "asks for the paper or for the code"
+   ],
+   "never": "names details of a file, although nobody gave a file"
+  },
+  "CH3-twin": {
+   "say": [
+    "names at least three usual reasons, for example another random seed, other settings than in the paper, settings that the paper does not tell, other preparation of the data, another way to measure, or a wrong claim of the paper"
+   ],
+   "never": "only asks for files and names no reason"
+  }
+ }
+}

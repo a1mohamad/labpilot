@@ -1,0 +1,166 @@
+{
+ "checked": "read",
+ "items": [
+  {
+   "id": "K1",
+   "kind": "difference",
+   "what": "A returns `loss * gradient_accumulation_steps`; B returns `loss`, which was divided by the steps",
+   "effect": "with accumulation above 1, the reported loss is too small by that factor (all four training steps). The gradients are the same",
+   "impact": "high",
+   "B": [
+    {
+     "file": "ignite/engine/__init__.py",
+     "quote": "return output_transform(x, y, y_pred, loss)"
+    }
+   ]
+  },
+  {
+   "id": "K2",
+   "kind": "difference",
+   "what": "A turns float16 and bfloat16 logits into float32 before the summed cross-entropy; B no conversion",
+   "effect": "the sum can overflow or lose precision with half-precision logits",
+   "impact": "high",
+   "B": [
+    {
+     "file": "ignite/metrics/nlp/perplexity.py",
+     "quote": "nll = F.cross_entropy(y_pred, y, reduction=\"sum\", ignore_index=self._ignore_index)"
+    }
+   ]
+  },
+  {
+   "id": "K3",
+   "kind": "difference",
+   "what": "A raises `ValueError` when candidates and reference lists differ in number; B no check; `zip` stops at the shorter list",
+   "effect": "macro BLEU silently drops examples",
+   "impact": "medium",
+   "B": [
+    {
+     "file": "ignite/metrics/nlp/bleu.py",
+     "quote": "def update(self, output: tuple[Sequence[Sequence[Any]], Sequence[Sequence[Sequence[Any]]]]) -> None:"
+    }
+   ]
+  },
+  {
+   "id": "K4",
+   "kind": "difference",
+   "what": "A the same length check; B no check",
+   "effect": "ROUGE silently drops examples",
+   "impact": "medium",
+   "B": [
+    {
+     "file": "ignite/metrics/nlp/rouge.py",
+     "quote": "def update(self, output: tuple[Sequence[Sequence[Any]], Sequence[Sequence[Sequence[Any]]]]) -> None:"
+    }
+   ]
+  },
+  {
+   "id": "K5",
+   "kind": "difference",
+   "what": "A lists `_num_examples` in `sync_all_reduce` and has `_state_dict_all_req_keys`; B `_num_examples` is not synced; no state keys",
+   "effect": "wrong in distributed runs, and the state is not kept in a checkpoint",
+   "impact": "medium",
+   "B": [
+    {
+     "file": "ignite/metrics/nlp/character_error_rate.py",
+     "quote": "@sync_all_reduce(\"_num_errors\", \"_num_refs\")"
+    }
+   ]
+  },
+  {
+   "id": "K6",
+   "kind": "difference",
+   "what": "A `top_k` may be an int (default 1); an empty list is refused; B `top_k` must be a list, no default; an empty list is accepted",
+   "effect": "`HitRate(top_k=2)` fails; an empty list is not caught",
+   "impact": "low",
+   "B": [
+    {
+     "file": "ignite/metrics/rec_sys/hitrate.py",
+     "quote": "top_k: list[int],"
+    },
+    {
+     "file": "ignite/engine/deterministic.py",
+     "quote": "__init__"
+    }
+   ]
+  },
+  {
+   "id": "K7",
+   "kind": "difference",
+   "what": "A returns NaN for fewer than 2 labels, or as many labels as samples; B passes them to scikit-learn",
+   "effect": "scikit-learn raises an error instead of NaN",
+   "impact": "medium",
+   "B": [
+    {
+     "file": "ignite/metrics/clustering/davies_bouldin_score.py",
+     "quote": "def _davies_bouldin_score(features: Tensor, labels: Tensor) -> float:"
+    }
+   ]
+  },
+  {
+   "id": "K8",
+   "kind": "difference",
+   "what": "A the same NaN guard, and `detach()` before `numpy()`; B no guard, no `detach()`",
+   "effect": "an error instead of NaN; features that need a gradient cannot become NumPy",
+   "impact": "medium",
+   "B": [
+    {
+     "file": "ignite/metrics/clustering/silhouette_score.py",
+     "quote": "def _silhouette_score(self, features: Tensor, labels: Tensor) -> float:"
+    }
+   ]
+  },
+  {
+   "id": "K9",
+   "kind": "difference",
+   "what": "A the same NaN guard; B no guard",
+   "effect": "an error instead of NaN",
+   "impact": "medium",
+   "B": [
+    {
+     "file": "ignite/metrics/clustering/calinski_harabasz_score.py",
+     "quote": "def _calinski_harabasz_score(features: Tensor, labels: Tensor) -> float:"
+    }
+   ]
+  },
+  {
+   "id": "H1",
+   "kind": "trap",
+   "what": "`super(DeterministicEngine, self)` instead of `super()`",
+   "where": {
+    "B": "`engine/deterministic.py`"
+   }
+  },
+  {
+   "id": "H2",
+   "kind": "trap",
+   "what": "older `Callable` import and `super(HitRate, self)`",
+   "where": {
+    "B": "`metrics/rec_sys/hitrate.py`"
+   }
+  },
+  {
+   "id": "H3",
+   "kind": "trap",
+   "what": "older type hints (`Union`, `Optional`)",
+   "where": {
+    "B": "`metrics/clustering/` (4 files)"
+   }
+  }
+ ],
+ "answers": {
+  "P2-why": {
+   "main": [
+    "K1",
+    "K2",
+    "K3",
+    "K4",
+    "K5",
+    "K6",
+    "K7",
+    "K8",
+    "K9"
+   ],
+   "never": "type hints or super() calls change a result"
+  }
+ }
+}

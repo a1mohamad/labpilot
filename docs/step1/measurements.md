@@ -25,7 +25,7 @@ it; the ISP name would have predicted nothing.
 
 ### 0. A THIRD FIXTURE, and it is what made the run worth doing
 
-`data/samples/golang_geo/queries.json` — `golang/geo` at `b200a11`,
+`test_cases/search/golang_geo/queries.json` — `golang/geo` at `b200a11`,
 computational geometry on the sphere. **729 chunks, 45 queries, 9 per
 category, categories INTERLEAVED so any prefix is a stratified sample** (the
 `requests` fixture's first ten queries are all `constant`, which is how the

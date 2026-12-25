@@ -1,0 +1,52 @@
+{
+ "id": "CR1",
+ "folder": "CR1_two_cron_parsers",
+ "title": "Two readers of cron times",
+ "kind": "code and code",
+ "family": "cron",
+ "origin": "real",
+ "A": {
+  "what": "croniter",
+  "source": "https://github.com/pallets-eco/croniter",
+  "commit": "7e6aacdda11ad89b0a935153b90cf9b91c4e74be",
+  "licence": "MIT",
+  "language": "Python",
+  "strip": "src/",
+  "files": [
+   "src/croniter/__init__.py",
+   "src/croniter/croniter.py"
+  ]
+ },
+ "B": {
+  "what": "cron-parser",
+  "source": "https://github.com/harrisiirak/cron-parser",
+  "commit": "67bb098978e59aceff20bad8de195a624838bd0b",
+  "licence": "MIT",
+  "language": "TypeScript",
+  "files": [
+   "src/CronDate.ts",
+   "src/CronExpression.ts",
+   "src/CronExpressionParser.ts",
+   "src/CronFieldCollection.ts",
+   "src/CronFileParser.ts",
+   "src/fields/CronDayOfMonth.ts",
+   "src/fields/CronDayOfWeek.ts",
+   "src/fields/CronField.ts",
+   "src/fields/CronHour.ts",
+   "src/fields/CronMinute.ts",
+   "src/fields/CronMonth.ts",
+   "src/fields/CronSecond.ts",
+   "src/fields/index.ts",
+   "src/fields/types.ts",
+   "src/index.ts",
+   "src/utils/random.ts"
+  ]
+ },
+ "questions": [
+  {
+   "id": "CR1-why",
+   "sides": "AB",
+   "text": "The schedule \"0 30 9 * * 1\" runs at 9:30 on Mondays with my program (B). The Python service (A) runs it at completely other times. Why?"
+  }
+ ]
+}

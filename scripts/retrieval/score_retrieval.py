@@ -24,7 +24,7 @@ from dotenv import load_dotenv
 from labpilot.embed import CODESTRAL_EMBED, MAX_BATCH_SIZE
 from labpilot.ingest import chunk_file
 
-SAMPLES = Path("data/samples/quora_siamese")
+SAMPLES = Path("test_cases/questions/handmade/S3_quora")
 
 # Measured 2026-08-20 on 78 chunks, reproduced 2026-08-27 as a control.
 BASELINE = "slice 1 baseline: recall@1 0.412  @5 0.941  @10 0.941  MRR 0.613"
@@ -50,8 +50,10 @@ def main() -> int:
         print("MISTRAL_API_KEY is not set", file=sys.stderr)
         return 1
 
-    chunks = chunk_file(SAMPLES / "B_train.py", side="B", artifact_id="quora")
-    queries = json.loads((SAMPLES / "queries.json").read_text(encoding="utf-8"))
+    chunks = chunk_file(SAMPLES / "B" / "B_train.py", side="B", artifact_id="quora")
+    queries = json.loads(
+        Path("test_cases/search/quora_siamese/queries.json").read_text("utf-8")
+    )
     print(f"corpus {len(chunks)} chunks   queries {len(queries)}")
 
     stored: list[tuple[float, ...]] = []

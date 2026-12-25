@@ -1,0 +1,36 @@
+{
+ "id": "PA1",
+ "folder": "PA1_lora_paper",
+ "title": "The LoRA paper and its own library",
+ "kind": "paper and code",
+ "family": "LoRA",
+ "core": true,
+ "origin": "real",
+ "A": {
+  "what": "LoRA paper (PDF)",
+  "source": "https://arxiv.org/abs/2106.09685",
+  "commit": "v2",
+  "licence": "arXiv, local use only",
+  "language": "text",
+  "url": "https://arxiv.org/pdf/2106.09685v2",
+  "as": "lora_paper.pdf"
+ },
+ "B": {
+  "what": "loralib",
+  "source": "https://github.com/microsoft/LoRA",
+  "commit": "c4593f060e6a368d7bb5af5273b8e42810cdef90",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "loralib/layers.py",
+   "loralib/utils.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "PA1-why",
+   "sides": "AB",
+   "text": "My LoRA fine-tuning code (B) gives other results than the paper (A). Which parts of the method or which settings differ? Is there a bug in mine?"
+  }
+ ]
+}

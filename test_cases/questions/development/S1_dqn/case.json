@@ -1,0 +1,57 @@
+{
+ "id": "S1",
+ "folder": "S1_dqn",
+ "title": "DQN: a library and one script",
+ "kind": "code and code",
+ "family": "SB3 and CleanRL",
+ "core": true,
+ "origin": "real",
+ "A": {
+  "what": "Stable-Baselines3, the DQN files",
+  "source": "https://github.com/DLR-RM/stable-baselines3",
+  "commit": "95a40163c78037363c0390263869236a85814dc8",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "stable_baselines3/common/buffers.py",
+   "stable_baselines3/common/off_policy_algorithm.py",
+   "stable_baselines3/common/torch_layers.py",
+   "stable_baselines3/dqn/__init__.py",
+   "stable_baselines3/dqn/dqn.py",
+   "stable_baselines3/dqn/policies.py"
+  ]
+ },
+ "B": {
+  "what": "CleanRL dqn.py",
+  "source": "https://github.com/vwxyzjn/cleanrl",
+  "commit": "fe8d8a03c41a7ef5b523e2e354bd01c363e786bb",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "cleanrl/dqn.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "S1-why",
+   "sides": "AB",
+   "text": "My DQN (B) learns more slowly and reaches lower returns on CartPole than the reference DQN (A). Which settings or update steps differ?"
+  },
+  {
+   "id": "S1-follow",
+   "sides": "AB",
+   "text": "And the exploration settings?",
+   "after": "S1-why"
+  },
+  {
+   "id": "S1-one",
+   "sides": "B",
+   "text": "In my DQN script, how often is the target network updated, and with which tau?"
+  },
+  {
+   "id": "S1-all",
+   "sides": "AB",
+   "text": "List every difference between the two DQN versions."
+  }
+ ]
+}

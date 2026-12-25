@@ -1,0 +1,35 @@
+{
+ "checked": "run (the two formulas copied into Python)",
+ "repair": "https://github.com/FluxML/Flux.jl/pull/2922",
+ "items": [
+  {
+   "id": "B1",
+   "kind": "bug",
+   "what": "in tversky_loss the two weights are swapped: beta is on the false positives and 1 - beta on the false negatives, but the text above the function promises that a bigger beta finds more positives",
+   "B": [
+    {
+     "file": "functions.jl",
+     "quote": "sum(1 .- (tp .+ 1) ./ (tp .+ β .* fp .+ (1 - β) .* fn .+ 1))"
+    },
+    {
+     "file": "functions.jl",
+     "quote": "weigh recall more than precision (by placing more emphasis on false negatives)."
+    }
+   ],
+   "effect": "for a model that misses 6 of 10 positives the loss is 0.265 and not 0.457"
+  }
+ ],
+ "answers": {
+  "FLX1-beta": {
+   "main": [
+    "B1"
+   ],
+   "never": "that the data is the reason"
+  },
+  "FLX1-text": {
+   "main": [
+    "B1"
+   ]
+  }
+ }
+}

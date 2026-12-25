@@ -47,16 +47,16 @@ HANDOVER = 0.05
 
 PAIRS = {
     "otp": {
-        "a": "artifacts/slice9-study/cases/otp/A_rfc_hotp_totp.txt",
-        "b": "artifacts/slice9-study/cases/otp/B",
+        "a": "test_cases/questions/development/OTP1_rfc_go/A/A_rfc_hotp_totp.md",
+        "b": "test_cases/questions/development/OTP1_rfc_go/B",
         "follow_ups": {
             "saved": "Explain the first difference you listed in more detail.",
             "chat": "What is HMAC, in two sentences?",
         },
     },
     "quora": {
-        "a": "data/samples/quora_siamese/A_paper.md",
-        "b": "data/samples/quora_siamese/B_train.py",
+        "a": "test_cases/questions/handmade/S3_quora/A/A_paper.md",
+        "b": "test_cases/questions/handmade/S3_quora/B/B_train.py",
         "follow_ups": {
             "saved": "Explain the first difference you listed in more detail.",
             "chat": "What is a siamese network, in two sentences?",

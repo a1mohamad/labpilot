@@ -1,0 +1,36 @@
+{
+ "id": "IMD1",
+ "folder": "IMD1_film_review_notebooks",
+ "title": "Two notebooks about film reviews",
+ "kind": "notebook and notebook",
+ "family": "film reviews",
+ "origin": "real",
+ "A": {
+  "what": "notebook of a Keras book",
+  "source": "https://github.com/fchollet/deep-learning-with-python-notebooks",
+  "commit": "fbf7f1bf2041093c4081e72544ec5905ace9dc8f",
+  "licence": "MIT",
+  "language": "notebook",
+  "strip": "first_edition/",
+  "files": [
+   "first_edition/6.2-understanding-recurrent-neural-networks.ipynb"
+  ]
+ },
+ "B": {
+  "what": "PyTorch teaching notebook",
+  "source": "https://github.com/bentrevett/pytorch-sentiment-analysis",
+  "commit": "329f654b2cfaed22fee432569ebd7a2674584f79",
+  "licence": "MIT",
+  "language": "notebook",
+  "files": [
+   "2 - Recurrent Neural Networks.ipynb"
+  ]
+ },
+ "questions": [
+  {
+   "id": "IMD1-bigger",
+   "sides": "AB",
+   "text": "The small network in A reaches 0.876, my much bigger network in B only 0.862. Why does the bigger one not win?"
+  }
+ ]
+}

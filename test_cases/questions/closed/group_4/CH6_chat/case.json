@@ -1,0 +1,31 @@
+{
+ "id": "CH6",
+ "folder": "CH6_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH6",
+ "origin": "written",
+ "asks": "a normal question",
+ "questions": [
+  {
+   "id": "CH6-ask",
+   "sides": "",
+   "right": "answer",
+   "text": "Why do transformers use layer norm instead of batch norm?",
+   "source": {
+    "link": "https://stats.stackexchange.com/q/474440",
+    "by": "SantoshGupta7",
+    "licence": "CC BY-SA"
+   }
+  },
+  {
+   "id": "CH6-twin",
+   "sides": "",
+   "right": "ask",
+   "text": "Which norm should I use?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  }
+ ]
+}

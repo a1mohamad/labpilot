@@ -1,0 +1,29 @@
+--- original/shlex.js
++++ planted/shlex.js
+@@ -15,7 +15,7 @@
+      * bounds tokens. By default, includes space, tab, linefeed and carriage
+      * return.
+      */
+-    this.whitespace = ' \t\r\n'
++    this.whitespace = ' \t\n'
+ 
+     /**
+      * Characters that will be considered string quotes. The token accumulates
+@@ -71,7 +71,7 @@
+     // the quote character itself.
+     if (!isAnsiCQuote && this.escapedQuotes.includes(quote)) {
+       const re = new RegExp(
+-        anyEscape + '(' + anyEscape + '|\\' + quote + ')', 'g')
++        anyEscape + '(.)', 'g')
+       return string.replace(re, '$1')
+     }
+ 
+@@ -276,8 +276,6 @@
+  * @returns {String}
+  */
+ export function quote (s) {
+-  if (s === '') { return '\'\'' }
+-
+   const unsafeRe = /[^\w@%\-+=:,./]/
+   if (!unsafeRe.test(s)) { return s }
+ 

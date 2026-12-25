@@ -1,0 +1,37 @@
+{
+ "id": "TD1",
+ "folder": "TD1_tdigest_paper_java",
+ "title": "A paper on percentiles and its Java code",
+ "kind": "paper and code",
+ "family": "t-digest",
+ "origin": "real",
+ "A": {
+  "what": "t-digest paper (PDF)",
+  "source": "https://arxiv.org/pdf/1902.04023",
+  "licence": "local use only",
+  "language": "text",
+  "url": "https://arxiv.org/pdf/1902.04023",
+  "as": "tdigest.pdf"
+ },
+ "B": {
+  "what": "t-digest",
+  "source": "https://github.com/tdunning/t-digest",
+  "commit": "1e00d4150b12c28d28c7cf792ece278b53989c16",
+  "licence": "Apache-2.0",
+  "language": "Java",
+  "strip": "core/src/main/java/com/tdunning/math/stats/",
+  "files": [
+   "core/src/main/java/com/tdunning/math/stats/AbstractTDigest.java",
+   "core/src/main/java/com/tdunning/math/stats/MergingDigest.java",
+   "core/src/main/java/com/tdunning/math/stats/ScaleFunction.java",
+   "core/src/main/java/com/tdunning/math/stats/TDigest.java"
+  ]
+ },
+ "questions": [
+  {
+   "id": "TD1-check",
+   "sides": "AB",
+   "text": "Which scale function does my code (B) use when I choose nothing, and is it the one the paper (A) starts with? What else does my code do with the compression that I give?"
+  }
+ ]
+}

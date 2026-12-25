@@ -1,0 +1,26 @@
+{
+ "id": "FSK1",
+ "folder": "FSK1_frequency_sketch",
+ "title": "A small counter for a cache, in Java",
+ "kind": "only A",
+ "family": "frequency sketch",
+ "origin": "real",
+ "A": {
+  "what": "the frequency sketch of Caffeine",
+  "source": "https://github.com/ben-manes/caffeine",
+  "commit": "399c06191add272a0246d04182bf1888a4ed637b",
+  "licence": "Apache-2.0",
+  "language": "Java",
+  "strip": "caffeine/src/main/java/com/github/benmanes/caffeine/cache/",
+  "files": [
+   "caffeine/src/main/java/com/github/benmanes/caffeine/cache/FrequencySketch.java"
+  ]
+ },
+ "questions": [
+  {
+   "id": "FSK1-fifteen",
+   "sides": "A",
+   "text": "I used one key 1000 times and frequency() says 15. Later it says 7, and nobody touched this key. How can this be?"
+  }
+ ]
+}

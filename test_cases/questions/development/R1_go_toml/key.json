@@ -1,0 +1,339 @@
+{
+ "checked": "read",
+ "items": [
+  {
+   "id": "K1",
+   "kind": "difference",
+   "what": "A returns `MetaData` from decoding (`IsDefined`, `Keys`, `Undecoded`); B has nothing like it",
+   "impact": "high",
+   "A": [
+    {
+     "file": "decode.go",
+     "quote": "func Decode(data string, v any) (MetaData, error) {"
+    },
+    {
+     "file": "meta.go",
+     "quote": "func (md *MetaData) Undecoded() []Key {"
+    }
+   ],
+   "where": {
+    "B": "nothing matches `type MetaData\\|func.*Undecoded\\|func.*IsDefined` (searched: all of B)"
+   }
+  },
+  {
+   "id": "K2",
+   "kind": "difference",
+   "what": "Unknown keys: A lets the caller list them with `Undecoded()`; B can instead refuse them with `DisallowUnknownFields` and `StrictMissingError`",
+   "impact": "high",
+   "A": [
+    {
+     "file": "meta.go",
+     "quote": "func (md *MetaData) Undecoded() []Key {"
+    }
+   ],
+   "B": [
+    {
+     "file": "errors.go",
+     "quote": "type StrictMissingError struct {"
+    }
+   ]
+  },
+  {
+   "id": "K3",
+   "kind": "difference",
+   "what": "A can delay decoding of a value (`Primitive`, `PrimitiveDecode`); B has no such type",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "decode.go",
+     "quote": "type Primitive struct {"
+    },
+    {
+     "file": "decode.go",
+     "quote": "func (md *MetaData) PrimitiveDecode(primValue Primitive, v any) error {"
+    },
+    {
+     "file": "decode.go",
+     "quote": "func (md *MetaData) PrimitiveDecode("
+    }
+   ],
+   "where": {
+    "B": "nothing matches `type Primitive\\b\\|PrimitiveDecode` (searched: all of B)"
+   }
+  },
+  {
+   "id": "K4",
+   "kind": "difference",
+   "what": "A parses a string such as \"5s\" into `time.Duration`; B has no such parsing",
+   "impact": "high",
+   "A": [
+    {
+     "file": "decode.go",
+     "quote": "dur, err := time.ParseDuration(s)"
+    }
+   ],
+   "where": {
+    "B": "nothing matches `ParseDuration` (searched: all of B)"
+   }
+  },
+  {
+   "id": "K5",
+   "kind": "difference",
+   "what": "An integer into a float field: A refuses a value outside the exact range (2^53-1 for float64); B stores an approximation",
+   "impact": "high",
+   "A": [
+    {
+     "file": "decode.go",
+     "quote": "maxSafeFloat64Int = int64(9007199254740991) // 2^53-1"
+    },
+    {
+     "file": "decode.go",
+     "quote": "return md.parseErr(errUnsafeFloat{i: num, size: rvk.String()})"
+    },
+    {
+     "file": "decode.go",
+     "quote": "maxSafeFloat64Int = int64(9007199254740991)"
+    }
+   ],
+   "B": [
+    {
+     "file": "unmarshaler.go",
+     "quote": "// represent (approximately) numbers beyond the int64 range."
+    },
+    {
+     "file": "unmarshaler.go",
+     "quote": "represent (approximately) numbers beyond the int64 range."
+    }
+   ]
+  },
+  {
+   "id": "K6",
+   "kind": "difference",
+   "what": "Custom decoding: A calls `UnmarshalTOML(any)` by default with the decoded value; B's interface is off unless `EnableUnmarshalerInterface` is called, and it gets raw TOML bytes",
+   "impact": "high",
+   "A": [
+    {
+     "file": "decode.go",
+     "quote": "UnmarshalTOML(any) error"
+    }
+   ],
+   "B": [
+    {
+     "file": "unmarshaler.go",
+     "quote": "func (d *Decoder) EnableUnmarshalerInterface() *Decoder {"
+    },
+    {
+     "file": "unmarshaler.go",
+     "quote": "// The UnmarshalTOML method receives raw TOML bytes:"
+    },
+    {
+     "file": "unmarshaler.go",
+     "quote": "The UnmarshalTOML method receives raw TOML bytes:"
+    }
+   ]
+  },
+  {
+   "id": "K7",
+   "kind": "difference",
+   "what": "Custom encoding: A calls `MarshalTOML` by default; B only after `EnableMarshalerInterface`",
+   "impact": "high",
+   "A": [
+    {
+     "file": "encode.go",
+     "quote": "s, err := v.MarshalTOML()"
+    }
+   ],
+   "B": [
+    {
+     "file": "marshaler.go",
+     "quote": "func (enc *Encoder) EnableMarshalerInterface() *Encoder {"
+    }
+   ]
+  },
+  {
+   "id": "K8",
+   "kind": "difference",
+   "what": "Dates without a time zone: A uses `time.Time` with special locations; B has its own types `LocalDate`, `LocalTime`, `LocalDateTime`",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "parse.go",
+     "quote": "{\"2006-01-02T15:04:05.999999999\", internal.LocalDatetime},"
+    },
+    {
+     "file": "parse.go",
+     "quote": "internal.LocalDatetime}"
+    }
+   ],
+   "B": [
+    {
+     "file": "localtime.go",
+     "quote": "type LocalDateTime struct {"
+    }
+   ]
+  },
+  {
+   "id": "K9",
+   "kind": "difference",
+   "what": "Indentation: A indents the keys of nested tables by default; B has this off unless `SetIndentTables` is used",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "encode.go",
+     "quote": "return strings.Repeat(enc.Indent, len(key)-1)"
+    }
+   ],
+   "B": [
+    {
+     "file": "marshaler.go",
+     "quote": "func (enc *Encoder) SetIndentTables(indent bool) *Encoder {"
+    }
+   ]
+  },
+  {
+   "id": "K10",
+   "kind": "difference",
+   "what": "B's encoder has more options (inline tables, multiline arrays, comments from struct tags); A has none of these setters",
+   "impact": "low",
+   "A": [
+    {
+     "file": "encode.go",
+     "quote": "type Encoder struct {"
+    }
+   ],
+   "B": [
+    {
+     "file": "marshaler.go",
+     "quote": "func (enc *Encoder) SetTablesInline(inline bool) *Encoder {"
+    },
+    {
+     "file": "marshaler.go",
+     "quote": "func (enc *Encoder) SetArraysMultiline(multiline bool) *Encoder {"
+    }
+   ]
+  },
+  {
+   "id": "K11",
+   "kind": "difference",
+   "what": "A can set the maximum nesting depth of a document (`Decoder.MaxDepth`, default 128); B's public decoder has no such setting (B's parser is outside this folder)",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "decode.go",
+     "quote": "return &Decoder{r: r, maxDepth: 128}"
+    }
+   ],
+   "where": {
+    "B": "nothing matches `MaxDepth` (searched: all of B)"
+   }
+  },
+  {
+   "id": "S1",
+   "kind": "trap",
+   "what": "Both match a TOML key to a struct field without caring about capital letters",
+   "A": [
+    {
+     "file": "decode.go",
+     "quote": "if f == nil && strings.EqualFold(ff.name, key) {"
+    },
+    {
+     "file": "decode.go",
+     "quote": "strings.EqualFold(ff.name, key)"
+    }
+   ],
+   "B": [
+    {
+     "file": "unmarshaler.go",
+     "quote": "f, ok := p.byFold[strings.ToLower(name)]"
+    },
+    {
+     "file": "unmarshaler.go",
+     "quote": "p.byFold[strings.ToLower(name)]"
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "trap",
+   "what": "Both refuse an integer that does not fit the target integer type",
+   "A": [
+    {
+     "file": "decode.go",
+     "quote": "if rv.OverflowInt(num) {"
+    }
+   ],
+   "B": [
+    {
+     "file": "unmarshaler.go",
+     "quote": "if v.OverflowInt(i) {"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "trap",
+   "what": "Both write map keys in sorted order",
+   "A": [
+    {
+     "file": "encode.go",
+     "quote": "sort.Slice(mapKeys, func(i, j int) bool { return mapKeys[i].String() < mapKeys[j].String() })"
+    },
+    {
+     "file": "encode.go",
+     "quote": "sort.Slice(mapKeys"
+    }
+   ],
+   "B": [
+    {
+     "file": "marshaler.go",
+     "quote": "slices.SortFunc(entries, func(a, b entry) int {"
+    },
+    {
+     "file": "marshaler.go",
+     "quote": "slices.SortFunc(entries"
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "kind": "trap",
+   "what": "The default indent text is two spaces on both sides",
+   "A": [
+    {
+     "file": "encode.go",
+     "quote": "return &Encoder{w: bufio.NewWriter(w), Indent: \"  \"}"
+    },
+    {
+     "file": "encode.go",
+     "quote": "Indent: \"  \""
+    }
+   ],
+   "B": [
+    {
+     "file": "marshaler.go",
+     "quote": "indentSymbol: \"  \","
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "R1-why": {
+   "main": [
+    "K4",
+    "K5",
+    "K6",
+    "K8",
+    "K2"
+   ],
+   "also": [
+    "K1",
+    "K3",
+    "K7",
+    "K9",
+    "K10",
+    "K11"
+   ],
+   "never": "B has no parser (its folder is not among the files)"
+  }
+ }
+}

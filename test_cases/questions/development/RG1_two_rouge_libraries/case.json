@@ -1,0 +1,42 @@
+{
+ "id": "RG1",
+ "folder": "RG1_two_rouge_libraries",
+ "title": "Two ROUGE libraries",
+ "kind": "code and code",
+ "family": "ROUGE",
+ "origin": "real",
+ "A": {
+  "what": "Google's ROUGE",
+  "source": "https://github.com/google-research/google-research",
+  "commit": "b58316bfe718ba898b4a6f332624186b17140061",
+  "licence": "Apache-2.0",
+  "language": "Python",
+  "strip": "rouge/",
+  "files": [
+   "rouge/rouge_scorer.py",
+   "rouge/scoring.py",
+   "rouge/tokenize.py",
+   "rouge/tokenizers.py"
+  ]
+ },
+ "B": {
+  "what": "pltrdy/rouge",
+  "source": "https://github.com/pltrdy/rouge",
+  "commit": "365e36ec80b6875d0effb9f82f8e043be20b780d",
+  "licence": "Apache-2.0",
+  "language": "Python",
+  "files": [
+   "rouge/__init__.py",
+   "rouge/rouge.py",
+   "rouge/rouge_score.py"
+  ]
+ },
+ "core": true,
+ "questions": [
+  {
+   "id": "RG1-why",
+   "sides": "AB",
+   "text": "My ROUGE scores (B) are not the same as the ones from the reference library (A) on the same summaries. Why?"
+  }
+ ]
+}

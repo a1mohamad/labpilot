@@ -1,0 +1,50 @@
+{
+ "id": "MLP1",
+ "folder": "MLP1_model_metrics_cpp",
+ "title": "The scores of a C++ machine learning library",
+ "kind": "only B",
+ "family": "model scores in cpp",
+ "origin": "real",
+ "core": true,
+ "B": {
+  "what": "the metrics of mlpack",
+  "source": "https://github.com/mlpack/mlpack",
+  "commit": "9758e40a89779af16d6d4f86fa4043a7a0ed34d8",
+  "licence": "BSD-3-Clause",
+  "language": "C++",
+  "strip": "src/mlpack/core/cv/metrics/",
+  "files": [
+   "src/mlpack/core/cv/metrics/accuracy.hpp",
+   "src/mlpack/core/cv/metrics/accuracy_impl.hpp",
+   "src/mlpack/core/cv/metrics/average_strategy.hpp",
+   "src/mlpack/core/cv/metrics/f1.hpp",
+   "src/mlpack/core/cv/metrics/f1_impl.hpp",
+   "src/mlpack/core/cv/metrics/facilities.hpp",
+   "src/mlpack/core/cv/metrics/metrics.hpp",
+   "src/mlpack/core/cv/metrics/mse.hpp",
+   "src/mlpack/core/cv/metrics/mse_impl.hpp",
+   "src/mlpack/core/cv/metrics/precision.hpp",
+   "src/mlpack/core/cv/metrics/precision_impl.hpp",
+   "src/mlpack/core/cv/metrics/r2_score.hpp",
+   "src/mlpack/core/cv/metrics/r2_score_impl.hpp",
+   "src/mlpack/core/cv/metrics/recall.hpp",
+   "src/mlpack/core/cv/metrics/recall_impl.hpp",
+   "src/mlpack/core/cv/metrics/roc_auc_score.hpp",
+   "src/mlpack/core/cv/metrics/roc_auc_score_impl.hpp",
+   "src/mlpack/core/cv/metrics/silhouette_score.hpp",
+   "src/mlpack/core/cv/metrics/silhouette_score_impl.hpp"
+  ]
+ },
+ "questions": [
+  {
+   "id": "MLP1-same",
+   "sides": "B",
+   "text": "With 100 points and 5 features my adjusted R2 is exactly the same as the normal R2. Is this right?"
+  },
+  {
+   "id": "MLP1-nan",
+   "sides": "B",
+   "text": "The macro F1 of one of my models is nan. Where does it come from?"
+  }
+ ]
+}

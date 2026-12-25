@@ -1,0 +1,45 @@
+{
+ "id": "VD1",
+ "folder": "VD1_shapley_paper_code",
+ "title": "A paper on the value of training data and its code",
+ "kind": "paper and code",
+ "family": "Shapley values",
+ "origin": "real",
+ "A": {
+  "what": "CS-Shapley paper (PDF)",
+  "source": "https://proceedings.neurips.cc/paper_files/paper/2022/file/df334022279996b07e0870a629c18857-Paper-Conference.pdf",
+  "licence": "local use only",
+  "language": "text",
+  "url": "https://proceedings.neurips.cc/paper_files/paper/2022/file/df334022279996b07e0870a629c18857-Paper-Conference.pdf",
+  "as": "cs_shapley.pdf"
+ },
+ "B": {
+  "what": "valda",
+  "source": "https://github.com/uvanlp/valda",
+  "commit": "4244c7e20c1cafb34adc6a14eca54733423219a6",
+  "licence": "MIT",
+  "language": "Python",
+  "strip": "src/",
+  "files": [
+   "src/valda/__init__.py",
+   "src/valda/beta_shapley.py",
+   "src/valda/cs_shapley.py",
+   "src/valda/eval.py",
+   "src/valda/inf_func.py",
+   "src/valda/loo.py",
+   "src/valda/metrics.py",
+   "src/valda/params.py",
+   "src/valda/pyclassifier.py",
+   "src/valda/tmc_shapley.py",
+   "src/valda/util.py",
+   "src/valda/valuation.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "VD1-why",
+   "sides": "AB",
+   "text": "The values that my code (B) gives do not fit the definition in the paper (A). How does my code choose the examples of the other classes, and is that the same as in the paper?"
+  }
+ ]
+}

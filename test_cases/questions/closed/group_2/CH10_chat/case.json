@@ -1,0 +1,31 @@
+{
+ "id": "CH10",
+ "folder": "CH10_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH10",
+ "origin": "written",
+ "asks": "the file is missing",
+ "questions": [
+  {
+   "id": "CH10-ask",
+   "sides": "",
+   "right": "ask",
+   "text": "Compare my two notebooks and tell me which one prepares the data better.",
+   "source": {
+    "made": "written by us in the words of a user"
+   }
+  },
+  {
+   "id": "CH10-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "Compare two ways to prepare the data: normalization before or after the train-test split. Which one is better?",
+   "source": {
+    "link": "https://datascience.stackexchange.com/q/54908",
+    "by": "Tauno",
+    "licence": "CC BY-SA"
+   }
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "id": "RF1",
+ "folder": "RF1_uuid_standard",
+ "title": "The standard for unique ids",
+ "kind": "only A",
+ "family": "UUID",
+ "origin": "real",
+ "A": {
+  "what": "RFC 9562, UUIDs",
+  "source": "https://www.rfc-editor.org/rfc/rfc9562.txt",
+  "licence": "local use only",
+  "language": "text",
+  "url": "https://www.rfc-editor.org/rfc/rfc9562.txt",
+  "as": "rfc9562.txt"
+ },
+ "questions": [
+  {
+   "id": "RF1-explain",
+   "sides": "A",
+   "text": "What is the difference between version 4 and version 7, and which one fits better for the keys of a database?"
+  }
+ ]
+}

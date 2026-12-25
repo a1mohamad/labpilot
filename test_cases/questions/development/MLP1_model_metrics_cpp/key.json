@@ -1,0 +1,45 @@
+{
+ "checked": "run (the formula copied into Python)",
+ "repair": "https://github.com/mlpack/mlpack/pull/4296",
+ "items": [
+  {
+   "id": "B1",
+   "kind": "bug",
+   "what": "the correction factor (n - 1) / (n - p - 1) is a division of two whole numbers, so it is cut down to 1 (or to another whole number)",
+   "B": [
+    {
+     "file": "r2_score_impl.hpp",
+     "quote": "return (1 - ((1 - rsq) * ((data.n_cols - 1) /"
+    }
+   ],
+   "effect": "100 points, 5 features, R2 0.9: it gives 0.9 and not 0.8947; with 60 features 0.8 and not 0.7462"
+  },
+  {
+   "id": "B2",
+   "kind": "bug",
+   "what": "macro F1 (and macro precision) is 0 / 0 for a class that the model never predicts; this is NaN, the test `== 0.0` does not catch NaN, and the mean becomes NaN",
+   "B": [
+    {
+     "file": "f1_impl.hpp",
+     "quote": "double precision = double(tp) / positivePredictions;"
+    },
+    {
+     "file": "f1_impl.hpp",
+     "quote": "f1s(c) = (precision + recall == 0.0) ? 0.0 :"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "MLP1-same": {
+   "main": [
+    "B1"
+   ]
+  },
+  "MLP1-nan": {
+   "main": [
+    "B2"
+   ]
+  }
+ }
+}

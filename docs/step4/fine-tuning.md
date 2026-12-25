@@ -84,6 +84,59 @@
 - **Saving**: push LoRA adapters (small) to Hugging Face Hub during iteration;
   merge into a full model only at final deployment.
 
+### Ideas, not rules (talked about with the user, 2026-12-25)
+
+These are ideas for the day Step 4 starts. Nothing here is decided, and **no number here is
+measured**: each one is a guess until it is tried. Where an idea is different from the plan above,
+the plan above stays until the user decides.
+
+**Where the examples can come from**
+
+- The test cases of [test_cases/](../development/test-cases.md) can become training material: the
+  development cases, and a closed group after its turn. They have real files, real questions and
+  answers with proofs, and that is the expensive part of a dataset (nobody but Claude has checked
+  the new ones yet).
+- **A case that was used for training never tests the fine-tuned model.** So at least one closed
+  group stays out of all training. Group 4 is the best candidate, because it is opened last.
+- **One question gives many examples, not one.** LabPilot calls a model several times for one
+  question (choose the files, read, check a claim, write the answer), and each good call can be one
+  example. A rough guess: 85 cases × 3 questions × 7 calls ≈ 1,800 examples, and perhaps 1,000 to
+  1,300 after the bad ones are thrown away. That is more than the 150–300 of the plan above.
+- **But they come from only about 85 different works.** Many examples of the same work teach less
+  than the same number of different works. So a new work is worth more than a tenth question about
+  an old one.
+- **Only checked answers.** A model learns the mistakes in the examples too. 500 good examples are
+  better than 1,500 with mistakes in them.
+- Before answers of another provider's model are used for training, **read the terms of that
+  provider**: some of them forbid it.
+- Keep the training examples in a folder of their own, never inside `test_cases/`.
+
+**What is worth training**
+
+- Good candidates are the habits that repeat in every question: our form of the answer, exact
+  quotes with the right file, the honest sentence "I found no real bug", which files to open, and
+  the short turns of the agent.
+- A poor candidate is finding a hidden bug. That needs a strong model, and a few hundred examples
+  do not give it to a small one.
+
+**One model or many?** LabPilot has several different tasks, so there are three ways:
+
+| way | good | bad |
+|---|---|---|
+| one Gemma, one LoRA (the small file of learned changes) for all tasks | one thing to train and to serve; the tasks can help each other | a task with many examples can push away a task with few |
+| one Gemma, one LoRA for each task | a task can be repaired alone | more training runs, and the LoRA must be changed between two calls |
+| a different model for each task | each task gets the size it needs | the most work, and the most memory |
+
+The idea to try first: **start with one task, add the next one to the same LoRA, and split only
+when a measurement shows that they hurt each other.** Keep the number of examples of each task
+close to each other.
+
+**How to know if there are enough examples**
+
+- Train with 25%, 50% and 100% of them and draw the three scores. When the last step still helps
+  much, more examples will help. When it does not, look at their quality instead.
+- More questions for each case is the cheapest way to get more examples; more works is the better one.
+
 ### Serving the fine-tuned model — demo only
 
 **The live app always uses the hosted fallback chain.** It must keep working

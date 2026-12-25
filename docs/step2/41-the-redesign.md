@@ -315,7 +315,8 @@ the reranker, the model client with its routes, the chat saver.
 **The improvement cycle** (the user's, used on 2026-12-06): (1) research how professionals fix this kind of failure; (2) error
 analysis: read every miss on the DEVELOPMENT pairs; (3) group the misses into GENERAL kinds and design general fixes, at low
 cost; (4) build the new version and compare it on the development pairs; (5) at the end, run only the winners ONCE on the
-held-out pairs (SM1, PA1, BG1), without looking at their failures before. Never write a prompt from an answer key.
+held-out pairs, without looking at their failures before. Never write a prompt from an answer key. Since 2026-12-25 step (5) runs on a closed group,
+after each round ([D215](../development/test-cases.md#decisions)).
 
 **Prompt and context engineering matter most** (the user's experience in this project). Start from the wording we already
 measured (C12, compare v2 and K2T, the audit, the hunt questions, the planner's rules, the four answer prompts), then look

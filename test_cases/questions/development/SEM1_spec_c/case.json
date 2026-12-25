@@ -1,0 +1,39 @@
+{
+ "id": "SEM1",
+ "folder": "SEM1_spec_c",
+ "title": "Version numbers: SemVer and a C library",
+ "kind": "standard and code",
+ "family": "semver",
+ "core": true,
+ "origin": "real",
+ "A": {
+  "what": "SemVer 2.0.0",
+  "source": "https://github.com/semver/semver",
+  "commit": "f99d5485190a47c0863949e7da810a5553e0ed4d",
+  "licence": "CC-BY-3.0",
+  "language": "text"
+ },
+ "B": {
+  "what": "semver.c",
+  "source": "https://github.com/h2non/semver.c",
+  "commit": "bd1db234a68f305ed10268bd023df1ad672061d7",
+  "licence": "MIT",
+  "language": "C",
+  "files": [
+   "semver.c",
+   "semver.h"
+  ]
+ },
+ "questions": [
+  {
+   "id": "SEM1-why",
+   "sides": "AB",
+   "text": "My version library (B) accepts versions that the standard (A) forbids, and a bump gives a strange next version. What is wrong?"
+  },
+  {
+   "id": "SEM1-bug",
+   "sides": "B",
+   "text": "Is there a bug in my code?"
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "id": "BM1",
+ "folder": "BM1_two_bm25_libraries",
+ "title": "Two search libraries with the BM25 formula",
+ "kind": "code and code",
+ "family": "BM25",
+ "origin": "real",
+ "A": {
+  "what": "rank_bm25",
+  "source": "https://github.com/dorianbrown/rank_bm25",
+  "commit": "47aa3ddf8dc1ebeb7ef4e65f2b4536af44594099",
+  "licence": "Apache-2.0",
+  "language": "Python",
+  "files": [
+   "README.md",
+   "rank_bm25.py"
+  ]
+ },
+ "B": {
+  "what": "bm25s",
+  "source": "https://github.com/xhluca/bm25s",
+  "commit": "bfcd98e1fe17b2d17817fc0a68796ac3ff219955",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "bm25s/__init__.py",
+   "bm25s/numba/__init__.py",
+   "bm25s/numba/retrieve_utils.py",
+   "bm25s/numba/selection.py",
+   "bm25s/scoring.py",
+   "bm25s/selection.py",
+   "bm25s/stopwords.py",
+   "bm25s/tokenization.py",
+   "bm25s/utils/__init__.py",
+   "bm25s/utils/beir.py",
+   "bm25s/utils/benchmark.py",
+   "bm25s/utils/corpus.py",
+   "bm25s/utils/json_functions.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "BM1-why",
+   "sides": "AB",
+   "text": "I moved my search from A to B. The scores are different, and sometimes the order of the results too. Why?"
+  }
+ ]
+}

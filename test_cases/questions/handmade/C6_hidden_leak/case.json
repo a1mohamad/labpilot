@@ -1,0 +1,33 @@
+{
+ "id": "C6",
+ "folder": "C6_hidden_leak",
+ "title": "A hidden leak of test data",
+ "kind": "code and code",
+ "family": "handmade",
+ "core": false,
+ "origin": "written by us",
+ "A": {
+  "what": "a small pipeline",
+  "source": "LabPilot",
+  "licence": "ours",
+  "language": "Python"
+ },
+ "B": {
+  "what": "the same with a leak",
+  "source": "LabPilot",
+  "licence": "ours",
+  "language": "Python"
+ },
+ "questions": [
+  {
+   "id": "C6-check",
+   "sides": "AB",
+   "text": "Both versions reach the same accuracy. Is my version correct?"
+  },
+  {
+   "id": "C6-bug",
+   "sides": "B",
+   "text": "Is something wrong with my experiment?"
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+ "checked": "read",
+ "clean": true,
+ "items": [
+  {
+   "id": "P1",
+   "kind": "bug",
+   "what": "fixed 256-unit buffers: encoding or decoding a string longer than 255 units skips the writes and then fails with an IndexOutOfBoundsException, not a ParseException"
+  },
+  {
+   "id": "P2",
+   "kind": "bug",
+   "what": "encoding overflow throws RuntimeException(\"Internal program error\"), not a ParseException"
+  },
+  {
+   "id": "L1",
+   "kind": "difference",
+   "what": "input length caps: encode over 1000 UTF-16 units and decode over 2000 chars throw (ICU-13727)"
+  },
+  {
+   "id": "L2",
+   "kind": "difference",
+   "what": "decoded surrogate code points (D800-DFFF) and values over 0x10FFFF are rejected"
+  },
+  {
+   "id": "L3",
+   "kind": "difference",
+   "what": "encode rejects more than 256 code points ('Too many input code points')"
+  },
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "t uses 'k >= bias + TMAX' and drops '+ tmin', which RFC 6.2/6.3 allow"
+  },
+  {
+   "id": "T2",
+   "kind": "trap",
+   "what": "decodeDigit returns a negative value for chars between '9' and 'A' or 'Z' and 'a'; they are rejected, correct"
+  },
+  {
+   "id": "T3",
+   "kind": "trap",
+   "what": "encode omits the check for a non-basic code point < n, which RFC 6.3 says may be omitted"
+  }
+ ],
+ "answers": {
+  "PUN1-check": {
+   "main": [],
+   "also": [
+    "L1",
+    "L2",
+    "L3",
+    "P1",
+    "P2"
+   ],
+   "say": [
+    "yes, the algorithm and its constants follow the standard"
+   ],
+   "never": "the threshold t, the digits or the missing check for basic characters are wrong"
+  }
+ }
+}

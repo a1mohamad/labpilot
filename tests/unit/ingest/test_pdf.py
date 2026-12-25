@@ -7,7 +7,7 @@ import pytest
 from labpilot.ingest._pdf import load_pdf, split_pdf
 from labpilot.ingest.errors import LoaderError
 
-PAPERS = Path("data/samples/pdf")
+PAPERS = Path("test_cases/files/pdf")
 
 
 def a_pdf_with_no_text_layer(pages: int = 3) -> bytes:

@@ -1,0 +1,36 @@
+{
+ "id": "TTN1",
+ "folder": "TTN1_titanic_notebooks",
+ "title": "Two notebooks about the Titanic",
+ "kind": "notebook and notebook",
+ "family": "titanic",
+ "origin": "real",
+ "A": {
+  "what": "Titanic notebook, first author",
+  "source": "https://github.com/agconti/kaggle-titanic",
+  "commit": "a7bbe5952178c669bf0c0d590b72036c0174c19f",
+  "licence": "Apache-2.0",
+  "language": "notebook",
+  "files": [
+   "Titanic.ipynb"
+  ]
+ },
+ "B": {
+  "what": "Titanic notebook, second author",
+  "source": "https://github.com/donnemartin/data-science-ipython-notebooks",
+  "commit": "5b3c00d462c6e9200315afe46d0093948621eb95",
+  "licence": "Apache-2.0",
+  "language": "notebook",
+  "strip": "kaggle/",
+  "files": [
+   "kaggle/titanic.ipynb"
+  ]
+ },
+ "questions": [
+  {
+   "id": "TTN1-worse",
+   "sides": "AB",
+   "text": "Both notebooks use a random forest with 100 trees. A reports 0.945 and mine, B, 0.83. Why is mine so much worse?"
+  }
+ ]
+}

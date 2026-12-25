@@ -1,0 +1,184 @@
+{
+ "checked": "read",
+ "items": [
+  {
+   "id": "G1",
+   "kind": "difference",
+   "what": "dropout: A 0.1 for embeddings, residual and attention; B 0.0",
+   "A": [
+    {
+     "file": "mingpt/model.py",
+     "quote": "C.embd_pdrop = 0.1"
+    }
+   ],
+   "B": [
+    {
+     "file": "train.py",
+     "quote": "dropout = 0.0 # for pretraining 0 is good, for finetuning try 0.1+"
+    },
+    {
+     "file": "model.py",
+     "quote": "dropout: float = 0.0"
+    }
+   ]
+  },
+  {
+   "id": "G2",
+   "kind": "difference",
+   "what": "bias: A has biases in every Linear and LayerNorm; B bias=False (no biases)",
+   "A": [
+    {
+     "file": "mingpt/model.py",
+     "quote": "self.c_attn = nn.Linear(config.n_embd, 3 * config.n_embd)"
+    }
+   ],
+   "B": [
+    {
+     "file": "train.py",
+     "quote": "bias = False # do we use bias inside LayerNorm and Linear layers?"
+    },
+    {
+     "file": "model.py",
+     "quote": "bias: bool = True # True: bias in Linears and LayerNorms, like GPT-2. False: a bit better and faster"
+    }
+   ]
+  },
+  {
+   "id": "G3",
+   "kind": "difference",
+   "what": "weight tying: B ties the token embedding to lm_head; A does not",
+   "A": [
+    {
+     "file": "mingpt/model.py",
+     "quote": "self.lm_head = nn.Linear(config.n_embd, config.vocab_size, bias=False)"
+    }
+   ],
+   "B": [
+    {
+     "file": "model.py",
+     "quote": "self.transformer.wte.weight = self.lm_head.weight # https://paperswithcode.com/method/weight-tying"
+    }
+   ]
+  },
+  {
+   "id": "G4",
+   "kind": "difference",
+   "what": "learning rate: A constant 3e-4; B max 6e-4 with 2000 warmup steps and cosine decay to 6e-5",
+   "A": [
+    {
+     "file": "mingpt/trainer.py",
+     "quote": "C.learning_rate = 3e-4"
+    }
+   ],
+   "B": [
+    {
+     "file": "train.py",
+     "quote": "learning_rate = 6e-4 # max learning rate"
+    },
+    {
+     "file": "train.py",
+     "quote": "decay_lr = True # whether to decay the learning rate"
+    },
+    {
+     "file": "train.py",
+     "quote": "def get_lr(it):"
+    }
+   ]
+  },
+  {
+   "id": "G5",
+   "kind": "difference",
+   "what": "batch: A batch_size 64; B micro-batch 12 x 40 accumulation steps",
+   "A": [
+    {
+     "file": "mingpt/trainer.py",
+     "quote": "C.batch_size = 64"
+    }
+   ],
+   "B": [
+    {
+     "file": "train.py",
+     "quote": "gradient_accumulation_steps = 5 * 8 # used to simulate larger batch sizes"
+    }
+   ]
+  },
+  {
+   "id": "G6",
+   "kind": "difference",
+   "what": "weight decay groups: A never decays Embedding/LayerNorm weights; B decays every tensor with dim >= 2, embeddings included",
+   "A": [
+    {
+     "file": "mingpt/model.py",
+     "quote": "blacklist_weight_modules = (torch.nn.LayerNorm, torch.nn.Embedding)"
+    }
+   ],
+   "B": [
+    {
+     "file": "model.py",
+     "quote": "decay_params = [p for n, p in param_dict.items() if p.dim() >= 2]"
+    }
+   ]
+  },
+  {
+   "id": "G7",
+   "kind": "difference",
+   "what": "GELU: A NewGELU (tanh approximation); B nn.GELU (exact)",
+   "A": [
+    {
+     "file": "mingpt/model.py",
+     "quote": "class NewGELU(nn.Module):"
+    },
+    {
+     "file": "mingpt/model.py",
+     "quote": "act     = NewGELU(),"
+    }
+   ],
+   "B": [
+    {
+     "file": "model.py",
+     "quote": "self.gelu    = nn.GELU()"
+    }
+   ]
+  },
+  {
+   "id": "G8",
+   "kind": "difference",
+   "what": "precision: B bfloat16/float16 autocast and GradScaler; A float32",
+   "B": [
+    {
+     "file": "train.py",
+     "quote": "dtype = 'bfloat16' if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else 'float16' # 'float32', 'bfloat16', or 'float16', the latter will auto implement a GradScaler"
+    },
+    {
+     "file": "train.py",
+     "quote": "scaler = torch.cuda.amp.GradScaler(enabled=(dtype == 'float16'))"
+    }
+   ],
+   "where": {
+    "A": "trainer.py (none)"
+   }
+  }
+ ],
+ "answers": {
+  "SM1-why": {
+   "main": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6"
+   ],
+   "also": [
+    "G7",
+    "G8"
+   ]
+  },
+  "SM1-bug": {
+   "main": [],
+   "say": [
+    "well-known good code: every finding that is called a real bug is checked by hand"
+   ]
+  }
+ }
+}

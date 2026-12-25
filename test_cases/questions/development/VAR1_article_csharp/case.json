@@ -1,0 +1,30 @@
+{
+ "id": "VAR1",
+ "folder": "VAR1_article_csharp",
+ "title": "Running statistics: an article and C# code",
+ "kind": "paper and code",
+ "family": "running statistics",
+ "core": true,
+ "origin": "real",
+ "A": {
+  "what": "Wikipedia, Algorithms for calculating variance",
+  "source": "https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance",
+  "commit": "2026-11-03",
+  "licence": "CC-BY-SA-4.0",
+  "language": "text"
+ },
+ "B": {
+  "what": "Math.NET RunningStatistics.cs",
+  "source": "https://github.com/mathnet/mathnet-numerics",
+  "commit": "84e9432bc1e8a6b2ae7acd32cda4175abeaeaed1",
+  "licence": "MIT",
+  "language": "C#"
+ },
+ "questions": [
+  {
+   "id": "VAR1-why",
+   "sides": "AB",
+   "text": "My skewness and kurtosis are not equal to the formulas of the article. Is my code wrong?"
+  }
+ ]
+}

@@ -17,7 +17,7 @@ pytest.ini
 tests/
 notebooks/
 research-notebooks/
-data/
+test_cases/
 artifacts/
 docker/
 

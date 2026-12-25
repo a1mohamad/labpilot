@@ -1,0 +1,46 @@
+{
+ "id": "KMN1",
+ "folder": "KMN1_two_kmeans",
+ "title": "Two k-means libraries, Python and Julia",
+ "kind": "code and code",
+ "family": "k-means libraries",
+ "origin": "real",
+ "A": {
+  "what": "KMeans of scikit-learn",
+  "source": "https://github.com/scikit-learn/scikit-learn",
+  "commit": "d7914e80432c3d0ae44911ab67b4aeb0e3c2d391",
+  "licence": "BSD-3-Clause",
+  "language": "Python",
+  "strip": "sklearn/cluster/",
+  "files": [
+   "sklearn/cluster/_k_means_common.pyx",
+   "sklearn/cluster/_k_means_lloyd.pyx",
+   "sklearn/cluster/_kmeans.py"
+  ]
+ },
+ "B": {
+  "what": "Clustering.jl",
+  "source": "https://github.com/JuliaStats/Clustering.jl",
+  "commit": "7f3da850c4590ff668fa95737afbf2b16bc7bc87",
+  "licence": "MIT",
+  "language": "Julia",
+  "strip": "src/",
+  "files": [
+   "src/kmeans.jl",
+   "src/seeding.jl",
+   "src/utils.jl"
+  ]
+ },
+ "questions": [
+  {
+   "id": "KMN1-shape",
+   "sides": "AB",
+   "text": "My table has 500 rows and 4 columns. A gives me 500 labels, B only 4. Why?"
+  },
+  {
+   "id": "KMN1-cost",
+   "sides": "AB",
+   "text": "With the right shape and the same k the total cost of B is often a little higher. Where can it come from?"
+  }
+ ]
+}

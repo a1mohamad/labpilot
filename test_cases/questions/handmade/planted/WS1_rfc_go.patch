@@ -1,0 +1,42 @@
+--- original/conn.go
++++ planted/conn.go
+@@ -220,7 +220,7 @@
+ }
+ 
+ func isValidReceivedCloseCode(code int) bool {
+-	return validReceivedCloseCodes[code] || (code >= 3000 && code <= 4999)
++	return validReceivedCloseCodes[code] || (code >= 1000 && code <= 4999)
+ }
+ 
+ // BufferPool represents a pool of buffers. The *sync.Pool type satisfies this
+@@ -598,7 +598,7 @@
+ 		c.writeBuf[framePos] = b0
+ 		c.writeBuf[framePos+1] = b1 | 127
+ 		binary.BigEndian.PutUint64(c.writeBuf[framePos+2:], uint64(length))
+-	case length > 125:
++	case length > 126:
+ 		framePos += 6
+ 		c.writeBuf[framePos] = b0
+ 		c.writeBuf[framePos+1] = b1 | 126
+@@ -865,10 +865,6 @@
+ 		c.readFinal = final
+ 	default:
+ 		errors = append(errors, "bad opcode "+strconv.Itoa(frameType))
+-	}
+-
+-	if mask != c.isServer {
+-		errors = append(errors, "bad MASK")
+ 	}
+ 
+ 	if len(errors) > 0 {
+--- original/mask.go
++++ planted/mask.go
+@@ -15,7 +15,7 @@
+ 	// Mask one byte at a time for small buffers.
+ 	if len(b) < 2*wordSize {
+ 		for i := range b {
+-			b[i] ^= key[pos&3]
++			b[i] ^= key[pos%3]
+ 			pos++
+ 		}
+ 		return pos & 3

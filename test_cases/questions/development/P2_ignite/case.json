@@ -1,0 +1,53 @@
+{
+ "id": "P2",
+ "folder": "P2_ignite",
+ "title": "A training library: a big copy in which old faults are back",
+ "kind": "changed copy",
+ "family": "ignite",
+ "core": false,
+ "origin": "real: B is A with real repairs of the project undone",
+ "A": {
+  "what": "pytorch-ignite",
+  "source": "https://github.com/pytorch/ignite",
+  "commit": "94e6dfe6b8b48005b55d606c4b076e95e5b8a05b",
+  "licence": "BSD-3-Clause",
+  "language": "Python",
+  "files": [
+   "ignite/engine/__init__.py",
+   "ignite/engine/deterministic.py",
+   "ignite/engine/engine.py",
+   "ignite/engine/events.py",
+   "ignite/engine/utils.py",
+   "ignite/metrics/clustering/__init__.py",
+   "ignite/metrics/clustering/_base.py",
+   "ignite/metrics/clustering/calinski_harabasz_score.py",
+   "ignite/metrics/clustering/davies_bouldin_score.py",
+   "ignite/metrics/clustering/silhouette_score.py",
+   "ignite/metrics/nlp/__init__.py",
+   "ignite/metrics/nlp/bleu.py",
+   "ignite/metrics/nlp/character_error_rate.py",
+   "ignite/metrics/nlp/perplexity.py",
+   "ignite/metrics/nlp/rouge.py",
+   "ignite/metrics/nlp/utils.py",
+   "ignite/metrics/rec_sys/__init__.py",
+   "ignite/metrics/rec_sys/hitrate.py",
+   "ignite/metrics/rec_sys/ndcg.py",
+   "ignite/metrics/vision/__init__.py",
+   "ignite/metrics/vision/object_detection_average_precision_recall.py"
+  ]
+ },
+ "B": {
+  "what": "ignite before eight repairs",
+  "source": "https://github.com/pytorch/ignite",
+  "commit": "94e6dfe6b8b48005b55d606c4b076e95e5b8a05b",
+  "licence": "BSD-3-Clause",
+  "language": "Python"
+ },
+ "questions": [
+  {
+   "id": "P2-why",
+   "sides": "AB",
+   "text": "My copy of the library reports other losses and scores than the reference. Which changes matter?"
+  }
+ ]
+}

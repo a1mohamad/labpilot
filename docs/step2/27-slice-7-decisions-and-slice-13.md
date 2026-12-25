@@ -32,7 +32,7 @@ The others (2, 5 to 7, 9 to 12, 15 to 18) belonged to steps that do not exist an
 
 **What slice 13 must do.**
 - **Many pairs.** Build a set that is not one pair: a paper with code, code against code, a big repository as A or B (the new pair of slice 12), a language other than Python (Go was used only for claims, M11), a field other than machine learning, a pair with no divergence, and a pair that does not correspond. Several answer keys, each with the impact column (R22). Write each key BEFORE the runs, and never change a prompt after reading a key.
-- **Tune on some, test on others.** Keep a held-out set that nobody reads while tuning. A decision passes only on the held-out pairs.
+- **Tune on some, test on others.** Keep a held-out set that nobody reads while tuning (since 2026-12-25: [the closed groups](../development/test-cases.md#why-closed-groups)). A decision passes only on the held-out pairs.
 - **One decision at a time.** Switch each decision off (an ablation) and measure the report. Report the result for EACH pair, not only the mean, with the denominator beside every ratio (the project rule from slice 8).
 - **Noise.** Several runs for each cell, at least 5 for the cells that decide (M27). Several tiers, because the chain falls back. Name the corpus and the tier beside every number.
 - **Keep, change or remove.** Keep a decision that helps on most pairs and hurts on none. If it helps on only one pair, do not keep it as it is: replace it with a general mechanism, or remove it.

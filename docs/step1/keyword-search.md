@@ -84,7 +84,7 @@ generation quota.* Reproduce with `scripts/retrieval/score_hybrid.py` (**a measu
 ### What was built
 
 A **second corpus**, `psf/requests` at `dae7ef6` (`src/requests/*.py`, 19 files, 6,394 lines, **335 chunks**; real, third-party, not
-machine learning; the corpus is NOT committed, fetch it); **45 new queries** (`data/samples/requests_http/queries.json`, frozen before
+machine learning; the corpus is NOT committed, fetch it); **45 new queries** (`test_cases/search/requests_http/queries.json`, frozen before
 any measurement) labelled by `asks` (constant · behaviour · error · api · structure) and `wording` (**named** = shares a word with the
 code, **paraphrase** = deliberately avoids it); **BM25 by hand** over Postgres's own lexemes; and fusion by RRF, weighted RRF, min-max
 score fusion, CombMNZ and two new methods. **A query file needs a `file` field** (line 186 exists in most files of a 19-file corpus).

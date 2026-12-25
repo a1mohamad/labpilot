@@ -1,0 +1,25 @@
+{
+ "id": "NB3",
+ "folder": "NB3_deep_networks_notebook",
+ "title": "A notebook that compares ways to train",
+ "kind": "only B",
+ "family": "training notebook",
+ "origin": "real",
+ "B": {
+  "what": "a teaching notebook",
+  "source": "https://github.com/ageron/handson-ml3",
+  "commit": "ef1c9f5ab11083584635b9b3a7846f49c58a6084",
+  "licence": "Apache-2.0",
+  "language": "notebook",
+  "files": [
+   "11_training_deep_neural_networks.ipynb"
+  ]
+ },
+ "questions": [
+  {
+   "id": "NB3-results",
+   "sides": "B",
+   "text": "Which optimizer is the best in my notebook, and can I trust this comparison?"
+  }
+ ]
+}

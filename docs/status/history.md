@@ -223,7 +223,7 @@ one side (A or B), in one file or many. The plan of the work is in [the brief](.
 
 | # | problem |
 |---|---|
-| S12-1 | There is no test pair with a big repository and no answer key for one. **UPDATE 2026-11-28:** four pairs downloaded, with keys (`data/samples/slice12_pairs/pairs.json`); their baseline is not measured |
+| S12-1 | There is no test pair with a big repository and no answer key for one. **UPDATE 2026-11-28:** four pairs downloaded, with keys (since 2026-12-25 in `test_cases/`); their baseline is not measured |
 | S12-2 | ~~There is no shared size check in tokens (D43): each step has its own limit~~ **REMOVED 2026-11-29** (agreed with the user): not a problem by itself, because a step may have its own limit and count. It began as the user's idea of 2026-10-14: a size gate that says when a big repository takes the big path (Top N). See S12-4 and S12-6 |
 
 **Agreed 2026-11-29 about the limits and S12-7 to S12-12:** a big repository needs a good mechanism, and changing a

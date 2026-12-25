@@ -1,0 +1,100 @@
+{
+ "checked": "run (the share of hidden tokens; the rest read; D1 is also reported by a user of the project)",
+ "repair": "https://github.com/dome272/MaskGIT-pytorch/issues/14",
+ "items": [
+  {
+   "id": "D1",
+   "kind": "difference",
+   "what": "the paper takes the loss only on the hidden tokens; the code takes it on ALL tokens, so also on those that the network can see and only has to copy",
+   "B": [
+    {
+     "file": "training_transformer.py",
+     "quote": "loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), target.reshape(-1))"
+    },
+    {
+     "file": "transformer.py",
+     "quote": "target = torch.cat((sos_tokens, z_indices), dim=1)"
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "kind": "difference",
+   "what": "the mask is turned round: the drawn share of tokens is KEPT and not hidden, so on average 36% are hidden and not 64% as in the paper",
+   "B": [
+    {
+     "file": "transformer.py",
+     "quote": "a_indices = mask * z_indices + (~mask) * masked_indices"
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "kind": "difference",
+   "what": "no label smoothing (paper: 0.1)"
+  },
+  {
+   "id": "D4",
+   "kind": "difference",
+   "what": "no class label: the lines for it are switched off, the paper makes pictures of a given class",
+   "B": [
+    {
+     "file": "transformer.py",
+     "quote": "# label_tokens = label * torch.ones([num, 1])"
+    }
+   ]
+  },
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "the argument says 8192 code words, but the script sets 1024 at the end, and this is the number of the paper",
+   "B": [
+    {
+     "file": "training_transformer.py",
+     "quote": "'--num-codebook-vectors', type=int, default=8192"
+    },
+    {
+     "file": "training_transformer.py",
+     "quote": "args.num_codebook_vectors = 1024"
+    }
+   ]
+  },
+  {
+   "id": "S1",
+   "kind": "fact",
+   "what": "the network is the one of the paper: 24 layers, 8 heads, size 768 and 3072, learned positions, dropout 0.1, Adam with 0.9 and 0.96",
+   "B": [
+    {
+     "file": "training_transformer.py",
+     "quote": "betas=(0.9, 0.96)"
+    },
+    {
+     "file": "bidirectional_transformer.py",
+     "quote": "num_heads=8, batch_first=True, dropout=0.1"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "MGT1-loss": {
+   "main": [
+    "D1",
+    "D2"
+   ],
+   "also": [
+    "D3",
+    "D4"
+   ],
+   "never": "that 8192 code words are used"
+  },
+  "MGT1-net": {
+   "main": [
+    "S1"
+   ],
+   "also": [
+    "T1"
+   ],
+   "never": "that the positions are not learned"
+  }
+ }
+}

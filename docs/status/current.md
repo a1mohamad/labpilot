@@ -7,11 +7,13 @@ on `main` since 2026-12-25 ([pull request 5](https://github.com/a1mohamad/labpil
 
 **Next, in this order (the user):**
 
-1. Make it better in accuracy and speed, with new test pairs → [43, the optimization plan](../step2/43-the-optimization-plan.md) (V43 to V46). The review of the
-   redesign made the repairs D212, and the places where the code is not as planned are [listed on 41](../step2/41-the-redesign.md#where-the-code-is-not-as-planned).
+1. Make it better in accuracy and speed → [43, the optimization plan](../step2/43-the-optimization-plan.md) (V43 to V46, V52 to V55), on the branch `feat/optimize-redesign`.
+   **Ready since 2026-12-25:** seven ideas in their order, what our saved runs say (M101), and [the test cases](../development/test-cases.md) in one folder, `test_cases/`: 100 cases, 52 of them in four closed groups.
+   **Next step:** the small check with real models, then the start number on the core of the development cases. The review of the redesign made the repairs D212, and the
+   places where the code is not as planned are [listed on 41](../step2/41-the-redesign.md#where-the-code-is-not-as-planned).
 2. Slice 13: the big measurement of every model on every new task.
 
-Next free numbers: **D213, M101, V52**.
+Next free numbers: **D219, M102, V56**.
 
 ## Where the truth stands
 
@@ -19,6 +21,7 @@ Next free numbers: **D213, M101, V52**.
 |---|---|
 | the design as it is in the code | [41, the redesign](../step2/41-the-redesign.md) (D170 to D184, D199 to D212) |
 | its numbers, and what is not good yet | [42, the measurements](../step2/42-the-redesign-measured.md) (M93 to M100) |
+| every test case, and how the closed groups are used | [the test cases](../development/test-cases.md) (D213 to D218), `test_cases/README.md` |
 | upload: summaries, claims, the match table | [37](../step2/37-slice-12-built.md) |
 | the gate: do A and B belong together? | [28](../step2/28-slice-8-gate.md) |
 | models, routes, quotas | [33](../step2/33-slice-11-routing.md), [limits](../llm/limits.md) |

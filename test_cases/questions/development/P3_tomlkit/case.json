@@ -1,0 +1,44 @@
+{
+ "id": "P3",
+ "folder": "P3_tomlkit",
+ "title": "A TOML editor: a big copy in which old faults are back",
+ "kind": "changed copy",
+ "family": "toml",
+ "core": false,
+ "origin": "real: B is A with real repairs of the project undone",
+ "A": {
+  "what": "tomlkit",
+  "source": "https://github.com/python-poetry/tomlkit",
+  "commit": "3cdcbde4f35afd83010fcd0a29e5f3665d674628",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "tomlkit/__init__.py",
+   "tomlkit/_compat.py",
+   "tomlkit/_types.py",
+   "tomlkit/_utils.py",
+   "tomlkit/api.py",
+   "tomlkit/container.py",
+   "tomlkit/exceptions.py",
+   "tomlkit/items.py",
+   "tomlkit/parser.py",
+   "tomlkit/source.py",
+   "tomlkit/toml_document.py",
+   "tomlkit/toml_file.py"
+  ]
+ },
+ "B": {
+  "what": "tomlkit before nine repairs",
+  "source": "https://github.com/python-poetry/tomlkit",
+  "commit": "3cdcbde4f35afd83010fcd0a29e5f3665d674628",
+  "licence": "MIT",
+  "language": "Python"
+ },
+ "questions": [
+  {
+   "id": "P3-why",
+   "sides": "AB",
+   "text": "My version damages arrays and loses keys when I edit a file. The reference does not. Why?"
+  }
+ ]
+}

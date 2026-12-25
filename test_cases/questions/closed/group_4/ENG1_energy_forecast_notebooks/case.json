@@ -1,0 +1,42 @@
+{
+ "id": "ENG1",
+ "folder": "ENG1_energy_forecast_notebooks",
+ "title": "Two notebooks that forecast energy use",
+ "kind": "notebook and notebook",
+ "family": "energy forecast",
+ "origin": "real",
+ "A": {
+  "what": "ARIMA notebook",
+  "source": "https://github.com/microsoft/ML-For-Beginners",
+  "commit": "8bc5d13acf7062099b8fdc9330bbe41253fdf132",
+  "licence": "MIT",
+  "language": "notebook",
+  "strip": "7-TimeSeries/2-ARIMA/solution/",
+  "files": [
+   "7-TimeSeries/2-ARIMA/solution/notebook.ipynb"
+  ]
+ },
+ "B": {
+  "what": "support vector notebook",
+  "source": "https://github.com/microsoft/ML-For-Beginners",
+  "commit": "8bc5d13acf7062099b8fdc9330bbe41253fdf132",
+  "licence": "MIT",
+  "language": "notebook",
+  "strip": "7-TimeSeries/3-SVR/solution/",
+  "files": [
+   "7-TimeSeries/3-SVR/solution/notebook.ipynb"
+  ]
+ },
+ "questions": [
+  {
+   "id": "ENG1-equal",
+   "sides": "AB",
+   "text": "A has an error of 1.15% and B of 1.26%. So both are almost equally good, right?"
+  },
+  {
+   "id": "ENG1-next",
+   "sides": "AB",
+   "text": "What should I change first in B to come closer to A?"
+  }
+ ]
+}

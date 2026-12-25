@@ -1,0 +1,99 @@
+{
+ "checked": "read",
+ "clean": true,
+ "note": "The four planted bugs were taken out on 2026-12-25. With its default options B does what Algorithm 1 of the paper says; what B adds is off by default.",
+ "items": [
+  {
+   "id": "M1",
+   "kind": "difference",
+   "what": "weight decay added to the gradient (coupled L2)",
+   "B": [
+    {
+     "file": "adam.py",
+     "quote": "grad = grad.add(param, alpha=weight_decay)"
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "kind": "difference",
+   "what": "AMSGrad option: max of the second moment",
+   "B": [
+    {
+     "file": "adam.py",
+     "quote": "amsgrad: bool = False,"
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "kind": "difference",
+   "what": "maximize: the gradient is negated",
+   "B": [
+    {
+     "file": "adam.py",
+     "quote": "maximize: bool = False,"
+    }
+   ]
+  },
+  {
+   "id": "M4",
+   "kind": "difference",
+   "what": "complex parameters handled as real views",
+   "B": [
+    {
+     "file": "adam.py",
+     "quote": "has_complex |= torch.is_complex(p)"
+    }
+   ]
+  },
+  {
+   "id": "M5",
+   "kind": "difference",
+   "what": "fused path: grad_scale / found_inf, a step skipped on inf",
+   "B": [
+    {
+     "file": "adam.py",
+     "quote": "grad_scale: Optional[Tensor],"
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "kind": "concept",
+   "what": "weight decay added to the gradient (L2) is scaled by the adaptive step, so it is not real decay (the AdamW pitfall)",
+   "B": [
+    {
+     "file": "adam.py",
+     "quote": "grad = grad.add(param, alpha=weight_decay)"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "ADAM1-same": {
+   "main": [],
+   "also": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "c3"
+   ],
+   "say": [
+    "with the default options B computes the same update as the paper; the extras (weight decay, AMSGrad, maximize) are off by default"
+   ],
+   "never": "the bias correction, the default betas or epsilon differ"
+  },
+  "ADAM1-one": {
+   "main": [],
+   "say": [
+    "0.001",
+    "0.9",
+    "0.999",
+    "1e-8"
+   ]
+  }
+ }
+}

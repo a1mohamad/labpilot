@@ -1,0 +1,40 @@
+{
+ "id": "SAC1",
+ "folder": "SAC1_sb3_cleanrl",
+ "title": "SAC: a library and one script",
+ "kind": "code and code",
+ "family": "SB3 and CleanRL",
+ "core": false,
+ "origin": "real",
+ "A": {
+  "what": "Stable-Baselines3, the SAC files",
+  "source": "https://github.com/DLR-RM/stable-baselines3",
+  "commit": "95a40163c78037363c0390263869236a85814dc8",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "stable_baselines3/common/buffers.py",
+   "stable_baselines3/common/off_policy_algorithm.py",
+   "stable_baselines3/sac/policies.py",
+   "stable_baselines3/sac/sac.py"
+  ]
+ },
+ "B": {
+  "what": "CleanRL sac_continuous_action.py",
+  "source": "https://github.com/vwxyzjn/cleanrl",
+  "commit": "fe8d8a03c41a7ef5b523e2e354bd01c363e786bb",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "cleanrl/sac_continuous_action.py"
+  ],
+  "strip": "cleanrl/"
+ },
+ "questions": [
+  {
+   "id": "SAC1-why",
+   "sides": "AB",
+   "text": "My SAC (B) gets lower returns on a MuJoCo task than the reference SAC (A). Which settings or update rules differ?"
+  }
+ ]
+}

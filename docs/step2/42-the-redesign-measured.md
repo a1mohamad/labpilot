@@ -4,7 +4,8 @@
 
 *The numbers behind [41, the redesign](41-the-redesign.md). All of them are from one day and one VPN exit (Hetzner, Falkenstein, Germany).
 **Almost every number is ONE run, so a difference of two or three causes is noise.** The questions, the causes that count and the
-clean cases were written down before any run. Scratch: `artifacts/redesign/bench/` (git-ignored).*
+clean cases were written down before any run. Scratch: `artifacts/redesign/bench/` (git-ignored). The cases live in `test_cases/` since the same evening; OTP1 and
+several others got their true files back then, so new numbers for them cannot be compared with this page → [the test cases](../development/test-cases.md).*
 
 ## What was asked
 
@@ -108,7 +109,7 @@ held-out number any more.
 
 | # | point | what could be done |
 |---|---|---|
-| 1 | **Not better than the old product on the held-out pairs** (above), one run | new held-out pairs, three runs, after the points below (slice 13) |
+| 1 | **Not better than the old product on the held-out pairs** (above), one run | four closed groups of new cases (13 in each), one after each round of improvement (D215) |
 | 2 | **Time with the strong models.** A big "why" takes 80 to 250 s. The strong free models answer one call at a time (LiteRouter), and for a long answer the race starts a second model only after 40 s. The new answers have 500 to 1,900 tokens, the old reports 3,000 to 5,000, so 40 s is too patient: in one answer 80 of 91 s went to two models that never answered | **the user decides:** `HEDGE_REPORT` in `llm/routes.py` from 40 to about 15 s. The race was not to be changed in this session |
 | 3 | **A "probable" finding told as a real bug** (PA1), and a true small thing told as one (C1: an empty list of references makes `max()` fail). The notes were right both times, the answer was too loud | the answer could get the bugs in two lists made by code: proven, and probable; measure on more clean files |
 | 4 | **The agent's turns do not add causes that can be measured** (M99, with the weak model). They cost about 15 s. They did repair a first check for which no model was free | compare the first round and the agent with the real routes and three runs; until then the switch "Fast answer" leaves the turns out |

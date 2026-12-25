@@ -11,7 +11,7 @@ from labpilot.ingest._docx import load_docx
 from labpilot.ingest.defaults import MAX_DOCX_XML_BYTES
 from labpilot.ingest.errors import LoaderError
 
-PAPER = Path("data/samples/docx/ddos_ensemble.docx")
+PAPER = Path("test_cases/files/docx/ddos_ensemble.docx")
 
 
 def a_docx(document_xml: str) -> bytes:

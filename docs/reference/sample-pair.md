@@ -4,9 +4,9 @@
 
 ### The sample pair — `quora_siamese`, built 2026-08-14
 
-`data/samples/quora_siamese/` holds three files; **the pair is the measuring instrument for the whole of slice 3** (without a known answer there is no way to tell a working chunker
+The files are in `test_cases/questions/handmade/S3_quora/` (handmade, because the paper is invented: never in a score); **the pair is the measuring instrument for the whole of slice 3** (without a known answer there is no way to tell a working chunker
 from a broken one): `A_paper.md` (~3,900 tokens, side A, the reference, **fictional**, written for this fixture) · `B_train.py` (~16,500 tokens, side B, **real code**, flattened from
-`research-notebooks/Quora Questions Pairs/research/`) · `EXPECTED.md` (the answer key, **never ingested**).
+`research-notebooks/Quora Questions Pairs/research/`) · the answer key, **never ingested**, now `test_cases/questions/old_keys/S3_quora.md`.
 
 **Side B is real and side A is not, deliberately.** The code is the user's own (`02-train.ipynb` plus `model_architecture.py` merged into one file, values, comments and flaws
 untouched) and its `DATA` / `MODEL` / `RUN SUMMARY` docstring is transcribed from the notebook's stored outputs (MLflow run `LSTM_attention-MultiHead-Bahdanau-v10`); the paper has to
@@ -27,8 +27,8 @@ offers the three honest readings (ablations overlap; the code's number is inflat
 
 **Chunker coverage:** the pair exercises every path on purpose — 3 markdown sections under the ~30-token minimum (**merge**), `§4.3` at ~656 tokens (**second-pass split** with
 repeated header), 11 AST units over the 510 cap, `class Trainer` (lines 920-1317) at ~5,300 tokens, `Trainer.fit` (lines 1189-1317) as the training loop that must stay whole.
-**`data/samples/` is excluded from ruff and pre-commit** (data, not source: `ruff check .` would fail CI on flaws that are the point, and `ruff-format` would move the exact lines
-`EXPECTED.md` cites; the exclusion is in both `ruff.toml` and `.pre-commit-config.yaml` and the two must stay in step; ingest still reads the files normally). **A process lesson:**
+**`test_cases/` is excluded from ruff and pre-commit** (data, not source: `ruff check .` would fail CI on flaws that are the point, and `ruff-format` would move the exact lines
+the answer key cites; the exclusion is in both `ruff.toml` and `.pre-commit-config.yaml` and the two must stay in step; ingest still reads the files normally). **A process lesson:**
 the first version invented the run summary because the notebook dump extracted cell *source* and skipped cell *outputs*; **when a notebook is the source of truth, read its outputs,
 not only its code** — stored outputs are the only record of what actually happened.
 

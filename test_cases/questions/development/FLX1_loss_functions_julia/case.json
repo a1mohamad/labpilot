@@ -1,0 +1,34 @@
+{
+ "id": "FLX1",
+ "folder": "FLX1_loss_functions_julia",
+ "title": "The loss functions of a Julia library",
+ "kind": "only B",
+ "family": "loss functions in julia",
+ "origin": "real",
+ "core": true,
+ "B": {
+  "what": "the losses of Flux.jl",
+  "source": "https://github.com/FluxML/Flux.jl",
+  "commit": "4770c40be9d4b7415ad7f7ed961303fa60c76ef1",
+  "licence": "MIT",
+  "language": "Julia",
+  "strip": "src/losses/",
+  "files": [
+   "src/losses/Losses.jl",
+   "src/losses/functions.jl",
+   "src/losses/utils.jl"
+  ]
+ },
+ "questions": [
+  {
+   "id": "FLX1-beta",
+   "sides": "B",
+   "text": "I made beta bigger in tversky_loss because I want to find more of the rare positives. The model now finds fewer. Is it my data?"
+  },
+  {
+   "id": "FLX1-text",
+   "sides": "B",
+   "text": "Do these loss functions do what their own text says?"
+  }
+ ]
+}

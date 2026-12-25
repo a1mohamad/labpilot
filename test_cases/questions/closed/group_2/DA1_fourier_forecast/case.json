@@ -1,0 +1,26 @@
+{
+ "id": "DA1",
+ "folder": "DA1_fourier_forecast",
+ "title": "A forecast with sine waves",
+ "kind": "only B",
+ "family": "time series",
+ "origin": "real",
+ "B": {
+  "what": "darts FFT model",
+  "source": "https://github.com/unit8co/darts",
+  "commit": "e596144b1119b98882383dd3f272a93c02afdd52",
+  "licence": "Apache-2.0",
+  "language": "Python",
+  "strip": "darts/models/forecasting/",
+  "files": [
+   "darts/models/forecasting/fft.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "DA1-bug",
+   "sides": "B",
+   "text": "My forecast has the right shape, but it comes one step too early or too late, and with weekly data it is worse. Is there a bug in my code?"
+  }
+ ]
+}

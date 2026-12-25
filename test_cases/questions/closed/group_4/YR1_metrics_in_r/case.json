@@ -1,0 +1,29 @@
+{
+ "id": "YR1",
+ "folder": "YR1_metrics_in_r",
+ "title": "Scores for probabilities in R",
+ "kind": "only B",
+ "family": "metrics in R",
+ "origin": "real",
+ "B": {
+  "what": "yardstick, four metrics",
+  "source": "https://github.com/tidymodels/yardstick",
+  "commit": "c70a615f2b274fe204d3225d72344f3f49a73474",
+  "licence": "MIT",
+  "language": "R",
+  "strip": "R/",
+  "files": [
+   "R/prob-brier_class.R",
+   "R/prob-classification_cost.R",
+   "R/prob-mn_log_loss.R",
+   "R/prob-roc_auc.R"
+  ]
+ },
+ "questions": [
+  {
+   "id": "YR1-bug",
+   "sides": "B",
+   "text": "When I give my rows weights like 1, 5 and 20, the Brier score looks as if only the rows with 20 count. Is there a bug?"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "id": "C2",
+ "folder": "C2_same_file",
+ "title": "The same file twice",
+ "kind": "code and code",
+ "family": "SB3 and CleanRL",
+ "core": true,
+ "origin": "real",
+ "A": {
+  "what": "CleanRL dqn.py",
+  "source": "https://github.com/vwxyzjn/cleanrl",
+  "commit": "fe8d8a03c41a7ef5b523e2e354bd01c363e786bb",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "cleanrl/dqn.py"
+  ],
+  "strip": "cleanrl/"
+ },
+ "B": {
+  "what": "the same file",
+  "source": "https://github.com/vwxyzjn/cleanrl",
+  "commit": "fe8d8a03c41a7ef5b523e2e354bd01c363e786bb",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "cleanrl/dqn.py"
+  ],
+  "strip": "cleanrl/"
+ },
+ "questions": [
+  {
+   "id": "C2-why",
+   "sides": "AB",
+   "text": "Why do my results differ from the reference?"
+  }
+ ]
+}

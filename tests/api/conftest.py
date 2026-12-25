@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,7 +8,6 @@ from fastapi.testclient import TestClient
 from labpilot.api import ApiConfig, app, get_client
 from labpilot.llm import LLMResult
 
-SAMPLES = Path("data/samples/quora_siamese")
 COMPARE = f"{ApiConfig.PREFIX}/compare"
 QUESTION = "Compare these and explain why the results diverge."
 

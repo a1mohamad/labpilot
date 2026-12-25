@@ -1,0 +1,28 @@
+{
+ "id": "C4",
+ "folder": "C4_one_cause",
+ "title": "One cause beside harmless differences",
+ "kind": "code and code",
+ "family": "handmade",
+ "core": false,
+ "origin": "written by us",
+ "A": {
+  "what": "a small training script",
+  "source": "LabPilot",
+  "licence": "ours",
+  "language": "Python"
+ },
+ "B": {
+  "what": "the same with one fault",
+  "source": "LabPilot",
+  "licence": "ours",
+  "language": "Python"
+ },
+ "questions": [
+  {
+   "id": "C4-why",
+   "sides": "AB",
+   "text": "Why is my test accuracy so much lower than the reference?"
+  }
+ ]
+}

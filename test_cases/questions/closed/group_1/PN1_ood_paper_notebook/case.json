@@ -1,0 +1,34 @@
+{
+ "id": "PN1",
+ "folder": "PN1_ood_paper_notebook",
+ "title": "A paper on unknown images and its notebook",
+ "kind": "paper and notebook",
+ "family": "OOD detection",
+ "origin": "real",
+ "A": {
+  "what": "OOD detection paper (PDF)",
+  "source": "https://arxiv.org/pdf/2106.03004v3",
+  "licence": "local use only",
+  "language": "text",
+  "url": "https://arxiv.org/pdf/2106.03004v3",
+  "as": "ood_detection.pdf"
+ },
+ "B": {
+  "what": "the paper's notebook",
+  "source": "https://github.com/stanislavfort/exploring_the_limits_of_OOD_detection",
+  "commit": "0cbe0026737b661a0de8f8d554e57d39bf1b13ae",
+  "licence": "MIT",
+  "language": "notebook",
+  "files": [
+   "ViT_for_strong_near_OOD_detection.ipynb",
+   "models.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "PN1-check",
+   "sides": "AB",
+   "text": "Is the covariance in my notebook (B) the same as the one the paper (A) defines for the Mahalanobis distance?"
+  }
+ ]
+}

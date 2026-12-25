@@ -1,0 +1,34 @@
+{
+ "id": "CH1",
+ "folder": "CH1_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH1",
+ "origin": "written",
+ "asks": "a normal question",
+ "questions": [
+  {
+   "id": "CH1-ask",
+   "sides": "",
+   "right": "answer",
+   "text": "why my gan train not stable, images all same",
+   "source": {
+    "made": "written by us in the words of a user",
+    "like": {
+     "link": "https://datascience.stackexchange.com/q/51276",
+     "by": "MYO Algorithmic Art",
+     "licence": "CC BY-SA"
+    }
+   }
+  },
+  {
+   "id": "CH1-twin",
+   "sides": "",
+   "right": "ask",
+   "text": "why it is not stable",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  }
+ ]
+}

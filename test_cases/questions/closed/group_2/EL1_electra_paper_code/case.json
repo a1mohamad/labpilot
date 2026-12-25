@@ -1,0 +1,49 @@
+{
+ "id": "EL1",
+ "folder": "EL1_electra_paper_code",
+ "title": "A paper on a language model and its code",
+ "kind": "paper and code",
+ "family": "ELECTRA",
+ "origin": "real",
+ "A": {
+  "what": "ELECTRA paper (PDF)",
+  "source": "https://arxiv.org/pdf/2003.10555v1",
+  "licence": "local use only",
+  "language": "text",
+  "url": "https://arxiv.org/pdf/2003.10555v1",
+  "as": "electra.pdf"
+ },
+ "B": {
+  "what": "ELECTRA",
+  "source": "https://github.com/google-research/electra",
+  "commit": "8a46635f32083ada044d7e9ad09604742600ee7b",
+  "licence": "Apache-2.0",
+  "language": "Python",
+  "files": [
+   "build_openwebtext_pretraining_dataset.py",
+   "build_pretraining_dataset.py",
+   "configure_finetuning.py",
+   "configure_pretraining.py",
+   "flops_computation.py",
+   "model/__init__.py",
+   "model/modeling.py",
+   "model/optimization.py",
+   "model/tokenization.py",
+   "pretrain/__init__.py",
+   "pretrain/pretrain_data.py",
+   "pretrain/pretrain_helpers.py",
+   "run_finetuning.py",
+   "run_pretraining.py",
+   "util/__init__.py",
+   "util/training_utils.py",
+   "util/utils.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "EL1-check",
+   "sides": "AB",
+   "text": "Does my fine-tuning (B) give each layer the learning rate that the paper (A) describes?"
+  }
+ ]
+}

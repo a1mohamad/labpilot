@@ -1,0 +1,36 @@
+{
+ "id": "TY1",
+ "folder": "TY1_spectra_normalization",
+ "title": "Normalization of measured curves in TypeScript",
+ "kind": "only B",
+ "family": "spectra",
+ "origin": "real",
+ "B": {
+  "what": "ml-spectra-processing",
+  "source": "https://github.com/mljs/spectra-processing",
+  "commit": "0d5e0e2537f4f8997d1b38d837a2903e1475a95c",
+  "licence": "MIT",
+  "language": "TypeScript",
+  "strip": "src/",
+  "files": [
+   "src/matrix/matrixAbsoluteMedian.ts",
+   "src/matrix/matrixAutoCorrelation.ts",
+   "src/matrix/matrixBoxPlot.ts",
+   "src/matrix/matrixCenterZMean.ts",
+   "src/matrix/matrixMedian.ts",
+   "src/matrix/matrixPQN.ts",
+   "src/matrix/matrixZRescale.ts",
+   "src/x/xMaxValue.ts",
+   "src/x/xMean.ts",
+   "src/x/xMedian.ts",
+   "src/x/xSum.ts"
+  ]
+ },
+ "questions": [
+  {
+   "id": "TY1-bug",
+   "sides": "B",
+   "text": "My PQN normalization gives NaN when I have more samples than variables, and strange values otherwise. What is wrong?"
+  }
+ ]
+}

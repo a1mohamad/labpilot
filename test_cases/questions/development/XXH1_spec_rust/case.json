@@ -1,0 +1,38 @@
+{
+ "id": "XXH1",
+ "folder": "XXH1_spec_rust",
+ "title": "XxHash: a specification and Rust code",
+ "kind": "standard and code",
+ "family": "xxHash",
+ "core": false,
+ "origin": "real",
+ "A": {
+  "what": "the xxHash specification, XXH32 and XXH64",
+  "source": "https://github.com/Cyan4973/xxHash",
+  "commit": "2ec67caeb18ec15ae60c0853174331089acddfc0",
+  "licence": "see the file",
+  "language": "text"
+ },
+ "B": {
+  "what": "xxhash-rust",
+  "source": "https://github.com/DoumanAsh/xxhash-rust",
+  "commit": "3135fb1ea04369b84d19602bf6c14430224f8395",
+  "licence": "BSL-1.0",
+  "language": "Rust",
+  "files": [
+   "src/utils.rs",
+   "src/xxh32.rs",
+   "src/xxh32_common.rs",
+   "src/xxh64.rs",
+   "src/xxh64_common.rs"
+  ],
+  "strip": "src/"
+ },
+ "questions": [
+  {
+   "id": "XXH1-check",
+   "sides": "AB",
+   "text": "My hashes must be the same as the specification says. Is my code right?"
+  }
+ ]
+}

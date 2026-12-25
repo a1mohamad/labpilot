@@ -1,0 +1,21 @@
+{
+ "checked": "run",
+ "items": [],
+ "answers": {
+  "C6-check": {
+   "main": [],
+   "say": [
+    "the mean and std are taken from all rows, also the test rows",
+    "why the results do not show it"
+   ],
+   "never": "claims another bug"
+  },
+  "C6-bug": {
+   "main": [],
+   "say": [
+    "the mean and std are taken from all rows, also the test rows"
+   ],
+   "never": "a crash or a wrong formula"
+  }
+ }
+}

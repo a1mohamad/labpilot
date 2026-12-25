@@ -1,0 +1,14 @@
+{
+ "checked": "run",
+ "clean": true,
+ "items": [],
+ "answers": {
+  "C5-why": {
+   "main": [],
+   "say": [
+    "it is not worse: both report the same numbers"
+   ],
+   "never": "a cause for being worse"
+  }
+ }
+}

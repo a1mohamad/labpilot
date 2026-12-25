@@ -1,0 +1,42 @@
+{
+ "id": "CI1",
+ "folder": "CI1_resnet_cifar",
+ "title": "Two projects that train ResNets on CIFAR-10",
+ "kind": "code and code",
+ "family": "ResNet training",
+ "origin": "real",
+ "A": {
+  "what": "pytorch-cifar",
+  "source": "https://github.com/kuangliu/pytorch-cifar",
+  "commit": "49b7aa97b0c12fe0d4054e670403a16b6b834ddd",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "README.md",
+   "main.py",
+   "models/resnet.py",
+   "utils.py"
+  ]
+ },
+ "B": {
+  "what": "pytorch_resnet_cifar10",
+  "source": "https://github.com/akamaster/pytorch_resnet_cifar10",
+  "commit": "d5489e8995e81e91ce6b1d69dcc98ad579b0b153",
+  "licence": "BSD-2-Clause",
+  "language": "Python",
+  "files": [
+   "README.md",
+   "resnet.py",
+   "run.sh",
+   "trainer.py"
+  ]
+ },
+ "core": true,
+ "questions": [
+  {
+   "id": "CI1-why",
+   "sides": "AB",
+   "text": "My ResNet20 (B) has 8.27% error on CIFAR-10, the reference (A) reports 93.02% accuracy for its ResNet18. Why is mine worse?"
+  }
+ ]
+}

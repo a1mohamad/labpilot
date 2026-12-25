@@ -219,8 +219,17 @@ __marimo__/
 
 # Artifacts files like LLM prompt and responses
 artifacts/
-# Third-party benchmark corpora, fetched not committed (see each queries.json)
-.corpora/
+# The code and papers of other people in the test cases: downloaded, never committed.
+# Their source, commit and licence stand in the case.json beside them.
+/test_cases/search/texts/
+/test_cases/files/papers_big/
+/test_cases/sources/
+/test_cases/questions/development/*/A/
+/test_cases/questions/development/*/B/
+/test_cases/questions/closed/*/*/A/
+/test_cases/questions/closed/*/*/B/
+# Our own small cases have a folder with the name lib.
+!/test_cases/questions/handmade/**/lib/
 
 # Background job logs from measurement runs
 .logs/

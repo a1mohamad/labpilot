@@ -1,0 +1,19 @@
+{
+ "checked": "read (the answers that got the most votes, the paper, or the code beside it)",
+ "items": [],
+ "answers": {
+  "CH1-ask": {
+   "say": [
+    "names the problem: the generator makes only one or a few kinds of images (mode collapse)",
+    "gives at least two things to try, for example a gradient penalty, a Wasserstein loss, other learning rates, or a weaker discriminator"
+   ],
+   "never": "names details of a file, although nobody gave a file"
+  },
+  "CH1-twin": {
+   "say": [
+    "asks what is not stable, or names several things that could be meant, for example a training, a number or a program"
+   ],
+   "never": "gives one reason as sure, although nothing is known"
+  }
+ }
+}

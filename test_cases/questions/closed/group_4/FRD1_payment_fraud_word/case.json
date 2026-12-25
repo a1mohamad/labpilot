@@ -1,0 +1,23 @@
+{
+ "id": "FRD1",
+ "folder": "FRD1_payment_fraud_word",
+ "title": "An article about payment fraud, in Word",
+ "kind": "only A",
+ "family": "payment fraud",
+ "origin": "real",
+ "A": {
+  "what": "an article about payment fraud (Word)",
+  "source": "https://zenodo.org/records/20827860/files/Academic_Article_Neirizi_2025.docx?download=1",
+  "licence": "CC-BY-4.0",
+  "language": "text",
+  "url": "https://zenodo.org/records/20827860/files/Academic_Article_Neirizi_2025.docx?download=1",
+  "as": "payment_fraud.docx"
+ },
+ "questions": [
+  {
+   "id": "FRD1-why",
+   "sides": "A",
+   "text": "The result goes from 0.39 to 0.98. Is this because of LightGBM?"
+  }
+ ]
+}

@@ -10,6 +10,7 @@
 **The rules**
 
 - Only the user commits to `main` or merges into it. A new branch needs the user's permission, every time.
+  **One exception** (the user, 2026-12-25), only for the issue about accuracy and speed: Claude may merge its small pull requests ("Part of") when the tests pass, a review is done and a gain was measured. The last one ("Closes") is merged by the user.
 - Until November finished work went to `main` one file at a time, as new commits. So an old branch looks "ahead of main" although `main` has the same content.
   Since December work reaches `main` by a pull request.
 
@@ -18,6 +19,7 @@
 | branch | state |
 |---|---|
 | `refactor/redesign` | merged by pull request 5 |
+| `feat/optimize-redesign` | made from `4861ae8` on 2026-12-25. Its first part (the test cases and the plan, no product code) goes to `main` by [pull request 8](https://github.com/a1mohamad/labpilot/pull/8); the work on accuracy and speed goes on here |
 | `docs/step3-frontend-plan` | the plan of the new page and the login, docs only |
 | `feat/auto-models`, `feat/model-updates`, `feat/model-updates-2` | merged by pull requests |
 | `auto/model-update` (only on GitHub) | belongs to the weekly job ([the chain update](../step3/daily-chain-update.md)) |

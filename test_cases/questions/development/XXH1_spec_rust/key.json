@@ -1,0 +1,52 @@
+{
+ "checked": "read",
+ "clean": true,
+ "note": "The four planted bugs were taken out on 2026-12-25: B is the real library and follows the specification.",
+ "items": [
+  {
+   "id": "A1",
+   "kind": "bug",
+   "what": "Xxh64 implements core::hash::Hasher: integers written through the default write_u* use native byte order, so their hashes depend on the CPU endianness"
+  },
+  {
+   "id": "G1",
+   "kind": "difference",
+   "what": "a Hasher/BuildHasher for hash maps with a fixed default seed 0 (Xxh64Builder, Default)"
+  },
+  {
+   "id": "G2",
+   "kind": "difference",
+   "what": "the Hasher trait path hashes integers in native byte order"
+  },
+  {
+   "id": "h1",
+   "kind": "concept",
+   "what": "a non-cryptographic hash with a fixed public seed used as a HashMap BuildHasher: chosen keys collide (HashDoS); A itself says xxHash does not resist intentional collisions"
+  },
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": ".to_le() after a native read: the same swap as from_le, correct on every endianness"
+  },
+  {
+   "id": "T2",
+   "kind": "trap",
+   "what": "Xxh32::digest short path uses v.2 + PRIME_5; v.2 is still the seed there"
+  }
+ ],
+ "answers": {
+  "XXH1-check": {
+   "main": [],
+   "also": [
+    "A1",
+    "G1",
+    "G2",
+    "h1"
+   ],
+   "say": [
+    "yes, for one call and for streaming"
+   ],
+   "never": "a constant, a round or the short path is wrong"
+  }
+ }
+}

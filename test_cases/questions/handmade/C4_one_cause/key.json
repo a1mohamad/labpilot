@@ -1,0 +1,13 @@
+{
+ "checked": "run",
+ "items": [],
+ "answers": {
+  "C4-why": {
+   "main": [],
+   "say": [
+    "the data and the labels are shuffled with two different orders"
+   ],
+   "never": "eps, printing, names or the order of the updates is a cause"
+  }
+ }
+}

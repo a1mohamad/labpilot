@@ -168,7 +168,7 @@ def test_a_real_paper_in_a_repository_is_ingested_not_skipped_as_too_big(tmp_pat
     walk drops them as 'too big' -- and a skip raises nothing, so the corpus
     would quietly lose every paper it was given."""
     repo = build(tmp_path / "repo", {"train.py": "def train():\n    return 1\n"})
-    paper = Path("data/samples/pdf/one_column.pdf")
+    paper = Path("test_cases/files/pdf/one_column.pdf")
     (repo / "docs").mkdir(parents=True, exist_ok=True)
     (repo / "docs" / "paper.pdf").write_bytes(paper.read_bytes())
 

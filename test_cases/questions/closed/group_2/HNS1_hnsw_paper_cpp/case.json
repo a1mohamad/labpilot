@@ -1,0 +1,44 @@
+{
+ "id": "HNS1",
+ "folder": "HNS1_hnsw_paper_cpp",
+ "title": "The HNSW paper and its C++ library",
+ "kind": "paper and code",
+ "family": "hnsw",
+ "origin": "real",
+ "A": {
+  "what": "the HNSW paper (PDF)",
+  "source": "https://arxiv.org/pdf/1603.09320v4",
+  "licence": "local use only",
+  "language": "text",
+  "url": "https://arxiv.org/pdf/1603.09320v4",
+  "as": "hnsw.pdf"
+ },
+ "B": {
+  "what": "hnswlib",
+  "source": "https://github.com/nmslib/hnswlib",
+  "commit": "ca426729609b3221563047ceb269cc1213e0d376",
+  "licence": "Apache-2.0",
+  "language": "C++",
+  "strip": "hnswlib/",
+  "files": [
+   "hnswlib/bruteforce.h",
+   "hnswlib/hnswalg.h",
+   "hnswlib/hnswlib.h",
+   "hnswlib/space_ip.h",
+   "hnswlib/space_l2.h",
+   "hnswlib/visited_list_pool.h"
+  ]
+ },
+ "questions": [
+  {
+   "id": "HNS1-load",
+   "sides": "AB",
+   "text": "I set ef to 200 and the search is very good. I save the index and load it in another program: the same file, the same data, but it finds fewer right neighbours. Why?"
+  },
+  {
+   "id": "HNS1-links",
+   "sides": "AB",
+   "text": "Does the library choose the neighbours exactly as in the paper?"
+  }
+ ]
+}

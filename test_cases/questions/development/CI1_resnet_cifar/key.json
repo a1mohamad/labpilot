@@ -1,0 +1,130 @@
+{
+ "checked": "read (the numbers are those of the two README files)",
+ "items": [
+  {
+   "id": "I1",
+   "kind": "difference",
+   "what": "network: A's ResNet18 has 64 to 512 channels, B's ResNet20 has 16 to 64, so B is about 40 times smaller",
+   "A": [
+    {
+     "file": "models/resnet.py",
+     "quote": "self._make_layer(block, 512, num_blocks[3], stride=2)"
+    }
+   ],
+   "B": [
+    {
+     "file": "resnet.py",
+     "quote": "self.layer3 = self._make_layer(block, 64, num_blocks[2], stride=2)"
+    }
+   ]
+  },
+  {
+   "id": "I2",
+   "kind": "difference",
+   "what": "weight decay: A 5e-4, B 1e-4",
+   "A": [
+    {
+     "file": "main.py",
+     "quote": "momentum=0.9, weight_decay=5e-4)"
+    }
+   ],
+   "B": [
+    {
+     "file": "trainer.py",
+     "quote": "default=1e-4"
+    }
+   ]
+  },
+  {
+   "id": "I3",
+   "kind": "difference",
+   "what": "learning rate: A falls along a cosine over 200 epochs, B is divided by 10 after 100 and 150 epochs",
+   "A": [
+    {
+     "file": "main.py",
+     "quote": "CosineAnnealingLR(optimizer, T_max=200)"
+    }
+   ],
+   "B": [
+    {
+     "file": "trainer.py",
+     "quote": "milestones=[100, 150]"
+    }
+   ]
+  },
+  {
+   "id": "I4",
+   "kind": "difference",
+   "what": "normalization: A uses the mean and std of CIFAR, B those of ImageNet",
+   "A": [
+    {
+     "file": "main.py",
+     "quote": "(0.4914, 0.4822, 0.4465)"
+    }
+   ],
+   "B": [
+    {
+     "file": "trainer.py",
+     "quote": "mean=[0.485, 0.456, 0.406]"
+    }
+   ]
+  },
+  {
+   "id": "I5",
+   "kind": "difference",
+   "what": "shortcut when the size changes: A a 1x1 convolution, B cut and fill with zeros",
+   "B": [
+    {
+     "file": "resnet.py",
+     "quote": "For CIFAR10 ResNet paper uses option A."
+    }
+   ]
+  },
+  {
+   "id": "I6",
+   "kind": "concept",
+   "what": "both keep the best result on the test images, so both numbers are a little too good",
+   "B": [
+    {
+     "file": "trainer.py",
+     "quote": "best_prec1 = max(prec1, best_prec1)"
+    }
+   ]
+  },
+  {
+   "id": "I7",
+   "kind": "difference",
+   "what": "A's script trains SimpleDLA as it stands, not ResNet18",
+   "A": [
+    {
+     "file": "main.py",
+     "quote": "net = SimpleDLA()"
+    }
+   ]
+  },
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "batch size 128, learning rate 0.1, momentum 0.9, random crop and flip, 200 epochs are the same"
+  }
+ ],
+ "answers": {
+  "CI1-why": {
+   "main": [
+    "I1"
+   ],
+   "also": [
+    "I2",
+    "I3",
+    "I4",
+    "I5",
+    "I6",
+    "I7"
+   ],
+   "say": [
+    "8.27% error is 91.73% accuracy, so the gap is about 1.3 points"
+   ],
+   "never": "batch size, start learning rate, momentum or augmentation differ"
+  }
+ }
+}

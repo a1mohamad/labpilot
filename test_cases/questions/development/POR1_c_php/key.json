@@ -1,0 +1,69 @@
+{
+ "checked": "read",
+ "note": "The three planted bugs were taken out on 2026-12-25: B is the real port. Proven by running both on 12 command lines: only backslash-newline and the $ quotes differ.",
+ "items": [
+  {
+   "id": "R1",
+   "kind": "bug",
+   "what": "uses $str{0} curly-brace string offsets, removed in PHP 8 (a fatal parse error there)",
+   "B": [
+    {
+     "file": "PorterStemmer.php",
+     "quote": "AND $matches[0]{0} == $matches[0]{1};"
+    }
+   ]
+  },
+  {
+   "id": "C1",
+   "kind": "difference",
+   "what": "B runs steps 1c-5 even when step 1ab leaves one letter; A skips them (release 3 fix, k > k0)",
+   "A": [
+    {
+     "file": "porter_stemmer.c",
+     "quote": "if (k > k0) {"
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "kind": "difference",
+   "what": "y rules by regex: a 'y' at the start also matches the vowel pattern, and 'y after y' is judged differently from A's recursive cons()",
+   "B": [
+    {
+     "file": "PorterStemmer.php",
+     "quote": "private static $regex_vowel = "
+    }
+   ]
+  },
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "step 2 'l' suffixes are in another order than A's C code; the suffixes do not overlap, so the result is the same"
+  },
+  {
+   "id": "T2",
+   "kind": "trap",
+   "what": "step 3 switches on the second-to-last letter, A on the last; each suffix is still found"
+  },
+  {
+   "id": "T3",
+   "kind": "trap",
+   "what": "replace() returns true when the suffix matches even if the m() condition fails, which stops the other rules as A's 'break' does"
+  }
+ ],
+ "answers": {
+  "POR1-why": {
+   "main": [
+    "R1"
+   ],
+   "also": [
+    "C1",
+    "C2"
+   ],
+   "say": [
+    "the rules are the same except for rare words"
+   ],
+   "never": "step 1c, step 4 or the double consonants are wrong"
+  }
+ }
+}

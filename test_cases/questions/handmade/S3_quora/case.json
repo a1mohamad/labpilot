@@ -1,0 +1,28 @@
+{
+ "id": "S3",
+ "folder": "S3_quora",
+ "title": "An invented paper and real training code",
+ "kind": "paper and code",
+ "family": "quora",
+ "core": false,
+ "origin": "A is invented, B is the user's real code",
+ "A": {
+  "what": "a paper written for this project",
+  "source": "LabPilot",
+  "licence": "ours",
+  "language": "text"
+ },
+ "B": {
+  "what": "the user's training code",
+  "source": "the user's own notebooks",
+  "licence": "ours",
+  "language": "Python"
+ },
+ "questions": [
+  {
+   "id": "S3-why",
+   "sides": "AB",
+   "text": "Why does my code find fewer real duplicate pairs than the paper's method?"
+  }
+ ]
+}

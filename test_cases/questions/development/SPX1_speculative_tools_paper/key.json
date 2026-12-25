@@ -1,0 +1,49 @@
+{
+ "checked": "read",
+ "items": [
+  {
+   "id": "F1",
+   "kind": "fact",
+   "what": "the tool time that is hidden is 85.7% on SWE-bench Verified with Qwen3-8B (abstract, Table 2)"
+  },
+  {
+   "id": "F2",
+   "kind": "fact",
+   "what": "the whole agent gets only 1.023 times faster there, because the tests are only 3.26% of the time, and even hiding all of it could give at most 1.034 times (Table 2)"
+  },
+  {
+   "id": "F3",
+   "kind": "fact",
+   "what": "the runtime runs a WIDER call early (for example the whole test file), and takes the exact answer of the narrow call out of the wide result; it serves only a call that is provably inside the wide one, else the real call runs"
+  },
+  {
+   "id": "F4",
+   "kind": "fact",
+   "what": "it runs only read-only actions, or actions in a sandbox, before the model asks for them, so a wrong guess changes nothing"
+  },
+  {
+   "id": "F5",
+   "kind": "fact",
+   "what": "at the first token of the thinking an exact guess is right for 22% of the calls, a wide one covers 51% (Figure 2, BIRD-Bigscale)"
+  }
+ ],
+ "answers": {
+  "SPX1-exact": {
+   "main": [
+    "F3"
+   ],
+   "also": [
+    "F4",
+    "F5"
+   ],
+   "never": "that the paper accepts results that are only nearly right"
+  },
+  "SPX1-speed": {
+   "main": [
+    "F2",
+    "F1"
+   ],
+   "never": "says that the agent gets about 7 times faster"
+  }
+ }
+}

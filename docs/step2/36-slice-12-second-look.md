@@ -7,14 +7,13 @@ noise. The full text → [the archive](../archive/step2/36-slice-12-second-look.
 
 ## The test pairs
 
-| set | pairs | key |
-|---|---|---|
-| big | P1_rust_mio, P2_ignite, P3_tomlkit (copies with bugs put in); R1_go_toml, R2_rl_baselines_sb3, R3_jsonschema (real pairs) | `data/samples/<pair>/EXPECTED.md` |
-| medium and large | F1_sb3_cleanrl (28 items), M1_sb3_cleanrl3 (19) | `F1_EXPECTED.md` |
-| ten small ones | S1_dqn, S2_ignite_metrics, S3_quora, NB1, NB2, PPO1, SAC1, ADAM1, OTP1, WS1 | `labpilot-pairs/pairs/SMALL_PAIRS.md` |
+| set | pairs |
+|---|---|
+| big | P1_rust_mio, P2_ignite, P3_tomlkit (copies in which real repairs were undone); R1_go_toml, R2_rl_baselines_sb3, R3_jsonschema (real pairs) |
+| medium and large | F1_sb3_cleanrl (28 items), M1_sb3_cleanrl3 (19; a part of F1, removed 2026-12-25) |
+| ten small ones | S1_dqn, S2_ignite_metrics, S3_quora, NB1, NB2, PPO1, SAC1, ADAM1, OTP1, WS1 |
 
-Claude wrote the keys of NB2, PPO1 and SAC1, and the user has not checked them. Item BB1 of NB1 is probably wrong with Keras 3.
-`python -m scripts.pairs.build_pairs` builds the code of the big pairs outside the repository.
+Claude wrote the keys of NB2, PPO1 and SAC1, and the user has not checked them. All of them live in `test_cases/` now, some with repaired keys → [the test cases](../development/test-cases.md).
 
 ## What we learned, and still use
 

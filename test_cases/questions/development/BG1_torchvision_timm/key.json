@@ -1,0 +1,212 @@
+{
+ "checked": "read",
+ "note": "The old question said that B is 2 points worse (74.2 against 76.1). Those numbers were invented, and B's recipe is longer and stronger, so nobody can prove them from the files. The question is neutral now (2026-12-25).",
+ "items": [
+  {
+   "id": "T1",
+   "kind": "difference",
+   "what": "zero-init of the last BN in each residual block: A zero_init_residual=False; B zero_init_last=True",
+   "A": [
+    {
+     "file": "torchvision/models/resnet.py",
+     "quote": "zero_init_residual: bool = False,"
+    },
+    {
+     "file": "torchvision/models/resnet.py",
+     "quote": "if zero_init_residual:"
+    }
+   ],
+   "B": [
+    {
+     "file": "timm/models/resnet.py",
+     "quote": "zero_init_last: bool = True,"
+    },
+    {
+     "file": "timm/models/resnet.py",
+     "quote": "if zero_init_last:"
+    }
+   ]
+  },
+  {
+   "id": "T2",
+   "kind": "difference",
+   "what": "epochs: A 90; B 300",
+   "A": [
+    {
+     "file": "references/classification/train.py",
+     "quote": "parser.add_argument(\"--epochs\", default=90, type=int, metavar=\"N\", help=\"number of total epochs to run\")"
+    }
+   ],
+   "B": [
+    {
+     "file": "train.py",
+     "quote": "group.add_argument('--epochs', type=int, default=300, metavar='N',"
+    }
+   ]
+  },
+  {
+   "id": "T3",
+   "kind": "difference",
+   "what": "LR schedule: A step every 30 epochs x0.1, no warmup; B cosine with 5 warmup epochs from 1e-5",
+   "A": [
+    {
+     "file": "references/classification/train.py",
+     "quote": "parser.add_argument(\"--lr-scheduler\", default=\"steplr\", type=str, help=\"the lr scheduler (default: steplr)\")"
+    },
+    {
+     "file": "references/classification/train.py",
+     "quote": "parser.add_argument(\"--lr-step-size\", default=30, type=int, help=\"decrease lr every step-size epochs\")"
+    }
+   ],
+   "B": [
+    {
+     "file": "train.py",
+     "quote": "group.add_argument('--sched', type=str, default='cosine', metavar='SCHEDULER',"
+    },
+    {
+     "file": "train.py",
+     "quote": "group.add_argument('--warmup-lr', type=float, default=1e-5, metavar='LR',"
+    },
+    {
+     "file": "train.py",
+     "quote": "group.add_argument('--warmup-epochs', type=int, default=5, metavar='N',"
+    }
+   ]
+  },
+  {
+   "id": "T4",
+   "kind": "difference",
+   "what": "LR value: A lr 0.1 fixed; B lr = lr_base 0.1 x global_batch/256",
+   "A": [
+    {
+     "file": "references/classification/train.py",
+     "quote": "parser.add_argument(\"--lr\", default=0.1, type=float, help=\"initial learning rate\")"
+    }
+   ],
+   "B": [
+    {
+     "file": "train.py",
+     "quote": "group.add_argument('--lr-base', type=float, default=0.1, metavar='LR',"
+    },
+    {
+     "file": "train.py",
+     "quote": "batch_ratio = global_batch_size / args.lr_base_size"
+    }
+   ]
+  },
+  {
+   "id": "T5",
+   "kind": "difference",
+   "what": "weight decay: A 1e-4; B 2e-5",
+   "A": [
+    {
+     "file": "references/classification/train.py",
+     "quote": "\"--weight-decay\","
+    }
+   ],
+   "B": [
+    {
+     "file": "train.py",
+     "quote": "group.add_argument('--weight-decay', type=float, default=2e-5,"
+    }
+   ]
+  },
+  {
+   "id": "T6",
+   "kind": "difference",
+   "what": "label smoothing: A 0.0; B 0.1 for classification",
+   "A": [
+    {
+     "file": "references/classification/train.py",
+     "quote": "\"--label-smoothing\", default=0.0, type=float, help=\"label smoothing (default: 0.0)\", dest=\"label_smoothing\""
+    }
+   ],
+   "B": [
+    {
+     "file": "train.py",
+     "quote": "group.add_argument('--smoothing', type=float, default=None,"
+    },
+    {
+     "file": "train.py",
+     "quote": "if args.smoothing is None:"
+    }
+   ]
+  },
+  {
+   "id": "T7",
+   "kind": "difference",
+   "what": "colour jitter: B 0.4; A none",
+   "A": [
+    {
+     "file": "references/classification/presets.py",
+     "quote": "transforms.append(T.RandomResizedCrop(crop_size, interpolation=interpolation, antialias=True))"
+    }
+   ],
+   "B": [
+    {
+     "file": "train.py",
+     "quote": "group.add_argument('--color-jitter', type=float, default=0.4, metavar='PCT',"
+    },
+    {
+     "file": "timm/data/transforms_factory.py",
+     "quote": "if color_jitter is not None and not disable_color_jitter:"
+    }
+   ]
+  },
+  {
+   "id": "T8",
+   "kind": "difference",
+   "what": "train interpolation: A bilinear; B random",
+   "A": [
+    {
+     "file": "references/classification/train.py",
+     "quote": "\"--interpolation\", default=\"bilinear\", type=str, help=\"the interpolation method (default: bilinear)\""
+    },
+    {
+     "file": "references/classification/presets.py",
+     "quote": "interpolation=InterpolationMode.BILINEAR,"
+    }
+   ],
+   "B": [
+    {
+     "file": "train.py",
+     "quote": "group.add_argument('--train-interpolation', type=str, default='random',"
+    }
+   ]
+  },
+  {
+   "id": "T9",
+   "kind": "difference",
+   "what": "batch size: A 32 per GPU; B 128",
+   "A": [
+    {
+     "file": "references/classification/train.py",
+     "quote": "\"-b\", \"--batch-size\", default=32, type=int, help=\"images per gpu, the total batch size is $NGPU x batch_size\""
+    }
+   ],
+   "B": [
+    {
+     "file": "train.py",
+     "quote": "group.add_argument('-b', '--batch-size', type=int, default=128, metavar='N',"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "BG1-why": {
+   "main": [
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6"
+   ],
+   "also": [
+    "T1",
+    "T7",
+    "T8",
+    "T9"
+   ]
+  }
+ }
+}

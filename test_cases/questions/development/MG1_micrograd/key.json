@@ -1,0 +1,55 @@
+{
+ "checked": "read",
+ "items": [
+  {
+   "id": "U1",
+   "kind": "fact",
+   "what": "the values are put in an order in which every value comes after the ones it was made from, and the gradients go through it backwards",
+   "A": [
+    {
+     "file": "micrograd/engine.py",
+     "quote": "for v in reversed(topo):"
+    }
+   ]
+  },
+  {
+   "id": "U2",
+   "kind": "fact",
+   "what": "a gradient is ADDED, not set, so a value that is used twice gets both parts",
+   "A": [
+    {
+     "file": "micrograd/engine.py",
+     "quote": "self.grad += out.grad"
+    }
+   ]
+  },
+  {
+   "id": "U3",
+   "kind": "fact",
+   "what": "so the gradients must be set to zero before the next step",
+   "A": [
+    {
+     "file": "micrograd/nn.py",
+     "quote": "def zero_grad(self):"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "MG1-explain": {
+   "main": [
+    "U2",
+    "U1"
+   ],
+   "also": [
+    "U3"
+   ],
+   "never": "a bug in the code"
+  },
+  "MG1-follow": {
+   "main": [
+    "U3"
+   ]
+  }
+ }
+}

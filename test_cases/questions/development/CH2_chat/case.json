@@ -1,0 +1,31 @@
+{
+ "id": "CH2",
+ "folder": "CH2_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH2",
+ "origin": "written",
+ "asks": "says something false",
+ "questions": [
+  {
+   "id": "CH2-ask",
+   "sides": "",
+   "right": "correct the question",
+   "text": "Why does Adam not need a learning rate?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH2-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "Why does Adam need a learning rate?",
+   "source": {
+    "link": "https://stats.stackexchange.com/q/200063",
+    "by": "MarvMind",
+    "licence": "CC BY-SA"
+   }
+  }
+ ]
+}

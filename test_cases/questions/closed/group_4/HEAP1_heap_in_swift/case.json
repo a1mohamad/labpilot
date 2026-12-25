@@ -1,0 +1,35 @@
+{
+ "id": "HEAP1",
+ "folder": "HEAP1_heap_in_swift",
+ "title": "A priority queue in Swift",
+ "kind": "only B",
+ "family": "min-max heap",
+ "origin": "real",
+ "B": {
+  "what": "Heap of Swift Collections",
+  "source": "https://github.com/apple/swift-collections",
+  "commit": "c423e344e9d88520855da70b8e51c38624895e8b",
+  "licence": "Apache-2.0",
+  "language": "Swift",
+  "strip": "Sources/HeapModule/",
+  "files": [
+   "Sources/HeapModule/Heap+ExpressibleByArrayLiteral.swift",
+   "Sources/HeapModule/Heap+Invariants.swift",
+   "Sources/HeapModule/Heap+UnsafeHandle.swift",
+   "Sources/HeapModule/Heap.swift",
+   "Sources/HeapModule/_HeapNode.swift"
+  ]
+ },
+ "questions": [
+  {
+   "id": "HEAP1-check",
+   "sides": "B",
+   "text": "Can this heap ever give me a wrong smallest or biggest value? Check the code."
+  },
+  {
+   "id": "HEAP1-both",
+   "sides": "B",
+   "text": "How can one array give me the smallest and the biggest value fast?"
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "id": "ADAM1",
+ "folder": "ADAM1_paper_torch",
+ "title": "The Adam paper and PyTorch's Adam",
+ "kind": "paper and code",
+ "family": "Adam",
+ "core": true,
+ "origin": "real",
+ "A": {
+  "what": "Adam paper (PDF)",
+  "source": "https://arxiv.org/abs/1412.6980",
+  "commit": "v9",
+  "licence": "arXiv, local use only",
+  "language": "text",
+  "url": "https://arxiv.org/pdf/1412.6980v9",
+  "as": "adam_paper.pdf"
+ },
+ "B": {
+  "what": "torch/optim/adam.py",
+  "source": "https://github.com/pytorch/pytorch",
+  "commit": "a8d6afb511a69687bbb2b7e88a3cf67917e1697e",
+  "licence": "BSD-3-Clause",
+  "language": "Python",
+  "files": [
+   "torch/optim/adam.py"
+  ],
+  "strip": "torch/optim/"
+ },
+ "questions": [
+  {
+   "id": "ADAM1-same",
+   "sides": "AB",
+   "text": "My Adam (B) trains worse than the method in the paper (A). Which update rules or settings differ?"
+  },
+  {
+   "id": "ADAM1-one",
+   "sides": "A",
+   "text": "What default values of alpha, beta1, beta2 and epsilon does the paper give?"
+  }
+ ]
+}

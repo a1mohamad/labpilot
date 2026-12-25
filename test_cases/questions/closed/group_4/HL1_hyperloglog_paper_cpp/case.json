@@ -1,0 +1,40 @@
+{
+ "id": "HL1",
+ "folder": "HL1_hyperloglog_paper_cpp",
+ "title": "A paper on counting and its C++ code",
+ "kind": "paper and code",
+ "family": "HyperLogLog",
+ "origin": "real",
+ "A": {
+  "what": "HyperLogLog paper (PDF)",
+  "source": "http://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf",
+  "licence": "local use only",
+  "language": "text",
+  "url": "http://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf",
+  "as": "hyperloglog.pdf"
+ },
+ "B": {
+  "what": "cpp-HyperLogLog",
+  "source": "https://github.com/hideo55/cpp-HyperLogLog",
+  "commit": "517598b2fe3149291b007626f65191b95f750108",
+  "licence": "MIT (named in its README)",
+  "language": "C++",
+  "strip": "include/",
+  "files": [
+   "include/hyperloglog.hpp",
+   "include/murmur3.h"
+  ]
+ },
+ "questions": [
+  {
+   "id": "HL1-why",
+   "sides": "AB",
+   "text": "One counter alone is fine, but when I join two counters the number is several percent too high. The paper (A) says that joining loses nothing. What is wrong in my code (B)?"
+  },
+  {
+   "id": "HL1-bug",
+   "sides": "B",
+   "text": "Is there a bug in my code?"
+  }
+ ]
+}

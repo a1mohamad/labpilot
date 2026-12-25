@@ -1,0 +1,40 @@
+{
+ "id": "CL1",
+ "folder": "CL1_two_bpe_tokenizers",
+ "title": "Two teaching versions of a tokenizer",
+ "kind": "code and code",
+ "family": "tokenizer",
+ "origin": "real",
+ "A": {
+  "what": "minbpe",
+  "source": "https://github.com/karpathy/minbpe",
+  "commit": "1acefe89412b20245db5a22d2a02001e547dc602",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "minbpe/__init__.py",
+   "minbpe/base.py",
+   "minbpe/basic.py",
+   "minbpe/gpt4.py",
+   "minbpe/regex.py"
+  ]
+ },
+ "B": {
+  "what": "tiktoken, the teaching version",
+  "source": "https://github.com/openai/tiktoken",
+  "commit": "79dc2c0533685b893616c78160b5d9e40876e724",
+  "licence": "MIT",
+  "language": "Python",
+  "strip": "tiktoken/",
+  "files": [
+   "tiktoken/_educational.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "CL1-same",
+   "sides": "AB",
+   "text": "I wrote B after reading A. Does my tokenizer give the same tokens when both get the same text, pattern and size?"
+  }
+ ]
+}

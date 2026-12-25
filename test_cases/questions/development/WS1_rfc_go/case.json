@@ -1,0 +1,34 @@
+{
+ "id": "WS1",
+ "folder": "WS1_rfc_go",
+ "title": "WebSocket: a standard and a Go library",
+ "kind": "standard and code",
+ "family": "websocket",
+ "core": false,
+ "origin": "real",
+ "A": {
+  "what": "RFC 6455, sections 5 to 8",
+  "source": "https://www.rfc-editor.org/rfc/rfc6455",
+  "commit": "",
+  "licence": "IETF, local use only",
+  "language": "text"
+ },
+ "B": {
+  "what": "gorilla/websocket conn.go and mask.go",
+  "source": "https://github.com/gorilla/websocket",
+  "commit": "e064f32e3674d9d79a8fd417b5bc06fa5c6cad8f",
+  "licence": "BSD-3-Clause",
+  "language": "Go",
+  "files": [
+   "conn.go",
+   "mask.go"
+  ]
+ },
+ "questions": [
+  {
+   "id": "WS1-check",
+   "sides": "AB",
+   "text": "Which rules of the standard (A) does my WebSocket code (B) not follow?"
+  }
+ ]
+}
