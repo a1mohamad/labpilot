@@ -247,6 +247,12 @@ class Work:
         """Every function, class, cell or section of a file, as places."""
         return tuple(self._place(source, unit) for unit in self._units(source))
 
+    def split(self, source: str, limit: int) -> tuple[Place, ...]:
+        """A whole file in places of about `limit` tokens, cut at the start of functions
+        where that is possible. Every line is in exactly one of them."""
+        blocks = blocks_of(self._units(source), self.files[source], limit=limit)
+        return tuple(self._place(source, block) for block in blocks)
+
     def inside(self, place: Place) -> tuple[Place, ...]:
         """The functions, classes, cells or sections that lie in a bigger place."""
         units = self.units_in(place.source)

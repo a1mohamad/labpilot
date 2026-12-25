@@ -59,9 +59,9 @@ def first_actions(
     return tuple(actions)
 
 
-def copy_groups(places: Sequence[Place], works: Works) -> list[tuple[Place, ...]]:
-    """The changed places of a copy in groups that belong together: code lists them file
-    by file, the two sides of a change beside each other."""
+def by_file(places: Sequence[Place]) -> list[list[Place]]:
+    """The changed places of a copy, the ones of one file and its twin together: code
+    lists them file by file, the two sides of a change beside each other."""
     pairs: list[list[Place]] = [[]]
     for place in places:
         files = {(held.side, held.source) for held in pairs[-1]}
@@ -69,6 +69,13 @@ def copy_groups(places: Sequence[Place], works: Works) -> list[tuple[Place, ...]
         if both and (place.side, place.source) not in files:
             pairs.append([])  # the next file: the changes of one file stay together
         pairs[-1].append(place)
+    return pairs
+
+
+def copy_groups(places: Sequence[Place], works: Works) -> list[tuple[Place, ...]]:
+    """The changed places of a copy in groups of about the same size, a file and its
+    twin always together."""
+    pairs = by_file(places)
     total = sum(works[place.side].cost(place) for place in places)
     limit = max(COPY_GROUP_TOKENS, total // COPY_GROUPS)
     groups: list[list[Place]] = [[]]

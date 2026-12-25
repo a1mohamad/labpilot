@@ -1,6 +1,6 @@
 import pytest
 
-from labpilot.agent import Need, present_sides, safe_need, settled
+from labpilot.agent import Need, Notes, present_sides, safe_need, settled
 from labpilot.agent.action import ANALYZE, BUG_CHECK, COMPARE, READ
 from labpilot.agent.first_round import (
     COPY_GROUP_TOKENS,
@@ -65,12 +65,85 @@ def test_two_works_are_read_whole_only_under_the_limit():
     assert WHOLE_TOKENS == 30_000
 
 
-def test_the_full_check_takes_small_files_whole_and_a_big_one_by_its_functions():
+def test_the_full_check_takes_small_files_whole_and_cuts_a_big_one_at_a_function():
     big = "\n".join(f"def f{n}():\n    return '{'x' * 300}'" for n in range(9))
     b = work("B", {"small.py": "x = 1", "big.py": big})
     found = pieces(b, 500)
     assert found[0].source == "small.py" and found[0].name == ""
-    assert [place.name for place in found[1:]] == [f"f{n}" for n in range(9)]
+    assert all(b.text(place).startswith("def f") for place in found[1:])
+
+
+LONG_FUNCTION = "import x\ndef f():\n" + "    call(1, 2, 3)\n" * 300
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        {"one_long_function.py": LONG_FUNCTION},
+        {"no_headings.txt": "plain words on a line\n" * 300},
+        {"script.py": "\n".join(f"step_{n} = run({n})" for n in range(300))},
+    ],
+    ids=["a function over the limit", "a text without headings", "no function"],
+)
+def test_the_full_check_loses_no_line_of_a_big_file(files):
+    # A function over the limit was left out without a word: "all bugs" of a work with
+    # one such file read nothing and said so nowhere (2026-12-25).
+    b = work("B", files)
+    ((source, text),) = files.items()
+    lines = [n for p in pieces(b, 500) for n in range(p.start, p.end + 1)]
+    assert lines == list(range(1, text.count("\n") + 2))
+
+
+def full_check(a, b, copied=(), wants="differ"):
+    """What the full check compares, and its notes."""
+    from labpilot.agent.full_check import make_full_check_node
+    from labpilot.agent.tools import Look
+
+    works, seen = {"A": work("A", a), "B": work("B", b)}, []
+
+    class Compare:
+        def run(self, action, case):
+            seen.append(action)
+            return Look("compared")
+
+    tools = {"compare": Compare(), "bug_check": Compare()}
+    state = {
+        "question": "all?",
+        "need": Need(True, ("A", "B"), wants, everything=True),
+        "notes": Notes(open=tuple(copied)),
+        "copied": bool(copied),
+    }
+    return seen, make_full_check_node(lambda a, b: works, tools)(state)["notes"]
+
+
+def test_a_reference_of_one_long_text_can_be_compared():
+    seen, _ = full_check({"p.txt": "plain words on a line\n" * 4000}, {"b.py": "x = 1"})
+    assert seen[0].on("A")
+
+
+def test_what_the_full_check_did_not_compare_of_the_reference_is_named():
+    a = {f"part{n}.py": f"x = '{'word ' * 9000}'" for n in range(4)}
+    seen, notes = full_check(a, {"part1.py": "x = 1"})
+    assert {place.source for place in seen[0].on("A")} == {"part1.py"}
+    (line,) = notes.failed
+    assert "NOT compared" in line and all(f"part{n}.py" in line for n in (0, 2, 3))
+
+
+def test_each_group_of_a_copy_gets_the_changed_places_of_its_own_files():
+    works, places = changed_copy(files=6, tokens=5_000)
+    texts = {side: dict(one.files) for side, one in works.items()}
+    seen, notes = full_check(texts["A"], texts["B"], copied=places)
+    assert len(seen) > 1 and not notes.failed
+    for action in seen:
+        files = [{place.source for place in action.on(side)} for side in "AB"]
+        assert files[0] == files[1]
+
+
+def test_the_list_of_what_was_not_reached_stays_short():
+    b = {f"m{n}.py": f"x = '{'y' * 35_000}'" for n in range(60)}
+    _, notes = full_check({"a.py": "x = 1"}, b)
+    (line,) = notes.failed
+    assert "more" in line and len(line) < 1_000
 
 
 def test_the_groups_hold_every_piece_once_and_stay_under_the_limit():
