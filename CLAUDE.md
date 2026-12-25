@@ -45,7 +45,7 @@ A question about existing code gets a plain walk-through, not a lesson.
   new piece goes in before writing it. → [Modularization](docs/rules/modularization.md)
 - **Every test case lives in `test_cases/` and nowhere else** (D213): pairs, answer keys, questions, sample files. Read its README before
   you look for, count or add a case. Only real cases count (D214). Every group is a random, good mix, never only Python or only code against
-  code (D216). **Never open `questions/closed/`** (not with a search either) before its turn (D215), and never write its content anywhere.
+  code (D216). An A alone is the source: nobody looks for bugs in it (D217). **Never open `questions/closed/`** (not with a search either) before its turn (D215), and never write its content anywhere.
   → [The test cases](docs/development/test-cases.md)
 - **Never overfit to our own cases** (the user's most important rule): find the real cause, repair the general KIND, test on a group nobody has seen.
 - **Do not design a node from one example**, and never write a prompt from the answer key
