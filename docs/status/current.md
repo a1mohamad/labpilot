@@ -7,9 +7,9 @@ THE REDESIGN, which is BUILT on the branch `refactor/redesign` (not pushed, not 
 [41, the redesign](../step2/41-the-redesign.md) (D170 to D184, D199 to D211). The numbers →
 [42, the measurements](../step2/42-the-redesign-measured.md) (M93 to M100).
 
-**Next:** the user looks at the branch and decides about the pull request and the points on page 42, "What is not good yet". Then the
-revision of all docs (the plan is shown to the user first), then slice 13, the big measurement of every model on every new task.
-Next free numbers: **D212, M101, V43**.
+**Next, in this order (the user, 2026-12-25):** (1) the revision of all docs, one pull request for `refactor/redesign` and a review of all its new
+code; the user merges. (2) Make it better in accuracy and speed, with new test pairs → [43, the optimization plan](../step2/43-the-optimization-plan.md)
+(V43 to V46). (3) Slice 13, the big measurement of every model on every new task. Next free numbers: **D212, M101, V47**.
 
 *Everything below the next section is older: it says how we came here.*
 
