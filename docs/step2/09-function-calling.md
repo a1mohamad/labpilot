@@ -2,6 +2,8 @@
 
 [Docs home](../README.md)
 
+*The report of September 2026. Its rule "detect, never configure" (D13) is still how a model is asked for a fixed form (`api/tool_calls.py`).*
+
 ### 9. M3 IS MEASURED — function calling, 2026-09-23
 
 *One request per tier, 40 tiers, on exit `185.209.196.192`, **AS39351 31173

@@ -2,6 +2,8 @@
 
 [Docs home](../README.md)
 
+*The report of September 2026, the first speed test. Newer numbers → [31d](31d-model-measurement.md).*
+
 ### 15. SLICE 1 IS MEASURED — every tier ranked by speed, 2026-09-30
 
 *Full write-up: `docs/step2/slice1/RESULTS.md`. Instrument:

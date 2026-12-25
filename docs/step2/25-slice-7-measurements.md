@@ -2,6 +2,8 @@
 
 [Docs home](../README.md)
 
+*The report of October 2026: the numbers of one pair. What came out of it → [claims](23-claims.md). The steps that were measured (a check of each claim, the old report) are gone.*
+
 ### 25. SLICE 7 — THE MEASUREMENTS AND THE CLOSING REVIEW (M10, M11, M21, M24, M15, D74) — 2026-10-24
 
 *Done in one session after lesson 3, with the user's order "run all the measurements, be very precise". Nothing was written into the repository while it ran (a `merge_per_file.py` run needs a clean tree); all scripts and result files were in the session scratchpad and were copied afterwards, without the file that held the database password, to `artifacts/slice7-review/harness/` and `artifacts/slice7-review/results/` (git-ignored, so NOT in git; the hand-made answer key of 32 claims is `harness/gold.py`, and how to run it all again is in `artifacts/slice7-review/README.txt`). Exit AS58212 dataforest, Frankfurt, Google 200. The throwaway schema `labpilot_m7_5c6b53` was dropped at the end. The repository was not changed by the measurements.*

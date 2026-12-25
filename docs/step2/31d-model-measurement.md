@@ -2,6 +2,8 @@
 
 [Docs home](../README.md)
 
+*The report of November 2026: speed, trust and hidden limits of 71 models, and the numbers stand only here. **Which models are used today, and how fast they are, is kept by the weekly job** → [routing](33-slice-11-routing.md), [the chain update](../step3/daily-chain-update.md).*
+
 #### 31.19 THE MEASUREMENT OF EVERY MODEL: speed, trust, long prompts and hidden limits — 2026-11-16
 
 *Done at the user's request, before any routing design: "the speed and the trust of all models still need to be explored". It measures SPEED and TRUST only, never how well a model does a job. Exit `88.99.140.30`, AS24940 Hetzner, Falkenstein; the Google probe answered 200 first. Time: 14:39 to 15:41 local. **Everything is in ONE file: `artifacts/slice11-measure/results.jsonl`** (git-ignored, 973 lines: 452 requests, 380 calls, 71 model summaries and 70 probe requests, with the headers of every answer). The tools are `measure_models.py`, `repeats.py`, `probes.py`, `analyze.py` and `final_tables.py` (copied to `artifacts/slice11-measure/tools/`, together with the changed files of the spreader copy). Nothing in `labpilot/` was changed.*
