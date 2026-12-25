@@ -1,7 +1,8 @@
 """What a check found, with its proof and with what it changes (D199).
 
 Two rules of the honest investigator live here, in code and not in a prompt:
-- a finding without a proof in the real code is never "proven";
+- a finding without a proof in the real code is never "proven", and neither is a
+  difference that the two quoted lines do not show;
 - a finding without a named effect is small.
 """
 
@@ -69,9 +70,10 @@ def honest(finding: Finding) -> Finding:
     if not finding.proofs:
         sure = NOT_KNOWN
     elif finding.kind == DIFFERENCE and not finding.missing:
-        # A difference is proven only when both sides are shown.
-        both = finding.a is not None and finding.b is not None
-        sure = sure if both else PROBABLE
+        # A difference is proven only when both sides are shown, and the same line on
+        # both sides does not show it.
+        lines = {" ".join(proof.quote.split()).casefold() for proof in finding.proofs}
+        sure = sure if len(lines) == 2 else PROBABLE
     effect = finding.effect
     if effect == CHANGES and not finding.how.strip():
         effect = MAY_CHANGE

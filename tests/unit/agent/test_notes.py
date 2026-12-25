@@ -43,7 +43,8 @@ def test_a_finding_without_a_proof_is_never_proven():
 
 def test_a_difference_shown_on_one_side_only_is_not_proven():
     assert honest(difference(b=proof())).sure == PROBABLE
-    assert honest(difference(a=proof("A"), b=proof())).sure == PROVEN
+    both = difference(a=proof("A", quote="x = 2"), b=proof())
+    assert honest(both).sure == PROVEN
 
 
 def test_a_missing_side_needs_no_proof_there():
@@ -143,3 +144,10 @@ def test_the_list_of_guesses_stays_short_and_the_new_ones_win():
     old = tuple(Guess(name) for name in names)
     notes = Notes(guesses=old).with_guesses((Guess("the new one"),))
     assert len(notes.guesses) == GUESSES_KEPT and notes.guesses[0].text == "the new one"
+
+
+def test_the_same_line_on_both_sides_does_not_prove_a_difference():
+    same_line = difference(
+        a=proof("A", quote="x = step(x)"), b=proof(quote="X = step(x)")
+    )
+    assert honest(same_line).sure == PROBABLE
