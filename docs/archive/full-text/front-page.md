@@ -133,7 +133,7 @@ Read the two rule sections first — they change *how* everything below is done.
 [**Next: Coverage**](../prompts/comparison-template.md#why-coverage-is-stuck--diagnosed-2026-08-14) ·
 [Comparison Template](../prompts/comparison-template.md#the-comparison-template--designed-2026-08-14) ·
 [**STEP 2 — THE PLAN, 15 slices (0 to 14)**](../../step2/00-plan.md#step-2--the-plan-recorded-2026-09-22) ·
-[**SLICE 10 REDESIGNED — no outcomes nodes, an ask-the-user pause**](../../step2/31a-slice-10-design.md#31-slice-10-redesigned--2026-11-12) ·
+[**SLICE 10 REDESIGNED — no outcomes nodes, an ask-the-user pause**](../step2/31a-slice-10-design.md#31-slice-10-redesigned--2026-11-12) ·
 [**The daily chain update — end of Step 3**](../../step3/daily-chain-update.md#32-the-daily-update-of-the-chain-and-the-routes--an-idea-of-the-user-2026-11-18-for-the-end-of-step-3) ·
 [Agent Design](../agent/design.md#agent-design--step-2-recorded-2026-08-11) ·
 [Build Plan](../../product/build-plan.md#build-plan--walking-skeleton) · [Fine-Tuning](../../step4/fine-tuning.md#fine-tuning-plan) ·

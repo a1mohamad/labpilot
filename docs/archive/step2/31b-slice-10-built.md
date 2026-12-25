@@ -1,6 +1,8 @@
 # Section 31.11 to 31.16: slice 10 built, stored summaries
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** How slice 10 was built. It is joined with [the page of slice 10](../../step2/31a-slice-10-design.md). The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 #### 31.11 Session of 2026-11-13: lesson 4 checked, lesson 5 built in a scratch copy and measured
 

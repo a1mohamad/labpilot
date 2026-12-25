@@ -325,7 +325,7 @@ Three more things only the graph can do:
 
 ### The correspondence gate — Step 2
 
-> **REPLACED 2026-10-29 (D78, [section 28](../../step2/28-slice-8-gate.md#28-slice-8--the-correspondence-gate-redesigned-on-summaries--decided-2026-10-29)).** The cosine threshold below is NOT the design any more: the gate is ONE function-calling call that compares the two summaries (FULL, PARTIAL or NONE plus a reason), with no claims, no search scores and no threshold for each embedder. The text below is kept as history. What still holds: the gate is a SEPARATE step that can halt the graph (never an instruction inside the main prompt), and on a halt the user gets the two summaries and not an error.
+> **REPLACED 2026-10-29 (D78, [section 28](../step2/28-slice-8-gate.md#28-slice-8--the-correspondence-gate-redesigned-on-summaries--decided-2026-10-29)).** The cosine threshold below is NOT the design any more: the gate is ONE function-calling call that compares the two summaries (FULL, PARTIAL or NONE plus a reason), with no claims, no search scores and no threshold for each embedder. The text below is kept as history. What still holds: the gate is a SEPARATE step that can halt the graph (never an instruction inside the main prompt), and on a halt the user gets the two summaries and not an error.
 
 **Never put "tell me if they don't correspond" inside the main prompt.** The
 model will find *something* — being unhelpful is against its training. The check

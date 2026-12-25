@@ -106,7 +106,7 @@ Preconditions arrive with LangGraph at Step 2, where they are nearly free.
 - **Mismatched domains** (e.g. a psychology paper + an ML repo): detect and
   report "no meaningful correspondence found" — never hallucinate a comparison.
   **This needs its own gate step, not an instruction inside the main prompt** —
-  see [The correspondence gate](../step2/28-slice-8-gate.md) (redesigned 2026-10-29, D78: [section 28](../step2/28-slice-8-gate.md#28-slice-8--the-correspondence-gate-redesigned-on-summaries--decided-2026-10-29)).
+  see [The correspondence gate](../step2/28-slice-8-gate.md) (redesigned 2026-10-29, D78: [section 28](../archive/step2/28-slice-8-gate.md#28-slice-8--the-correspondence-gate-redesigned-on-summaries--decided-2026-10-29)).
 - **Notebook vs. large repo**: rely on the RAG retrieval layer to narrow the
   repo down to relevant files. Never dump a whole repo into context.
 - **Cross-language comparisons** (e.g. Python vs. C++): a **legitimate**

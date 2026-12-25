@@ -19,7 +19,7 @@ One line for each slice. The story of a slice stands on its page. The older, lon
 | 7 | the claims of A, and a check of each one | done 2026-10-24; the claims stay, the check became the tool "compare" | [claims](../step2/23-claims.md), [25](../step2/25-slice-7-measurements.md) |
 | 8 | the gate: do A and B belong together? | done 2026-10-31 | [28](../step2/28-slice-8-gate.md) |
 | 9 | find differences, find bugs, saved results | done 2026-11-10; the two finders became the tools "compare" and "bug check" | [29a](../step2/29a-slice-9-findings.md), [29b](../step2/29b-slice-9-followups.md) |
-| 10 | the timer, the pause that asks the user | done 2026-11-14 | [31a](../step2/31a-slice-10-design.md), [31b](../step2/31b-slice-10-built.md) |
+| 10 | the timer, the pause that asks the user | done 2026-11-14 | [31a](../step2/31a-slice-10-design.md), [31b](../archive/step2/31b-slice-10-built.md) |
 | 11 | routing: each task has its own list of models | done 2026-11-24 | [33](../step2/33-slice-11-routing.md) |
 | 12 | big repositories; it became THE REDESIGN: a real agent | built 2026-12-25 on `refactor/redesign`, not merged | [41](../step2/41-the-redesign.md), [42](../step2/42-the-redesign-measured.md) |
 | - | make the redesign more accurate and faster | next | [43](../step2/43-the-optimization-plan.md) |
