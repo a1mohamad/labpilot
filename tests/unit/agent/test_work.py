@@ -115,3 +115,8 @@ def test_what_the_person_names_is_a_place(question, found):
     files |= {"test.py": "z = 1", "model.py": "w = 1"}
     b = Work("B", "B-1", [], files)
     assert [place.name_for_a_model for place in b.called_in(question)] == found
+
+
+@pytest.mark.parametrize("line", ["=", ")", "x", " ( "])
+def test_a_quote_that_every_line_holds_proves_nothing(line):
+    assert Work("B", "B-1", (), {"b.py": "x = f(1)"}).proof(line) is None

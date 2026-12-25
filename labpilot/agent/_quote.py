@@ -14,9 +14,28 @@ def _plain(text: str) -> str:
     return _SPACES.sub(" ", _MARKS.sub("", text)).strip().casefold()
 
 
+# What goes on with a number: a digit, ".9", "_000", "e-3".
+_NUMBER_GOES_ON = re.compile(r"[._]?\d|e[+-]?\d")
+_ENDS_IN_A_NUMBER = re.compile(r"\d\.?$")
+
+
 def has_quote(part: str, quote: str) -> bool:
-    wanted = _plain(quote)
-    return bool(wanted) and wanted in _plain(part)
+    """Does the quote stand in the part? A number that is cut in the middle is another
+    number: "gamma = 0.9" does not stand in "gamma = 0.99" (2026-12-25)."""
+    wanted, held = _plain(quote), _plain(part)
+    at = held.find(wanted) if wanted else -1
+    while at >= 0:
+        if not _cuts_a_number(held, at, at + len(wanted)):
+            return True
+        at = held.find(wanted, at + 1)
+    return False
+
+
+def _cuts_a_number(text: str, start: int, end: int) -> bool:
+    inside = text[start:end]
+    if _ENDS_IN_A_NUMBER.search(inside) and _NUMBER_GOES_ON.match(text, end):
+        return True
+    return inside[0].isdigit() and bool(re.search(r"\d[._]?$", text[:start][-2:]))
 
 
 def quoted_lines(lines: Sequence[str], quote: str) -> tuple[int, int] | None:

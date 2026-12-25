@@ -49,6 +49,9 @@ EVERYDAY = frozenset(
     config utils base common setup init app api core""".split()
 )
 _WORD = re.compile(r"[A-Za-z_]\w{2,}")
+# A quote with fewer letters and digits than this is no proof ("x=1" has two).
+PROOF_LETTERS = 2
+_LETTERS = re.compile(r"\w")
 # About how big one part of an answer is: a function or two.
 PART_TOKENS = 700
 
@@ -193,7 +196,10 @@ class Work:
         return None
 
     def proof(self, line: str, near: Sequence[Place] = ()) -> Proof | None:
-        """The line that a model quotes, with its place; None when it is nowhere."""
+        """The line that a model quotes, with its place; None when it is nowhere, and
+        when it is so short that every line holds it: a ")" proves nothing."""
+        if len(_LETTERS.findall(line)) < PROOF_LETTERS:
+            return None
         for wanted in quote_forms(line):
             place = self.quoted(wanted, near)
             if place is not None:

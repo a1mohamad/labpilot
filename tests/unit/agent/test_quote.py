@@ -71,3 +71,31 @@ def test_a_quote_with_a_gap_is_also_tried_by_its_first_real_piece():
         "ab ... the longer piece",
         "the longer piece",
     )
+
+
+@pytest.mark.parametrize(
+    ("line", "quote"),
+    [
+        ("gamma = 0.99", "gamma = 0.9"),
+        ("lr = 1e-3", "lr = 1"),
+        ("steps = 10_000", "steps = 10"),
+        ("steps = 1000", "steps = 100"),
+        ("eps = 0.05", "05"),
+        ("x = 1.5", "x = 1"),
+    ],
+)
+def test_a_number_that_is_cut_in_the_middle_is_not_a_quote(line, quote):
+    assert has_quote(line, quote) is False
+
+
+@pytest.mark.parametrize(
+    ("line", "quote"),
+    [
+        ("We use 0.9. Then", "We use 0.9"),
+        ("f(0.9, 1)", "f(0.9"),
+        ("a = 0.99 and b = 0.9", "0.9"),
+        ("size=(3, 4)", "size=(3"),
+    ],
+)
+def test_a_whole_number_is_a_quote_whatever_stands_behind_it(line, quote):
+    assert has_quote(line, quote) is True
