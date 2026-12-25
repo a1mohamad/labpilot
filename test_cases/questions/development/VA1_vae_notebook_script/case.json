@@ -1,0 +1,39 @@
+{
+ "id": "VA1",
+ "folder": "VA1_vae_notebook_script",
+ "title": "A small image generator (VAE): notebook and script",
+ "kind": "notebook and code",
+ "family": "VAE",
+ "origin": "real",
+ "A": {
+  "what": "Keras example notebook",
+  "source": "https://github.com/keras-team/keras-io",
+  "commit": "7efe982e0ff7b1463a04a31eed19fce3e87515ee",
+  "licence": "Apache-2.0",
+  "language": "notebook",
+  "strip": "examples/generative/ipynb/",
+  "files": [
+   "examples/generative/ipynb/vae.ipynb"
+  ]
+ },
+ "B": {
+  "what": "PyTorch example script",
+  "source": "https://github.com/pytorch/examples",
+  "commit": "acc295dc7b90714f1bf47f06004fc19a7fe235c4",
+  "licence": "BSD-3-Clause",
+  "language": "Python",
+  "strip": "vae/",
+  "files": [
+   "vae/README.md",
+   "vae/main.py"
+  ]
+ },
+ "core": true,
+ "questions": [
+  {
+   "id": "VA1-why",
+   "sides": "AB",
+   "text": "My script (B) ends with a clearly lower loss than the notebook (A). Is mine really better, and what makes the difference?"
+  }
+ ]
+}

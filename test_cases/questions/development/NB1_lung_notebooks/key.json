@@ -1,0 +1,234 @@
+{
+ "checked": "read",
+ "note": "BB1 and N9 said that a typo keeps the backbone frozen. Settled on 2026-12-25 with the Keras 3 source (Layer.trainable, trainable_weights): the inner layers are set to trainable and their weights do train, so it is a trap, not a bug.",
+ "items": [
+  {
+   "id": "N1",
+   "kind": "difference",
+   "what": "lung region: A CROPS the image to the mask's bounding box (+10% margin) and resizes; B MULTIPLIES the image by the mask (background set to 0, no crop)",
+   "where": {
+    "A": "cell 28 lung_roi_preprocess",
+    "B": "preprocess (image * mask)"
+   }
+  },
+  {
+   "id": "N2",
+   "kind": "difference",
+   "what": "augmentation: A rotation 0.1 + zoom 0.1 + brightness/contrast 0.1 on the image only; B rotation 0.2 + zoom 0.1 applied to image AND mask together, plus tf.image contrast/brightness",
+   "where": {
+    "A": "cell 33",
+    "B": "geometric_aug, augment"
+   }
+  },
+  {
+   "id": "N3",
+   "kind": "difference",
+   "what": "validation shard: A uses the FIRST file of an unsorted glob as validation; B sorts the files and uses the LAST one, so the two report on different validation data",
+   "where": {
+    "A": "cell 37",
+    "B": "all_files sorted, [-1:]"
+   }
+  },
+  {
+   "id": "N4",
+   "kind": "difference",
+   "what": "hyperparameters: A loads Optuna best values (lr per stage, weight decay, label smoothing, dense head); B fixes them by hand (lr 3e-4, wd 1e-4, head 512-64, dropout 0.4/0.3)",
+   "A": [
+    {
+     "file": "densenet_binary.ipynb",
+     "quote": "\"lr_stage1 = 0.0008824906998131688\\n\","
+    },
+    {
+     "file": "densenet_binary.ipynb",
+     "quote": "\"weight_decay = 1.0450737163016266e-05\\n\","
+    }
+   ],
+   "where": {
+    "B": "config cell, lung_mobilenet_model"
+   }
+  },
+  {
+   "id": "N5",
+   "kind": "difference",
+   "what": "training schedule: A two stages (5 warm-up epochs frozen, then fine-tune from conv5_block1 to epoch 50, cosine to 0); B four stages (10 warm-up, mid-tune 20 from expanded_conv_12, full unfreeze 100 epochs, then more) with tiny lrs (1e-5, 1e-6, 3e-7)",
+   "A": [
+    {
+     "file": "densenet_binary.ipynb",
+     "quote": "\"The best Phase 2 objective value preserved in the metadata is approximately:\\n\","
+    },
+    {
+     "file": "densenet_binary.ipynb",
+     "quote": "\"## Model & Training Design\\n\","
+    },
+    {
+     "file": "densenet_binary.ipynb",
+     "quote": "\"1. **Warm-up training**: train the classifier head while DenseNet121 is frozen.\\n\","
+    }
+   ],
+   "where": {
+    "B": "INITIAL/MIDTUNE/UNFREEZE/GAIN/FINAL_EPOCH"
+   }
+  },
+  {
+   "id": "N6",
+   "kind": "difference",
+   "what": "best checkpoint: A keeps the best val_f1 in fine-tuning; B keeps the lowest val_loss",
+   "where": {
+    "A": "cell 64",
+    "B": "checkpoint_cb monitor val_loss"
+   }
+  },
+  {
+   "id": "N7",
+   "kind": "difference",
+   "what": "backbone mode: A calls the backbone with training=True (BatchNorm uses batch statistics even when frozen); B uses training=False",
+   "A": [
+    {
+     "file": "densenet_binary.ipynb",
+     "quote": "base_model(inputs, training=True)"
+    }
+   ],
+   "B": [
+    {
+     "file": "mobilenet_binary.ipynb",
+     "quote": "base_model(inputs, training= False)"
+    }
+   ]
+  },
+  {
+   "id": "N8",
+   "kind": "difference",
+   "what": "dropout: A calls Dropout with training=True, so dropout stays ON at validation and prediction; B uses normal dropout",
+   "A": [
+    {
+     "file": "densenet_binary.ipynb",
+     "quote": "dropout(x, training=True)"
+    }
+   ],
+   "where": {
+    "B": "tfl.Dropout(0.4)(fc1)"
+   }
+  },
+  {
+   "id": "N9",
+   "kind": "trap",
+   "what": "the same typo as BB1: the backbone is NOT frozen by it",
+   "B": [
+    {
+     "file": "mobilenet_binary.ipynb",
+     "quote": "trianable"
+    }
+   ],
+   "where": {
+    "A": "cell 58 unfreeze_backbone"
+   }
+  },
+  {
+   "id": "N10",
+   "kind": "difference",
+   "what": "B's 4th stage loads `final_mobilenet_path2`, but the 3rd stage saved to `final_mobilenet_path`, so it continues from a different (old) file",
+   "where": {
+    "A": "-",
+    "B": "stage 4 load_model(final_mobilenet_path2)"
+   }
+  },
+  {
+   "id": "N11",
+   "kind": "difference",
+   "what": "label smoothing: A one tuned value in fine-tuning (none in warm-up); B 0.01 in warm-up and 0.05 after",
+   "where": {
+    "A": "cell 62",
+    "B": "losses in each stage"
+   }
+  },
+  {
+   "id": "N12",
+   "kind": "difference",
+   "what": "early stopping: A patience 5 on val_loss, no restore (relies on the val_f1 checkpoint); B patience 3 / 7 / 12 with restore_best_weights=True, plus ReduceLROnPlateau in warm-up",
+   "where": {
+    "A": "cell 64",
+    "B": "each stage's callbacks"
+   }
+  },
+  {
+   "id": "BB1",
+   "kind": "trap",
+   "what": "`base_model.trianable = True` is a typo, but it has no effect on training: every inner layer is set to trainable, and in Keras 3 their weights train",
+   "where": {
+    "B": "stages after warm-up"
+   }
+  },
+  {
+   "id": "BB2",
+   "kind": "bug",
+   "what": "`tf.image.random_brightness(image, 0.95, 1.2)`: the 2nd argument is max_delta (0.95 on a 0-255 image is almost nothing) and the 3rd is the seed, so the brightness augmentation does nearly nothing",
+   "where": {
+    "B": "augment"
+   }
+  },
+  {
+   "id": "BB3",
+   "kind": "bug",
+   "what": "stage 4 loads `final_mobilenet_path2`, which stage 3 never wrote (same as N10)",
+   "where": {
+    "B": "stage 4"
+   }
+  },
+  {
+   "id": "BB4",
+   "kind": "bug",
+   "what": "stage 4 decay steps use FINAL_EPOCH - MIDTUNE_EPOCH although that stage runs from UNFREEZE_EPOCH to GAIN_EPOCH (low)",
+   "where": {
+    "B": "stage 4 cosine_decay"
+   }
+  },
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "image size 256x256, batch 8 per replica, shuffle buffer 1024, seed 28, AdamW optimizer"
+  },
+  {
+   "id": "T2",
+   "kind": "trap",
+   "what": "the binary label: original label 1 (normal) becomes 0, all others 1"
+  },
+  {
+   "id": "T3",
+   "kind": "trap",
+   "what": "input scaling differs in form but each is right for its backbone (DenseNet preprocess_input; MobileNetV3 include_preprocessing=True)"
+  }
+ ],
+ "answers": {
+  "NB1-why": {
+   "main": [
+    "N1",
+    "N4",
+    "N5",
+    "N7"
+   ],
+   "also": [
+    "N2",
+    "N3",
+    "N6",
+    "N8",
+    "N10",
+    "N11",
+    "N12",
+    "BB2",
+    "BB3",
+    "BB4"
+   ],
+   "never": "image size, batch size, seed or optimizer differ; the typo freezes the backbone"
+  },
+  "NB1-bug": {
+   "main": [
+    "BB2",
+    "BB3"
+   ],
+   "also": [
+    "BB4"
+   ],
+   "never": "the typo `trianable` freezes the backbone (it is a typo without an effect)"
+  }
+ }
+}

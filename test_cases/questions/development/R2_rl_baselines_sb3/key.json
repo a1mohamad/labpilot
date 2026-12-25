@@ -1,0 +1,753 @@
+{
+ "checked": "read",
+ "items": [
+  {
+   "id": "K1",
+   "kind": "difference",
+   "what": "PPO value loss: A multiplies by 0.5 inside the loss, B does not, so with the same `vf_coef=0.5` B weighs the value loss twice as much",
+   "impact": "high",
+   "A": [
+    {
+     "file": "baselines/ppo2/model.py",
+     "quote": "vf_loss = .5 * tf.reduce_mean(tf.maximum(vf_losses1, vf_losses2))"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "value_loss = F.mse_loss(rollout_data.returns, values_pred)"
+    }
+   ]
+  },
+  {
+   "id": "K2",
+   "kind": "difference",
+   "what": "PPO value clipping: A always clips the new value around the old one with the policy clip range; B's `clip_range_vf` is None by default (no clipping)",
+   "impact": "high",
+   "A": [
+    {
+     "file": "baselines/ppo2/model.py",
+     "quote": "vpredclipped = OLDVPRED + tf.clip_by_value(train_model.vf - OLDVPRED, - CLIPRANGE, CLIPRANGE)"
+    },
+    {
+     "file": "baselines/ppo2/model.py",
+     "quote": "vpredclipped = OLDVPRED + tf.clip_by_value("
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "clip_range_vf: float | Schedule | None = None,"
+    }
+   ]
+  },
+  {
+   "id": "K3",
+   "kind": "difference",
+   "what": "PPO passes over each rollout: A 4, B 10 (defaults)",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/ppo2/ppo2.py",
+     "quote": "log_interval=10, nminibatches=4, noptepochs=4, cliprange=0.2,"
+    },
+    {
+     "file": "baselines/ppo2/defaults.py",
+     "quote": "noptepochs=4"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "n_epochs: int = 10,"
+    }
+   ]
+  },
+  {
+   "id": "K4",
+   "kind": "difference",
+   "what": "PPO minibatches: A splits the batch into 4 minibatches; B uses a fixed `batch_size` of 64",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/ppo2/ppo2.py",
+     "quote": "log_interval=10, nminibatches=4, noptepochs=4, cliprange=0.2,"
+    },
+    {
+     "file": "baselines/ppo2/defaults.py",
+     "quote": "nminibatches=4"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "batch_size: int = 64,"
+    }
+   ]
+  },
+  {
+   "id": "K5",
+   "kind": "difference",
+   "what": "PPO networks: A shares the hidden layers of policy and value when `value_network` is None; B builds separate `pi` and `vf` layers",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/common/policies.py",
+     "quote": "if _v_net is None or _v_net == 'shared':"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/common/policies.py",
+     "quote": "net_arch = dict(pi=[64, 64], vf=[64, 64])"
+    },
+    {
+     "file": "stable_baselines3/common/policies.py",
+     "quote": "self,"
+    }
+   ]
+  },
+  {
+   "id": "K6",
+   "kind": "difference",
+   "what": "A2C entropy bonus: A `ent_coef=0.01`, B 0.0",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/a2c/a2c.py",
+     "quote": "ent_coef=0.01, vf_coef=0.5, max_grad_norm=0.5, lr=7e-4,"
+    },
+    {
+     "file": "baselines/a2c/a2c.py",
+     "quote": "ent_coef=0.01,"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/a2c/a2c.py",
+     "quote": "ent_coef: float = 0.0,"
+    }
+   ]
+  },
+  {
+   "id": "K7",
+   "kind": "difference",
+   "what": "A2C learning rate: A lowers it linearly by default; B's default is a constant 7e-4",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/a2c/a2c.py",
+     "quote": "lrschedule='linear',"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/a2c/a2c.py",
+     "quote": "learning_rate: float | Schedule = 7e-4,"
+    }
+   ]
+  },
+  {
+   "id": "K8",
+   "kind": "difference",
+   "what": "DQN target: A uses Double DQN by default (the online net picks the action); B takes the maximum of the target net",
+   "impact": "high",
+   "A": [
+    {
+     "file": "baselines/deepq/build_graph.py",
+     "quote": "double_q=True, scope=\"deepq\", reuse=None, param_noise=False, param_noise_filter_func=None):"
+    },
+    {
+     "file": "baselines/deepq/build_graph.py",
+     "quote": "q_tp1_best_using_online_net = tf.argmax(q_tp1_using_online_net, 1)"
+    },
+    {
+     "file": "baselines/deepq/build_graph.py",
+     "quote": "double_q=True, scope="
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "next_q_values, _ = next_q_values.max(dim=1)"
+    }
+   ]
+  },
+  {
+   "id": "K9",
+   "kind": "difference",
+   "what": "DQN network: A uses a dueling head by default; B has none",
+   "impact": "high",
+   "A": [
+    {
+     "file": "baselines/deepq/models.py",
+     "quote": "def build_q_func(network, hiddens=[256], dueling=True, layer_norm=False, **network_kwargs):"
+    },
+    {
+     "file": "baselines/deepq/models.py",
+     "quote": "def build_q_func(network, hiddens=[256], dueling=True"
+    }
+   ],
+   "where": {
+    "B": "nothing matches `dueling` (searched: stable_baselines3/dqn, stable_baselines3/common/buffers.py, stable_baselines3/common/policies.py, stable_baselines3/common/torch_layers.py)"
+   }
+  },
+  {
+   "id": "K10",
+   "kind": "difference",
+   "what": "DQN prioritized replay: A has it as an option (off by default); B has none",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/deepq/deepq.py",
+     "quote": "prioritized_replay=False,"
+    }
+   ],
+   "where": {
+    "B": "nothing matches `prioritized` (searched: stable_baselines3/dqn, stable_baselines3/common/buffers.py, stable_baselines3/common/policies.py, stable_baselines3/common/torch_layers.py)"
+   }
+  },
+  {
+   "id": "K11",
+   "kind": "difference",
+   "what": "DQN gradient clipping with 10: A clips the norm of each variable alone; B clips the global norm of all of them",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/deepq/build_graph.py",
+     "quote": "gradients[i] = (tf.clip_by_norm(grad, grad_norm_clipping), var)"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "th.nn.utils.clip_grad_norm_(self.policy.parameters(), self.max_grad_norm)"
+    },
+    {
+     "file": "stable_baselines3/a2c/a2c.py",
+     "quote": "th.nn.utils.clip_grad_norm_(self.policy.parameters(), self.max_grad_norm)"
+    }
+   ]
+  },
+  {
+   "id": "K12",
+   "kind": "difference",
+   "what": "DQN discount: A `gamma=1.0`, B 0.99",
+   "impact": "high",
+   "A": [
+    {
+     "file": "baselines/deepq/deepq.py",
+     "quote": "gamma=1.0,"
+    },
+    {
+     "file": "baselines/deepq/build_graph.py",
+     "quote": "gamma=1.0,"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "gamma: float = 0.99,"
+    },
+    {
+     "file": "stable_baselines3/a2c/a2c.py",
+     "quote": "gamma: float = 0.99,"
+    }
+   ]
+  },
+  {
+   "id": "K13",
+   "kind": "difference",
+   "what": "DQN learning rate: A 5e-4, B 1e-4",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/deepq/deepq.py",
+     "quote": "lr=5e-4,"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "learning_rate: float | Schedule = 1e-4,"
+    }
+   ]
+  },
+  {
+   "id": "K14",
+   "kind": "difference",
+   "what": "DQN replay buffer: A 50,000, B 1,000,000",
+   "impact": "high",
+   "A": [
+    {
+     "file": "baselines/deepq/deepq.py",
+     "quote": "buffer_size=50000,"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "buffer_size: int = 1_000_000,  # 1e6"
+    },
+    {
+     "file": "stable_baselines3/common/off_policy_algorithm.py",
+     "quote": "buffer_size: int = 1_000_000,"
+    }
+   ]
+  },
+  {
+   "id": "K15",
+   "kind": "difference",
+   "what": "DQN target network copy: A every 500 steps, B every 10,000",
+   "impact": "high",
+   "A": [
+    {
+     "file": "baselines/deepq/deepq.py",
+     "quote": "target_network_update_freq=500,"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "target_update_interval: int = 10000,"
+    }
+   ]
+  },
+  {
+   "id": "K16",
+   "kind": "difference",
+   "what": "DQN training: A every step after 1,000 steps; B every 4 steps after 100",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/deepq/deepq.py",
+     "quote": "train_freq=1,"
+    },
+    {
+     "file": "baselines/deepq/deepq.py",
+     "quote": "learning_starts=1000,"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "train_freq: int | tuple[int, str] = 4,"
+    },
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "learning_starts: int = 100,"
+    },
+    {
+     "file": "stable_baselines3/common/off_policy_algorithm.py",
+     "quote": "learning_starts: int = 100,"
+    }
+   ]
+  },
+  {
+   "id": "K17",
+   "kind": "difference",
+   "what": "DQN final exploration: A 0.02, B 0.05",
+   "impact": "low",
+   "A": [
+    {
+     "file": "baselines/deepq/deepq.py",
+     "quote": "exploration_final_eps=0.02,"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "exploration_final_eps: float = 0.05,"
+    }
+   ]
+  },
+  {
+   "id": "K18",
+   "kind": "difference",
+   "what": "DDPG exploration: A uses adaptive parameter noise by default; B has no parameter noise, and its action noise is None",
+   "impact": "high",
+   "A": [
+    {
+     "file": "baselines/ddpg/ddpg.py",
+     "quote": "noise_type='adaptive-param_0.2',"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/ddpg/ddpg.py",
+     "quote": "action_noise: ActionNoise | None = None,"
+    },
+    {
+     "file": "stable_baselines3/common/off_policy_algorithm.py",
+     "quote": "action_noise: ActionNoise | None = None,"
+    }
+   ]
+  },
+  {
+   "id": "K19",
+   "kind": "difference",
+   "what": "DDPG observations: A normalizes them by default; B's DDPG does not",
+   "impact": "high",
+   "A": [
+    {
+     "file": "baselines/ddpg/ddpg.py",
+     "quote": "normalize_observations=True,"
+    }
+   ],
+   "where": {
+    "B": "nothing matches `normalize_observations` (searched: stable_baselines3/ddpg, stable_baselines3/td3)"
+   }
+  },
+  {
+   "id": "K20",
+   "kind": "difference",
+   "what": "DDPG critic: A adds L2 regularization 1e-2; B sets no weight decay",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/ddpg/ddpg.py",
+     "quote": "critic_l2_reg=1e-2,"
+    }
+   ],
+   "where": {
+    "B": "nothing matches `weight_decay\\|critic_l2` (searched: stable_baselines3/ddpg, stable_baselines3/td3, stable_baselines3/her, stable_baselines3/common/policies.py, stable_baselines3/common/torch_layers.py, stable_baselines3/common/buffers.py)"
+   }
+  },
+  {
+   "id": "K21",
+   "kind": "difference",
+   "what": "DDPG critic: A turns layer normalization on; B has no LayerNorm layer",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/ddpg/models.py",
+     "quote": "self.layer_norm = True"
+    }
+   ],
+   "where": {
+    "B": "nothing matches `nn\\.LayerNorm\\|layer_norm` (searched: stable_baselines3/ddpg, stable_baselines3/td3, stable_baselines3/her, stable_baselines3/common/policies.py, stable_baselines3/common/torch_layers.py, stable_baselines3/common/buffers.py)"
+   }
+  },
+  {
+   "id": "K22",
+   "kind": "difference",
+   "what": "DDPG actor learning rate: A 1e-4 (critic 1e-3); B uses 1e-3 for the DDPG learning rate",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/ddpg/ddpg.py",
+     "quote": "actor_lr=1e-4,"
+    },
+    {
+     "file": "baselines/ddpg/ddpg.py",
+     "quote": "critic_lr=1e-3,"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/ddpg/ddpg.py",
+     "quote": "learning_rate: float | Schedule = 1e-3,"
+    }
+   ]
+  },
+  {
+   "id": "K23",
+   "kind": "difference",
+   "what": "DDPG target update: A tau 0.01, B 0.005",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/ddpg/ddpg.py",
+     "quote": "tau=0.01,"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/ddpg/ddpg.py",
+     "quote": "tau: float = 0.005,"
+    },
+    {
+     "file": "stable_baselines3/common/off_policy_algorithm.py",
+     "quote": "tau: float = 0.005,"
+    }
+   ]
+  },
+  {
+   "id": "K24",
+   "kind": "difference",
+   "what": "DDPG batch size: A 64, B 256",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/ddpg/ddpg.py",
+     "quote": "batch_size=64, # per MPI worker"
+    },
+    {
+     "file": "baselines/ddpg/ddpg.py",
+     "quote": "batch_size=64,"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/ddpg/ddpg.py",
+     "quote": "batch_size: int = 256,"
+    },
+    {
+     "file": "stable_baselines3/common/off_policy_algorithm.py",
+     "quote": "batch_size: int = 256,"
+    }
+   ]
+  },
+  {
+   "id": "K25",
+   "kind": "difference",
+   "what": "DDPG network: A's default `mlp` has 2 layers of 64 with tanh; B uses [400, 300] with ReLU for vector inputs",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/common/models.py",
+     "quote": "def mlp(num_layers=2, num_hidden=64, activation=tf.tanh, layer_norm=False):"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/td3/policies.py",
+     "quote": "net_arch = [400, 300]"
+    },
+    {
+     "file": "stable_baselines3/td3/policies.py",
+     "quote": "action_space,"
+    }
+   ]
+  },
+  {
+   "id": "K26",
+   "kind": "difference",
+   "what": "HER exploration: A takes a random action 30% of the time and adds noise 0.2; B's HER buffer adds neither",
+   "impact": "high",
+   "A": [
+    {
+     "file": "baselines/her/experiment/config.py",
+     "quote": "'random_eps': 0.3,  # percentage of time a random action is taken"
+    },
+    {
+     "file": "baselines/her/experiment/config.py",
+     "quote": "'noise_eps': 0.2,  # std of gaussian noise added to not-completely-random actions as a percentage of max_u"
+    },
+    {
+     "file": "baselines/her/experiment/config.py",
+     "quote": "'random_eps': 0.3,"
+    }
+   ],
+   "where": {
+    "B": "nothing matches `random_eps\\|noise_eps` (searched: stable_baselines3/her, stable_baselines3/ddpg, stable_baselines3/td3)"
+   }
+  },
+  {
+   "id": "K27",
+   "kind": "difference",
+   "what": "HER clipping: A clips observations to 200 and clips the return; B has neither",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/her/experiment/config.py",
+     "quote": "'clip_obs': 200.,"
+    },
+    {
+     "file": "baselines/her/experiment/config.py",
+     "quote": "'clip_pos_returns': True,  # clip positive returns"
+    },
+    {
+     "file": "baselines/her/experiment/config.py",
+     "quote": "'clip_pos_returns': True,"
+    }
+   ],
+   "where": {
+    "B": "nothing matches `clip_obs\\|clip_return\\|clip_pos_returns` (searched: stable_baselines3/her, stable_baselines3/ddpg, stable_baselines3/td3)"
+   }
+  },
+  {
+   "id": "K28",
+   "kind": "difference",
+   "what": "HER actor penalty: A adds a squared penalty on actions (`action_l2` 1.0); B has none",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "baselines/her/experiment/config.py",
+     "quote": "'action_l2': 1.0,  # quadratic penalty on actions (before rescaling by max_u)"
+    },
+    {
+     "file": "baselines/her/experiment/config.py",
+     "quote": "'action_l2': 1.0,"
+    }
+   ],
+   "where": {
+    "B": "nothing matches `action_l2` (searched: stable_baselines3/her, stable_baselines3/ddpg, stable_baselines3/td3)"
+   }
+  },
+  {
+   "id": "S1",
+   "kind": "trap",
+   "what": "PPO's Adam epsilon is 1e-5 on both sides",
+   "A": [
+    {
+     "file": "baselines/ppo2/model.py",
+     "quote": "self.trainer = MpiAdamOptimizer(comm, learning_rate=LR, mpi_rank_weight=mpi_rank_weight, epsilon=1e-5)"
+    },
+    {
+     "file": "baselines/a2c/a2c.py",
+     "quote": "epsilon=1e-5"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/common/policies.py",
+     "quote": "optimizer_kwargs[\"eps\"] = 1e-5"
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "trap",
+   "what": "PPO normalizes the advantages inside each minibatch on both sides",
+   "A": [
+    {
+     "file": "baselines/ppo2/model.py",
+     "quote": "advs = (advs - advs.mean()) / (advs.std() + 1e-8)"
+    },
+    {
+     "file": "baselines/ppo2/microbatched_model.py",
+     "quote": "advs = (advs - advs.mean()) / (advs.std() + 1e-8)"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "advantages = (advantages - advantages.mean()) / (advantages.std() + 1e-8)"
+    },
+    {
+     "file": "stable_baselines3/a2c/a2c.py",
+     "quote": "advantages = (advantages - advantages.mean()) / (advantages.std() + 1e-8)"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "trap",
+   "what": "PPO defaults that match: learning rate 3e-4, 2048 steps, gamma 0.99, lambda 0.95, clip 0.2, gradient norm 0.5",
+   "A": [
+    {
+     "file": "baselines/ppo2/ppo2.py",
+     "quote": "vf_coef=0.5,  max_grad_norm=0.5, gamma=0.99, lam=0.95,"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "gae_lambda: float = 0.95,"
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "kind": "trap",
+   "what": "A2C: RMSProp with alpha 0.99 and epsilon 1e-5 on both sides",
+   "A": [
+    {
+     "file": "baselines/a2c/a2c.py",
+     "quote": "alpha=0.99, epsilon=1e-5, total_timesteps=int(80e6), lrschedule='linear'):"
+    },
+    {
+     "file": "baselines/a2c/a2c.py",
+     "quote": "alpha=0.99,"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/a2c/a2c.py",
+     "quote": "self.policy_kwargs[\"optimizer_kwargs\"] = dict(alpha=0.99, eps=rms_prop_eps, weight_decay=0)"
+    },
+    {
+     "file": "stable_baselines3/a2c/a2c.py",
+     "quote": "dict(alpha=0.99, eps=rms_prop_eps, weight_decay=0)"
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "kind": "trap",
+   "what": "A2C: 5 steps per update on both sides (B's `gae_lambda=1.0` means plain discounted returns, as in A)",
+   "A": [
+    {
+     "file": "baselines/a2c/a2c.py",
+     "quote": "nsteps=5,"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/a2c/a2c.py",
+     "quote": "n_steps: int = 5,"
+    }
+   ]
+  },
+  {
+   "id": "S6",
+   "kind": "trap",
+   "what": "DQN uses the Huber loss on both sides (different names)",
+   "A": [
+    {
+     "file": "baselines/deepq/build_graph.py",
+     "quote": "errors = U.huber_loss(td_error)"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "loss = F.smooth_l1_loss(current_q_values, target_q_values)"
+    },
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "F.smooth_l1_loss("
+    }
+   ]
+  },
+  {
+   "id": "S7",
+   "kind": "trap",
+   "what": "HER: 4 new goals per real one with the `future` strategy on both sides",
+   "A": [
+    {
+     "file": "baselines/her/experiment/config.py",
+     "quote": "'replay_k': 4,  # number of additional goals used for replay, only used if off_policy_data=future"
+    },
+    {
+     "file": "baselines/her/experiment/config.py",
+     "quote": "'replay_k': 4,"
+    }
+   ],
+   "B": [
+    {
+     "file": "stable_baselines3/her/her_replay_buffer.py",
+     "quote": "n_sampled_goal: int = 4,"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "R2-why": {
+   "main": [
+    "K8",
+    "K9",
+    "K12",
+    "K14",
+    "K15"
+   ],
+   "also": [
+    "K10",
+    "K11",
+    "K13",
+    "K16"
+   ]
+  }
+ }
+}

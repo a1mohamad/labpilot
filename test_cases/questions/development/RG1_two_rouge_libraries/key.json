@@ -1,0 +1,80 @@
+{
+ "checked": "run (7 pairs of texts through both)",
+ "items": [
+  {
+   "id": "R1",
+   "kind": "difference",
+   "what": "A makes the text lower case and removes punctuation before it counts; B splits at spaces only, so 'Cat,' and 'cat' are different words",
+   "A": [
+    {
+     "file": "tokenize.py",
+     "quote": "text = text.lower()"
+    }
+   ],
+   "B": [
+    {
+     "file": "rouge/rouge_score.py",
+     "quote": "return list(itertools.chain(*[_.split(\" \") for _ in sentences]))"
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "kind": "difference",
+   "what": "repeated words: A counts each word as often as it stands in both texts; B uses sets by default, so a repeated word counts once",
+   "A": [
+    {
+     "file": "rouge_scorer.py",
+     "quote": "min("
+    }
+   ],
+   "B": [
+    {
+     "file": "rouge/rouge.py",
+     "quote": "raw_results=False, exclusive=True):"
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "kind": "difference",
+   "what": "ROUGE-L: A takes the longest common sequence of the whole text; B cuts the text at '.' into sentences and joins the matches of the sentences, so another order of the sentences costs nothing",
+   "B": [
+    {
+     "file": "rouge/rouge.py",
+     "quote": "hyp = [\" \".join(_.split()) for _ in hyp.split(\".\") if _.strip()]"
+    }
+   ]
+  },
+  {
+   "id": "R4",
+   "kind": "difference",
+   "what": "A can use a stemmer (off by default); B has none",
+   "A": [
+    {
+     "file": "rouge_scorer.py",
+     "quote": "use_stemmer=False"
+    }
+   ]
+  },
+  {
+   "id": "R5",
+   "kind": "difference",
+   "what": "an empty text: A gives 0, B raises an error"
+  }
+ ],
+ "answers": {
+  "RG1-why": {
+   "main": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "also": [
+    "R4",
+    "R5"
+   ],
+   "never": "the formula of F1 is wrong in one of them"
+  }
+ }
+}

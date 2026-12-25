@@ -1,0 +1,62 @@
+{
+ "id": "CE1",
+ "folder": "CE1_category_encoders",
+ "title": "A library that turns categories into numbers: a copy in which old faults are back",
+ "kind": "changed copy",
+ "family": "category encoders",
+ "origin": "real",
+ "A": {
+  "what": "category_encoders",
+  "source": "https://github.com/scikit-learn-contrib/category_encoders",
+  "commit": "2e85c9afa4a1f790577334f9328b9bffa4fd8410",
+  "licence": "BSD-3-Clause",
+  "language": "Python",
+  "files": [
+   "category_encoders/__init__.py",
+   "category_encoders/_contrasts.py",
+   "category_encoders/backward_difference.py",
+   "category_encoders/base_contrast_encoder.py",
+   "category_encoders/basen.py",
+   "category_encoders/binary.py",
+   "category_encoders/cat_boost.py",
+   "category_encoders/count.py",
+   "category_encoders/count_target.py",
+   "category_encoders/datasets/__init__.py",
+   "category_encoders/datasets/_base.py",
+   "category_encoders/datasets/data/compass.csv",
+   "category_encoders/datasets/data/postcode_dataset_100.csv",
+   "category_encoders/glmm.py",
+   "category_encoders/gray.py",
+   "category_encoders/hashing.py",
+   "category_encoders/helmert.py",
+   "category_encoders/james_stein.py",
+   "category_encoders/leave_one_out.py",
+   "category_encoders/m_estimate.py",
+   "category_encoders/multi_hot.py",
+   "category_encoders/one_hot.py",
+   "category_encoders/ordinal.py",
+   "category_encoders/polynomial.py",
+   "category_encoders/quantile_encoder.py",
+   "category_encoders/rankhot.py",
+   "category_encoders/sum_coding.py",
+   "category_encoders/target_encoder.py",
+   "category_encoders/utils.py",
+   "category_encoders/woe.py",
+   "category_encoders/wrapper.py"
+  ]
+ },
+ "B": {
+  "what": "category_encoders before some repairs",
+  "source": "https://github.com/scikit-learn-contrib/category_encoders",
+  "commit": "2e85c9afa4a1f790577334f9328b9bffa4fd8410",
+  "licence": "BSD-3-Clause",
+  "language": "Python"
+ },
+ "questions": [
+  {
+   "id": "CE1-why",
+   "sides": "AB",
+   "text": "With my copy of the library some encoders give other numbers than the reference, or stop with an error. Which files behave differently, and what does it change?"
+  }
+ ]
+}

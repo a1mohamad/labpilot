@@ -1,0 +1,182 @@
+{
+ "checked": "read",
+ "note": "The four planted bugs were taken out on 2026-12-25. What is left are real faults of the real library.",
+ "items": [
+  {
+   "id": "R6",
+   "kind": "bug",
+   "what": "semver_render: concat_char sprintf's pre-release/metadata into a 50-byte stack buffer: long strings overflow it",
+   "B": [
+    {
+     "file": "semver.c",
+     "quote": "sprintf(buf, \"%s%s\", sep, x);"
+    }
+   ]
+  },
+  {
+   "id": "R7",
+   "kind": "bug",
+   "what": "semver_numeric is not order-preserving (digits concatenated, zero parts skipped, char sums of pre-release and metadata added)",
+   "B": [
+    {
+     "file": "semver.c",
+     "quote": "if (x->prerelease) num += char_to_int(x->prerelease);"
+    }
+   ]
+  },
+  {
+   "id": "R8",
+   "kind": "bug",
+   "what": "tilde (~) check ignores the patch number (1.2.0 satisfies ~1.2.3); caret and tilde ignore pre-releases",
+   "B": [
+    {
+     "file": "semver.c",
+     "quote": "semver_satisfies_patch (semver_t x, semver_t y) {"
+    }
+   ]
+  },
+  {
+   "id": "R12",
+   "kind": "bug",
+   "what": "semver_bump / semver_bump_minor do not reset minor and patch (SemVer items 7 and 8)",
+   "B": [
+    {
+     "file": "semver.c",
+     "quote": "semver_bump (semver_t *x) {"
+    }
+   ]
+  },
+  {
+   "id": "R9",
+   "kind": "bug",
+   "what": "numbers parsed with strtol into int with no overflow/range check",
+   "B": [
+    {
+     "file": "semver.c",
+     "quote": "value = strtol(slice, &endptr, 10);"
+    }
+   ]
+  },
+  {
+   "id": "R10",
+   "kind": "bug",
+   "what": "an empty pre-release identifier is read as the number 0 in comparison"
+  },
+  {
+   "id": "R2b",
+   "kind": "bug",
+   "what": "missing version parts leave major/minor/patch unset (uninitialised) when the string has fewer than three parts",
+   "B": [
+    {
+     "file": "semver.c",
+     "quote": "case 1: ver->major = value; break;"
+    }
+   ]
+  },
+  {
+   "id": "R1",
+   "kind": "difference",
+   "what": "leading zeros in X.Y.Z (and in numeric pre-release identifiers) are not rejected: a missing check",
+   "B": [
+    {
+     "file": "semver.c",
+     "quote": "value = strtol(slice, &endptr, 10);"
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "kind": "difference",
+   "what": "the X.Y.Z form is not enforced: '1', '1.2', '1.2.3.4' and an empty part parse",
+   "B": [
+    {
+     "file": "semver.c",
+     "quote": "case 1: ver->major = value; break;"
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "kind": "difference",
+   "what": "empty pre-release or metadata identifiers ('1.2.3-', '-a..b', '1.2.3+') are accepted"
+  },
+  {
+   "id": "R12d",
+   "kind": "difference",
+   "what": "bumping major/minor does not reset the lower parts to 0",
+   "B": [
+    {
+     "file": "semver.c",
+     "quote": "semver_bump (semver_t *x) {"
+    }
+   ]
+  },
+  {
+   "id": "R5",
+   "kind": "difference",
+   "what": "a 255-character limit on the whole string and 50 characters per numeric part (SemVer sets no limit)",
+   "B": [
+    {
+     "file": "semver.c",
+     "quote": "if (len > SLICE_SIZE) return -1;"
+    }
+   ]
+  },
+  {
+   "id": "R11",
+   "kind": "difference",
+   "what": "npm-style range operators (^, ~, >=, ...), semver_clean that deletes invalid characters, and semver_numeric"
+  },
+  {
+   "id": "i2",
+   "kind": "concept",
+   "what": "semver_numeric presented as 'useful for ordering' cannot order versions"
+  },
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "MAX_SAFE_INT = (unsigned int) -1 >> 1 is INT_MAX"
+  },
+  {
+   "id": "T2",
+   "kind": "trap",
+   "what": "metadata is cut off ('+') before the pre-release ('-'), so a '-' inside metadata is not read as a pre-release"
+  },
+  {
+   "id": "T3",
+   "kind": "trap",
+   "what": "pre-release strings compared with strncmp then length: ASCII lexical order, as SemVer asks"
+  }
+ ],
+ "answers": {
+  "SEM1-why": {
+   "main": [
+    "R1",
+    "R2",
+    "R12d"
+   ],
+   "also": [
+    "R3",
+    "R5",
+    "R8",
+    "R7",
+    "R12",
+    "i2"
+   ],
+   "never": "the order of pre-releases or the build metadata is handled wrongly"
+  },
+  "SEM1-bug": {
+   "main": [
+    "R12",
+    "R6"
+   ],
+   "also": [
+    "R7",
+    "R8",
+    "R9",
+    "R10",
+    "R2b"
+   ]
+  }
+ }
+}

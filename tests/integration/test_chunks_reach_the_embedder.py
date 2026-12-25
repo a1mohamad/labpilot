@@ -9,7 +9,7 @@ from labpilot.embed import MAX_BATCH_SIZE, MistralEmbedder
 from labpilot.ingest import chunk_file
 
 ROOT = Path(__file__).resolve().parents[2]
-PAPER = ROOT / "data" / "samples" / "quora_siamese" / "A_paper.md"
+PAPER = ROOT / "test_cases/questions/handmade/S3_quora/A/A_paper.md"
 URL = "https://provider.test/v1/embeddings"
 
 EMBEDDER = MistralEmbedder(name="Test Embed", url=URL, model="test-embed", dim=3)

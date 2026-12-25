@@ -1,0 +1,30 @@
+{
+ "id": "POR1",
+ "folder": "POR1_c_php",
+ "title": "The Porter stemmer: C and its PHP port",
+ "kind": "code and code",
+ "family": "stemmer",
+ "core": false,
+ "origin": "real",
+ "A": {
+  "what": "Martin Porter's C code",
+  "source": "https://tartarus.org/martin/PorterStemmer/c.txt",
+  "commit": "2026-11-03",
+  "licence": "free to use",
+  "language": "C"
+ },
+ "B": {
+  "what": "the PHP5 port",
+  "source": "https://tartarus.org/martin/PorterStemmer/php.txt",
+  "commit": "2026-11-03",
+  "licence": "free to use",
+  "language": "PHP"
+ },
+ "questions": [
+  {
+   "id": "POR1-why",
+   "sides": "AB",
+   "text": "Is my PHP stemmer the same as the original, and why does it crash on a new server?"
+  }
+ ]
+}

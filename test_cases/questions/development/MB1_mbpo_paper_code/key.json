@@ -1,0 +1,44 @@
+{
+ "checked": "read; M1 stands in the SciCoQA list",
+ "items": [
+  {
+   "id": "M1",
+   "kind": "difference",
+   "what": "the policy learns from a mix of real and invented steps (real_ratio 0.1, and 0.05 in the settings of the experiments); algorithm 2 of the paper names only the invented ones",
+   "B": [
+    {
+     "file": "mbpo/algorithms/mbpo.py",
+     "quote": "env_batch_size = int(batch_size*self._real_ratio)"
+    },
+    {
+     "file": "examples/config/hopper/0.py",
+     "quote": "'real_ratio': 0.05,"
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "kind": "fact",
+   "what": "seven models are trained and the best five are used",
+   "B": [
+    {
+     "file": "mbpo/algorithms/mbpo.py",
+     "quote": "num_elites=5,"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "MB1-why": {
+   "main": [
+    "M1"
+   ],
+   "also": [
+    "M2"
+   ],
+   "say": [
+    "no"
+   ]
+  }
+ }
+}

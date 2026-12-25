@@ -1,0 +1,51 @@
+{
+ "id": "P1",
+ "folder": "P1_rust_mio",
+ "title": "Network events in Rust: a copy in which old faults are back",
+ "kind": "changed copy",
+ "family": "mio",
+ "core": true,
+ "origin": "real: B is A with real repairs of the project undone",
+ "A": {
+  "what": "mio, the Unix part",
+  "source": "https://github.com/tokio-rs/mio",
+  "commit": "101e5b7c92b1b5f8abc0ba3eb81b264943e13e37",
+  "licence": "MIT",
+  "language": "Rust",
+  "files": [
+   "src/net/mod.rs",
+   "src/net/tcp/listener.rs",
+   "src/net/tcp/mod.rs",
+   "src/net/tcp/stream.rs",
+   "src/net/udp.rs",
+   "src/net/uds/datagram.rs",
+   "src/net/uds/listener.rs",
+   "src/net/uds/mod.rs",
+   "src/net/uds/stream.rs",
+   "src/sys/unix/net.rs",
+   "src/sys/unix/selector/epoll.rs",
+   "src/sys/unix/uds/datagram.rs",
+   "src/sys/unix/uds/listener.rs",
+   "src/sys/unix/uds/mod.rs",
+   "src/sys/unix/uds/stream.rs",
+   "src/sys/unix/waker/eventfd.rs",
+   "src/sys/unix/waker/pipe.rs",
+   "src/sys/unix/waker/selector.rs",
+   "src/sys/unix/waker/single_threaded.rs"
+  ]
+ },
+ "B": {
+  "what": "mio before six repairs",
+  "source": "https://github.com/tokio-rs/mio",
+  "commit": "101e5b7c92b1b5f8abc0ba3eb81b264943e13e37",
+  "licence": "MIT",
+  "language": "Rust"
+ },
+ "questions": [
+  {
+   "id": "P1-why",
+   "sides": "AB",
+   "text": "With my version some sockets stop getting events, and very long timeouts behave strangely. What did I change?"
+  }
+ ]
+}

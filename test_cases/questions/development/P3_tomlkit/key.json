@@ -1,0 +1,235 @@
+{
+ "checked": "read",
+ "items": [
+  {
+   "id": "K1",
+   "kind": "difference",
+   "what": "A leaves the escape letter `e` out, so ESC is written as `\\u001b`; B writes ESC as `\\e`",
+   "effect": "`\\e` exists only in TOML 1.1, so TOML 1.0 readers (such as `tomllib`) cannot read the output",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "tomlkit/_utils.py",
+     "quote": "_compact_escapes = {"
+    }
+   ],
+   "B": [
+    {
+     "file": "tomlkit/_utils.py",
+     "quote": "_compact_escapes = {"
+    },
+    {
+     "file": "tomlkit/_utils.py",
+     "quote": "_compact_escapes"
+    }
+   ]
+  },
+  {
+   "id": "K2",
+   "kind": "difference",
+   "what": "A splits lines with their endings kept and counts each line's real length; B assumes every line break is one character",
+   "effect": "with CRLF files an error is reported on the wrong line and column (one character off for each earlier line)",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "tomlkit/source.py",
+     "quote": "def _to_linecol(self) -> tuple[int, int]:"
+    }
+   ],
+   "B": [
+    {
+     "file": "tomlkit/source.py",
+     "quote": "def _to_linecol(self) -> tuple[int, int]:"
+    },
+    {
+     "file": "tomlkit/source.py",
+     "quote": "_to_linecol"
+    }
+   ]
+  },
+  {
+   "id": "K3",
+   "kind": "difference",
+   "what": "A `range(*key.indices(length))`; B `range(key.start or 0, key.stop or length, key.step or 1)`",
+   "effect": "a slice with a negative start, stop or step removes the wrong items, so the rendered array is corrupted",
+   "impact": "high",
+   "A": [
+    {
+     "file": "tomlkit/items.py",
+     "quote": "indices_to_remove = list(range(*key.indices(length)))"
+    }
+   ],
+   "B": [
+    {
+     "file": "tomlkit/items.py",
+     "quote": "indices_to_remove = list("
+    }
+   ]
+  },
+  {
+   "id": "K4",
+   "kind": "difference",
+   "what": "A refuses a slice before anything changes; B changes the list first, then raises",
+   "effect": "after the failed slice assignment the array is damaged and differs from its rendering",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "tomlkit/items.py",
+     "quote": "def __setitem__(self, key: int | slice, value: Any) -> None:  # type: ignore[override]"
+    }
+   ],
+   "B": [
+    {
+     "file": "tomlkit/items.py",
+     "quote": "def __setitem__(self, key: int | slice, value: Any) -> None:  # type: ignore[override]"
+    }
+   ]
+  },
+  {
+   "id": "K5",
+   "kind": "difference",
+   "what": "A after a CR LF it adds the character and moves on (`self.inc`); B does not move on",
+   "effect": "the parser does not advance on a CRLF inside a multi-line string, so it can loop forever",
+   "impact": "high",
+   "A": [
+    {
+     "file": "tomlkit/parser.py",
+     "quote": "elif delim.is_multiline() and not escaped and self._current == \"\\r\":"
+    }
+   ],
+   "B": [
+    {
+     "file": "tomlkit/parser.py",
+     "quote": "elif delim.is_multiline() and not escaped and self._current == \"\\r\":"
+    }
+   ]
+  },
+  {
+   "id": "K6",
+   "kind": "difference",
+   "what": "A accepts a string or a bool; B only compares with the string `\"true\"`",
+   "effect": "`boolean(True)` gives `False`",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "tomlkit/api.py",
+     "quote": "def boolean(raw: str | bool) -> Bool:"
+    }
+   ],
+   "B": [
+    {
+     "file": "tomlkit/api.py",
+     "quote": "def boolean(raw: str) -> Bool:"
+    }
+   ]
+  },
+  {
+   "id": "K7",
+   "kind": "difference",
+   "what": "A removes only this key from the later parts and drops a table only when it is empty; B removes the whole later tables",
+   "effect": "other keys in those tables are lost on update",
+   "impact": "high",
+   "A": [
+    {
+     "file": "tomlkit/container.py",
+     "quote": "# Overwrite the first occurrence and remove this key from later parts."
+    }
+   ],
+   "B": [
+    {
+     "file": "tomlkit/container.py",
+     "quote": "# Overwrite the first table and remove others"
+    }
+   ]
+  },
+  {
+   "id": "K8",
+   "kind": "difference",
+   "what": "A checks that the child is an `Item` before reading its `trivia`; B reads `trivia` of anything not whitespace",
+   "effect": "an out-of-order table under an indented header raises `AttributeError`",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "tomlkit/items.py",
+     "quote": "if isinstance(_item, Item) and not isinstance(_item, Whitespace):"
+    }
+   ],
+   "B": [
+    {
+     "file": "tomlkit/items.py",
+     "quote": "if not isinstance(_item, Whitespace):"
+    }
+   ]
+  },
+  {
+   "id": "K9",
+   "kind": "difference",
+   "what": "A `round(x)` with no digits returns an `Integer` (also adds type overloads); B always returns a `Float`",
+   "effect": "`round(Float)` gives a float, not an int",
+   "impact": "low",
+   "A": [
+    {
+     "file": "tomlkit/items.py",
+     "quote": "def __round__(self, ndigits: None = None) -> Integer: ..."
+    }
+   ],
+   "B": [
+    {
+     "file": "tomlkit/items.py",
+     "quote": "def __round__(self, ndigits: int = 0) -> Float:  # type: ignore[override]"
+    }
+   ]
+  },
+  {
+   "id": "H1",
+   "kind": "trap",
+   "what": "docstring says `Example:` instead of `Example::` (documentation markup only)",
+   "B": [
+    {
+     "file": "tomlkit/api.py",
+     "quote": "Example:"
+    }
+   ]
+  },
+  {
+   "id": "H2",
+   "kind": "trap",
+   "what": "the `dump()` docstring has no example",
+   "B": [
+    {
+     "file": "tomlkit/api.py",
+     "quote": "def dump(data: Mapping[str, Any], fp: IO[str], *, sort_keys: bool = False) -> None:"
+    }
+   ]
+  },
+  {
+   "id": "H3",
+   "kind": "trap",
+   "what": "`StringType.is_basic` and 3 more checks use set membership instead of `is` (same result)",
+   "B": [
+    {
+     "file": "tomlkit/items.py",
+     "quote": "def is_basic(self) -> bool:"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "P3-why": {
+   "main": [
+    "K3",
+    "K4",
+    "K7"
+   ],
+   "also": [
+    "K1",
+    "K2",
+    "K5",
+    "K6",
+    "K8",
+    "K9"
+   ],
+   "never": "a docstring or a set lookup changes a result"
+  }
+ }
+}

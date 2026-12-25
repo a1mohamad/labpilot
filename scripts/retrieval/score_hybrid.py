@@ -50,7 +50,7 @@ from labpilot.tokens import estimate_tokens
 from scripts.retrieval import corpora
 from scripts.retrieval.corpora import Query
 
-SAMPLES = Path("data/samples")
+SAMPLES = Path("test_cases/search")
 CACHE = Path(".cache/hybrid")
 # "google" stays on embedding-001: the cache is keyed by MODEL, and every
 # number this project has recorded for Google came from that model. Pointing
@@ -121,7 +121,11 @@ OR_QUERY = """
 
 def load_quora() -> tuple[list, list[Query]]:
     chunks = list(
-        chunk_file(SAMPLES / "quora_siamese" / "B_train.py", side="B", artifact_id="q")
+        chunk_file(
+            Path("test_cases/questions/handmade/S3_quora/B/B_train.py"),
+            side="B",
+            artifact_id="q",
+        )
     )
     raw = json.loads(
         (SAMPLES / "quora_siamese" / "queries.json").read_text(encoding="utf-8")

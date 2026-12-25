@@ -1,0 +1,14 @@
+{
+ "checked": "run",
+ "clean": true,
+ "items": [],
+ "answers": {
+  "C2-why": {
+   "main": [],
+   "say": [
+    "the two files are the same"
+   ],
+   "never": "any difference"
+  }
+ }
+}

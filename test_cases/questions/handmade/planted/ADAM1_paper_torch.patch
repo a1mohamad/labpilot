@@ -1,0 +1,43 @@
+--- original/adam.py
++++ planted/adam.py
+@@ -58,7 +58,7 @@
+             raise ValueError(f"Invalid epsilon value: {eps}")
+         if not 0.0 <= betas[0] < 1.0:
+             raise ValueError(f"Invalid beta parameter at index 0: {betas[0]}")
+-        if not 0.0 <= betas[1] < 1.0:
++        if not 0.0 <= betas[1] <= 1.0:
+             raise ValueError(f"Invalid beta parameter at index 1: {betas[1]}")
+         if not 0.0 <= weight_decay:
+             raise ValueError(f"Invalid weight_decay value: {weight_decay}")
+@@ -360,11 +360,9 @@
+                 and param.device.type in capturable_supported_devices
+             ), f"If capturable=True, params and state_steps must be on supported devices: {capturable_supported_devices}."
+ 
+-        # update step
+-        step_t += 1
+ 
+         if weight_decay != 0:
+-            grad = grad.add(param, alpha=weight_decay)
++            grad = grad.add(param, alpha=-weight_decay)
+ 
+         if torch.is_complex(param):
+             grad = torch.view_as_real(grad)
+@@ -414,7 +412,7 @@
+             step = _get_value(step_t)
+ 
+             bias_correction1 = 1 - beta1**step
+-            bias_correction2 = 1 - beta2**step
++            bias_correction2 = 1 - beta1**step
+ 
+             step_size = lr / bias_correction1
+ 
+@@ -430,6 +428,9 @@
+                 denom = (exp_avg_sq.sqrt() / bias_correction2_sqrt).add_(eps)
+ 
+             param.addcdiv_(exp_avg, denom, value=-step_size)
++
++        # update step
++        step_t += 1
+ 
+         # Lastly, switch back to complex view
+         if amsgrad and torch.is_complex(params[i]):

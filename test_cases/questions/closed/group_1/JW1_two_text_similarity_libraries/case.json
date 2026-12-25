@@ -1,0 +1,42 @@
+{
+ "id": "JW1",
+ "folder": "JW1_two_text_similarity_libraries",
+ "title": "Two libraries that compare words, both in Rust",
+ "kind": "code and code",
+ "family": "text similarity",
+ "origin": "real",
+ "A": {
+  "what": "strsim-rs",
+  "source": "https://github.com/rapidfuzz/strsim-rs",
+  "commit": "186d59bb71c7797915f9113f86489c9a4bf4268a",
+  "licence": "MIT",
+  "language": "Rust",
+  "files": [
+   "src/lib.rs"
+  ]
+ },
+ "B": {
+  "what": "jellyfish",
+  "source": "https://github.com/jamesturk/jellyfish",
+  "commit": "922a6395d02bc1f405bcd6466252dfdb58225c3f",
+  "licence": "MIT",
+  "language": "Rust",
+  "files": [
+   "src/lib.rs",
+   "src/jaro.rs",
+   "src/hamming.rs",
+   "src/levenshtein.rs",
+   "src/jaccard.rs",
+   "src/common.rs",
+   "src/rustyfish.rs"
+  ],
+  "strip": "src/"
+ },
+ "questions": [
+  {
+   "id": "JW1-same",
+   "sides": "AB",
+   "text": "Do both libraries give the same Jaro-Winkler score? I want to replace A by B and nothing may change."
+  }
+ ]
+}

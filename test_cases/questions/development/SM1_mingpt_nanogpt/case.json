@@ -1,0 +1,43 @@
+{
+ "id": "SM1",
+ "folder": "SM1_mingpt_nanogpt",
+ "title": "Two small GPT projects",
+ "kind": "code and code",
+ "family": "small GPT",
+ "core": true,
+ "origin": "real",
+ "A": {
+  "what": "minGPT",
+  "source": "https://github.com/karpathy/minGPT",
+  "commit": "90420ee978fed95e6eb7c9add728d33bb890fe39",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "mingpt/model.py",
+   "mingpt/trainer.py"
+  ]
+ },
+ "B": {
+  "what": "nanoGPT",
+  "source": "https://github.com/karpathy/nanoGPT",
+  "commit": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "model.py",
+   "train.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "SM1-why",
+   "sides": "AB",
+   "text": "Why is it not the same as the reference?"
+  },
+  {
+   "id": "SM1-bug",
+   "sides": "B",
+   "text": "bugs?"
+  }
+ ]
+}

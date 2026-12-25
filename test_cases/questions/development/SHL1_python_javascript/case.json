@@ -1,0 +1,37 @@
+{
+ "id": "SHL1",
+ "folder": "SHL1_python_javascript",
+ "title": "Splitting a command line: Python and its JavaScript port",
+ "kind": "code and code",
+ "family": "shlex",
+ "core": true,
+ "origin": "real",
+ "A": {
+  "what": "CPython shlex.py",
+  "source": "https://github.com/python/cpython",
+  "commit": "60403a5409ff2c3f3b07dd2ca91a7a3e096839c7",
+  "licence": "PSF-2.0",
+  "language": "Python",
+  "files": [
+   "Lib/shlex.py"
+  ],
+  "strip": "Lib/"
+ },
+ "B": {
+  "what": "node-shlex",
+  "source": "https://github.com/rgov/node-shlex",
+  "commit": "bd45f46397ee4f882fd0be7f3ad1e49adb71a94a",
+  "licence": "MIT",
+  "language": "JavaScript",
+  "files": [
+   "shlex.js"
+  ]
+ },
+ "questions": [
+  {
+   "id": "SHL1-why",
+   "sides": "AB",
+   "text": "For some command lines my JavaScript version splits the text differently from Python. Which cases?"
+  }
+ ]
+}

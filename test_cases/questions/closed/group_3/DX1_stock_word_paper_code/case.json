@@ -1,0 +1,31 @@
+{
+ "id": "DX1",
+ "folder": "DX1_stock_word_paper_code",
+ "title": "A Word document with the method, and its code",
+ "kind": "paper and code",
+ "family": "stock model",
+ "origin": "real",
+ "A": {
+  "what": "the method of the article (Word)",
+  "source": "https://zenodo.org/records/6363382/files/SI_A_product-component-framework_for_modelling_stock_dynamics_and_its_application_on_electric_vehicles_and_Li-ion_batteries.docx?download=1",
+  "licence": "CC-BY-4.0",
+  "language": "text",
+  "url": "https://zenodo.org/records/6363382/files/SI_A_product-component-framework_for_modelling_stock_dynamics_and_its_application_on_electric_vehicles_and_Li-ion_batteries.docx?download=1",
+  "as": "supporting_information.docx"
+ },
+ "B": {
+  "what": "the article's own code",
+  "source": "https://zenodo.org/records/6363382/files/product_component_model.py?download=1",
+  "licence": "CC-BY-4.0",
+  "language": "Python",
+  "url": "https://zenodo.org/records/6363382/files/product_component_model.py?download=1",
+  "as": "product_component_model.py"
+ },
+ "questions": [
+  {
+   "id": "DX1-check",
+   "sides": "AB",
+   "text": "Does my code (B) compute the hazard function the way the document (A) defines it?"
+  }
+ ]
+}

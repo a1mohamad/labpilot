@@ -10,7 +10,7 @@ from labpilot.ingest.defaults import MAX_CHUNK_TOKENS, MIN_CHUNK_TOKENS
 from labpilot.ingest.errors import LoaderError, LooksGenerated, NotUtf8Text
 from labpilot.tokens import estimate_tokens
 
-SAMPLES = Path("data/samples/quora_siamese")
+SAMPLES = Path("test_cases/questions/handmade/S3_quora")
 
 CODE = """import os
 
@@ -30,12 +30,12 @@ class Holder:
 
 @pytest.fixture(scope="module")
 def code_chunks():
-    return chunk_file(SAMPLES / "B_train.py", side="B", artifact_id="quora")
+    return chunk_file(SAMPLES / "B" / "B_train.py", side="B", artifact_id="quora")
 
 
 @pytest.fixture(scope="module")
 def paper_chunks():
-    return chunk_file(SAMPLES / "A_paper.md", side="A", artifact_id="quora")
+    return chunk_file(SAMPLES / "A" / "A_paper.md", side="A", artifact_id="quora")
 
 
 def test_no_chunk_text_exceeds_the_hard_cap(code_chunks, paper_chunks):
@@ -78,9 +78,9 @@ def test_the_header_names_the_source_and_the_lines(code_chunks):
 
 @pytest.mark.parametrize("name", ["B_train.py", "A_paper.md"])
 def test_text_is_a_verbatim_slice_of_the_lines_it_cites(name):
-    path = SAMPLES / name
-    source = path.read_text(encoding="utf-8").splitlines()
     side = "B" if name.endswith(".py") else "A"
+    path = SAMPLES / side / name
+    source = path.read_text(encoding="utf-8").splitlines()
     for chunk in chunk_file(path, side=side, artifact_id="quora"):
         cited = "\n".join(source[chunk.start_line - 1 : chunk.end_line])
         assert chunk.text in cited
@@ -150,7 +150,7 @@ def test_a_loader_refuses_what_it_cannot_read_with_our_own_error(suffix):
 
 
 def test_a_real_paper_becomes_chunks_that_name_their_page():
-    raw = (Path("data/samples/pdf") / "two_column.pdf").read_bytes()
+    raw = (Path("test_cases/files/pdf") / "two_column.pdf").read_bytes()
 
     chunks = chunk_bytes(raw, source="paper.pdf", side="A", artifact_id="paper")
 
@@ -180,7 +180,7 @@ def test_our_own_loaded_documents_stay_under_the_generated_file_limit():
     """A Word paragraph is a single long line -- the loaded fixture reaches a
     mean of 69.3. If the limit ever drops near that, real papers get refused."""
     for name in ("pdf/two_column.pdf", "docx/ddos_ensemble.docx"):
-        raw = (Path("data/samples") / name).read_bytes()
+        raw = (Path("test_cases/files") / name).read_bytes()
         assert chunk_bytes(raw, source=Path(name).name, side="A", artifact_id="x")
 
 

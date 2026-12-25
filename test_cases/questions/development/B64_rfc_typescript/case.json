@@ -1,0 +1,34 @@
+{
+ "id": "B64",
+ "folder": "B64_rfc_typescript",
+ "title": "base64 and base32: a standard and a TypeScript library",
+ "kind": "standard and code",
+ "family": "base64",
+ "core": true,
+ "origin": "real",
+ "A": {
+  "what": "RFC 4648",
+  "source": "https://www.rfc-editor.org/rfc/rfc4648",
+  "commit": "",
+  "licence": "IETF, local use only",
+  "language": "text"
+ },
+ "B": {
+  "what": "rfc4648.js",
+  "source": "https://github.com/swansontec/rfc4648.js",
+  "commit": "2bdf8bdb974988393994d809523aa80eeb8cd465",
+  "licence": "MIT",
+  "language": "TypeScript",
+  "files": [
+   "src/index.ts"
+  ],
+  "strip": "src/"
+ },
+ "questions": [
+  {
+   "id": "B64-check",
+   "sides": "AB",
+   "text": "Is my encoder and decoder correct against the standard?"
+  }
+ ]
+}

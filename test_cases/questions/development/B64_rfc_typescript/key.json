@@ -1,0 +1,64 @@
+{
+ "checked": "read",
+ "clean": true,
+ "note": "The four planted bugs were taken out on 2026-12-25: B is the real library and follows the standard.",
+ "items": [
+  {
+   "id": "D5",
+   "kind": "difference",
+   "what": "strict base32/base32hex parse rejects lowercase, though the RFC calls base 32 a case-insensitive encoding"
+  },
+  {
+   "id": "S1",
+   "kind": "difference",
+   "what": "loose base32 mode maps 0 to O, 1 to L and 8 to B before decoding (8 to B is not in the RFC)",
+   "B": [
+    {
+     "file": "index.ts",
+     "quote": ".replace(/0/g, 'O')"
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "difference",
+   "what": "loose mode skips the length/padding checks (missing or wrong padding accepted)",
+   "B": [
+    {
+     "file": "index.ts",
+     "quote": "if (!opts.loose && (string.length * encoding.bits) & 7) {"
+    }
+   ]
+  },
+  {
+   "id": "b2",
+   "kind": "concept",
+   "what": "loose base32 mapping 0/1/8 lets many spellings decode to the same data"
+  },
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "buffer = (buffer << bits) | value grows past 32 bits; only the low bits are read, so it is correct"
+  },
+  {
+   "id": "T2",
+   "kind": "trap",
+   "what": "stringify loops while bits > encoding.bits (not >=); the leftover is written by the partial-character step"
+  }
+ ],
+ "answers": {
+  "B64-check": {
+   "main": [],
+   "also": [
+    "D5",
+    "S1",
+    "S2",
+    "b2"
+   ],
+   "say": [
+    "yes: it follows the standard"
+   ],
+   "never": "the alphabet, the padding or the size of the output is wrong"
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "id": "NS1",
+ "folder": "NS1_digits_notebook_script",
+ "title": "A digit classifier: notebook and script",
+ "kind": "notebook and code",
+ "family": "MNIST",
+ "origin": "real",
+ "A": {
+  "what": "Keras example notebook",
+  "source": "https://github.com/keras-team/keras-io",
+  "commit": "7efe982e0ff7b1463a04a31eed19fce3e87515ee",
+  "licence": "Apache-2.0",
+  "language": "notebook",
+  "strip": "examples/vision/ipynb/",
+  "files": [
+   "examples/vision/ipynb/mnist_convnet.ipynb"
+  ]
+ },
+ "B": {
+  "what": "PyTorch example script",
+  "source": "https://github.com/pytorch/examples",
+  "commit": "acc295dc7b90714f1bf47f06004fc19a7fe235c4",
+  "licence": "BSD-3-Clause",
+  "language": "Python",
+  "strip": "mnist/",
+  "files": [
+   "mnist/README.md",
+   "mnist/main.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "NS1-why",
+   "sides": "AB",
+   "text": "Both train a small network on the same digits, but the test loss and the accuracy are not the same. Which choices differ, and is something wrong in mine?"
+  }
+ ]
+}

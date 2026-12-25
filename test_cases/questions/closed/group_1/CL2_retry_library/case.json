@@ -1,0 +1,35 @@
+{
+ "id": "CL2",
+ "folder": "CL2_retry_library",
+ "title": "A library that tries things again",
+ "kind": "only B",
+ "family": "retry",
+ "origin": "real",
+ "B": {
+  "what": "tenacity",
+  "source": "https://github.com/jd/tenacity",
+  "commit": "72a0d432ffbd14ef7f5d8d41798a3c296db53cfd",
+  "licence": "Apache-2.0",
+  "language": "Python",
+  "files": [
+   "tenacity/__init__.py",
+   "tenacity/_utils.py",
+   "tenacity/after.py",
+   "tenacity/asyncio/__init__.py",
+   "tenacity/asyncio/retry.py",
+   "tenacity/before.py",
+   "tenacity/before_sleep.py",
+   "tenacity/nap.py",
+   "tenacity/retry.py",
+   "tenacity/stop.py",
+   "tenacity/wait.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "CL2-bug",
+   "sides": "B",
+   "text": "Is there a bug in my code?"
+  }
+ ]
+}

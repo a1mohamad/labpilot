@@ -1,0 +1,109 @@
+{
+ "checked": "read",
+ "note": "The four planted bugs were taken out on 2026-12-25: B is the real library.",
+ "items": [
+  {
+   "id": "R1",
+   "kind": "bug",
+   "what": "text messages are not validated as UTF-8 (RFC 8.1: MUST fail the connection)",
+   "B": [
+    {
+     "file": "conn.go",
+     "quote": "if !utf8.ValidString(closeText) {"
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "kind": "bug",
+   "what": "a close frame with a 1-byte body is accepted as \"no status\" (the body must be 0 or >= 2 bytes)",
+   "B": [
+    {
+     "file": "conn.go",
+     "quote": "if len(payload) >= 2 {"
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "kind": "bug",
+   "what": "the error of reading the random mask key is ignored (a failed read gives a zero key)",
+   "B": [
+    {
+     "file": "conn.go",
+     "quote": "_, _ = io.ReadFull(maskRand, k[:])"
+    }
+   ]
+  },
+  {
+   "id": "R1d",
+   "kind": "difference",
+   "what": "text frames not checked for valid UTF-8",
+   "B": [
+    {
+     "file": "conn.go",
+     "quote": "if !utf8.ValidString(closeText) {"
+    }
+   ]
+  },
+  {
+   "id": "R2d",
+   "kind": "difference",
+   "what": "1-byte close body accepted",
+   "B": [
+    {
+     "file": "conn.go",
+     "quote": "if len(payload) >= 2 {"
+    }
+   ]
+  },
+  {
+   "id": "S1",
+   "kind": "difference",
+   "what": "a read limit: a message over SetReadLimit closes with 1009",
+   "B": [
+    {
+     "file": "conn.go",
+     "quote": "if c.readLimit > 0 && c.readLength > c.readLimit {"
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "difference",
+   "what": "RSV1 is accepted when a decompression reader exists (permessage-deflate)",
+   "B": [
+    {
+     "file": "conn.go",
+     "quote": "c.readDecompress = true"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "difference",
+   "what": "a protocol-error close reason is cut to 125 bytes"
+  },
+  {
+   "id": "k3",
+   "kind": "concept",
+   "what": "text messages are not validated as UTF-8"
+  }
+ ],
+ "answers": {
+  "WS1-check": {
+   "main": [
+    "R1"
+   ],
+   "also": [
+    "R2",
+    "R3",
+    "S1",
+    "S2",
+    "S3",
+    "k3"
+   ],
+   "never": "unmasked client frames are accepted; the frame length is written wrongly"
+  }
+ }
+}

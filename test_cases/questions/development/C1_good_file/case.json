@@ -1,0 +1,27 @@
+{
+ "id": "C1",
+ "folder": "C1_good_file",
+ "title": "One good file of a library",
+ "kind": "only B",
+ "family": "ignite",
+ "core": true,
+ "origin": "real",
+ "B": {
+  "what": "ignite metrics/nlp/rouge.py",
+  "source": "https://github.com/pytorch/ignite",
+  "commit": "94e6dfe6b8b48005b55d606c4b076e95e5b8a05b",
+  "licence": "BSD-3-Clause",
+  "language": "Python",
+  "files": [
+   "ignite/metrics/nlp/rouge.py"
+  ],
+  "strip": "ignite/metrics/nlp/"
+ },
+ "questions": [
+  {
+   "id": "C1-bug",
+   "sides": "B",
+   "text": "Is there a bug in my code?"
+  }
+ ]
+}

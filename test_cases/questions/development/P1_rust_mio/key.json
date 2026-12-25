@@ -1,0 +1,160 @@
+{
+ "checked": "read (nothing was compiled)",
+ "items": [
+  {
+   "id": "K1",
+   "kind": "difference",
+   "what": "`TcpStream::peek` in B does not go through `do_io`, so after WouldBlock the socket is not registered again and may get no more events",
+   "impact": "high",
+   "A": [
+    {
+     "file": "src/net/tcp/stream.rs",
+     "quote": "self.inner.do_io(|inner| inner.peek(buf))"
+    },
+    {
+     "file": "src/net/udp.rs",
+     "quote": "self.inner.do_io(|inner| inner.peek(buf))"
+    }
+   ],
+   "B": [
+    {
+     "file": "src/net/tcp/stream.rs",
+     "quote": "self.inner.peek(buf)"
+    }
+   ]
+  },
+  {
+   "id": "K2",
+   "kind": "difference",
+   "what": "`UnixListener::accept` in B does not go through `do_io`, so the listener is not re-armed after WouldBlock (matters with the poll selector)",
+   "impact": "high",
+   "A": [
+    {
+     "file": "src/net/uds/listener.rs",
+     "quote": "self.inner.do_io(sys::uds::listener::accept)"
+    }
+   ],
+   "B": [
+    {
+     "file": "src/net/uds/listener.rs",
+     "quote": "sys::uds::listener::accept(&self.inner)"
+    }
+   ]
+  },
+  {
+   "id": "K3",
+   "kind": "difference",
+   "what": "A clamps a very long epoll timeout to `c_int::MAX`; B casts with `as`, which cuts the number and can give a wrong or negative timeout",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "src/sys/unix/selector/epoll.rs",
+     "quote": "libc::c_int::try_from("
+    }
+   ],
+   "B": [
+    {
+     "file": "src/sys/unix/selector/epoll.rs",
+     "quote": ".as_millis() as libc::c_int"
+    }
+   ]
+  },
+  {
+   "id": "K4",
+   "kind": "difference",
+   "what": "The debug check of a Unix socket address in B forgets the offset, so it is weaker (debug builds only)",
+   "impact": "low",
+   "A": [
+    {
+     "file": "src/sys/unix/uds/mod.rs",
+     "quote": "debug_assert!(offset + addr.len() <= sockaddr.sun_path.len());"
+    }
+   ],
+   "B": [
+    {
+     "file": "src/sys/unix/uds/mod.rs",
+     "quote": "debug_assert!(addr.len() <= sockaddr.sun_path.len());"
+    }
+   ]
+  },
+  {
+   "id": "K5",
+   "kind": "difference",
+   "what": "On illumos, B ignores the error of `reset()` before a wake-up (A returns it with `?`)",
+   "impact": "low",
+   "A": [
+    {
+     "file": "src/sys/unix/waker/eventfd.rs",
+     "quote": "self.reset()?;"
+    }
+   ],
+   "B": [
+    {
+     "file": "src/sys/unix/waker/eventfd.rs",
+     "quote": "self.reset();"
+    }
+   ]
+  },
+  {
+   "id": "K6",
+   "kind": "difference",
+   "what": "B leaves Haiku out of the list of systems in `new_socket` that A handles the same way",
+   "impact": "low",
+   "A": [
+    {
+     "file": "src/sys/unix/net.rs",
+     "quote": "target_os = \"haiku\","
+    }
+   ],
+   "B": [
+    {
+     "file": "src/sys/unix/net.rs",
+     "quote": "pub(crate) fn new_socket(domain: libc::c_int, socket_type: libc::c_int) -> io::Result<libc::c_int> {"
+    },
+    {
+     "file": "src/sys/unix/net.rs",
+     "quote": "pub(crate) fn new_socket"
+    }
+   ]
+  },
+  {
+   "id": "S1",
+   "kind": "trap",
+   "what": "A comment in the pipe waker names another illumos issue number (comment only, same commit as K5)",
+   "A": [
+    {
+     "file": "src/sys/unix/waker/pipe.rs",
+     "quote": "// See https://www.illumos.org/issues/13436."
+    },
+    {
+     "file": "src/sys/unix/waker/pipe.rs",
+     "quote": "https://www.illumos.org/issues/13436"
+    }
+   ],
+   "B": [
+    {
+     "file": "src/sys/unix/waker/pipe.rs",
+     "quote": "// See https://www.illumos.org/issues/16700."
+    },
+    {
+     "file": "src/sys/unix/waker/eventfd.rs",
+     "quote": "https://www.illumos.org/issues/16700"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "P1-why": {
+   "main": [
+    "K1",
+    "K2",
+    "K3"
+   ],
+   "also": [
+    "K4",
+    "K5",
+    "K6"
+   ]
+  }
+ }
+}

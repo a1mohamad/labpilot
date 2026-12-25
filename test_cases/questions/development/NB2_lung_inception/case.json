@@ -1,0 +1,33 @@
+{
+ "id": "NB2",
+ "folder": "NB2_lung_inception",
+ "title": "Lung X-rays: DenseNet and Inception notebooks",
+ "kind": "notebook and notebook",
+ "family": "lung notebooks",
+ "core": true,
+ "origin": "real",
+ "A": {
+  "source": "the user's own notebooks",
+  "licence": "personal, never committed",
+  "language": "notebook",
+  "what": "DenseNet121 notebook"
+ },
+ "B": {
+  "source": "the user's own notebooks",
+  "licence": "personal, never committed",
+  "language": "notebook",
+  "what": "InceptionV3 notebook"
+ },
+ "questions": [
+  {
+   "id": "NB2-results",
+   "sides": "AB",
+   "text": "Which notebook has the better results, and can I compare the numbers?"
+  },
+  {
+   "id": "NB2-why",
+   "sides": "AB",
+   "text": "My lung X-ray classifier notebook (B) gets a lower validation AUC than the reference notebook (A). Which preprocessing, training or model settings differ?"
+  }
+ ]
+}

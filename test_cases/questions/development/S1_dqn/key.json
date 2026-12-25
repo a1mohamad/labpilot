@@ -1,0 +1,224 @@
+{
+ "checked": "read",
+ "items": [
+  {
+   "id": "Q1",
+   "kind": "difference",
+   "what": "learning rate: A 1e-4, B 2.5e-4",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "learning_rate: float | Schedule = 1e-4,"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "learning_rate: float = 2.5e-4"
+    }
+   ]
+  },
+  {
+   "id": "Q2",
+   "kind": "difference",
+   "what": "replay buffer: A 1,000,000, B 10,000",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "buffer_size: int = 1_000_000,  # 1e6"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "buffer_size: int = 10000"
+    }
+   ]
+  },
+  {
+   "id": "Q3",
+   "kind": "difference",
+   "what": "learning starts: A after 100 steps, B after 10,000",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "learning_starts: int = 100,"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "learning_starts: int = 10000"
+    }
+   ]
+  },
+  {
+   "id": "Q4",
+   "kind": "difference",
+   "what": "batch size: A 32, B 128",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "batch_size: int = 32,"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "batch_size: int = 128"
+    }
+   ]
+  },
+  {
+   "id": "Q5",
+   "kind": "difference",
+   "what": "train frequency: A every 4 steps, B every 10",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "train_freq: int | tuple[int, str] = 4,"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "train_frequency: int = 10"
+    }
+   ]
+  },
+  {
+   "id": "Q6",
+   "kind": "difference",
+   "what": "target network copy: A every 10,000 steps, B every 500",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "target_update_interval: int = 10000,"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "target_network_frequency: int = 500"
+    }
+   ]
+  },
+  {
+   "id": "Q7",
+   "kind": "difference",
+   "what": "exploration fraction: A 0.1 of training, B 0.5",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "exploration_fraction: float = 0.1,"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "exploration_fraction: float = 0.5"
+    }
+   ]
+  },
+  {
+   "id": "Q8",
+   "kind": "difference",
+   "what": "loss: A Huber (smooth L1), B MSE",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "# Compute Huber loss (less sensitive to outliers)"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "loss = F.mse_loss(td_target, old_val)"
+    }
+   ]
+  },
+  {
+   "id": "Q9",
+   "kind": "difference",
+   "what": "gradient clipping: A clips the global norm at 10, B none",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "max_grad_norm: float = 10,"
+    },
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "th.nn.utils.clip_grad_norm_(self.policy.parameters(), self.max_grad_norm)"
+    }
+   ],
+   "where": {
+    "B": "(none)"
+   }
+  },
+  {
+   "id": "Q10",
+   "kind": "difference",
+   "what": "network: A [64, 64] ReLU, B 120 then 84 ReLU",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/policies.py",
+     "quote": "net_arch = [64, 64]"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "nn.Linear(np.array(env.single_observation_space.shape).prod(), 120),"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "S1-why": {
+   "main": [
+    "Q3",
+    "Q5",
+    "Q7",
+    "Q2",
+    "Q8",
+    "Q9"
+   ],
+   "also": [
+    "Q1",
+    "Q4",
+    "Q6",
+    "Q10"
+   ],
+   "never": "gamma, tau or final epsilon differ; one side uses Double DQN"
+  },
+  "S1-follow": {
+   "main": [
+    "Q7"
+   ],
+   "never": "a list of all other differences again"
+  },
+  "S1-one": {
+   "main": [],
+   "say": [
+    "every 500 steps",
+    "tau 1.0"
+   ],
+   "never": "a list of bugs nobody asked for"
+  },
+  "S1-all": {
+   "main": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "Q5",
+    "Q6",
+    "Q7",
+    "Q8",
+    "Q9",
+    "Q10"
+   ],
+   "never": "gamma, tau or final epsilon differ"
+  }
+ }
+}

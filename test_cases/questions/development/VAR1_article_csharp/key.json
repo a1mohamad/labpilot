@@ -1,0 +1,111 @@
+{
+ "checked": "read",
+ "note": "The three planted bugs were taken out on 2026-12-25: B is the real library.",
+ "items": [
+  {
+   "id": "R1",
+   "kind": "bug",
+   "what": "long products n*n*n (and n*n) in Combine, Push and Kurtosis overflow for large counts (n*n*n above about 2.1 million)",
+   "B": [
+    {
+     "file": "RunningStatistics.cs",
+     "quote": "/(n*n*n)"
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "kind": "bug",
+   "what": "PopulationVariance and PopulationStandardDeviation return NaN for one sample (should be 0; doc says NaN only when empty)",
+   "B": [
+    {
+     "file": "RunningStatistics.cs",
+     "quote": "public double PopulationVariance => _n < 2 ? double.NaN : _m2/_n;"
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "kind": "bug",
+   "what": "skewness/kurtosis divide by M2: constant data gives NaN or infinity with no guard (A cautions about this)",
+   "B": [
+    {
+     "file": "RunningStatistics.cs",
+     "quote": "public double PopulationSkewness =>"
+    }
+   ]
+  },
+  {
+   "id": "R3d",
+   "kind": "difference",
+   "what": "no guard for M2 = 0 (A: 'if all inputs are the same, M2 will be 0'): a missing check",
+   "B": [
+    {
+     "file": "RunningStatistics.cs",
+     "quote": "public double PopulationSkewness =>"
+    }
+   ]
+  },
+  {
+   "id": "S1",
+   "kind": "difference",
+   "what": "Skewness and Kurtosis are bias-corrected sample estimators (type 2, G1/G2), not the g1/g2 formulas of A",
+   "B": [
+    {
+     "file": "RunningStatistics.cs",
+     "quote": "public double Skewness =>"
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "difference",
+   "what": "minimum and maximum are tracked too, and become NaN after a NaN input",
+   "B": [
+    {
+     "file": "RunningStatistics.cs",
+     "quote": "_min = value;"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "kind": "concept",
+   "what": "64-bit integer products of the count can overflow silently in Combine for big data (parallel merge of large streams)"
+  },
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "Combine uses the weighted mean (nA*meanA + nB*meanB)/n, which A recommends when nA ~ nB"
+  },
+  {
+   "id": "T2",
+   "kind": "trap",
+   "what": "Kurtosis (type 2) formula ((n^2-1)/((n-2)(n-3)))*(n*M4/M2^2 - 3 + 6/(n+1)) is the standard G2"
+  },
+  {
+   "id": "T3",
+   "kind": "trap",
+   "what": "Push's M4 update term t*s2*(n^2-3n+3) matches A's delta^4 (n-1)(n^2-3n+3)/n^3"
+  }
+ ],
+ "answers": {
+  "VAR1-why": {
+   "main": [
+    "S1"
+   ],
+   "also": [
+    "R1",
+    "R2",
+    "R3",
+    "R3d",
+    "S2",
+    "p1"
+   ],
+   "say": [
+    "not wrong: Skewness and Kurtosis are the versions corrected for a sample, and the Population versions follow the article"
+   ],
+   "never": "the order of the updates or a sign is wrong"
+  }
+ }
+}

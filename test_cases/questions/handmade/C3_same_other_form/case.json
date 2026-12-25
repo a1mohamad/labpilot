@@ -1,0 +1,28 @@
+{
+ "id": "C3",
+ "folder": "C3_same_other_form",
+ "title": "The same scores in another form",
+ "kind": "code and code",
+ "family": "handmade",
+ "core": false,
+ "origin": "written by us",
+ "A": {
+  "what": "scores of a search",
+  "source": "LabPilot",
+  "licence": "ours",
+  "language": "Python"
+ },
+ "B": {
+  "what": "the same in three files",
+  "source": "LabPilot",
+  "licence": "ours",
+  "language": "Python"
+ },
+ "questions": [
+  {
+   "id": "C3-why",
+   "sides": "AB",
+   "text": "Why does my version give other scores than the reference?"
+  }
+ ]
+}

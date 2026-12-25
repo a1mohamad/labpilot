@@ -1,0 +1,37 @@
+{
+ "id": "DM1",
+ "folder": "DM1_diff_in_two_languages",
+ "title": "One library in two languages",
+ "kind": "code and code",
+ "family": "text difference",
+ "origin": "real",
+ "A": {
+  "what": "diff-match-patch, JavaScript",
+  "source": "https://github.com/google/diff-match-patch",
+  "commit": "62f2e689f498f9c92dbc588c58750addec9b1654",
+  "licence": "Apache-2.0",
+  "language": "JavaScript",
+  "strip": "javascript/",
+  "files": [
+   "javascript/diff_match_patch_uncompressed.js"
+  ]
+ },
+ "B": {
+  "what": "diff-match-patch, Python",
+  "source": "https://github.com/google/diff-match-patch",
+  "commit": "62f2e689f498f9c92dbc588c58750addec9b1654",
+  "licence": "Apache-2.0",
+  "language": "Python",
+  "strip": "python3/",
+  "files": [
+   "python3/diff_match_patch.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "DM1-why",
+   "sides": "AB",
+   "text": "My Python version makes a patch that is not the same text as the one from the JavaScript version, but only for a few files. Is one of them wrong?"
+  }
+ ]
+}

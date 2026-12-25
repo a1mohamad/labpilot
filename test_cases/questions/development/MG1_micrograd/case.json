@@ -1,0 +1,34 @@
+{
+ "id": "MG1",
+ "folder": "MG1_micrograd",
+ "title": "A tiny library that computes gradients",
+ "kind": "only A",
+ "family": "micrograd",
+ "origin": "real",
+ "A": {
+  "what": "micrograd",
+  "source": "https://github.com/karpathy/micrograd",
+  "commit": "7bc720e951fe422b8f8814aa5aa1b64121d26b4c",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "micrograd/__init__.py",
+   "micrograd/engine.py",
+   "micrograd/nn.py"
+  ]
+ },
+ "core": true,
+ "questions": [
+  {
+   "id": "MG1-explain",
+   "sides": "A",
+   "text": "How does this code find the gradient of a value that is used in two places?"
+  },
+  {
+   "id": "MG1-follow",
+   "sides": "A",
+   "text": "And what do I have to do between two training steps?",
+   "after": "MG1-explain"
+  }
+ ]
+}

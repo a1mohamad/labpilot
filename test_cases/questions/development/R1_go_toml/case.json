@@ -1,0 +1,64 @@
+{
+ "id": "R1",
+ "folder": "R1_go_toml",
+ "title": "Two TOML libraries",
+ "kind": "code and code",
+ "family": "toml",
+ "core": false,
+ "origin": "real",
+ "A": {
+  "what": "BurntSushi/toml",
+  "source": "https://github.com/BurntSushi/toml",
+  "commit": "d733fc535e4a9f3c454e421a87b90ade5d49bf31",
+  "licence": "MIT",
+  "language": "Go",
+  "files": [
+   "cmd/toml-test-decoder/main.go",
+   "cmd/toml-test-encoder/main.go",
+   "cmd/tomlv/main.go",
+   "decode.go",
+   "deprecated.go",
+   "doc.go",
+   "encode.go",
+   "error.go",
+   "internal/tag/add.go",
+   "internal/tag/rm.go",
+   "internal/toml-test/json.go",
+   "internal/toml-test/runner.go",
+   "internal/toml-test/toml.go",
+   "internal/toml-test/version.go",
+   "internal/tz.go",
+   "lex.go",
+   "meta.go",
+   "ossfuzz/fuzz.go",
+   "parse.go",
+   "type_fields.go",
+   "type_toml.go"
+  ]
+ },
+ "B": {
+  "what": "pelletier/go-toml, top folder",
+  "source": "https://github.com/pelletier/go-toml",
+  "commit": "686c980c47581bf19b6119b60e9a59f2aed04170",
+  "licence": "MIT",
+  "language": "Go",
+  "files": [
+   "decode.go",
+   "decode_fused.go",
+   "doc.go",
+   "errors.go",
+   "localtime.go",
+   "marshaler.go",
+   "strict.go",
+   "types.go",
+   "unmarshaler.go"
+  ]
+ },
+ "questions": [
+  {
+   "id": "R1-why",
+   "sides": "AB",
+   "text": "With B, my TOML config files decode differently, or give errors, compared with the reference library A. Why?"
+  }
+ ]
+}

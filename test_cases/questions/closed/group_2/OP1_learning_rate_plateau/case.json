@@ -1,0 +1,26 @@
+{
+ "id": "OP1",
+ "folder": "OP1_learning_rate_plateau",
+ "title": "A rule that lowers the learning rate",
+ "kind": "only B",
+ "family": "learning rate",
+ "origin": "real",
+ "B": {
+  "what": "optax reduce_on_plateau",
+  "source": "https://github.com/google-deepmind/optax",
+  "commit": "9d623dd4ed6d4a7d92814f5b4b0b7213da1eb230",
+  "licence": "Apache-2.0",
+  "language": "Python",
+  "strip": "optax/contrib/",
+  "files": [
+   "optax/contrib/_reduce_on_plateau.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "OP1-bug",
+   "sides": "B",
+   "text": "I use patience=0. My loss gets better at every step, but the learning rate still falls all the time. Is there a bug?"
+  }
+ ]
+}

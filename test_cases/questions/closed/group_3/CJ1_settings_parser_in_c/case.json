@@ -1,0 +1,26 @@
+{
+ "id": "CJ1",
+ "folder": "CJ1_settings_parser_in_c",
+ "title": "A reader for settings files in C",
+ "kind": "only B",
+ "family": "settings file",
+ "origin": "real",
+ "B": {
+  "what": "inih",
+  "source": "https://github.com/benhoyt/inih",
+  "commit": "96069a7039eac3dd0a6b2232b2e8ed18ab6c6ba7",
+  "licence": "BSD-3-Clause",
+  "language": "C",
+  "files": [
+   "ini.c",
+   "ini.h"
+  ]
+ },
+ "questions": [
+  {
+   "id": "CJ1-bug",
+   "sides": "B",
+   "text": "Names without a value are allowed in my settings files. Sometimes the continued line after such a name lands under another name. Where is the bug?"
+  }
+ ]
+}

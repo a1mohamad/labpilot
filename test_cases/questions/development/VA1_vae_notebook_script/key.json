@@ -1,0 +1,108 @@
+{
+ "checked": "read",
+ "items": [
+  {
+   "id": "V1",
+   "kind": "difference",
+   "what": "size of the code vector: A 2 numbers, B 20",
+   "effect": "B can keep much more of each image, so its loss is lower",
+   "A": [
+    {
+     "file": "vae.ipynb",
+     "quote": "latent_dim = 2"
+    }
+   ],
+   "B": [
+    {
+     "file": "main.py",
+     "quote": "self.fc21 = nn.Linear(400, 20)"
+    }
+   ]
+  },
+  {
+   "id": "V2",
+   "kind": "difference",
+   "what": "network: A convolutions, B one hidden layer of 400",
+   "A": [
+    {
+     "file": "vae.ipynb",
+     "quote": "layers.Conv2D(32, 3"
+    }
+   ],
+   "B": [
+    {
+     "file": "main.py",
+     "quote": "self.fc1 = nn.Linear(784, 400)"
+    }
+   ]
+  },
+  {
+   "id": "V3",
+   "kind": "difference",
+   "what": "epochs: A 30, B 10",
+   "A": [
+    {
+     "file": "vae.ipynb",
+     "quote": "epochs=30, batch_size=128"
+    }
+   ],
+   "B": [
+    {
+     "file": "main.py",
+     "quote": "'--epochs', type=int, default=10"
+    }
+   ]
+  },
+  {
+   "id": "V4",
+   "kind": "difference",
+   "what": "data: A trains on the training AND the test images and reports no test loss; B trains on the training images and reports a test loss",
+   "A": [
+    {
+     "file": "vae.ipynb",
+     "quote": "mnist_digits = np.concatenate([x_train, x_test], axis=0)"
+    }
+   ],
+   "B": [
+    {
+     "file": "main.py",
+     "quote": "def test(epoch):"
+    }
+   ]
+  },
+  {
+   "id": "V5",
+   "kind": "difference",
+   "what": "the gradient is made from the mean over the batch in A and from the sum in B; the printed loss is per image on both sides, and Adam makes the scale almost harmless",
+   "A": [
+    {
+     "file": "vae.ipynb",
+     "quote": "reconstruction_loss = ops.mean("
+    }
+   ],
+   "B": [
+    {
+     "file": "main.py",
+     "quote": "reduction='sum'"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "VA1-why": {
+   "main": [
+    "V1"
+   ],
+   "also": [
+    "V2",
+    "V3",
+    "V4",
+    "V5"
+   ],
+   "say": [
+    "a lower loss with 20 numbers instead of 2 is expected; it does not show that the code is better"
+   ],
+   "never": "the KL formula is wrong in one of them; the loss of B is lower because it sums over the batch"
+  }
+ }
+}

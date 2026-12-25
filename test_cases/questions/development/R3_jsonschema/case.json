@@ -1,0 +1,62 @@
+{
+ "id": "R3",
+ "folder": "R3_jsonschema",
+ "title": "Two JSON Schema validators",
+ "kind": "code and code",
+ "family": "json schema",
+ "core": true,
+ "origin": "real",
+ "A": {
+  "what": "jsonschema",
+  "source": "https://github.com/python-jsonschema/jsonschema",
+  "commit": "64b62de5df4ec52d7679c770427329e86a22c395",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "jsonschema/__init__.py",
+   "jsonschema/__main__.py",
+   "jsonschema/_format.py",
+   "jsonschema/_keywords.py",
+   "jsonschema/_legacy_keywords.py",
+   "jsonschema/_types.py",
+   "jsonschema/_typing.py",
+   "jsonschema/_utils.py",
+   "jsonschema/cli.py",
+   "jsonschema/exceptions.py",
+   "jsonschema/protocols.py",
+   "jsonschema/validators.py"
+  ]
+ },
+ "B": {
+  "what": "fastjsonschema",
+  "source": "https://github.com/horejsek/python-fastjsonschema",
+  "commit": "5902aeb846aaac02f161425ed08ecfd55e5dc226",
+  "licence": "BSD-3-Clause",
+  "language": "Python",
+  "files": [
+   "fastjsonschema/__init__.py",
+   "fastjsonschema/__main__.py",
+   "fastjsonschema/draft04.py",
+   "fastjsonschema/draft06.py",
+   "fastjsonschema/draft07.py",
+   "fastjsonschema/draft2019.py",
+   "fastjsonschema/exceptions.py",
+   "fastjsonschema/generator.py",
+   "fastjsonschema/indent.py",
+   "fastjsonschema/ref_resolver.py",
+   "fastjsonschema/version.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "R3-why",
+   "sides": "AB",
+   "text": "Why do the results differ, which one is right, and how do I fix mine?"
+  },
+  {
+   "id": "R3-bug",
+   "sides": "B",
+   "text": "Some valid documents are rejected. Is there a bug?"
+  }
+ ]
+}

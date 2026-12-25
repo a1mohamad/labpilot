@@ -1,0 +1,45 @@
+{
+ "id": "BG1",
+ "folder": "BG1_torchvision_timm",
+ "title": "Two recipes to train ResNet-50",
+ "kind": "code and code",
+ "family": "ResNet training",
+ "core": false,
+ "origin": "real",
+ "A": {
+  "what": "torchvision and its reference recipe",
+  "source": "https://github.com/pytorch/vision",
+  "commit": "4174d08e42fb04453a373a1208bb086913347adf",
+  "licence": "BSD-3-Clause",
+  "language": "Python",
+  "files": [
+   "references/classification/presets.py",
+   "references/classification/train.py",
+   "references/classification/transforms.py",
+   "references/classification/utils.py",
+   "torchvision/models/_utils.py",
+   "torchvision/models/resnet.py"
+  ]
+ },
+ "B": {
+  "what": "timm and its train.py",
+  "source": "https://github.com/huggingface/pytorch-image-models",
+  "commit": "1b94c6f9a947dfdd9a1c2d9c18ae410a6f47cd4e",
+  "licence": "Apache-2.0",
+  "language": "Python",
+  "files": [
+   "timm/data/mixup.py",
+   "timm/data/transforms_factory.py",
+   "timm/layers/drop.py",
+   "timm/models/resnet.py",
+   "train.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "BG1-why",
+   "sides": "AB",
+   "text": "Both scripts train a ResNet-50 with their default options, but the top-1 accuracy is not the same. Which model and training settings explain it?"
+  }
+ ]
+}

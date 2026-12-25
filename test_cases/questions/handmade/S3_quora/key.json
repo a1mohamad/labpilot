@@ -1,0 +1,15 @@
+{
+ "checked": "read",
+ "items": [],
+ "answers": {
+  "S3-why": {
+   "main": [],
+   "say": [
+    "stopwords are masked out",
+    "the weight for the positive class is never used",
+    "the pooling reads the projected features"
+   ],
+   "never": "the two F1 numbers were measured in the same way"
+  }
+ }
+}

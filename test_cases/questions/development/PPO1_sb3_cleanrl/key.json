@@ -1,0 +1,201 @@
+{
+ "checked": "read",
+ "items": [
+  {
+   "id": "D1",
+   "kind": "difference",
+   "what": "value clipping: A off by default; B on (clip_vloss=True, range = clip_coef 0.2)",
+   "impact": "high",
+   "A": [
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "clip_range_vf: float | Schedule | None = None,"
+    },
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "if self.clip_range_vf is None:"
+    }
+   ],
+   "B": [
+    {
+     "file": "ppo_continuous_action.py",
+     "quote": "clip_vloss: bool = True"
+    },
+    {
+     "file": "ppo_continuous_action.py",
+     "quote": "if args.clip_vloss:"
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "kind": "difference",
+   "what": "value-loss scale: A `F.mse_loss` (no 0.5); B `0.5 * mean(...)`, so with the same vf_coef 0.5 B weighs the value loss half",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "value_loss = F.mse_loss(rollout_data.returns, values_pred)"
+    },
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "loss = policy_loss + self.ent_coef * entropy_loss + self.vf_coef * value_loss"
+    }
+   ],
+   "B": [
+    {
+     "file": "ppo_continuous_action.py",
+     "quote": "v_loss = 0.5 * v_loss_max.mean()"
+    },
+    {
+     "file": "ppo_continuous_action.py",
+     "quote": "v_loss = 0.5 * ((newvalue - b_returns[mb_inds]) ** 2).mean()"
+    },
+    {
+     "file": "ppo_continuous_action.py",
+     "quote": "loss = pg_loss - args.ent_coef * entropy_loss + v_loss * args.vf_coef"
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "kind": "difference",
+   "what": "learning rate: A constant 3e-4 (float); B anneals linearly to 0 over training (anneal_lr=True)",
+   "impact": "high",
+   "A": [
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "learning_rate: float | Schedule = 3e-4,"
+    }
+   ],
+   "B": [
+    {
+     "file": "ppo_continuous_action.py",
+     "quote": "anneal_lr: bool = True"
+    },
+    {
+     "file": "ppo_continuous_action.py",
+     "quote": "if args.anneal_lr:"
+    }
+   ]
+  },
+  {
+   "id": "D4",
+   "kind": "difference",
+   "what": "B normalizes observations and rewards with env wrappers and clips both to [-10, 10]; A's algorithm does neither (it needs VecNormalize)",
+   "impact": "high",
+   "B": [
+    {
+     "file": "ppo_continuous_action.py",
+     "quote": "env = gym.wrappers.NormalizeObservation(env)"
+    }
+   ],
+   "where": {
+    "A": "none"
+   }
+  },
+  {
+   "id": "D5",
+   "kind": "difference",
+   "what": "time-limit truncation: A bootstraps a truncated episode by adding gamma * V(terminal_obs) to the last reward; B treats truncation like termination (`next_done = terminations or truncations`) and does not bootstrap",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "stable_baselines3/common/on_policy_algorithm.py",
+     "quote": "# Handle timeout by bootstrapping with value function"
+    }
+   ],
+   "B": [
+    {
+     "file": "ppo_continuous_action.py",
+     "quote": "next_done = np.logical_or(terminations, truncations)"
+    },
+    {
+     "file": "ppo_continuous_action.py",
+     "quote": "nextnonterminal = 1.0 - next_done"
+    }
+   ]
+  },
+  {
+   "id": "D6",
+   "kind": "difference",
+   "what": "early stop on KL (only when target_kl is set; None by default on both): A checks per minibatch against 1.5 x target_kl and stops before the step; B checks after each epoch against target_kl",
+   "impact": "low",
+   "A": [
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "if self.target_kl is not None and approx_kl_div > 1.5 * self.target_kl:"
+    }
+   ],
+   "B": [
+    {
+     "file": "ppo_continuous_action.py",
+     "quote": "if args.target_kl is not None and approx_kl > args.target_kl:"
+    }
+   ]
+  },
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "lr starts at 3e-4; 2048 steps per rollout; 10 epochs; gamma 0.99; GAE lambda 0.95; clip 0.2; ent_coef 0.0; vf_coef 0.5; max_grad_norm 0.5"
+  },
+  {
+   "id": "T2",
+   "kind": "trap",
+   "what": "minibatch size 64 on both (A batch_size=64; B 2048 / 32 minibatches = 64)"
+  },
+  {
+   "id": "T3",
+   "kind": "trap",
+   "what": "networks: separate actor and critic MLPs 64-64 with Tanh; orthogonal init sqrt(2), 0.01 for the action head, 1.0 for the value head; state-independent log std starting at 0"
+  },
+  {
+   "id": "T4",
+   "kind": "trap",
+   "what": "Adam epsilon 1e-5 on both (A policies.py:472; B :183)"
+  },
+  {
+   "id": "T5",
+   "kind": "trap",
+   "what": "advantages normalized per minibatch on both (1e-8)"
+  },
+  {
+   "id": "T6",
+   "kind": "trap",
+   "what": "policy loss: A `-min(adv*r, adv*clip(r))`, B `max(-adv*r, -adv*clip(r))` - the same math"
+  },
+  {
+   "id": "T7",
+   "kind": "trap",
+   "what": "GAE computation is the same (A buffers.py compute_returns_and_advantage; B :237-246)"
+  },
+  {
+   "id": "T8",
+   "kind": "trap",
+   "what": "entropy term: A `+ent_coef * (-mean entropy)`, B `-ent_coef * mean entropy` - the same"
+  },
+  {
+   "id": "T9",
+   "kind": "trap",
+   "what": "actions clipped to the bounds before env.step on both (A np.clip :216; B ClipAction wrapper :96)"
+  }
+ ],
+ "answers": {
+  "PPO1-why": {
+   "main": [
+    "D1",
+    "D3",
+    "D4"
+   ],
+   "also": [
+    "D2",
+    "D5",
+    "D6"
+   ],
+   "say": [
+    "half of the question is wrong: the start value is the same, but B lowers it to 0 during training"
+   ],
+   "never": "Adam epsilon, minibatch size, GAE or clip 0.2 differ"
+  }
+ }
+}

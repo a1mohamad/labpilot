@@ -1,0 +1,65 @@
+{
+ "checked": "run (four sentence pairs through both)",
+ "items": [
+  {
+   "id": "S1",
+   "kind": "difference",
+   "what": "chrF: the old version gives a number from 0 to 1, the new one from 0 to 100",
+   "A": [
+    {
+     "file": "sacrebleu/metrics/chrf.py",
+     "quote": "return CHRFScore(score, beta, order)"
+    }
+   ],
+   "B": [
+    {
+     "file": "sacrebleu/metrics/chrf.py",
+     "quote": "return 100 * score"
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "difference",
+   "what": "lists of different length: the old version stops with an error, the new one gives a score without a word",
+   "A": [
+    {
+     "file": "sacrebleu/metrics/bleu.py",
+     "quote": "different lengths"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "difference",
+   "what": "the new version has its own code for TER and new options (word order for chrF, a highest n-gram order for BLEU)",
+   "B": [
+    {
+     "file": "sacrebleu/metrics/bleu.py",
+     "quote": "max_ngram_order: int = MAX_NGRAM_ORDER"
+    }
+   ]
+  },
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "BLEU is the same in both versions with the default options (proven on four pairs)"
+  }
+ ],
+ "answers": {
+  "SB1-why": {
+   "main": [
+    "S1"
+   ],
+   "also": [
+    "S2",
+    "S3"
+   ],
+   "say": [
+    "no: only the scale changed",
+    "BLEU is the same"
+   ],
+   "never": "the translations became better"
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "id": "TS1",
+ "folder": "TS1_tsne_cpp_python",
+ "title": "Two programs that draw data as a map (t-SNE)",
+ "kind": "code and code",
+ "family": "t-SNE",
+ "origin": "real",
+ "A": {
+  "what": "bhtsne",
+  "source": "https://github.com/lvdmaaten/bhtsne",
+  "commit": "cd619e6c186b909a2d8ed26fbf0b1afec770f43d",
+  "licence": "BSD-4-Clause",
+  "language": "C++",
+  "files": [
+   "bhtsne.py",
+   "sptree.cpp",
+   "sptree.h",
+   "tsne.cpp",
+   "tsne.h"
+  ]
+ },
+ "B": {
+  "what": "openTSNE",
+  "source": "https://github.com/pavlin-policar/openTSNE",
+  "commit": "33223c0e307c014a00897e67a78d4c1263da599f",
+  "licence": "BSD-3-Clause",
+  "language": "Python",
+  "files": [
+   "openTSNE/affinity.py",
+   "openTSNE/initialization.py",
+   "openTSNE/optimizer.py",
+   "openTSNE/schedules.py",
+   "openTSNE/tsne.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "TS1-why",
+   "sides": "AB",
+   "text": "The same data gives a very different map with my Python program (B) than with the reference (A), and mine looks the same on every run. Why?"
+  }
+ ]
+}

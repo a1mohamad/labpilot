@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import io
 import zipfile
+from pathlib import Path
 
 import pytest
 from fastapi import status
@@ -19,7 +20,6 @@ from labpilot.sources import (
 )
 from labpilot.store import ConnectionFailed, NotConfigured
 from labpilot.store.contracts import ArtifactRecord
-from tests.api.conftest import SAMPLES
 from tests.unit.ingest.test_pdf import a_pdf_with_no_text_layer
 
 CODE = b"CLIP_NORM = 1.5\n\n\ndef train():\n    return CLIP_NORM\n"
@@ -210,7 +210,7 @@ def test_a_pdf_is_read_as_a_document_not_refused_as_binary(
     monkeypatch.setattr(
         "labpilot.api.ingestion.ingest_artifact", lambda *a, **k: stored(0.1)
     )
-    pdf = (SAMPLES.parent / "pdf" / "one_column.pdf").read_bytes()
+    pdf = Path("test_cases/files/pdf/one_column.pdf").read_bytes()
 
     response = upload(client, "paper.pdf", pdf, "application/pdf", side="A")
 

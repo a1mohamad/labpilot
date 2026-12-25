@@ -1,0 +1,40 @@
+{
+ "id": "OTP1",
+ "folder": "OTP1_rfc_go",
+ "title": "One-time passwords: two standards and a Go library",
+ "kind": "standard and code",
+ "family": "one-time passwords",
+ "core": true,
+ "origin": "real",
+ "A": {
+  "what": "RFC 4226 and RFC 6238",
+  "source": "https://www.rfc-editor.org/rfc/rfc6238",
+  "commit": "",
+  "licence": "IETF, local use only",
+  "language": "text"
+ },
+ "B": {
+  "what": "pquerna/otp",
+  "source": "https://github.com/pquerna/otp",
+  "commit": "87d222c6866be9f43282a4ec79330a76c10f2e18",
+  "licence": "Apache-2.0",
+  "language": "Go",
+  "files": [
+   "hotp/hotp.go",
+   "otp.go",
+   "totp/totp.go"
+  ]
+ },
+ "questions": [
+  {
+   "id": "OTP-check",
+   "sides": "AB",
+   "text": "Does my library (B) make and check the codes the way the standard (A) says? Where is it different?"
+  },
+  {
+   "id": "OTP-one",
+   "sides": "AB",
+   "text": "Does B use the same default time step (period) as the standard?"
+  }
+ ]
+}

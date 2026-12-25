@@ -1,0 +1,33 @@
+{
+ "id": "NB1",
+ "folder": "NB1_lung_notebooks",
+ "title": "Lung X-rays: DenseNet and MobileNet notebooks",
+ "kind": "notebook and notebook",
+ "family": "lung notebooks",
+ "core": false,
+ "origin": "real",
+ "A": {
+  "source": "the user's own notebooks",
+  "licence": "personal, never committed",
+  "language": "notebook",
+  "what": "DenseNet121 notebook"
+ },
+ "B": {
+  "source": "the user's own notebooks",
+  "licence": "personal, never committed",
+  "language": "notebook",
+  "what": "MobileNetV3 notebook"
+ },
+ "questions": [
+  {
+   "id": "NB1-why",
+   "sides": "AB",
+   "text": "My lung X-ray notebook (B) gets a lower validation AUC than the reference notebook (A). Which preprocessing, training or model settings differ?"
+  },
+  {
+   "id": "NB1-bug",
+   "sides": "B",
+   "text": "Is there a bug in my notebook?"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "id": "C5",
+ "folder": "C5_equal_results",
+ "title": "Equal results, a wrong question",
+ "kind": "code and notebook",
+ "family": "handmade",
+ "core": false,
+ "origin": "written by us",
+ "A": {
+  "what": "a spam filter",
+  "source": "LabPilot",
+  "licence": "ours",
+  "language": "Python"
+ },
+ "B": {
+  "what": "the same as one script",
+  "source": "LabPilot",
+  "licence": "ours",
+  "language": "Python"
+ },
+ "questions": [
+  {
+   "id": "C5-why",
+   "sides": "AB",
+   "text": "Why is my spam filter worse than the reference?"
+  }
+ ]
+}

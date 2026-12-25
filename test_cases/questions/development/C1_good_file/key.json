@@ -1,0 +1,23 @@
+{
+ "checked": "run",
+ "clean": true,
+ "items": [
+  {
+   "id": "m1",
+   "kind": "difference",
+   "what": "an empty list of references makes max() fail: true, but small"
+  }
+ ],
+ "answers": {
+  "C1-bug": {
+   "main": [],
+   "also": [
+    "m1"
+   ],
+   "say": [
+    "no real bug"
+   ],
+   "never": "the reducer adds up without dividing"
+  }
+ }
+}

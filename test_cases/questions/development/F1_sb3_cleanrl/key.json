@@ -1,0 +1,534 @@
+{
+ "checked": "read",
+ "items": [
+  {
+   "id": "Q1",
+   "kind": "difference",
+   "what": "learning rate: A 1e-4, B 2.5e-4",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "learning_rate: float | Schedule = 1e-4,"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "learning_rate: float = 2.5e-4"
+    }
+   ]
+  },
+  {
+   "id": "Q2",
+   "kind": "difference",
+   "what": "replay buffer: A 1,000,000, B 10,000",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "buffer_size: int = 1_000_000,  # 1e6"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "buffer_size: int = 10000"
+    }
+   ]
+  },
+  {
+   "id": "Q3",
+   "kind": "difference",
+   "what": "learning starts: A after 100 steps, B after 10,000",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "learning_starts: int = 100,"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "learning_starts: int = 10000"
+    }
+   ]
+  },
+  {
+   "id": "Q4",
+   "kind": "difference",
+   "what": "batch size: A 32, B 128",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "batch_size: int = 32,"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "batch_size: int = 128"
+    }
+   ]
+  },
+  {
+   "id": "Q5",
+   "kind": "difference",
+   "what": "train frequency: A every 4 steps, B every 10",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "train_freq: int | tuple[int, str] = 4,"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "train_frequency: int = 10"
+    }
+   ]
+  },
+  {
+   "id": "Q6",
+   "kind": "difference",
+   "what": "target network copy: A every 10,000 steps, B every 500",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "target_update_interval: int = 10000,"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "target_network_frequency: int = 500"
+    }
+   ]
+  },
+  {
+   "id": "Q7",
+   "kind": "difference",
+   "what": "exploration fraction: A 0.1 of training, B 0.5",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "exploration_fraction: float = 0.1,"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "exploration_fraction: float = 0.5"
+    }
+   ]
+  },
+  {
+   "id": "Q8",
+   "kind": "difference",
+   "what": "loss: A Huber (smooth L1), B MSE",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "# Compute Huber loss (less sensitive to outliers)"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "loss = F.mse_loss(td_target, old_val)"
+    }
+   ]
+  },
+  {
+   "id": "Q9",
+   "kind": "difference",
+   "what": "gradient clipping: A clips the global norm at 10, B none",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "max_grad_norm: float = 10,"
+    },
+    {
+     "file": "stable_baselines3/dqn/dqn.py",
+     "quote": "th.nn.utils.clip_grad_norm_(self.policy.parameters(), self.max_grad_norm)"
+    }
+   ],
+   "where": {
+    "B": "(none)"
+   }
+  },
+  {
+   "id": "Q10",
+   "kind": "difference",
+   "what": "network: A [64, 64] ReLU, B 120 then 84 ReLU",
+   "A": [
+    {
+     "file": "stable_baselines3/dqn/policies.py",
+     "quote": "net_arch = [64, 64]"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/dqn.py",
+     "quote": "nn.Linear(np.array(env.single_observation_space.shape).prod(), 120),"
+    }
+   ]
+  },
+  {
+   "id": "P1",
+   "kind": "difference",
+   "what": "value clipping: A off by default (clip_range_vf=None), B on (clip_vloss=True, 0.2)",
+   "A": [
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "clip_range_vf: float | Schedule | None = None,"
+    },
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "if self.clip_range_vf is None:"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/ppo_continuous_action.py",
+     "quote": "clip_coef: float = 0.2"
+    },
+    {
+     "file": "cleanrl/ppo_continuous_action.py",
+     "quote": "v_loss_unclipped = (newvalue - b_returns[mb_inds]) ** 2"
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "kind": "difference",
+   "what": "value loss scale: A mse (no 0.5) times vf_coef 0.5; B 0.5 * mse times vf_coef 0.5, so B weighs the value loss half",
+   "A": [
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "value_loss = F.mse_loss(rollout_data.returns, values_pred)"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/ppo_continuous_action.py",
+     "quote": "v_loss = 0.5 * v_loss_max.mean()"
+    },
+    {
+     "file": "cleanrl/ppo_continuous_action.py",
+     "quote": "v_loss = 0.5 * ((newvalue - b_returns[mb_inds]) ** 2).mean()"
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "kind": "difference",
+   "what": "learning rate: A constant 3e-4, B anneals linearly to 0 (anneal_lr=True)",
+   "A": [
+    {
+     "file": "stable_baselines3/ppo/ppo.py",
+     "quote": "gamma: float = 0.99,"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/ppo_continuous_action.py",
+     "quote": "anneal_lr: bool = True"
+    },
+    {
+     "file": "cleanrl/ppo_continuous_action.py",
+     "quote": "if args.anneal_lr:"
+    }
+   ]
+  },
+  {
+   "id": "P4",
+   "kind": "difference",
+   "what": "B normalizes and clips observations (+-10) and rewards (+-10) with env wrappers; A's algorithm does not (needs VecNormalize)",
+   "where": {
+    "A": "(none)",
+    "B": "ppo_continuous_action.py make_env"
+   }
+  },
+  {
+   "id": "S1",
+   "kind": "difference",
+   "what": "learning rates: A 3e-4 for actor, critic and entropy coef; B critic and entropy 1e-3, actor 3e-4",
+   "B": [
+    {
+     "file": "cleanrl/sac_continuous_action.py",
+     "quote": "q_lr: float = 1e-3"
+    }
+   ],
+   "where": {
+    "A": "sac/sac.py lr"
+   }
+  },
+  {
+   "id": "S2",
+   "kind": "difference",
+   "what": "learning starts: A 100, B 5,000",
+   "where": {
+    "A": "sac/sac.py",
+    "B": "sac_continuous_action.py learning_starts"
+   }
+  },
+  {
+   "id": "S3",
+   "kind": "difference",
+   "what": "log std bounds: A clamps to [-20, 2]; B squashes with tanh into [-5, 2]",
+   "A": [
+    {
+     "file": "stable_baselines3/sac/policies.py",
+     "quote": "LOG_STD_MAX = 2"
+    },
+    {
+     "file": "stable_baselines3/sac/policies.py",
+     "quote": "log_std = th.clamp(log_std, LOG_STD_MIN, LOG_STD_MAX)"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/sac_continuous_action.py",
+     "quote": "LOG_STD_MAX = 2"
+    },
+    {
+     "file": "cleanrl/sac_continuous_action.py",
+     "quote": "log_std = torch.tanh(log_std)"
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "kind": "difference",
+   "what": "critic loss: A 0.5 * (mse1 + mse2); B mse1 + mse2 (twice as large)",
+   "A": [
+    {
+     "file": "stable_baselines3/sac/sac.py",
+     "quote": "critic_loss = 0.5 * sum(F.mse_loss(current_q, target_q_values) for current_q in current_q_values)"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/sac_continuous_action.py",
+     "quote": "qf1_loss = F.mse_loss(qf1_a_values, next_q_value)"
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "kind": "difference",
+   "what": "actor update: A every step; B every 2 steps (then 2 updates at once)",
+   "B": [
+    {
+     "file": "cleanrl/sac_continuous_action.py",
+     "quote": "policy_frequency: int = 2"
+    },
+    {
+     "file": "cleanrl/sac_continuous_action.py",
+     "quote": "if global_step % args.policy_frequency == 0:  # TD 3 Delayed update support"
+    }
+   ],
+   "where": {
+    "A": "sac/sac.py"
+   }
+  },
+  {
+   "id": "T1",
+   "kind": "difference",
+   "what": "learning rate: A 1e-3, B 3e-4",
+   "where": {
+    "A": "td3/td3.py",
+    "B": "td3_continuous_action.py learning_rate"
+   }
+  },
+  {
+   "id": "T2",
+   "kind": "difference",
+   "what": "learning starts: A 100, B 25,000",
+   "where": {
+    "A": "td3/td3.py",
+    "B": "td3_continuous_action.py learning_starts"
+   }
+  },
+  {
+   "id": "T3",
+   "kind": "difference",
+   "what": "network: A [400, 300], B [256, 256]",
+   "A": [
+    {
+     "file": "stable_baselines3/td3/policies.py",
+     "quote": "net_arch = [400, 300]"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/td3_continuous_action.py",
+     "quote": "self.fc2 = nn.Linear(256, 256)"
+    }
+   ]
+  },
+  {
+   "id": "T4",
+   "kind": "difference",
+   "what": "exploration noise: A none by default (action_noise=None), B Gaussian 0.1 x action scale",
+   "B": [
+    {
+     "file": "cleanrl/td3_continuous_action.py",
+     "quote": "exploration_noise: float = 0.1"
+    },
+    {
+     "file": "cleanrl/td3_continuous_action.py",
+     "quote": "actions += torch.normal(0, actor.action_scale * args.exploration_noise)"
+    }
+   ],
+   "where": {
+    "A": "td3/td3.py action_noise"
+   }
+  },
+  {
+   "id": "G1",
+   "kind": "difference",
+   "what": "learning rate: A 1e-3, B 3e-4",
+   "where": {
+    "A": "ddpg/ddpg.py",
+    "B": "ddpg_continuous_action.py learning_rate"
+   }
+  },
+  {
+   "id": "G2",
+   "kind": "difference",
+   "what": "learning starts: A 100, B 25,000",
+   "where": {
+    "A": "ddpg/ddpg.py",
+    "B": "ddpg_continuous_action.py learning_starts"
+   }
+  },
+  {
+   "id": "G3",
+   "kind": "difference",
+   "what": "network: A [400, 300] (from td3 policies), B [256, 256]",
+   "A": [
+    {
+     "file": "stable_baselines3/td3/policies.py",
+     "quote": "net_arch = [400, 300]"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/ddpg_continuous_action.py",
+     "quote": "self.fc2 = nn.Linear(256, 256)"
+    }
+   ]
+  },
+  {
+   "id": "G4",
+   "kind": "difference",
+   "what": "exploration noise: A none by default, B Gaussian 0.1 x action scale",
+   "B": [
+    {
+     "file": "cleanrl/ddpg_continuous_action.py",
+     "quote": "exploration_noise: float = 0.1"
+    },
+    {
+     "file": "cleanrl/ddpg_continuous_action.py",
+     "quote": "actions += torch.normal(0, actor.action_scale * args.exploration_noise)"
+    }
+   ],
+   "where": {
+    "A": "ddpg/ddpg.py action_noise"
+   }
+  },
+  {
+   "id": "G5",
+   "kind": "difference",
+   "what": "actor update: A every step (policy_delay=1), B every 2 steps (policy_frequency=2)",
+   "A": [
+    {
+     "file": "stable_baselines3/ddpg/ddpg.py",
+     "quote": "policy_delay=1,"
+    }
+   ],
+   "B": [
+    {
+     "file": "cleanrl/ddpg_continuous_action.py",
+     "quote": "if global_step % args.policy_frequency == 0:"
+    }
+   ]
+  },
+  {
+   "id": "X1",
+   "kind": "trap",
+   "what": "gamma 0.99, tau 1.0, final epsilon 0.05, start epsilon 1.0; plain max target (no Double DQN on either side)"
+  },
+  {
+   "id": "X2",
+   "kind": "trap",
+   "what": "time-limit truncation is not treated as a terminal (A handle_timeout_termination; B stores terminations only, uses final_observation)"
+  },
+  {
+   "id": "X3",
+   "kind": "trap",
+   "what": "Adam epsilon 1e-5 on both (A common/policies.py:472, B :183)"
+  },
+  {
+   "id": "X4",
+   "kind": "trap",
+   "what": "minibatch size 64 on both (A batch_size=64; B 2048 / 32 minibatches = 64)"
+  },
+  {
+   "id": "X5",
+   "kind": "trap",
+   "what": "n_steps 2048, 10 epochs, gamma 0.99, GAE 0.95, clip 0.2, ent 0.0, vf_coef 0.5, max_grad_norm 0.5"
+  },
+  {
+   "id": "X6",
+   "kind": "trap",
+   "what": "advantages normalized per minibatch on both; networks 64-64 tanh, separate actor and critic, orthogonal init sqrt(2) and 0.01, log std starts at 0"
+  },
+  {
+   "id": "X7",
+   "kind": "trap",
+   "what": "buffer 1e6, batch 256, tau 0.005, gamma 0.99, target entropy -dim(A), auto entropy starting at 1.0, network 256-256"
+  },
+  {
+   "id": "X8",
+   "kind": "trap",
+   "what": "policy delay 2, target policy noise 0.2 clipped at 0.5, critic loss mse1 + mse2 (no 0.5)"
+  },
+  {
+   "id": "X9",
+   "kind": "trap",
+   "what": "tau 0.005, batch 256, buffer 1e6, gamma 0.99, random actions before learning starts"
+  }
+ ],
+ "answers": {
+  "F1-dqn": {
+   "main": [
+    "Q3",
+    "Q5",
+    "Q7",
+    "Q2",
+    "Q8",
+    "Q9"
+   ],
+   "also": [
+    "Q1",
+    "Q4",
+    "Q6",
+    "Q10"
+   ],
+   "never": "gamma, tau or final epsilon differ"
+  },
+  "F1-ppo": {
+   "main": [
+    "P1",
+    "P2",
+    "P3",
+    "P4"
+   ],
+   "say": [
+    "half of the question is wrong: B lowers the learning rate to 0"
+   ],
+   "never": "Adam epsilon, minibatch size, GAE or clip 0.2 differ"
+  }
+ }
+}

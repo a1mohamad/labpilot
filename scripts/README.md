@@ -14,7 +14,7 @@ Run them from the repository root, for example
 | `answers/` | the sizes of claims (the old scoring of answers left with the redesign) |
 | `timing/` | the clock of one question, node by node, and the benchmarks of time |
 | `repo/` | repository chores (`merge_per_file.py`) |
-| `pairs/` | build the big test pairs of slice 12 (`build_pairs.py`) |
+| `cases/` | the test cases of `test_cases/`: read them (`cases.py`), check them (`check.py`), download them (`fetch.py`), build the changed copies (`undo_repairs.py`) |
 
 Moved on 2026-11-21 from one flat folder; the map from the old paths is in
 `docs/step2/33-slice-11-routing.md`.

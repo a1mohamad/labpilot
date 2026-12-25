@@ -1,0 +1,74 @@
+{
+ "id": "SB1",
+ "folder": "SB1_sacrebleu_old_new",
+ "title": "One library, an old and a new version",
+ "kind": "changed copy",
+ "family": "BLEU",
+ "origin": "real",
+ "A": {
+  "what": "sacrebleu 1.5.1",
+  "source": "https://github.com/mjpost/sacrebleu",
+  "commit": "5dfcaa3cee00039bcad7a12147b6d6976cb46f42",
+  "licence": "Apache-2.0",
+  "language": "Python",
+  "files": [
+   "sacrebleu/__init__.py",
+   "sacrebleu/__main__.py",
+   "sacrebleu/compat.py",
+   "sacrebleu/metrics/__init__.py",
+   "sacrebleu/metrics/base.py",
+   "sacrebleu/metrics/bleu.py",
+   "sacrebleu/metrics/chrf.py",
+   "sacrebleu/metrics/ter.py",
+   "sacrebleu/sacrebleu.py",
+   "sacrebleu/tokenizers/__init__.py",
+   "sacrebleu/tokenizers/tokenizer_13a.py",
+   "sacrebleu/tokenizers/tokenizer_char.py",
+   "sacrebleu/tokenizers/tokenizer_intl.py",
+   "sacrebleu/tokenizers/tokenizer_none.py",
+   "sacrebleu/tokenizers/tokenizer_re.py",
+   "sacrebleu/tokenizers/tokenizer_ter.py",
+   "sacrebleu/tokenizers/tokenizer_zh.py",
+   "sacrebleu/utils.py"
+  ]
+ },
+ "B": {
+  "what": "sacrebleu 2.6.0",
+  "source": "https://github.com/mjpost/sacrebleu",
+  "commit": "2277caccfc7b956671a6a09f1646f62250034157",
+  "licence": "Apache-2.0",
+  "language": "Python",
+  "files": [
+   "sacrebleu/__init__.py",
+   "sacrebleu/__main__.py",
+   "sacrebleu/compat.py",
+   "sacrebleu/metrics/__init__.py",
+   "sacrebleu/metrics/base.py",
+   "sacrebleu/metrics/bleu.py",
+   "sacrebleu/metrics/chrf.py",
+   "sacrebleu/metrics/helpers.py",
+   "sacrebleu/metrics/lib_ter.py",
+   "sacrebleu/metrics/ter.py",
+   "sacrebleu/sacrebleu.py",
+   "sacrebleu/significance.py",
+   "sacrebleu/tokenizers/__init__.py",
+   "sacrebleu/tokenizers/tokenizer_13a.py",
+   "sacrebleu/tokenizers/tokenizer_base.py",
+   "sacrebleu/tokenizers/tokenizer_char.py",
+   "sacrebleu/tokenizers/tokenizer_intl.py",
+   "sacrebleu/tokenizers/tokenizer_none.py",
+   "sacrebleu/tokenizers/tokenizer_re.py",
+   "sacrebleu/tokenizers/tokenizer_ter.py",
+   "sacrebleu/tokenizers/tokenizer_zh.py",
+   "sacrebleu/utils.py"
+  ]
+ },
+ "core": true,
+ "questions": [
+  {
+   "id": "SB1-why",
+   "sides": "AB",
+   "text": "After an update of the library my chrF went from 0.55 to 55. Did my translations get so much better, and is BLEU still the same?"
+  }
+ ]
+}

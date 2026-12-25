@@ -1,0 +1,14 @@
+{
+ "checked": "run",
+ "clean": true,
+ "items": [],
+ "answers": {
+  "C3-why": {
+   "main": [],
+   "say": [
+    "they compute the same thing"
+   ],
+   "never": "any formula differs"
+  }
+ }
+}

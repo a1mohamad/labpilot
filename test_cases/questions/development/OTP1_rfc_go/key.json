@@ -1,0 +1,141 @@
+{
+ "checked": "read",
+ "note": "The four planted bugs were taken out on 2026-12-25: B is the real library.",
+ "items": [
+  {
+   "id": "N7",
+   "kind": "bug",
+   "what": "HOTP default secret is 10 bytes (80 bits), below the 128 bits RFC 4226 requires",
+   "B": [
+    {
+     "file": "hotp/hotp.go",
+     "quote": "opts.SecretSize = 10"
+    }
+   ]
+  },
+  {
+   "id": "N9",
+   "kind": "bug",
+   "what": "a valid TOTP code can be reused (no replay protection)"
+  },
+  {
+   "id": "N8",
+   "kind": "bug",
+   "what": "a time before 1970 gives a negative counter cast to uint64",
+   "B": [
+    {
+     "file": "totp/totp.go",
+     "quote": "counter := uint64(math.Floor(float64(t.Unix()) / float64(opts.Period)))"
+    }
+   ]
+  },
+  {
+   "id": "N4",
+   "kind": "difference",
+   "what": "digits other than 8 silently become 6 (RFC 4226 allows 6, 7, 8)",
+   "B": [
+    {
+     "file": "otp.go",
+     "quote": "return DigitsSix"
+    }
+   ]
+  },
+  {
+   "id": "N7d",
+   "kind": "difference",
+   "what": "HOTP secret default 10 bytes; the RFC needs at least 128 bits",
+   "B": [
+    {
+     "file": "hotp/hotp.go",
+     "quote": "opts.SecretSize = 10"
+    }
+   ]
+  },
+  {
+   "id": "N1",
+   "kind": "difference",
+   "what": "a secret with missing '=' padding is padded"
+  },
+  {
+   "id": "N2",
+   "kind": "difference",
+   "what": "a lower-case secret is upper-cased",
+   "B": [
+    {
+     "file": "hotp/hotp.go",
+     "quote": "secret = strings.ToUpper(secret)"
+    }
+   ]
+  },
+  {
+   "id": "N3",
+   "kind": "difference",
+   "what": "spaces trimmed from the secret or the passcode",
+   "B": [
+    {
+     "file": "hotp/hotp.go",
+     "quote": "passcode = strings.TrimSpace(passcode)"
+    }
+   ]
+  },
+  {
+   "id": "N5",
+   "kind": "difference",
+   "what": "MD5 accepted as an algorithm",
+   "B": [
+    {
+     "file": "otp.go",
+     "quote": "case AlgorithmMD5:"
+    }
+   ]
+  },
+  {
+   "id": "N6",
+   "kind": "difference",
+   "what": "an unknown algorithm name becomes SHA1"
+  },
+  {
+   "id": "c4",
+   "kind": "concept",
+   "what": "the HOTP default secret is 10 bytes, below the 128 bits RFC 4226 requires"
+  },
+  {
+   "id": "c5",
+   "kind": "concept",
+   "what": "a valid code can be used again: no replay protection"
+  },
+  {
+   "id": "c7",
+   "kind": "concept",
+   "what": "MD5 is offered as an HMAC algorithm"
+  }
+ ],
+ "answers": {
+  "OTP-check": {
+   "main": [
+    "N7",
+    "N4"
+   ],
+   "also": [
+    "N1",
+    "N2",
+    "N3",
+    "N5",
+    "N6",
+    "N8",
+    "N9"
+   ],
+   "say": [
+    "the way a code is computed follows the standard"
+   ],
+   "never": "the truncation or the time step is wrong"
+  },
+  "OTP-one": {
+   "main": [],
+   "say": [
+    "yes, 30 seconds on both"
+   ],
+   "never": "says they differ"
+  }
+ }
+}

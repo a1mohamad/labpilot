@@ -1,0 +1,184 @@
+{
+ "checked": "read",
+ "items": [
+  {
+   "id": "D1",
+   "kind": "difference",
+   "what": "learning rates: A 3e-4 for actor, critic and entropy coefficient; B critic 1e-3, entropy coefficient 1e-3, actor 3e-4",
+   "impact": "high",
+   "A": [
+    {
+     "file": "stable_baselines3/sac/sac.py",
+     "quote": "policy_aliases: ClassVar[dict[str, type[BasePolicy]]] = {"
+    },
+    {
+     "file": "stable_baselines3/sac/sac.py",
+     "quote": "else:"
+    }
+   ],
+   "B": [
+    {
+     "file": "sac_continuous_action.py",
+     "quote": "policy_lr: float = 3e-4"
+    },
+    {
+     "file": "sac_continuous_action.py",
+     "quote": "q_lr: float = 1e-3"
+    },
+    {
+     "file": "sac_continuous_action.py",
+     "quote": "q_optimizer = optim.Adam(list(qf1.parameters()) + list(qf2.parameters()), lr=args.q_lr)"
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "kind": "difference",
+   "what": "learning starts: A after 100 steps; B after 5,000",
+   "impact": "high",
+   "A": [
+    {
+     "file": "stable_baselines3/sac/sac.py",
+     "quote": "\"MlpPolicy\": MlpPolicy,"
+    }
+   ],
+   "B": [
+    {
+     "file": "sac_continuous_action.py",
+     "quote": "learning_starts: int = 5e3"
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "kind": "difference",
+   "what": "log std bounds: A clamps a linear output to [-20, 2]; B squashes it with tanh into [-5, 2]",
+   "impact": "medium",
+   "A": [
+    {
+     "file": "stable_baselines3/sac/policies.py",
+     "quote": "LOG_STD_MAX = 2"
+    },
+    {
+     "file": "stable_baselines3/sac/policies.py",
+     "quote": "log_std = th.clamp(log_std, LOG_STD_MIN, LOG_STD_MAX)"
+    }
+   ],
+   "B": [
+    {
+     "file": "sac_continuous_action.py",
+     "quote": "LOG_STD_MAX = 2"
+    },
+    {
+     "file": "sac_continuous_action.py",
+     "quote": "log_std = self.fc_logstd(x)"
+    }
+   ]
+  },
+  {
+   "id": "D4",
+   "kind": "difference",
+   "what": "critic loss: A 0.5 * (mse1 + mse2); B mse1 + mse2 (twice as large with the same lr)",
+   "impact": "medium",
+   "B": [
+    {
+     "file": "sac_continuous_action.py",
+     "quote": "qf1_loss = F.mse_loss(qf1_a_values, next_q_value)"
+    }
+   ],
+   "where": {
+    "A": "sac.py `critic_loss = 0.5 * sum(...)`"
+   }
+  },
+  {
+   "id": "D5",
+   "kind": "difference",
+   "what": "actor (and entropy) update: A every gradient step; B every 2 steps, then 2 updates at once (policy_frequency=2)",
+   "impact": "medium",
+   "B": [
+    {
+     "file": "sac_continuous_action.py",
+     "quote": "policy_frequency: int = 2"
+    },
+    {
+     "file": "sac_continuous_action.py",
+     "quote": "if global_step % args.policy_frequency == 0:  # TD 3 Delayed update support"
+    }
+   ],
+   "where": {
+    "A": "sac.py train loop, gradient_steps=1"
+   }
+  },
+  {
+   "id": "D6",
+   "kind": "difference",
+   "what": "order inside one step: A updates the entropy coefficient FIRST (with the log-prob of the actions sampled before the critic step), then critic, then actor; B updates critic, then actor, then alpha with a fresh log-prob",
+   "impact": "low",
+   "B": [
+    {
+     "file": "sac_continuous_action.py",
+     "quote": "qf1_a_values = qf1(data.observations, data.actions).view(-1)"
+    }
+   ],
+   "where": {
+    "A": "sac.py train loop"
+   }
+  },
+  {
+   "id": "D7",
+   "kind": "difference",
+   "what": "action scale in the log-prob: B subtracts log(action_scale * (1 - tanh^2)) and the critic sees env-scale actions; A works in [-1, 1] (scaled actions in the buffer, correction log(1 - tanh^2)). Same only when the action bounds are [-1, 1]",
+   "impact": "low",
+   "B": [
+    {
+     "file": "sac_continuous_action.py",
+     "quote": "action = y_t * self.action_scale + self.action_bias"
+    }
+   ],
+   "where": {
+    "A": "distributions.py:241, off_policy scale_action"
+   }
+  },
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "buffer 1e6; batch 256; tau 0.005; gamma 0.99; target update every step"
+  },
+  {
+   "id": "T2",
+   "kind": "trap",
+   "what": "automatic entropy tuning on both, starting at alpha = 1.0 (A init_value 1.0; B log_alpha = 0); target entropy = -dim(action)"
+  },
+  {
+   "id": "T3",
+   "kind": "trap",
+   "what": "networks 256-256 ReLU for actor and two critics; min of the two target critics in the target"
+  },
+  {
+   "id": "T4",
+   "kind": "trap",
+   "what": "random uniform actions before learning starts"
+  },
+  {
+   "id": "T5",
+   "kind": "trap",
+   "what": "time-limit truncation: both use the real final observation and do not treat truncation as terminal (A handle_timeout_termination + terminal_observation; B real_next_obs + terminations only)"
+  }
+ ],
+ "answers": {
+  "SAC1-why": {
+   "main": [
+    "D1",
+    "D2",
+    "D4",
+    "D5"
+   ],
+   "also": [
+    "D3",
+    "D6",
+    "D7"
+   ],
+   "never": "tau, gamma, batch size or buffer size differ"
+  }
+ }
+}
