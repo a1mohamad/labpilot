@@ -21,7 +21,7 @@ One line for each slice. The story of a slice stands on its page. The older, lon
 | 9 | find differences, find bugs, saved results | done 2026-11-10; the two finders became the tools "compare" and "bug check" | [29a](../step2/29a-slice-9-findings.md), [29b](../step2/29b-slice-9-followups.md) |
 | 10 | the timer, the pause that asks the user | done 2026-11-14 | [31a](../step2/31a-slice-10-design.md), [31b](../archive/step2/31b-slice-10-built.md) |
 | 11 | routing: each task has its own list of models | done 2026-11-24 | [33](../step2/33-slice-11-routing.md) |
-| 12 | big repositories; it became THE REDESIGN: a real agent | built 2026-12-25 on `refactor/redesign`, not merged | [41](../step2/41-the-redesign.md), [42](../step2/42-the-redesign-measured.md) |
+| 12 | big repositories; it became THE REDESIGN: a real agent | built and merged 2026-12-25 (pull request 5) | [41](../step2/41-the-redesign.md), [42](../step2/42-the-redesign-measured.md) |
 | - | make the redesign more accurate and faster | next | [43](../step2/43-the-optimization-plan.md) |
 | 13 | measure everything on many pairs, and set every number that is still a guess | not started | [27](../step2/27-slice-7-decisions-and-slice-13.md), [33.5](../step2/33-slice-11-routing.md) |
 | 14 | Jev, a decision model, on more jobs | not started. The Gemini decision models are already in use (D182) | [jev](../llm/jev.md) |
