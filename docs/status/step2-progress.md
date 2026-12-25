@@ -16,7 +16,7 @@ One line for each slice. The story of a slice stands on its page. The older, lon
 | 4 | the planner | done 2026-10-19; **replaced** by the redesign (D172) | [17d](../archive/step2/17d-slice-4.md) |
 | 5 | run the plan: one search for each query | done 2026-10-21; **replaced** by the redesign | [17e](../archive/step2/17e-slice-5.md) |
 | 6 | follow-up questions; 0, 1 or 2 files | done 2026-10-22 | [17f](../step2/17f-slice-6.md) |
-| 7 | the claims of A, and a check of each one | done 2026-10-24; the claims stay, the check became the tool "compare" | [23](../step2/23-slice-7-design.md) to [27](../step2/27-slice-7-decisions-and-slice-13.md) |
+| 7 | the claims of A, and a check of each one | done 2026-10-24; the claims stay, the check became the tool "compare" | [claims](../step2/23-claims.md), [25](../step2/25-slice-7-measurements.md) |
 | 8 | the gate: do A and B belong together? | done 2026-10-31 | [28](../step2/28-slice-8-gate.md) |
 | 9 | find differences, find bugs, saved results | done 2026-11-10; the two finders became the tools "compare" and "bug check" | [29a](../step2/29a-slice-9-findings.md), [29b](../step2/29b-slice-9-followups.md) |
 | 10 | the timer, the pause that asks the user | done 2026-11-14 | [31a](../step2/31a-slice-10-design.md), [31b](../step2/31b-slice-10-built.md) |

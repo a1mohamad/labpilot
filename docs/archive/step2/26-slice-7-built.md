@@ -1,6 +1,8 @@
 # Section 26: slice 7, every change built and measured
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** Joined with pages 23 and 24 into [claims: what we tried and what we measured](../../step2/23-claims.md). All measurement tables stay here, whole. The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ### 26. SLICE 7 — EVERY CHANGE OF 25.11 BUILT AND MEASURED, AND STEP 1 RE-CHECKED — 2026-10-24 (late night)
 

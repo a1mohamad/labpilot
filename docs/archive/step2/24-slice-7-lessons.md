@@ -1,6 +1,8 @@
 # Section 24: slice 7, lessons 2 and 3
 
-[Docs home](../README.md)
+> **ARCHIVE since 2026-12-25.** Joined with pages 23 and 26 into [claims: what we tried and what we measured](../../step2/23-claims.md), which also says what became of D74 to D76. The text below is as it was; nobody has to read it to work on LabPilot.
+
+[Docs home](../../README.md)
 
 ### 24. SLICE 7, LESSONS 2 AND 3, EVALUATION LOOPS AND THREE NEW DECISIONS — 2026-10-24
 
