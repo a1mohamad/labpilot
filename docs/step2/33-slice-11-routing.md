@@ -183,4 +183,4 @@ Run them as modules from the root: `python -m scripts.setup.setup_checkpoints`. 
 
 **The docs were split the same day:** CLAUDE.md (1.4 MB) and DETAILS.md (1.6 MB) became `docs/`. Every line of both was checked to be on a page, except the old contents list and the introduction of DETAILS.md. `tests/unit/test_docs.py` holds the size of CLAUDE.md, every link and the generated pages.
 
-**Not proven, and open:** see [current status](../status/current.md#open-now).
+**Not proven, and open:** see [the list of that day](../status/history.md#open-as-it-was-written-until-2026-12-25).
