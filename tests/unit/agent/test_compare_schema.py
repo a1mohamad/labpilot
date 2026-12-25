@@ -3,6 +3,8 @@ import pytest
 from labpilot.agent.compare_schema import read_differences
 from labpilot.agent.errors import DifferencesError
 from labpilot.agent.finding import MAY_CHANGE, PROBABLE, PROVEN
+from labpilot.agent.work import Work
+from labpilot.ingest import Chunk
 from tests.fakes import work
 
 A = "RATE = 0.1\n\ndef step(g):\n    clip(g, 10)\n    return g\n"
@@ -83,3 +85,30 @@ def test_a_side_whose_line_is_quoted_does_not_lack_it():
 def test_an_unknown_effect_is_not_taken_as_a_change():
     (found,) = read(item(b_line="RATE = 0.5", effect="huge"))
     assert found.effect == MAY_CHANGE
+
+
+@pytest.mark.parametrize(
+    "code", ["loss = ce(p, label_smoothing=0.1)", "crit = LabelSmoothing(0.1)"]
+)
+def test_a_name_written_in_another_way_is_still_there(code):
+    a = work("A", {"a.py": "ce(p, label_smoothing=0.1)\n"})
+    works = {"A": a, "B": work("B", {"b.py": code})}
+    line = {"a_line": "ce(p, label_smoothing=0.1)", "what": "no smoothing"}
+    (found,) = read(lacks(**line, look_for="label smoothing"), works=works)
+    assert found.sure == PROBABLE and "b.py" in found.how
+
+
+def test_words_that_not_even_the_other_side_has_show_nothing():
+    (found,) = read(lacks(look_for="gradient limiter"))
+    assert found.sure == PROBABLE
+
+
+def test_a_side_with_missing_lines_is_never_proven_to_lack_a_thing():
+    chunks = [
+        Chunk(B.strip(), "b.py", start, start + 3, "B", "B-1", start)
+        for start in (1, 60)
+    ]
+    works = {**WORKS, "B": Work("B", "B-1", chunks)}
+    assert works["B"].lines_missing
+    (found,) = read(lacks(look_for="clip"), works=works)
+    assert found.sure == PROBABLE

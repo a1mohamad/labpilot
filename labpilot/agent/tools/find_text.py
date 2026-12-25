@@ -37,10 +37,19 @@ class TextSearchTool:
         return Look(f'"{action.text.strip()}": ' + "; ".join(lines), tuple(opened))
 
 
+def _nowhere(work: Work) -> str:
+    if work.lines_missing:
+        return (
+            f"not found in {work.side}, but {work.lines_missing} of its lines are "
+            f"missing here, so this does not show that {work.side} never has it"
+        )
+    return f"nowhere in {work.side} (all of it was searched)"
+
+
 def _on_side(work: Work, wanted: str) -> tuple[str, list[Place]]:
     hits = text_search(work.files, wanted)
     if hits.nothing:
-        return f"nowhere in {work.side} (all of it was searched)", []
+        return _nowhere(work), []
     places = [work.around(hit.source, hit.line, hit.line) for hit in hits.shown]
     shown = "; ".join(
         f"{place.source} · {place.name or 'top level'}: `{hit.text}`"

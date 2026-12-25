@@ -17,9 +17,9 @@ from labpilot.agent.finding import (
     Proof,
 )
 from labpilot.agent.place import Place
-from labpilot.agent.work import Work, Works
+from labpilot.agent.work import Works
 from labpilot.ingest import SIDES
-from labpilot.retrieval import text_search
+from labpilot.retrieval import file_with
 
 logger = logging.getLogger(__name__)
 
@@ -117,7 +117,7 @@ def one_difference(
         missing = ""  # it quotes the side that should not have it
     how, sure = _text(item, "how"), PROVEN
     if missing:
-        there = _still_there(works.get(missing), _text(item, "look_for"))
+        there = _still_there(works, missing, _text(item, "look_for"))
         if there is None:
             sure = PROBABLE  # nobody could check the whole side
         elif there:
@@ -149,10 +149,13 @@ def _proof(
     return work.proof(line, shown)
 
 
-def _still_there(work: Work | None, wanted: str) -> str | None:
-    """Is `wanted` in the side that is said to lack it? The file that has it, "" when
-    it is nowhere, None when there is nothing to search for."""
-    if work is None or len(wanted) < 3:
+def _still_there(works: Works, missing: str, wanted: str) -> str | None:
+    """Is `wanted` in the side that is said to lack it? The file that has it, "" when it
+    is nowhere, None when a search can show nothing: no words, a side with missing
+    lines, or words that the side which DOES it does not have either."""
+    lacks, does = works.get(missing), works.get("B" if missing == "A" else "A")
+    if lacks is None or lacks.lines_missing or len(wanted) < 3:
         return None
-    hits = text_search(work.files, wanted)
-    return "" if hits.nothing else hits.shown[0].source
+    if there := file_with(lacks.files, wanted):
+        return there
+    return "" if does is not None and file_with(does.files, wanted) else None

@@ -3,7 +3,7 @@ from labpilot.retrieval.fusion import SCORE_ALPHA, score_fusion
 from labpilot.retrieval.links import PARENT, USES, Link, SideLinks, link_line
 from labpilot.retrieval.reported import reported_numbers, tells_nothing
 from labpilot.retrieval.settings import is_config, names_of, settings_of
-from labpilot.retrieval.text_search import text_search
+from labpilot.retrieval.text_search import file_with, text_search
 from labpilot.retrieval.units import (
     Unit,
     blocks_of,
@@ -26,6 +26,7 @@ __all__ = [
     "Unit",
     "blocks_of",
     "check_copies",
+    "file_with",
     "find_unit",
     "is_config",
     "lines_of",

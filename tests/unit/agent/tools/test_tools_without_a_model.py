@@ -74,3 +74,12 @@ def test_a_text_search_says_how_many_places_it_does_not_show():
         Action(TEXT_SEARCH, text="rate"), Case("?", {"A": many})
     )
     assert "and 6 more not shown" in look.line
+
+
+def test_a_text_search_never_says_nowhere_when_lines_are_missing():
+    pieces = [
+        Chunk("x = 1", "b.py", start, start, "B", "B-1", start) for start in (1, 40)
+    ]
+    case = Case("?", {"B": Work("B", "B-1", pieces)})
+    line = TextSearchTool().run(Action("text_search", text="dropout"), case).line
+    assert "nowhere" not in line and "missing" in line
