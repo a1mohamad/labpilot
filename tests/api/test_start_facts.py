@@ -113,3 +113,19 @@ def test_the_agent_sees_the_names_inside_the_files_under_investigation():
     notes = Notes(open=(works["B"].find("net.py"),))
     text = StartFacts(QuestionPieces(None)).for_turns(Case("?", works), notes)
     assert "net.py: Net" in text and "Other" not in text and "other.py" in text
+
+
+def test_a_setting_outside_the_pieces_can_still_be_a_finding_with_a_proof():
+    # Held-out pair BG1: code knew epochs 90 and 300, and no answer could say it.
+    options = (
+        "def options(p):\n    p.add_argument('--epochs', default={})\n    return p"
+    )
+    train = "\n\n\ndef train(epochs):\n    return epochs\n"
+    a, b = (options.format(n) + train for n in (90, 300))
+    works = pair({"train.py": a}, {"train.py": b})
+    places = (works["A"].find("train"), works["B"].find("train"))
+    hints = StartFacts(QuestionPieces(None)).for_compare(works, places)
+    line = "p.add_argument('--epochs', default=300)"
+    assert f"(B: `{line}`)" in hints
+    proof = works["B"].proof(line, (places[1],))
+    assert proof.place.name == "options"

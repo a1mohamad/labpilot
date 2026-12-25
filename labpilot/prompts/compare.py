@@ -18,7 +18,7 @@ from labpilot.prompts.parts import Part, parts_text
 
 # The wording below is FIXED: change it only together with this number. It is in the
 # key of the saved findings.
-COMPARE_VERSION = 3
+COMPARE_VERSION = 4
 
 # A thinking model spends tokens before it writes its list.
 COMPARE_MAX_TOKENS = 14_000
@@ -129,8 +129,12 @@ def build_compare_prompt(
     hints = ""
     if found_by_code.strip():
         hints = (
-            "\n=== FOUND BY CODE (candidates: check each one in the pieces, and leave "
-            f"out what is not true) ===\n{found_by_code.strip()}\n"
+            "\n=== FOUND BY CODE ===\n"
+            "These lines are copied from the files, so they are true, also when their "
+            "place is not among the pieces. Report every one that can move the result "
+            "and belongs to your job, and quote its line. What code cannot know: two "
+            "equal names may mean different things; leave such a pair out.\n"
+            f"{found_by_code.strip()}\n"
         )
     return COMPARE.format(
         question=question.strip(),

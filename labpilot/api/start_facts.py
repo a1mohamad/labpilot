@@ -29,6 +29,7 @@ from labpilot.retrieval import (
 # The start part is in EVERY turn, so each piece of it is short.
 SUMMARY_TOKENS = 500
 SETTINGS_TOKENS = 1_500
+QUOTED_TOKENS = 2_500
 ONE_SIDE_TOKENS = 700
 FILES_TOKENS = 900
 NAMES_SHOWN = 25
@@ -136,7 +137,9 @@ class StartFacts:
     def __init__(self, pieces: QuestionPieces) -> None:
         self._pieces = pieces
 
-    def _settings(self, works: Works, files: Mapping[str, set[str]]) -> str:
+    def _settings(
+        self, works: Works, files: Mapping[str, set[str]], *, quoted: bool = False
+    ) -> str:
         """The settings that differ, in these files (all files when none is named)."""
         a, b = works["A"], works["B"]
         if a.is_text or b.is_text:
@@ -146,7 +149,8 @@ class StartFacts:
             or work.files
             for side, work in (("A", a), ("B", b))
         ]
-        return cut(match_table(*shown), SETTINGS_TOKENS)
+        limit = QUOTED_TOKENS if quoted else SETTINGS_TOKENS
+        return cut(match_table(*shown, quoted=quoted), limit)
 
     def for_turns(self, case: Case, notes: Notes) -> str:
         blocks = []
@@ -171,7 +175,11 @@ class StartFacts:
             return changes
         # A name counts as missing only when the WHOLE other side does not have it.
         names = cut(self._pieces.one_side(works), ONE_SIDE_TOKENS)
-        blocks = (self._settings(works, files), names if fits_whole(works) else "")
+        # With their real lines: the values of a training script stand in a long list of
+        # options that is often not among the pieces, and a model may only report what
+        # it can quote (epochs 90 and 300 were left out for that, 2026-12-25).
+        settings = self._settings(works, files, quoted=True)
+        blocks = (settings, names if fits_whole(works) else "")
         return "\n\n".join(text for text in blocks if text.strip())
 
     def for_answer(self, case: Case, notes: Notes) -> str:

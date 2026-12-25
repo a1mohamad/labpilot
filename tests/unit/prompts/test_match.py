@@ -110,3 +110,12 @@ def test_go_constants_are_settings_too():
     found = {(name, value) for _, name, value, _ in settings_of("otp.go", text)}
 
     assert found == {("Digits", "6"), ("Period", "30")}
+
+
+def test_the_table_can_show_the_real_line_of_each_setting():
+    a = {"train.py": "p.add_argument('--epochs', default=90, type=int)\nlr = 0.1\n"}
+    b = {"train.py": "g.add_argument('--epochs', type=int, default=300)\nlr = 0.1\n"}
+    table = match_table(a, b, quoted=True)
+    assert "(A: `p.add_argument('--epochs', default=90, type=int)`)" in table
+    assert "(B: `g.add_argument('--epochs', type=int, default=300)`)" in table
+    assert "lr" not in table.split("\n")[-1] and "(A L1)" not in table

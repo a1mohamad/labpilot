@@ -4,12 +4,12 @@
 
 **2026-12-25. Steps 0 and 1 are done. Step 2 (the agent): slices 0 to 11 are DONE, and slice 12 became
 THE REDESIGN, which is BUILT on the branch `refactor/redesign` (not pushed, not merged).** The design as it is built →
-[41, the redesign](../step2/41-the-redesign.md) (D170 to D184, D199 to D208). The numbers →
+[41, the redesign](../step2/41-the-redesign.md) (D170 to D184, D199 to D211). The numbers →
 [42, the measurements](../step2/42-the-redesign-measured.md) (M93 to M100).
 
 **Next:** the user looks at the branch and decides about the pull request and the points on page 42, "What is not good yet". Then the
 revision of all docs (the plan is shown to the user first), then slice 13, the big measurement of every model on every new task.
-Next free numbers: **D209, M101, V43**.
+Next free numbers: **D212, M101, V43**.
 
 *Everything below the next section is older: it says how we came here.*
 

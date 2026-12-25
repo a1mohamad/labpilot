@@ -32,6 +32,7 @@ MATCH_VERSION = 2  # 2: config files (YAML, TOML, INI, JSON) are read too
 MAX_FILE_PAIRS = 12
 MAX_DIFFS = 14
 MAX_TABLE_TOKENS = 3_000
+LINE_CHARS = 110  # what is shown of the line of a setting
 MAX_ONLY_PAIRS = 8
 MAX_ONLY_NAMES = 10
 MAX_LONE_FILES = 10
@@ -155,8 +156,18 @@ def _pairs(
     return sorted(out, key=lambda t: -t[0])
 
 
-def match_table(files_a: Mapping[str, str], files_b: Mapping[str, str]) -> str:
-    """Settings with the same name and a different value, by pair of files."""
+def match_table(
+    files_a: Mapping[str, str], files_b: Mapping[str, str], *, quoted: bool = False
+) -> str:
+    """Settings with the same name and a different value, by pair of files. `quoted`
+    shows the real line of each instead of its number, so a model can quote it."""
+
+    def shown(side: str, name: str, value: str, text: str, line: int) -> str:
+        if not quoted:
+            return f"{name} = {value} ({side} L{line})"
+        code = text.split("\n")[line - 1].strip()[:LINE_CHARS]
+        return f"{name} = {value} ({side}: `{code}`)"
+
     a = {f: settings_of(f, t) for f, t in files_a.items() if _has_settings(f)}
     b = {f: settings_of(f, t) for f, t in files_b.items() if _has_settings(f)}
     a, b = {f: s for f, s in a.items() if s}, {f: s for f, s in b.items() if s}
@@ -173,10 +184,9 @@ def match_table(files_a: Mapping[str, str], files_b: Mapping[str, str]) -> str:
                     if _number(value_a) == _number(value_b):
                         kept_same += 1
                     else:
-                        diffs.append(
-                            f"{name_a} = {value_a} (A L{line_a}) | "
-                            f"{name_b} = {value_b} (B L{line_b})"
-                        )
+                        one = shown("A", name_a, value_a, files_a[fa], line_a)
+                        other = shown("B", name_b, value_b, files_b[fb], line_b)
+                        diffs.append(f"{one} | {other}")
                     break
         key = (fa, tuple(dict.fromkeys(diffs)))
         if key[1]:

@@ -4,7 +4,7 @@
 
 *Agreed with the user on 2026-12-22 in one long talk: web research, reading of our code, and one decision at a time.
 **BUILT on 2026-12-25** on the branch `refactor/redesign` (not merged). This page is the design as it stands in the code; what
-changed while it was built is in D201 to D208, and the numbers are on [42, the measurements](42-the-redesign-measured.md). The
+changed while it was built is in D201 to D211, and the numbers are on [42, the measurements](42-the-redesign-measured.md). The
 reasons (the judgment, V38 to V42) stay on [40, the system design](40-the-system-design.md). A number marked "a guess" is
 not measured yet.*
 
@@ -94,6 +94,9 @@ This keeps V41 (one flow for every size): "read it whole" is now one way to fill
 | **D206** | **A changed copy is compared in small groups (2026-12-25).** A model lists 4 or 5 differences a call, however much it reads. Code knows which changed place of A belongs to which one of B, so it makes up to 4 comparisons of the same total size: 11 findings instead of 6 and 8 of 8 causes on S2 (Flash-Lite, 1 run) |
 | **D207** | **What an answer cites (2026-12-25).** The real files cut into parts of about 700 tokens, at the start of functions. Code repairs the FORM of a citation (the line in backticks, two in one bracket, a wrong part number when only one part holds the line); it never changes the line, and a line that is nowhere stays wrong and is counted |
 | **D208** | **A guess ends with an answer (2026-12-25).** In 7 of 64 turns the agent left out a guess of the turn before, and it was gone. Code keeps it open until a turn settles it (at most 8). The same rule for findings: a repeated finding brings the effect that the first one did not name |
+| **D209** | **Suspects are judged in groups of at most 6 (2026-12-25).** "Find ALL bugs" gave 18 suspects to one judge call; both judges ran out of time and all were lost. The groups run at the same time. A group that no judge answered is told as not checked, and one judge alone proves nothing: such a finding is "probable" |
+| **D210** | **The notes of a chat belong to their files (2026-12-25).** When the person sends another file in the same chat, the notes about the old one never answer a question ("is it fixed now?"); code compares the ids of the works. The same reason stands behind the version in the key of a saved check: what an older wording found is not read any more |
+| **D211** | **The settings that differ are shown with their real lines (2026-12-25).** A comparison may only report what it can quote. The values of a training script stand in a long list of options that is often not among the pieces, so code found "epochs 90 and 300" and no answer said it. Now the table carries the line of A and of B; the prompt says that these lines are true and asks for each one that can move the result, and code finds the place of the quoted line anywhere in the work |
 | **D199** | **LabPilot is an honest investigator, not a machine that must find something** (the user, 2026-12-25; it stands above every other row, and where another row says less, this one wins). It says what is true, also when nothing is wrong. It may miss something; it may not invent something. "Nothing important found" is a full result of every tool, of the loop and of the answer. The right answer for each situation and what this means for the design are [below](#the-honest-investigator-d199) |
 | **D200** | **The docs are revised, not only added to** (the user, 2026-12-25; changes "old text is corrected with a dated UPDATE note"). A page says what is true today, once. No fact may get lost: text that is taken out stands on another page or goes to `docs/archive/` with its date. The rule itself is in the repository's `CLAUDE.md`, "Docs rules" |
 

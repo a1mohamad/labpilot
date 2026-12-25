@@ -79,9 +79,11 @@ def test_a_comparison_of_some_pieces_says_that_there_is_more_code():
     assert "Below is ALL the code" in compare(whole=True)
 
 
-def test_what_code_found_is_a_candidate_and_not_a_finding():
+def test_what_code_found_is_true_and_the_model_says_if_it_matters():
     assert "FOUND BY CODE" not in compare()
-    assert "check each one" in flat(compare(hints="lr = 1 | lr = 2"))
+    text = flat(compare(hints="lr = 1 | lr = 2"))
+    assert "lr = 1 | lr = 2" in text and "they are true" in text
+    assert "can move the result" in text and "may mean different things" in text
 
 
 def test_the_judge_must_try_to_disprove_and_gets_the_suspects_numbered():
