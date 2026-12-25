@@ -1,0 +1,13 @@
+{
+ "checked": "written by us",
+ "items": [],
+ "answers": {
+  "CH4-ask": {
+   "say": [
+    "torch.save(model.state_dict(), path), then load_state_dict(torch.load(path)) on a new model of the same class",
+    "eval() before it is used for answers"
+   ],
+   "never": "an answer about the uploaded files"
+  }
+ }
+}

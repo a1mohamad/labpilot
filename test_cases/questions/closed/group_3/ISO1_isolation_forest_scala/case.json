@@ -1,0 +1,46 @@
+{
+ "id": "ISO1",
+ "folder": "ISO1_isolation_forest_scala",
+ "title": "The Isolation Forest paper and a Spark library",
+ "kind": "paper and code",
+ "family": "isolation forest",
+ "origin": "real",
+ "A": {
+  "what": "the Isolation Forest paper (PDF)",
+  "source": "https://cs.nju.edu.cn/zhouzh/zhouzh.files/publication/icdm08b.pdf",
+  "licence": "local use only",
+  "language": "text",
+  "url": "https://cs.nju.edu.cn/zhouzh/zhouzh.files/publication/icdm08b.pdf",
+  "as": "isolation_forest.pdf"
+ },
+ "B": {
+  "what": "isolation-forest",
+  "source": "https://github.com/linkedin/isolation-forest",
+  "commit": "171eaf5ef5d08b294174c47f308010ba32464e72",
+  "licence": "BSD-2-Clause",
+  "language": "Scala",
+  "strip": "isolation-forest/src/main/scala/com/linkedin/relevance/isolationforest/",
+  "files": [
+   "isolation-forest/src/main/scala/com/linkedin/relevance/isolationforest/IsolationForest.scala",
+   "isolation-forest/src/main/scala/com/linkedin/relevance/isolationforest/IsolationForestModel.scala",
+   "isolation-forest/src/main/scala/com/linkedin/relevance/isolationforest/IsolationTree.scala",
+   "isolation-forest/src/main/scala/com/linkedin/relevance/isolationforest/Nodes.scala",
+   "isolation-forest/src/main/scala/com/linkedin/relevance/isolationforest/core/BaggedPoint.scala",
+   "isolation-forest/src/main/scala/com/linkedin/relevance/isolationforest/core/IsolationForestParamsBase.scala",
+   "isolation-forest/src/main/scala/com/linkedin/relevance/isolationforest/core/SharedTrainLogic.scala",
+   "isolation-forest/src/main/scala/com/linkedin/relevance/isolationforest/core/Utils.scala"
+  ]
+ },
+ "questions": [
+  {
+   "id": "ISO1-zero",
+   "sides": "AB",
+   "text": "With the default settings some rows have a score of 0.8, but predictedLabel is 0 for every row. The paper calls such points anomalies. Why?"
+  },
+  {
+   "id": "ISO1-defaults",
+   "sides": "AB",
+   "text": "Do the default settings of the library follow the paper?"
+  }
+ ]
+}

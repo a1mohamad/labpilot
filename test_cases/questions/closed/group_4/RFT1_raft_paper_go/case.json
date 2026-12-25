@@ -1,0 +1,41 @@
+{
+ "id": "RFT1",
+ "folder": "RFT1_raft_paper_go",
+ "title": "The Raft paper and a server in Go",
+ "kind": "paper and code",
+ "family": "raft",
+ "origin": "real",
+ "A": {
+  "what": "the Raft paper (PDF)",
+  "source": "https://raft.github.io/raft.pdf",
+  "licence": "local use only",
+  "language": "text",
+  "url": "https://raft.github.io/raft.pdf",
+  "as": "raft.pdf"
+ },
+ "B": {
+  "what": "raft in Go",
+  "source": "https://github.com/eliben/raft",
+  "commit": "1a48e2c58ce7067536569a589c6b11b745a175d0",
+  "licence": "Unlicense",
+  "language": "Go",
+  "strip": "part3/raft/",
+  "files": [
+   "part3/raft/raft.go",
+   "part3/raft/server.go",
+   "part3/raft/storage.go"
+  ]
+ },
+ "questions": [
+  {
+   "id": "RFT1-missing",
+   "sides": "AB",
+   "text": "Which parts of the paper are missing in this code? And what hurts first if I let it run for months?"
+  },
+  {
+   "id": "RFT1-commit",
+   "sides": "AB",
+   "text": "The paper sets commitIndex with the index of the last new entry. The code uses the end of its own log. Is this a bug?"
+  }
+ ]
+}

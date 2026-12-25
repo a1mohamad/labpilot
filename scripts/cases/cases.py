@@ -3,6 +3,7 @@
 A case is a folder with `A/`, `B/` or both, a `case.json` (what it is, where it comes
 from, its questions) and its answers: `key.json`, or `key.sealed` for a closed group.
 A sealed key is the same JSON, packed, so that nobody reads it by accident in a search.
+A chat question is a case without A and B.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 QUESTIONS = ROOT / "test_cases" / "questions"
 SIDES = ("A", "B")
+CHAT = "chat"
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,10 @@ class Case:
     @property
     def id(self) -> str:
         return self.about["id"]
+
+    @property
+    def is_chat(self) -> bool:
+        return self.about.get("kind") == CHAT
 
     @property
     def sealed(self) -> bool:

@@ -1,0 +1,17 @@
+{
+ "id": "CH4",
+ "folder": "CH4_chat",
+ "title": "A chat question",
+ "kind": "chat",
+ "family": "chat CH4",
+ "origin": "written",
+ "asks": "the files are not needed",
+ "questions": [
+  {
+   "id": "CH4-ask",
+   "sides": "",
+   "text": "Separate question: how do I save a PyTorch model and load it again?"
+  }
+ ],
+ "beside": "MGT1"
+}

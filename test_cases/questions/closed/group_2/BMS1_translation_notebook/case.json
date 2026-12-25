@@ -1,0 +1,30 @@
+{
+ "id": "BMS1",
+ "folder": "BMS1_translation_notebook",
+ "title": "A notebook about translation",
+ "kind": "only B",
+ "family": "beam search notebook",
+ "origin": "real",
+ "B": {
+  "what": "a chapter of a teaching book",
+  "source": "https://github.com/ageron/handson-mlp",
+  "commit": "02ede1b9fbcfe549b2cbfc3f710398be0420cc8f",
+  "licence": "Apache-2.0",
+  "language": "notebook",
+  "files": [
+   "14_nlp_with_rnns_and_attention.ipynb"
+  ]
+ },
+ "questions": [
+  {
+   "id": "BMS1-wide",
+   "sides": "B",
+   "text": "When I make beam_width bigger, the translations get worse and not better. Why?"
+  },
+  {
+   "id": "BMS1-check",
+   "sides": "B",
+   "text": "Is there a real mistake in the code of this notebook?"
+  }
+ ]
+}

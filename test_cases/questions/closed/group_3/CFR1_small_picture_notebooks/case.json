@@ -1,0 +1,41 @@
+{
+ "id": "CFR1",
+ "folder": "CFR1_small_picture_notebooks",
+ "title": "Two notebooks about small pictures",
+ "kind": "notebook and notebook",
+ "family": "cifar notebooks",
+ "origin": "real",
+ "A": {
+  "what": "AlexNet notebook",
+  "source": "https://github.com/bentrevett/pytorch-image-classification",
+  "commit": "33c9cfdb9097bc65b5800c1996f199f0ba520888",
+  "licence": "MIT",
+  "language": "notebook",
+  "files": [
+   "3_alexnet.ipynb"
+  ]
+ },
+ "B": {
+  "what": "small CNN notebook",
+  "source": "https://github.com/udacity/deep-learning-v2-pytorch",
+  "commit": "83d69f31047c0daa0d24c500eb3ba850c3380f89",
+  "licence": "MIT",
+  "language": "notebook",
+  "strip": "convolutional-neural-networks/cifar-cnn/",
+  "files": [
+   "convolutional-neural-networks/cifar-cnn/cifar10_cnn_solution.ipynb"
+  ]
+ },
+ "questions": [
+  {
+   "id": "CFR1-weights",
+   "sides": "AB",
+   "text": "A has 43 times more weights than my small network B, but on the test pictures it gets 74.8% and B 76.7%. Why?"
+  },
+  {
+   "id": "CFR1-valid",
+   "sides": "B",
+   "text": "Is the validation in my notebook done right?"
+  }
+ ]
+}

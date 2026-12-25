@@ -30,6 +30,13 @@ def faults(case: Case) -> list[str]:
     if about.get("folder") != case.name:
         found.append("the folder has another name than case.json says")
     sides = [letter for letter in SIDES if letter in about]
+    if case.is_chat:
+        found += ["a chat question has no A and no B" for _ in sides]
+        found += [] if about.get("asks") else ["case.json has no 'asks'"]
+    elif not sides:
+        found.append("there is no A and no B")
+    if about.get("kind") == "only A" and any(i["kind"] == "bug" for i in key["items"]):
+        found.append("A is the source: nobody looks for bugs in it")
     for letter in sides:
         found += [
             f"{letter} has no {name!r}" for name in SOURCE if name not in about[letter]
@@ -76,6 +83,17 @@ def _quote_faults(case: Case, letter: str) -> list[str]:
     return found
 
 
+def lonely_chats(cases: list[Case]) -> list[str]:
+    """A chat question can be asked while files are open: `beside` names their case.
+    It must stand in the same group, or the question would open another group."""
+    groups = {case.id: case.group for case in cases}
+    return [
+        f"{case.name}: the case beside it is not in its group"
+        for case in cases
+        if case.about.get("beside") and groups.get(case.about["beside"]) != case.group
+    ]
+
+
 def languages(case: Case) -> str:
     named = [case.about[s]["language"] for s in SIDES if s in case.about]
     return " and ".join(dict.fromkeys(named))
@@ -84,7 +102,10 @@ def languages(case: Case) -> str:
 def mix(cases: list[Case]) -> str:
     kinds = Counter(case.about["kind"] for case in cases)
     spoken = Counter(
-        name for case in cases for name in set(languages(case).split(" and "))
+        name
+        for case in cases
+        if not case.is_chat
+        for name in set(languages(case).split(" and "))
     )
     clean = sum(bool(case.key.get("clean")) for case in cases)
     show = lambda counts: ", ".join(f"{k} {n}" for k, n in counts.most_common())  # noqa: E731
@@ -101,7 +122,7 @@ def table(cases: list[Case]) -> str:
         core = " (core)" if case.about.get("core") else ""
         rows.append(
             f"| {case.group}{core} | {case.id} | {case.about['title']} | "
-            f"{case.about['kind']} | {languages(case)} | "
+            f"{case.about['kind']} | {languages(case) or '-'} | "
             f"{len(case.about['questions'])} |"
         )
     return "\n".join(rows)
@@ -111,6 +132,7 @@ def main(write: bool) -> int:
     cases = load_cases()
     names = Counter(case.id for case in cases)
     bad = [f"the id {name} is used {n} times" for name, n in names.items() if n > 1]
+    bad += lonely_chats(cases)
     for case in cases:
         found = faults(case)
         if found and case.sealed:

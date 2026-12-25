@@ -1,0 +1,76 @@
+{
+ "id": "MDN1",
+ "folder": "MDN1_two_markdown_parsers",
+ "title": "Two Markdown parsers, TypeScript and Python",
+ "kind": "code and code",
+ "family": "markdown parsers",
+ "origin": "real",
+ "A": {
+  "what": "marked",
+  "source": "https://github.com/markedjs/marked",
+  "commit": "f25868b6651f1367b64075342dd55f2b061e5449",
+  "licence": "MIT",
+  "language": "TypeScript",
+  "strip": "src/",
+  "files": [
+   "src/Hooks.ts",
+   "src/Instance.ts",
+   "src/Lexer.ts",
+   "src/MarkedOptions.ts",
+   "src/Parser.ts",
+   "src/Renderer.ts",
+   "src/TextRenderer.ts",
+   "src/Tokenizer.ts",
+   "src/Tokens.ts",
+   "src/defaults.ts",
+   "src/helpers.ts",
+   "src/marked.ts",
+   "src/rules.ts"
+  ]
+ },
+ "B": {
+  "what": "mistune",
+  "source": "https://github.com/lepture/mistune",
+  "commit": "f7ec702edfc1ad5579a76f881238841af266d93c",
+  "licence": "BSD-3-Clause",
+  "language": "Python",
+  "strip": "src/",
+  "files": [
+   "src/mistune/__init__.py",
+   "src/mistune/__main__.py",
+   "src/mistune/_inline/__init__.py",
+   "src/mistune/_inline/delimiters.py",
+   "src/mistune/_inline/emphasis.py",
+   "src/mistune/_inline/links.py",
+   "src/mistune/block_parser.py",
+   "src/mistune/core.py",
+   "src/mistune/helpers.py",
+   "src/mistune/inline_parser.py",
+   "src/mistune/list_parser.py",
+   "src/mistune/markdown.py",
+   "src/mistune/plugins/__init__.py",
+   "src/mistune/plugins/footnotes.py",
+   "src/mistune/plugins/formatting.py",
+   "src/mistune/plugins/table.py",
+   "src/mistune/plugins/task_lists.py",
+   "src/mistune/plugins/url.py",
+   "src/mistune/renderers/__init__.py",
+   "src/mistune/renderers/_list.py",
+   "src/mistune/renderers/html.py",
+   "src/mistune/toc.py",
+   "src/mistune/util.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "MDN1-table",
+   "sides": "AB",
+   "text": "The same text gives a table and a link with A, but only plain text with B. Do I use B wrong?"
+  },
+  {
+   "id": "MDN1-comments",
+   "sides": "AB",
+   "text": "I show comments of strangers on my page. Can I replace B by A without a risk?"
+  }
+ ]
+}

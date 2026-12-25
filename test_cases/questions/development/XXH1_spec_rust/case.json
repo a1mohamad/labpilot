@@ -1,7 +1,7 @@
 {
  "id": "XXH1",
  "folder": "XXH1_spec_rust",
- "title": "xxHash: a specification and Rust code",
+ "title": "XxHash: a specification and Rust code",
  "kind": "standard and code",
  "family": "xxHash",
  "core": false,

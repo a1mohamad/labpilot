@@ -1,0 +1,42 @@
+{
+ "id": "ULD1",
+ "folder": "ULD1_two_ulid_libraries",
+ "title": "Two libraries for sortable ids, Go and C#",
+ "kind": "code and code",
+ "family": "ulid",
+ "origin": "real",
+ "A": {
+  "what": "oklog/ulid",
+  "source": "https://github.com/oklog/ulid",
+  "commit": "75921a7395850ea47ed4dfd832184a5a294c8fde",
+  "licence": "Apache-2.0",
+  "language": "Go",
+  "files": [
+   "ulid.go"
+  ]
+ },
+ "B": {
+  "what": "Cysharp/Ulid",
+  "source": "https://github.com/Cysharp/Ulid",
+  "commit": "8a6484c67eafdfdd02d16bb73f0b01a81a67c949",
+  "licence": "MIT",
+  "language": "C#",
+  "strip": "src/Ulid/",
+  "files": [
+   "src/Ulid/RandomProvider.cs",
+   "src/Ulid/Ulid.cs"
+  ]
+ },
+ "questions": [
+  {
+   "id": "ULD1-order",
+   "sides": "AB",
+   "text": "I make 1000 ids in a fast loop and sort them. With A they stay in the order in which I made them, with B they do not. Why?"
+  },
+  {
+   "id": "ULD1-exchange",
+   "sides": "AB",
+   "text": "Can my C# program read the ids that my Go program made?"
+  }
+ ]
+}

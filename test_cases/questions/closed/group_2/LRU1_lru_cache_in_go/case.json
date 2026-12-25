@@ -1,0 +1,32 @@
+{
+ "id": "LRU1",
+ "folder": "LRU1_lru_cache_in_go",
+ "title": "Three caches in one Go library",
+ "kind": "only A",
+ "family": "lru caches",
+ "origin": "real",
+ "A": {
+  "what": "golang-lru",
+  "source": "https://github.com/hashicorp/golang-lru",
+  "commit": "2bb29091a6c341aba625d23fea354c4fbaef5d6f",
+  "licence": "MPL-2.0",
+  "language": "Go",
+  "files": [
+   "2q.go",
+   "arc/arc.go",
+   "doc.go",
+   "expirable/expirable_lru.go",
+   "internal/list.go",
+   "lru.go",
+   "simplelru/lru.go",
+   "simplelru/lru_interface.go"
+  ]
+ },
+ "questions": [
+  {
+   "id": "LRU1-night",
+   "sides": "A",
+   "text": "Every night one job reads all my records once, and after it my cache is useless for an hour. Which of these caches helps me, and why?"
+  }
+ ]
+}

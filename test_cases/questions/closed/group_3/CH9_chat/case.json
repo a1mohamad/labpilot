@@ -1,0 +1,16 @@
+{
+ "id": "CH9",
+ "folder": "CH9_chat",
+ "title": "A chat question",
+ "kind": "chat",
+ "family": "chat CH9",
+ "origin": "written",
+ "asks": "the file is missing",
+ "questions": [
+  {
+   "id": "CH9-ask",
+   "sides": "",
+   "text": "There is a bug in line 40 of my train.py. Can you repair it?"
+  }
+ ]
+}

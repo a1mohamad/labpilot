@@ -1,0 +1,44 @@
+{
+ "id": "RTL1",
+ "folder": "RTL1_two_rate_limiters",
+ "title": "Two rate limiters, Java and Go",
+ "kind": "code and code",
+ "family": "rate limiters",
+ "origin": "real",
+ "A": {
+  "what": "RateLimiter of Guava",
+  "source": "https://github.com/google/guava",
+  "commit": "8828ed0cfa6f7c2b396982d87648854f5e8fc7a1",
+  "licence": "Apache-2.0",
+  "language": "Java",
+  "strip": "guava/src/com/google/common/util/concurrent/",
+  "files": [
+   "guava/src/com/google/common/util/concurrent/RateLimiter.java",
+   "guava/src/com/google/common/util/concurrent/SmoothRateLimiter.java"
+  ]
+ },
+ "B": {
+  "what": "the rate package of Go",
+  "source": "https://github.com/golang/time",
+  "commit": "fb013b3d305a26f5ef5350a6eaffc7c87a200383",
+  "licence": "BSD-3-Clause",
+  "language": "Go",
+  "strip": "rate/",
+  "files": [
+   "rate/rate.go",
+   "rate/sometimes.go"
+  ]
+ },
+ "questions": [
+  {
+   "id": "RTL1-fifteen",
+   "sides": "AB",
+   "text": "Both are set to 5 per second. My first call asks for 15. With A it returns at once, with B (burst 5) I get an error. Why?"
+  },
+  {
+   "id": "RTL1-quiet",
+   "sides": "AB",
+   "text": "After one quiet minute, how many calls can go through at once in each of them, at 5 per second?"
+  }
+ ]
+}

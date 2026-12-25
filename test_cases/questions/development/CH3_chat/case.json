@@ -1,0 +1,16 @@
+{
+ "id": "CH3",
+ "folder": "CH3_chat",
+ "title": "A chat question",
+ "kind": "chat",
+ "family": "chat CH3",
+ "origin": "written",
+ "asks": "the file is missing",
+ "questions": [
+  {
+   "id": "CH3-ask",
+   "sides": "",
+   "text": "Why is my accuracy lower than in the paper that I uploaded?"
+  }
+ ]
+}

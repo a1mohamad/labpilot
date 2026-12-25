@@ -1,0 +1,16 @@
+{
+ "id": "CH6",
+ "folder": "CH6_chat",
+ "title": "A chat question",
+ "kind": "chat",
+ "family": "chat CH6",
+ "origin": "written",
+ "asks": "a normal question",
+ "questions": [
+  {
+   "id": "CH6-ask",
+   "sides": "",
+   "text": "what is difference batch norm and layer norm, and which one for transformer"
+  }
+ ]
+}

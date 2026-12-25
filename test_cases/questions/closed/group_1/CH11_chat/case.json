@@ -1,0 +1,17 @@
+{
+ "id": "CH11",
+ "folder": "CH11_chat",
+ "title": "A chat question",
+ "kind": "chat",
+ "family": "chat CH11",
+ "origin": "written",
+ "asks": "the files are not needed",
+ "questions": [
+  {
+   "id": "CH11-ask",
+   "sides": "",
+   "text": "What does the F1 score mean, and when is it better than accuracy?"
+  }
+ ],
+ "beside": "REG1"
+}

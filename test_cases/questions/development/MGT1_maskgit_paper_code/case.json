@@ -1,0 +1,51 @@
+{
+ "id": "MGT1",
+ "folder": "MGT1_maskgit_paper_code",
+ "title": "The MaskGIT paper and a PyTorch version",
+ "kind": "paper and code",
+ "family": "maskgit",
+ "origin": "real",
+ "core": true,
+ "A": {
+  "what": "the MaskGIT paper (PDF)",
+  "source": "https://arxiv.org/pdf/2202.04200v1",
+  "licence": "local use only",
+  "language": "text",
+  "url": "https://arxiv.org/pdf/2202.04200v1",
+  "as": "maskgit.pdf"
+ },
+ "B": {
+  "what": "MaskGIT-pytorch",
+  "source": "https://github.com/dome272/MaskGIT-pytorch",
+  "commit": "cff485ad3a14b6ed5f3aa966e045ea2bc8c68ad8",
+  "licence": "MIT",
+  "language": "Python",
+  "files": [
+   "README.md",
+   "bidirectional_transformer.py",
+   "codebook.py",
+   "decoder.py",
+   "encoder.py",
+   "helper.py",
+   "lr_schedule.py",
+   "training_transformer.py",
+   "training_vqgan.py",
+   "transformer.py",
+   "utils.py",
+   "vq_modules.py",
+   "vqgan.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "MGT1-loss",
+   "sides": "AB",
+   "text": "My loss gets very low, but the new pictures look bad. What in the training is not as in the paper?"
+  },
+  {
+   "id": "MGT1-net",
+   "sides": "AB",
+   "text": "Is the network itself the same as in the paper?"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "id": "CH10",
+ "folder": "CH10_chat",
+ "title": "A chat question",
+ "kind": "chat",
+ "family": "chat CH10",
+ "origin": "written",
+ "asks": "the file is missing",
+ "questions": [
+  {
+   "id": "CH10-ask",
+   "sides": "",
+   "text": "Compare my two notebooks and tell me which one prepares the data better."
+  }
+ ]
+}

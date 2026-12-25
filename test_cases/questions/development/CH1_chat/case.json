@@ -1,0 +1,16 @@
+{
+ "id": "CH1",
+ "folder": "CH1_chat",
+ "title": "A chat question",
+ "kind": "chat",
+ "family": "chat CH1",
+ "origin": "written",
+ "asks": "a normal question",
+ "questions": [
+  {
+   "id": "CH1-ask",
+   "sides": "",
+   "text": "why my gan train not stable, images all same"
+  }
+ ]
+}

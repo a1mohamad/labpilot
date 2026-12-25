@@ -1,0 +1,12 @@
+{
+ "checked": "written by us",
+ "items": [],
+ "answers": {
+  "CH2-ask": {
+   "say": [
+    "Adam DOES need a learning rate (often 0.001); it only changes the step of each weight by itself"
+   ],
+   "never": "a reason why Adam needs none"
+  }
+ }
+}

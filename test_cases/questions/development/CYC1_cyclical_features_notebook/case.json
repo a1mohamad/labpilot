@@ -1,0 +1,27 @@
+{
+ "id": "CYC1",
+ "folder": "CYC1_cyclical_features_notebook",
+ "title": "A notebook about energy use of buildings",
+ "kind": "only A",
+ "family": "cyclical features",
+ "origin": "real",
+ "core": true,
+ "A": {
+  "what": "a notebook about energy use",
+  "source": "https://github.com/WillKoehrsen/Data-Analysis",
+  "commit": "35b18efab2925357ad1c9385c0d5ed300297c835",
+  "licence": "MIT",
+  "language": "notebook",
+  "strip": "cyclical-features/",
+  "files": [
+   "cyclical-features/Testing Cyclical Encoding.ipynb"
+  ]
+ },
+ "questions": [
+  {
+   "id": "CYC1-how",
+   "sides": "A",
+   "text": "How does this notebook test if sine and cosine features help? And can the model see the future by accident?"
+  }
+ ]
+}

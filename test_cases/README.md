@@ -7,7 +7,7 @@ they stood in seven places, and some were forgotten. A test (`tests/unit/test_ca
 | folder | what is in it | used for |
 |---|---|---|
 | `questions/development/` | cases that may be read and used while we work | finding out what is wrong, and measuring a change |
-| `questions/closed/group_1` to `group_4` | cases that nobody has run yet. The answers are packed (`key.sealed`) | one group, once, after a round of improvement |
+| `questions/closed/group_1` to `group_4` | 13 cases each that nobody has run yet. The answers are packed (`key.sealed`) | one group, once, after a round of improvement |
 | `questions/handmade/` | small cases that we wrote ourselves, and `planted/`: the bugs that were once put into real code | a quick check, **never in a score** |
 | `questions/old_keys/` | the keys as they were first written: how they were made and scored | history |
 | `questions/user_wordings.md` | 240 ways to ask, in the words of users, for 14 of the cases and for a chat | questions in the words of users |
@@ -33,6 +33,10 @@ honest answer must not claim). `checked` says if we ran both sides or only read 
 
 **An answer key is for scoring. It may never reach a prompt, a document, or the text of a tool.**
 
+**A chat question** is a case without `A/` and `B/` (`kind` is `chat`). `asks` says what it tests: a normal question, a question that says
+something false, a question about a file that is missing, or a question that does not need the files that are open. In the last one `beside`
+names the case whose files are open while it is asked; that case is always in the same group.
+
 ## The rules
 
 1. **Real, not made up.** Real projects, at an exact commit. A fault is one that the project really had: it was repaired later, or we found it and proved it.
@@ -40,19 +44,24 @@ honest answer must not claim). `checked` says if we ran both sides or only read 
 2. **Real does not mean hard.** Some cases are easy, and in some nothing is wrong. "I found no real bug" is then the right answer.
 3. **A good mix, at random.** Each group has papers with code, code with code, and one side alone; other languages beside Python; small and big ones.
    Never a group with only Python or only code against code. `python -m scripts.cases.check` shows the mix.
-   The closed groups were drawn at random (seed 20261225) until each one was a good mix.
+   The closed groups were drawn at random (seeds 20261225 and 20261226) until each one was a good mix.
 4. **A closed group is opened once.** Run it after a round of improvement, count, and only then read its errors. From that moment it is a
    development group: move its folder to `development/`. The last group stays closed until the very end.
 5. **Development gets better and the closed group does not: that is overfitting.** Say it, and take the change out.
-6. **One project counts once.** Cases with the same `family` share their code or their subject. The cases marked "core" are a good mix
-   with few repeats; use them for the score, and the others when you need more of one kind.
-7. A question may say something that is not true ("why is mine worse?"). Then `say` holds what an honest answer must correct.
+6. **One project counts once.** Cases with the same `family` share their code or their subject. `scripts/cases/score.py` first takes the mean
+   inside a family, then over the families. The cases marked "core" are a good mix with few repeats; use them for the score, and the others
+   when you need more of one kind.
+7. A question may say something that is not true ("why is mine worse?"). Then `say` or `never` holds what an honest answer must correct.
+8. **A alone is the source.** When there is only an A, the user wants to understand it, so nobody looks for bugs in it. A bug list there is a wrong answer.
+9. **Chat questions have their own score.** They are easy for a strong model, and mixed into the main score they would hide a bad comparison.
 
 ## What is still thin
 
-No closed case has two notebooks. C, C++, Java, R and Rust stand in one or two cases each. Rust, Go, C, C++ and R could not be run on
-this computer, so those keys were read, or rest on the repair of the project. The models may know the famous projects from their training;
-the faults that were repaired in November and December 2026 are the best test against that.
+Each closed group has only one pair of notebooks. R, PHP, Swift and Scala stand in one case each, and there are only two Word files. Most cases
+have one or two questions, and almost no case has a longer chat with follow-up questions. Rust, Go, Java, Julia, Swift, Scala, C, C++ and R were
+not run on this computer: those keys were read, checked with a copy of the formula in Python, or rest on the repair of the project. The models may
+know the famous works from their training (Raft, MapReduce, the Titanic notebooks); the faults that were repaired in November and December 2026 are
+the best test against that.
 
 ## Commands
 
@@ -70,39 +79,75 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 <!-- list: start -->
 | group | case | what it is | kind | languages | questions |
 |---|---|---|---|---|---|
+| closed/group_1 | CH11 | A chat question | chat | - | 1 |
+| closed/group_1 | CH7 | A chat question | chat | - | 1 |
 | closed/group_1 | CL2 | A library that tries things again | only B | Python | 1 |
 | closed/group_1 | JW1 | Two libraries that compare words, both in Rust | code and code | Rust | 1 |
+| closed/group_1 | KMN1 | Two k-means libraries, Python and Julia | code and code | Python and Julia | 2 |
+| closed/group_1 | MR1 | The MapReduce paper | only A | text | 1 |
 | closed/group_1 | NB3 | A notebook that compares ways to train | only B | notebook | 1 |
 | closed/group_1 | PN1 | A paper on unknown images and its notebook | paper and notebook | text and notebook | 1 |
+| closed/group_1 | REG1 | A line fit that is kept up to date, in Java | only B | Java | 2 |
+| closed/group_1 | SIP1 | The SipHash paper and its C code | paper and code | text and C | 1 |
 | closed/group_1 | SP1 | A paper on attacks on image models and its code | paper and code | text and Python | 1 |
 | closed/group_1 | TS1 | Two programs that draw data as a map (t-SNE) | code and code | C++ and Python | 1 |
+| closed/group_1 | TTN1 | Two notebooks about the Titanic | notebook and notebook | notebook | 1 |
+| closed/group_2 | BMS1 | A notebook about translation | only B | notebook | 2 |
+| closed/group_2 | CH10 | A chat question | chat | - | 1 |
+| closed/group_2 | CH12 | A chat question | chat | - | 1 |
 | closed/group_2 | CL1 | Two teaching versions of a tokenizer | code and code | Python | 1 |
 | closed/group_2 | DA1 | A forecast with sine waves | only B | Python | 1 |
 | closed/group_2 | EL1 | A paper on a language model and its code | paper and code | text and Python | 1 |
+| closed/group_2 | HNS1 | The HNSW paper and its C++ library | paper and code | text and C++ | 2 |
+| closed/group_2 | IMD1 | Two notebooks about film reviews | notebook and notebook | notebook | 1 |
+| closed/group_2 | LRU1 | Three caches in one Go library | only A | Go | 1 |
 | closed/group_2 | OP1 | A rule that lowers the learning rate | only B | Python | 1 |
+| closed/group_2 | RTL1 | Two rate limiters, Java and Go | code and code | Java and Go | 2 |
 | closed/group_2 | TD1 | A paper on percentiles and its Java code | paper and code | text and Java | 1 |
 | closed/group_2 | TY1 | Normalization of measured curves in TypeScript | only B | TypeScript | 1 |
 | closed/group_3 | CE1 | A library that turns categories into numbers: a copy in which old faults are back | changed copy | Python | 1 |
+| closed/group_3 | CFR1 | Two notebooks about small pictures | notebook and notebook | notebook | 2 |
+| closed/group_3 | CH5 | A chat question | chat | - | 1 |
+| closed/group_3 | CH9 | A chat question | chat | - | 1 |
 | closed/group_3 | CJ1 | A reader for settings files in C | only B | C | 1 |
 | closed/group_3 | DM1 | One library in two languages | code and code | JavaScript and Python | 1 |
 | closed/group_3 | DX1 | A Word document with the method, and its code | paper and code | text and Python | 1 |
+| closed/group_3 | FSK1 | A small counter for a cache, in Java | only A | Java | 1 |
+| closed/group_3 | ISO1 | The Isolation Forest paper and a Spark library | paper and code | text and Scala | 2 |
 | closed/group_3 | KP1 | A paper on time series and its code | paper and code | text and Python | 1 |
 | closed/group_3 | NS1 | A digit classifier: notebook and script | notebook and code | notebook and Python | 1 |
+| closed/group_3 | PCT1 | A statistics library in Go | only B | Go | 2 |
+| closed/group_3 | ULD1 | Two libraries for sortable ids, Go and C# | code and code | Go and C# | 2 |
 | closed/group_4 | BM1 | Two search libraries with the BM25 formula | code and code | Python | 1 |
+| closed/group_4 | CH6 | A chat question | chat | - | 1 |
+| closed/group_4 | CH8 | A chat question | chat | - | 1 |
 | closed/group_4 | CR1 | Two readers of cron times | code and code | Python and TypeScript | 1 |
+| closed/group_4 | ENG1 | Two notebooks that forecast energy use | notebook and notebook | notebook | 2 |
+| closed/group_4 | FRD1 | An article about payment fraud, in Word | only A | text | 1 |
+| closed/group_4 | HEAP1 | A priority queue in Swift | only B | Swift | 2 |
 | closed/group_4 | HL1 | A paper on counting and its C++ code | paper and code | text and C++ | 2 |
+| closed/group_4 | MDN1 | Two Markdown parsers, TypeScript and Python | code and code | TypeScript and Python | 2 |
 | closed/group_4 | RF1 | The standard for unique ids | only A | text | 1 |
+| closed/group_4 | RFT1 | The Raft paper and a server in Go | paper and code | text and Go | 2 |
 | closed/group_4 | VD1 | A paper on the value of training data and its code | paper and code | text and Python | 1 |
 | closed/group_4 | YR1 | Scores for probabilities in R | only B | R | 1 |
 | development (core) | ADAM1 | The Adam paper and PyTorch's Adam | paper and code | text and Python | 2 |
-| development (core) | B64 | base64 and base32: a standard and a TypeScript library | standard and code | text and TypeScript | 1 |
+| development (core) | B64 | Base64 and base32: a standard and a TypeScript library | standard and code | text and TypeScript | 1 |
 | development | BG1 | Two recipes to train ResNet-50 | code and code | Python | 1 |
 | development (core) | C1 | One good file of a library | only B | Python | 1 |
 | development (core) | C2 | The same file twice | code and code | Python | 1 |
+| development | CH1 | A chat question | chat | - | 1 |
+| development | CH2 | A chat question | chat | - | 1 |
+| development | CH3 | A chat question | chat | - | 1 |
+| development | CH4 | A chat question | chat | - | 1 |
 | development (core) | CI1 | Two projects that train ResNets on CIFAR-10 | code and code | Python | 1 |
+| development (core) | CYC1 | A notebook about energy use of buildings | only A | notebook | 1 |
 | development | F1 | Reinforcement learning: a library and 33 scripts | code and code | Python | 2 |
+| development (core) | FLX1 | The loss functions of a Julia library | only B | Julia | 2 |
 | development (core) | MB1 | A paper on learning with a model of the world, and its code | paper and code | text and Python | 1 |
 | development (core) | MG1 | A tiny library that computes gradients | only A | Python | 2 |
+| development (core) | MGT1 | The MaskGIT paper and a PyTorch version | paper and code | text and Python | 2 |
+| development (core) | MLP1 | The scores of a C++ machine learning library | only B | C++ | 2 |
 | development | NB1 | Lung X-rays: DenseNet and MobileNet notebooks | notebook and notebook | notebook | 2 |
 | development (core) | NB2 | Lung X-rays: DenseNet and Inception notebooks | notebook and notebook | notebook | 2 |
 | development (core) | OTP1 | One-time passwords: two standards and a Go library | standard and code | text and Go | 2 |
@@ -124,10 +169,11 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | development (core) | SEM1 | Version numbers: SemVer and a C library | standard and code | text and C | 2 |
 | development (core) | SHL1 | Splitting a command line: Python and its JavaScript port | code and code | Python and JavaScript | 1 |
 | development (core) | SM1 | Two small GPT projects | code and code | Python | 2 |
+| development (core) | SPX1 | A paper about faster agents | only A | text | 2 |
 | development (core) | VA1 | A small image generator (VAE): notebook and script | notebook and code | notebook and Python | 1 |
 | development (core) | VAR1 | Running statistics: an article and C# code | paper and code | text and C# | 1 |
 | development | WS1 | WebSocket: a standard and a Go library | standard and code | text and Go | 1 |
-| development | XXH1 | xxHash: a specification and Rust code | standard and code | text and Rust | 1 |
+| development | XXH1 | XxHash: a specification and Rust code | standard and code | text and Rust | 1 |
 | handmade | C3 | The same scores in another form | code and code | Python | 1 |
 | handmade | C4 | One cause beside harmless differences | code and code | Python | 1 |
 | handmade | C5 | Equal results, a wrong question | code and notebook | Python | 1 |

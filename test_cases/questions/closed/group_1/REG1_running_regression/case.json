@@ -1,0 +1,31 @@
+{
+ "id": "REG1",
+ "folder": "REG1_running_regression",
+ "title": "A line fit that is kept up to date, in Java",
+ "kind": "only B",
+ "family": "running regression",
+ "origin": "real",
+ "B": {
+  "what": "SimpleRegression of Commons Math",
+  "source": "https://github.com/apache/commons-math",
+  "commit": "097061d9ad41e72b299519d9ac2d0cdd4bb32939",
+  "licence": "Apache-2.0",
+  "language": "Java",
+  "strip": "commons-math-legacy/src/main/java/org/apache/commons/math4/legacy/stat/regression/",
+  "files": [
+   "commons-math-legacy/src/main/java/org/apache/commons/math4/legacy/stat/regression/SimpleRegression.java"
+  ]
+ },
+ "questions": [
+  {
+   "id": "REG1-nan",
+   "sides": "B",
+   "text": "I keep a moving window: I add new points and remove old ones. Sometimes the slope becomes NaN and stays NaN, also with good new points. Why?"
+  },
+  {
+   "id": "REG1-check",
+   "sides": "B",
+   "text": "Can this class give wrong numbers? Check it."
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 {
  "id": "B64",
  "folder": "B64_rfc_typescript",
- "title": "base64 and base32: a standard and a TypeScript library",
+ "title": "Base64 and base32: a standard and a TypeScript library",
  "kind": "standard and code",
  "family": "base64",
  "core": true,

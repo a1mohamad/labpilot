@@ -8,7 +8,8 @@ from pathlib import Path
 import pytest
 
 from scripts.cases.cases import QUESTIONS, Case, load_cases, seal, unseal
-from scripts.cases.check import faults, languages
+from scripts.cases.check import faults, languages, lonely_chats
+from scripts.cases.score import score
 
 HOME = "test_cases/"
 CASE_FILES = {"EXPECTED.md", "key.json", "key.sealed", "case.json", "queries.json"}
@@ -69,7 +70,7 @@ def test_the_answers_of_a_closed_group_are_packed():
 @pytest.mark.parametrize("group", CLOSED)
 def test_a_closed_group_is_a_good_mix(group):
     """Never only Python, never only one kind: such a group would prove nothing."""
-    cases = [case for case in CASES if case.group == group]
+    cases = [case for case in CASES if case.group == group and not case.is_chat]
     kinds = Counter(case.about["kind"] for case in cases)
     others = [
         case
@@ -81,6 +82,71 @@ def test_a_closed_group_is_a_good_mix(group):
     assert max(kinds.values()) <= len(cases) / 2, kinds
     assert len(others) >= 2, "too few languages beside Python"
     assert len(others) < len(cases), "Python is missing"
+    assert sum(languages(case) == "notebook" for case in cases) >= 1
+    assert any(case.key.get("clean") for case in cases), "a bug in every case"
+
+
+@pytest.mark.parametrize("group", CLOSED)
+def test_a_closed_group_has_two_kinds_of_chat_questions(group):
+    asks = [c.about["asks"] for c in CASES if c.group == group and c.is_chat]
+
+    assert len(asks) == len(set(asks)) == 2
+
+
+def test_the_case_beside_a_chat_question_is_in_the_same_group():
+    assert not lonely_chats(CASES)
+
+
+def chat_case(folder: Path, **about):
+    told = {"id": "CH0", "folder": folder.name, "title": "x", "kind": "chat"}
+    told |= {"family": "x", "origin": "written", "asks": "a normal question"}
+    told |= {"questions": [{"id": "CH0-ask", "sides": "", "text": "lr?"}]} | about
+    key = {"items": [], "answers": {"CH0-ask": {"say": ["the step size"]}}}
+    folder.mkdir(parents=True)
+    for name, data in (("case", told), ("key", key)):
+        (folder / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
+    return Case(folder)
+
+
+def test_the_checker_accepts_a_chat_question_and_wants_no_files_in_it(tmp_path):
+    side = {"what": "x", "source": "x", "licence": "MIT", "language": "Python"}
+
+    assert faults(chat_case(tmp_path / "one")) == []
+    assert "has no A and no B" in " ".join(faults(chat_case(tmp_path / "two", B=side)))
+    assert "no 'asks'" in " ".join(faults(chat_case(tmp_path / "three", asks="")))
+
+
+def test_the_checker_finds_a_chat_question_beside_another_group(tmp_path, monkeypatch):
+    """Its files would open a case of a group that is still closed."""
+    monkeypatch.setattr("scripts.cases.cases.QUESTIONS", tmp_path)
+    work = broken_case(tmp_path / "development" / "X1_case")
+    near = chat_case(tmp_path / "development" / "near", beside="X1")
+    far = chat_case(tmp_path / "closed" / "group_1" / "far", beside="X1")
+
+    found = lonely_chats([work, near, far])
+
+    assert len(found) == 1 and found[0].startswith("far")
+
+
+def test_the_checker_finds_a_bug_hunt_in_the_source(tmp_path):
+    """A alone is the source that the user learns from, so it has no bug list."""
+    case = broken_case(tmp_path / "X1_case", about={"kind": "only A"})
+
+    assert any("A is the source" in fault for fault in faults(case))
+
+
+def test_a_family_counts_once_and_chat_has_its_own_number(tmp_path):
+    def work(name: str, family: str) -> Case:
+        ask = {"id": f"{name}-why", "sides": "B", "text": "Why?"}
+        about = {"id": name, "family": family, "questions": [ask]}
+        return broken_case(tmp_path / name, about=about)
+
+    cases = [work("a", "one"), work("b", "one"), work("c", "one"), work("d", "two")]
+    cases.append(chat_case(tmp_path / "chat"))
+    points = {"a-why": 1.0, "b-why": 1.0, "c-why": 1.0, "d-why": 0.0, "CH0-ask": 0.2}
+
+    assert score(cases, points) == {"works": 0.5, "only B": 0.5, "chat": 0.2}
+    assert score(cases, {"d-why": 1.0}) == {"works": 1.0, "only B": 1.0}
 
 
 def test_a_packed_answer_comes_back_unchanged_and_cannot_be_read_by_accident():

@@ -1,0 +1,35 @@
+{
+ "id": "SIP1",
+ "folder": "SIP1_siphash_paper_c",
+ "title": "The SipHash paper and its C code",
+ "kind": "paper and code",
+ "family": "siphash",
+ "origin": "real",
+ "A": {
+  "what": "the SipHash paper (PDF)",
+  "source": "https://www.aumasson.jp/siphash/siphash.pdf",
+  "licence": "local use only",
+  "language": "text",
+  "url": "https://www.aumasson.jp/siphash/siphash.pdf",
+  "as": "siphash.pdf"
+ },
+ "B": {
+  "what": "SipHash, reference code",
+  "source": "https://github.com/veorq/SipHash",
+  "commit": "32d067603b93b47828700880649198e0bfbbcffa",
+  "licence": "Apache-2.0",
+  "language": "C",
+  "files": [
+   "README.md",
+   "siphash.c",
+   "siphash.h"
+  ]
+ },
+ "questions": [
+  {
+   "id": "SIP1-same",
+   "sides": "AB",
+   "text": "Is this C code the same function as in the paper? Tell me every difference."
+  }
+ ]
+}

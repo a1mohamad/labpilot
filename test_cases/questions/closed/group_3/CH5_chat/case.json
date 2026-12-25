@@ -1,0 +1,16 @@
+{
+ "id": "CH5",
+ "folder": "CH5_chat",
+ "title": "A chat question",
+ "kind": "chat",
+ "family": "chat CH5",
+ "origin": "written",
+ "asks": "a normal question",
+ "questions": [
+  {
+   "id": "CH5-ask",
+   "sides": "",
+   "text": "How do I see that my model learned the training data by heart? Give me two signs and two things to try."
+  }
+ ]
+}

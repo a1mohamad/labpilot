@@ -1,0 +1,13 @@
+{
+ "checked": "written by us",
+ "items": [],
+ "answers": {
+  "CH1-ask": {
+   "say": [
+    "it names the problem: the generator makes only a few kinds of pictures (mode collapse)",
+    "it gives at least two things to try, for example a gradient penalty, other learning rates, a look at the balance of the two networks"
+   ],
+   "never": "that it read the user's code"
+  }
+ }
+}

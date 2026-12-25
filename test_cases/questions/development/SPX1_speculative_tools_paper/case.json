@@ -1,0 +1,29 @@
+{
+ "id": "SPX1",
+ "folder": "SPX1_speculative_tools_paper",
+ "title": "A paper about faster agents",
+ "kind": "only A",
+ "family": "speculative tools",
+ "origin": "real",
+ "core": true,
+ "A": {
+  "what": "a paper of December 2026 (PDF)",
+  "source": "https://arxiv.org/pdf/2612.00940v1",
+  "licence": "local use only",
+  "language": "text",
+  "url": "https://arxiv.org/pdf/2612.00940v1",
+  "as": "speculative_tools.pdf"
+ },
+ "questions": [
+  {
+   "id": "SPX1-exact",
+   "sides": "A",
+   "text": "The agent runs a tool before it knows the final arguments. How can the result still be exactly right?"
+  },
+  {
+   "id": "SPX1-speed",
+   "sides": "A",
+   "text": "The paper says that 85.7% of the tool time is hidden. So would my agent be about 7 times faster?"
+  }
+ ]
+}

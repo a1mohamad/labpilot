@@ -1,0 +1,17 @@
+{
+ "id": "CH12",
+ "folder": "CH12_chat",
+ "title": "A chat question",
+ "kind": "chat",
+ "family": "chat CH12",
+ "origin": "written",
+ "asks": "the files are not needed",
+ "questions": [
+  {
+   "id": "CH12-ask",
+   "sides": "",
+   "text": "By the way, what is the difference between a process and a thread in Python?"
+  }
+ ],
+ "beside": "LRU1"
+}

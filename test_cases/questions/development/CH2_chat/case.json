@@ -1,0 +1,16 @@
+{
+ "id": "CH2",
+ "folder": "CH2_chat",
+ "title": "A chat question",
+ "kind": "chat",
+ "family": "chat CH2",
+ "origin": "written",
+ "asks": "says something false",
+ "questions": [
+  {
+   "id": "CH2-ask",
+   "sides": "",
+   "text": "Why does Adam not need a learning rate?"
+  }
+ ]
+}

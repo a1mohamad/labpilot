@@ -1,0 +1,16 @@
+{
+ "id": "CH7",
+ "folder": "CH7_chat",
+ "title": "A chat question",
+ "kind": "chat",
+ "family": "chat CH7",
+ "origin": "written",
+ "asks": "says something false",
+ "questions": [
+  {
+   "id": "CH7-ask",
+   "sides": "",
+   "text": "Why does dropout make a network faster when it is used after training?"
+  }
+ ]
+}
