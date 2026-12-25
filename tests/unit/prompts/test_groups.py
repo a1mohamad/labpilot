@@ -1,4 +1,4 @@
-from labpilot.prompts import groups_of, whole_files
+from labpilot.prompts import groups_of
 
 
 def text(tokens):
@@ -57,34 +57,6 @@ def test_many_tiny_files_never_share_a_cut():
     assert flat(groups) == list(range(60))
     for left, right in zip(groups, groups[1:], strict=False):
         assert files[left[-1]] != files[right[0]]
-
-
-def test_whole_files_skips_a_file_that_does_not_fit_and_tries_the_next():
-    parts = [text(300), text(400), text(400), text(200)]
-    files = ["a.py", "b.py", "b.py", "c.py"]
-
-    assert whole_files(parts, files, 600) == [0, 3]
-
-
-def test_whole_files_keeps_the_order_and_takes_everything_that_fits():
-    parts = [text(100)] * 4
-    files = ["a.py", "a.py", "b.py", "c.py"]
-
-    assert whole_files(parts, files, 1_000) == [0, 1, 2, 3]
-
-
-def test_a_first_file_bigger_than_the_limit_is_read_by_its_first_parts():
-    parts = [text(400)] * 4
-    files = ["big.py"] * 4
-
-    assert whole_files(parts, files, 1_000) == [0, 1]
-
-
-def test_a_big_file_is_skipped_when_a_later_file_fits():
-    parts = [text(400)] * 4 + [text(100)]
-    files = ["big.py"] * 4 + ["small.py"]
-
-    assert whole_files(parts, files, 1_000) == [4]
 
 
 def test_every_part_gets_its_number_in_front_in_order():

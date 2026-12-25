@@ -80,7 +80,7 @@ def make_claims_extractor(
     def extract(artifact_id: str) -> tuple[Claim, ...]:
         # A dropped connection is a ClaimsError, so the answer goes on without
         # claims, like any other failure of this safety net.
-        read = read_parts(conn, artifact_id, limit=None, error=ClaimsError)
+        read = read_parts(conn, artifact_id, error=ClaimsError)
         if not is_text_side((chunk.source, chunk.text) for chunk in read.chunks):
             # D146: a reference that is code states no claims to check; the
             # comparison of the chosen files reads its code instead (D155).

@@ -86,7 +86,7 @@ def make_summarizer(
     conn: psycopg.Connection, client: LLMClient
 ) -> Callable[[str], str]:
     def summarize(artifact_id: str) -> str:
-        read = read_parts(conn, artifact_id, limit=None, error=StorageUnavailable)
+        read = read_parts(conn, artifact_id, error=StorageUnavailable)
         parts = [(chunk.source, chunk.text) for chunk in read.chunks]
         text, sections = map_reduce(client, parts)
         if sections:

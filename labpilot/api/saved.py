@@ -140,9 +140,6 @@ class SavedResults:
                 logger.warning("a saved %s* could not be read", prefix, exc_info=True)
         return values
 
-    def has(self, key: str) -> bool:
-        return self.read(key) is not None
-
 
 def saved_summary(
     saved: SavedResults, make: Callable[[str], str]

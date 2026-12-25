@@ -165,6 +165,6 @@ def judged(suspect: Finding, votes: Sequence[Vote | None]) -> Finding | None:
             effect = MAY_CHANGE
         sure = PROVEN if everybody else PROBABLE
         return replace(suspect, how=how, effect=effect, sure=sure)
-    if said and said <= {MINOR, REAL}:
+    if said == {MINOR}:
         return replace(suspect, effect=NOTHING, sure=PROVEN if all_voted else PROBABLE)
     return None

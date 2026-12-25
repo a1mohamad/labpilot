@@ -1,4 +1,4 @@
-"""The words of the COMPARE tool, version 3 (D173, D199).
+"""The words of the COMPARE tool (D173, D199).
 
 Two readings of the same pieces at the same time, each with its own job, found half
 again as much as one (M84: 101 against 67.5 of 172). The wording starts from there and

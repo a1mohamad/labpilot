@@ -75,36 +75,3 @@ def _to_file_edge(
     moved_on = sum(sizes[first : cut + 1])
     moved_back = sum(sizes[cut + 1 : last + 1])
     return before if moved_on <= moved_back else after
-
-
-def whole_files(parts: Sequence[str], files: Sequence[str], limit: int) -> list[int]:
-    """The parts of the files that fit in `limit` tokens, whole files only.
-
-    The files are taken in their order. A file that does not fit is skipped and
-    the next one is tried, so a smaller file can still fit. When nothing was
-    taken and the first file alone is bigger than the limit, its first parts up
-    to the limit are taken, so a file is never read for nothing.
-    """
-    sizes = [estimate_tokens(part) for part in parts]
-    runs: list[list[int]] = []
-    for index, name in enumerate(files):
-        if runs and files[runs[-1][0]] == name:
-            runs[-1].append(index)
-        else:
-            runs.append([index])
-
-    taken: list[int] = []
-    spent = 0
-    for run in runs:
-        cost = sum(sizes[i] for i in run)
-        if spent + cost <= limit:
-            taken += run
-            spent += cost
-    if taken or not runs:
-        return taken
-    for index in runs[0]:
-        if spent + sizes[index] > limit:
-            break
-        taken.append(index)
-        spent += sizes[index]
-    return taken

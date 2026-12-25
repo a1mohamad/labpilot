@@ -1,4 +1,4 @@
-from labpilot.prompts._groups import groups_of, whole_files
+from labpilot.prompts._groups import groups_of
 from labpilot.prompts.answer import (
     REFERENCE_NOTE,
     build_answer_prompt,
@@ -177,6 +177,5 @@ __all__ = [
     "resolve",
     "saved_text",
     "summary_groups",
-    "whole_files",
     "work_pieces",
 ]
