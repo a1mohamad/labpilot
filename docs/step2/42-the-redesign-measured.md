@@ -41,8 +41,8 @@ cause. The causes are counted by the same text patterns for every version; inven
 ### Before and after (M96)
 
 **Read this table with care.** (1) These are the questions the new system was improved on, for many rounds, so they favour it. (2) The causes are counted by
-text patterns, which counted too much on the held-out questions; there the hand count is used. (3) The code was changed after this run (D209 to D211): the final
-code has never run on the full set. The next measurement → [43](43-the-optimization-plan.md#how-it-is-measured).
+text patterns, which counted too much on the held-out questions; there the hand count is used. (3) The code was changed after this run (D209 to D212): the final
+code has never run on the full set, and the repairs of the review (D212) have run with prepared answers only, not with real models. The next measurement → [43](43-the-optimization-plan.md#how-it-is-measured).
 
 *"Before" is `main` at b029f86 with its real routes. "New, weak model" is the new code with Gemini 3.5 Flash-Lite for every call; "new" uses the real routes.*
 

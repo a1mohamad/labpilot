@@ -7,17 +7,17 @@
 
 **Next, in this order (the user):**
 
-1. The pull request of `refactor/redesign` and the review of all its new code. The docs were revised on the same branch (2026-12-25). The user merges.
+1. **The user merges** [pull request 5](https://github.com/a1mohamad/labpilot/pull/5) (`refactor/redesign`). The docs were revised and all its new code was reviewed on the same branch (2026-12-25): the repairs are D212, the places where the code is not as planned are [listed on 41](../step2/41-the-redesign.md#where-the-code-is-not-as-planned).
 2. Make it better in accuracy and speed, with new test pairs → [43, the optimization plan](../step2/43-the-optimization-plan.md) (V43 to V46).
 3. Slice 13: the big measurement of every model on every new task.
 
-Next free numbers: **D212, M101, V47**.
+Next free numbers: **D213, M101, V47**.
 
 ## Where the truth stands
 
 | subject | page |
 |---|---|
-| the design as it is in the code | [41, the redesign](../step2/41-the-redesign.md) (D170 to D184, D199 to D211) |
+| the design as it is in the code | [41, the redesign](../step2/41-the-redesign.md) (D170 to D184, D199 to D212) |
 | its numbers, and what is not good yet | [42, the measurements](../step2/42-the-redesign-measured.md) (M93 to M100) |
 | upload: summaries, claims, the match table | [37](../step2/37-slice-12-built.md) |
 | the gate: do A and B belong together? | [28](../step2/28-slice-8-gate.md) |
@@ -50,8 +50,8 @@ model beside a late one (the race), a memory of failed models, a full room or bu
 
 ## Last tests
 
-2026-12-25, the last code of `refactor/redesign`: unit and api 2,781 passed, 5 skipped; integration on the real Supabase database 145 passed; the
-new smoke test 6 of 6 (earlier the same day); ruff clean.
+2026-12-25, after the review: unit and api 2,876 passed, 5 skipped; integration on the real Supabase database 145 passed; ruff clean; the CI is green.
+The smoke test with real models passed 6 of 6 earlier the same day, BEFORE the repairs of the review.
 
 ## Open now
 

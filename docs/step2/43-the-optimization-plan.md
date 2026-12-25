@@ -21,12 +21,16 @@
 3. **The answer can spoil good notes:** on PA1 the notes said "probable" and the answer said "real bug".
 4. **Small pairs take too many steps.** SM1 has 16,454 tokens and is sent whole. The old product read it and answered in one call: 84 s. The new one needs 177 s: the first steps 33 s, two comparisons 75 s, a turn 18 s, the answer 34 s. Both name 6 of 6 causes.
 5. **Too few runs:** almost every number is one run.
+6. **The review's repairs (D212) are not measured with real models.** They make "proven" harder to get, so the share of "probable" findings may rise: look at it in the new start number.
+7. **A big reference in a full check** ("every difference"): each group of B meets only the files of A with similar names, at most 12,000 tokens. The rest is named as not compared.
+8. The other places where the code is not as planned → [the list on 41](41-the-redesign.md#where-the-code-is-not-as-planned).
 
 ## Ideas for speed
 
 | idea | why |
 |---|---|
 | a decision model for the gate, a normal model when it is unsure. A wrong "stop" ends the whole answer, so a normal model confirms every "stop" | the gate took 15.2 s on SM1 and 3.4 s on PA1; its input is about 3,000 tokens |
+| save the extracted results for the files, as D177 planned | the same numbers are read by a model again for every question |
 | the gate beside the first steps, or right after the upload | it reads only the two summaries, not the question |
 | a short path when A and B fit 30,000 tokens: one call reads everything and answers, the judges check only the bugs it claims | M98: one call 8 s against 43 s, but 14 against 17 of 23 causes and one invented bug; SM1 shows no gain from the extra steps |
 | start the second model after about 15 s, not 40 s (`HEDGE_REPORT`) | the answers are shorter than the old reports |
