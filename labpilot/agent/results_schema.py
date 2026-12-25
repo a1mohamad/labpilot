@@ -15,6 +15,8 @@ from labpilot.agent.work import Works
 
 RESULTS_TOOL_NAME = "list_numbers"
 MAX_NUMBERS = 40
+# How many calculated lines go into the notes: every turn and the answer read them.
+MAX_SUMS = 12
 
 TRAIN, VALIDATION, TEST = "training", "validation", "test"
 NOT_STATED = "not stated"
@@ -33,6 +35,12 @@ class Number:
     way: str
     quote: str
     place: Place
+
+
+# A number as people write it: 0.8226, 1,234.5, 1e-3.
+_NUMBER = r"-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][+-]?\d+)?"
+# What may not stand behind it: then the model gave only a part of the number.
+_GOES_ON = r"(?!\d|\.\d|,\d{3}(?!\d)|[eE][+-]?\d)"
 
 
 def results_schema(sides: Sequence[str]) -> dict[str, object]:
@@ -70,18 +78,21 @@ def read_numbers(arguments: dict[str, object], *, works: Works) -> tuple[Number,
 
 
 def _number(item: object, works: Works) -> Number | None:
-    if not isinstance(item, dict) or item.get("side") not in works:
+    if not isinstance(item, dict) or item.get("side") not in tuple(works):
         return None
     fields = {key: item.get(key) for key in ("line", "metric", "value")}
     if not all(isinstance(value, str) and value.strip() for value in fields.values()):
         return None
     line, metric, written = (value.strip() for value in fields.values())
-    digits = re.search(r"-?\d+(?:\.\d+)?", written)
-    # The whole number must stand in the line: "0.82" is not in "0.8226".
-    if digits is None or not re.search(
-        rf"(?<![\d.]){re.escape(digits[0])}(?![\d]|\.\d)", line
-    ):
+    digits = re.search(_NUMBER, written)
+    if digits is None:
         return None
+    # The whole number must stand in the line: "0.82" is not in "0.8226".
+    held = re.search(rf"(?<![\d.,]){re.escape(digits[0])}{_GOES_ON}(\s*%)?", line)
+    if held is None:
+        return None
+    if held[1] and "%" not in written:
+        written += "%"
     place = works[item["side"]].reported(line)
     if place is None:
         return None
@@ -89,7 +100,7 @@ def _number(item: object, works: Works) -> Number | None:
     return Number(
         side=item["side"],
         metric=metric,
-        value=float(digits[0]),
+        value=float(digits[0].replace(",", "")),
         written=written,
         data=item.get("data") if item.get("data") in DATA else NOT_STATED,
         way=" ".join(way.split()) if isinstance(way, str) else "",
@@ -120,34 +131,50 @@ def as_findings(numbers: Sequence[Number]) -> tuple[Finding, ...]:
     return tuple(found)
 
 
+def _other_scale(one: Number, two: Number) -> bool:
+    """Is one of them a percent and the other a share (82.3 and 0.823)? Their difference
+    means nothing."""
+    if ("%" in one.written) != ("%" in two.written):
+        return True
+    small, big = sorted((abs(one.value), abs(two.value)))
+    return 0 < small <= 1 < big <= 100 and 50 <= big / small <= 200
+
+
 def calculated(numbers: Sequence[Number]) -> tuple[str, ...]:
-    """What code may calculate, in sentences.
+    """What code may calculate, in at most MAX_SUMS sentences, what can be compared
+    first.
 
     Inside one work: training against validation or test. Between A and B: only the
     same metric on the same kind of data, and the sentence says what else must be equal.
     Everything else is named as not comparable, so nobody subtracts it.
     """
-    lines = []
+    lines, refused = [], []
     for one, two in product(numbers, numbers):
         if _word(one.metric) != _word(two.metric):
             continue
+        scale = _other_scale(one, two)
         gap = f"{abs(one.value - two.value):.4g}"
         if one.side == two.side:
-            if one.data == TRAIN and two.data in (VALIDATION, TEST):
+            if one.data == TRAIN and two.data in (VALIDATION, TEST) and not scale:
                 lines.append(
                     f"{one.side}, {one.metric}: {one.data} {one.written} against "
                     f"{two.data} {two.written}, a gap of {gap}"
                 )
         elif one.side == "A":
-            same = one.data == two.data != NOT_STATED
-            lines.append(
+            pair = (
                 f"{one.metric}: A {one.written} ({one.data}) against B {two.written} "
                 f"({two.data}): "
-                + (
-                    f"the difference is {gap}, if the data and the way of measuring "
-                    "are the same"
-                    if same
-                    else "NOT comparable, not the same kind of data"
-                )
             )
-    return tuple(dict.fromkeys(lines))
+            if one.data != two.data or one.data == NOT_STATED:
+                refused.append(f"{pair}NOT comparable, not the same kind of data")
+            elif scale:
+                refused.append(f"{pair}NOT comparable, one may be a percent")
+            else:
+                lines.append(
+                    f"{pair}the difference is {gap}, if the data and the way of "
+                    "measuring are the same"
+                )
+    unique = tuple(dict.fromkeys([*lines, *refused]))
+    if len(unique) <= MAX_SUMS:
+        return unique
+    return (*unique[:MAX_SUMS], f"{len(unique) - MAX_SUMS} more pairs are not shown")

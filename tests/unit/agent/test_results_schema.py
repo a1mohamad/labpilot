@@ -1,7 +1,12 @@
 import pytest
 
 from labpilot.agent.errors import ResultsError
-from labpilot.agent.results_schema import as_findings, calculated, read_numbers
+from labpilot.agent.results_schema import (
+    MAX_SUMS,
+    as_findings,
+    calculated,
+    read_numbers,
+)
 from tests.fakes import work
 
 PAPER = "# Results\nThe test F1 is 0.851, the mean of 3 seeds.\n"
@@ -80,3 +85,49 @@ def test_a_number_is_a_finding_with_its_line_and_its_way():
     (one,) = as_findings(read({**PAPER_F1, "way": "mean of 3 seeds"}))
     assert one.what == "A: F1 = 0.851 on test data, mean of 3 seeds"
     assert one.a.quote.startswith("The test F1")
+
+
+@pytest.mark.parametrize(
+    ("written", "value"),
+    [("1e-3", 0.001), ("1,234.5", 1234.5), ("-2.5E+2", -250.0), ("82.3%", 82.3)],
+)
+def test_a_number_is_read_whole(written, value):
+    line = f"test loss {written} at the end"
+    works = {"A": work("A", {"r.md": line})}
+    given = {"numbers": [number("A", line, written, "test", "loss")]}
+    assert read_numbers(given, works=works)[0].value == pytest.approx(value)
+
+
+@pytest.mark.parametrize("cut", ["1", "1,234"])
+def test_a_part_of_a_number_is_not_the_number(cut):
+    line = "test loss 1e-3, then 1,234.5"
+    works = {"A": work("A", {"r.md": line})}
+    with pytest.raises(ResultsError):
+        read_numbers({"numbers": [number("A", line, cut, "test")]}, works=works)
+
+
+def reported(side, written, data="test"):
+    line = f"{data} f1 {written}"
+    works = {side: work(side, {"r.md": line})}
+    given = {"numbers": [number(side, line, written.rstrip("%"), data)]}
+    return read_numbers(given, works=works)
+
+
+@pytest.mark.parametrize(("a", "b"), [("82.3%", "0.823"), ("82.3", "0.823")])
+def test_a_percent_is_never_subtracted_from_a_share(a, b):
+    # "F1: A 82.3% against B 0.823: the difference is 81.48" is an invented gap.
+    (line,) = calculated((*reported("A", a), *reported("B", b)))
+    assert "81" not in line and "NOT comparable" in line
+    (line,) = calculated((*reported("A", "82.3%"), *reported("B", "80.3%")))
+    assert "the difference is 2," in line
+
+
+def test_a_long_log_does_not_fill_the_notes_with_sums():
+    many = [reported(side, f"0.{n}1") for side in "AB" for n in range(10, 30)]
+    lines = calculated([one for held in many for one in held])
+    assert len(lines) <= MAX_SUMS + 1 and "more" in lines[-1]
+
+
+def test_a_side_that_is_no_text_is_no_side():
+    bad = {**PAPER_F1, "side": ["A"]}
+    assert [n.side for n in read(bad, TRAIN_F1)] == ["B"]
