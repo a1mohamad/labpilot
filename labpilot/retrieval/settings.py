@@ -59,7 +59,8 @@ def _python_settings(code: str, shift: int = 0) -> list[Setting]:
         for arg, default in pairs:
             value = _literal(default)
             if value is not None:
-                out.append((owner, arg.arg, value, fn.lineno + shift))
+                # The line of the VALUE: "def f(" shows nothing that can be quoted.
+                out.append((owner, arg.arg, value, default.lineno + shift))
 
     def assigns(body: list[ast.stmt], owner: str) -> None:
         for node in body:
@@ -94,7 +95,7 @@ def _python_settings(code: str, shift: int = 0) -> list[Setting]:
             value = _literal(given[0]) if given else None
             if names and value is not None:
                 name = names[-1].lstrip("-")
-                out.append(("argparse", name, value, node.lineno + shift))
+                out.append(("argparse", name, value, given[0].lineno + shift))
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             defaults(node, node.name)

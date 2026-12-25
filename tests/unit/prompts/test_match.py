@@ -119,3 +119,20 @@ def test_the_table_can_show_the_real_line_of_each_setting():
     assert "(A: `p.add_argument('--epochs', default=90, type=int)`)" in table
     assert "(B: `g.add_argument('--epochs', type=int, default=300)`)" in table
     assert "lr" not in table.split("\n")[-1] and "(A L1)" not in table
+
+
+def test_the_shown_line_of_a_setting_is_the_line_that_sets_it():
+    # Its value stands some lines below "def": a model can only quote what it is shown.
+    code = "class Net:\n    def __init__(\n        self,\n        lr={},\n    ): ...\n"
+    table = match_table(
+        {"n.py": code.format(0.1)}, {"n.py": code.format(0.2)}, quoted=True
+    )
+    assert "(A: `lr=0.1,`)" in table and "(B: `lr=0.2,`)" in table
+
+
+def test_the_line_of_an_option_is_the_one_with_its_default():
+    code = "p.add_argument(\n    '--epochs',\n    default={},\n)\n"
+    table = match_table(
+        {"t.py": code.format(90)}, {"t.py": code.format(300)}, quoted=True
+    )
+    assert "default=90," in table and "default=300," in table
