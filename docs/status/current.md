@@ -60,7 +60,7 @@ new smoke test 6 of 6 (earlier the same day); ruff clean.
 - **"Always under 5 minutes" is not proven.** The mean was 109 s on the development questions; the slowest held-out answer took 328 s (one run each).
 - **A live check of streaming** for Gemini 4 Hydrogen, Token Harbor and Cloudflare is owed ([33.8](../archive/step2/33-slice-11-routing.md#338-slice-11-is-closed-the-last-work-and-the-closing-review--2026-11-24)).
 - **The upload of a big repository** (time, embedding quota, database space) was never checked (S12-19).
-- **Three database tests failed once** with no known reason ([34](../step2/34-cleanup-before-slice-12.md#ci-after-the-merge-2026-11-24-to-26)).
+- **One database test failed once** with no known reason ([34](../step2/34-cleanup-before-slice-12.md#ci-after-the-merge-2026-11-24-to-26)).
 - **At the end of Step 2: better citations** (the user's plan), with a check that refuses an answer whose citations cannot be opened
   ([29.20](../step2/29b-slice-9-followups.md)). D207 repairs only their form.
 - Slice 13 measures everything on many pairs ([27.1 and 27.2](../step2/27-slice-7-decisions-and-slice-13.md), [33.5](../step2/33-slice-11-routing.md)).

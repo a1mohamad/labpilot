@@ -88,7 +88,7 @@ hunt); part 2, think together about how the system can use the chosen files well
 **D170, M91, V38**.
 
 **UPDATE 2026-12-20:** the full dev test is complete and the answer step has a strong candidate (scratch only, **not decided**)
-→ [38, the 2026-12-20 section](../step2/38-slice-12-vague-to-clear-study.md#2026-12-20-the-full-dev-test-is-complete-and-the-answer-step-is-found).
+→ [38, the 2026-12-20 section](../archive/step2/38-slice-12-vague-to-clear-study.md#2026-12-20-the-full-dev-test-is-complete-and-the-answer-step-is-found).
 With today's answer step C12 gives no gain in the answers (router 210 / 199 → 215 / 203 of 383, 2 runs). The limit is ONE
 call, not the wording (V35 tested): **K2T**, two calls at the same time (settings / behaviour) with HIGH thinking, states
 67.5 → **101** of 172 items on the same files (16 questions, 2 runs). With it C12 is ahead of your words with the router
@@ -96,7 +96,7 @@ call, not the wording (V35 tested): **K2T**, two calls at the same time (setting
 questions, the router, the held-out pairs. Next free numbers: **D168, M87**.
 
 **UPDATE 2026-12-19:** the full test of C12, day 1 (scratch only, stopped by the quota, **not decided**) →
-[38, the 2026-12-19 section](../step2/38-slice-12-vague-to-clear-study.md#2026-12-19-the-full-test-of-c12-day-1-stopped-by-the-quota).
+[38, the 2026-12-19 section](../archive/step2/38-slice-12-vague-to-clear-study.md#2026-12-19-the-full-test-of-c12-day-1-stopped-by-the-quota).
 All 201 dev questions rewritten and read; on the 46 keyed A+B questions the router reads 314 → 322 of 383 targets with
 C12, but the ANSWERS show no gain yet (194 → 196 of 357, 1 run, 44 questions). The biggest loss is now the answer step:
 it states about 65% of the targets whose file it read. Agreed V34 (trace functions and classes, never whole helper
@@ -106,7 +106,7 @@ the test with C12 unchanged, then the answer step, the router, and only then a s
 M82**.
 
 **UPDATE 2026-12-18:** the fourth study day of vague to clear (scratch only, prototype numbers, **not decided**) →
-[38, the 2026-12-18 section](../step2/38-slice-12-vague-to-clear-study.md#2026-12-18-the-fourth-study-day-c12-and-the-chooser-fixes).
+[38, the 2026-12-18 section](../archive/step2/38-slice-12-vague-to-clear-study.md#2026-12-18-the-fourth-study-day-c12-and-the-chooser-fixes).
 C7 over 3 runs = C9; the drop after C7 came from `ask` replacing the question. New candidate **C12** (C9 + `ask` only
 an offer, both sides kept, a clear question unchanged, a word that fits several parts means all): router mean 94 →
 **116**, clear questions kept **46/46**. The chooser fixes, measured offline: two router calls joined (124), + linked
@@ -114,7 +114,7 @@ files (131); both simulated from stored runs. Agreed: V32 (the order of the work
 numbers: **D168, M77**.
 
 **UPDATE 2026-12-17:** the third study day of vague to clear (scratch only, a candidate, **not decided**) →
-[38, the 2026-12-17 section](../step2/38-slice-12-vague-to-clear-study.md#2026-12-17-the-third-study-day-rich-input-simple-output).
+[38, the 2026-12-17 section](../archive/step2/38-slice-12-vague-to-clear-study.md#2026-12-17-the-third-study-day-rich-input-simple-output).
 The user's diagnosis: the FINAL clear question was too detailed and misled the choosers. New design **C9, rich input,
 simple output** (V29): the node reads everything, fills small slots and writes ONE plain question of about 13 words,
 never removing the user's words. File reach on the G2 A+B questions (159 targets, 3 runs each, the same day): router
@@ -123,7 +123,7 @@ the default chooser and both choosers are measured the same way (V30). Next: che
 then the full test (answers, held-out pairs, chat) (V31). Next free numbers: **D168, M72**.
 
 **UPDATE 2026-12-16:** the second study day of vague to clear (scratch only, **not solved**, no D number) →
-[38, the 2026-12-16 section](../step2/38-slice-12-vague-to-clear-study.md#2026-12-16-the-second-study-day-root-cause-and-a-new-design).
+[38, the 2026-12-16 section](../archive/step2/38-slice-12-vague-to-clear-study.md#2026-12-16-the-second-study-day-root-cause-and-a-new-design).
 The ROOT CAUSE of "no gain" was found (M63): the rewrite did the planner's job (it named files, the planner copied
 65-80% of them). A new design (clarify in the user's scope with no file paths, keep the user's own words beside it, add
 aspect questions for a broad wish; each planned) reached 128 against 101 for the user's words on the G2 screen (M65,

@@ -96,4 +96,4 @@ mistakes (it stopped without need; it went on and answered the wrong thing). Ope
 replace the planner's for unclear questions, or do both stay) and whether the buttons under the answer are used.
 
 Rules and background of the pause: [D109](../archive/step2/31a-slice-10-design.md#313-decisions). The measurements of C12:
-[38](../step2/38-slice-12-vague-to-clear-study.md#2026-12-18-the-fourth-study-day-c12-and-the-chooser-fixes).
+[38](../archive/step2/38-slice-12-vague-to-clear-study.md#2026-12-18-the-fourth-study-day-c12-and-the-chooser-fixes).
