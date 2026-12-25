@@ -123,6 +123,12 @@ def test_a_work_that_was_stored_without_its_texts_has_none(db):
     assert read_files(db, "old") == {}
 
 
-def test_a_database_that_does_not_have_the_table_yet_still_answers(db):
-    db.execute("drop table files")
-    assert read_files(db, "old") == {}
+def test_a_database_that_does_not_have_the_table_yet_still_answers(db, schema_name):
+    # Only for this test: everything is rolled back, because the tests after it need the
+    # table. And only this schema is on the path: a bare `drop table files` would fall
+    # through to the REAL table when the test schema has none (2026-12-25).
+    with db.transaction(force_rollback=True):
+        db.execute(f"set local search_path to {schema_name}")
+        db.execute(f"drop table {schema_name}.files")
+        assert read_files(db, "old") == {}
+    assert db.execute("select to_regclass(%s)", (f"{schema_name}.files",)).fetchone()[0]
