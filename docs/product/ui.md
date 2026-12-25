@@ -44,7 +44,13 @@ Effort (Low, Medium, High) is how much the model thinks and writes. Strength (Fa
 
 #### The button "Optimize prompt" (an idea of the user, 2026-10-22)
 
-It writes the question again BEFORE it is sent, with the same step that does it in the background today (C12, D168). The new text goes into the box, and the person may change it. When the question is already clear, the page says so. It costs one model call for each click. Low priority: after chats on the server, "new chat" and live progress.
+It writes the question again BEFORE it is sent. The new text goes into the box, and the person may change it, take it back with one click, or send it. **It works for every question, also for a clear one and also without files** (the user, 2026-12-25, V55): the page then says that the question was clear already, and still offers a better version. It never sends by itself.
+
+- **With files:** the step that does it in the background today (C12, D168): a short question for our search.
+- **Without files:** a prompt optimizer with its own instruction and its own context → [the design and what others do](../step2/43-the-optimization-plan.md#a-prompt-optimizer-for-questions-without-files).
+- The page shows what the optimizer ADDED (its assumptions), because a changed meaning is the biggest danger.
+
+It costs one model call for each click. Low priority: after chats on the server, "new chat" and live progress.
 
 #### When to stop and ask the user (V33, 2026-12-18)
 

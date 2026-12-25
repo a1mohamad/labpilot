@@ -16,6 +16,7 @@ test cases. **No idea on this page is built yet.** The design is on [41](41-the-
 | **V52** | **Seven ideas, in the order of the table below** (the user agreed, 2026-12-25). Speed first, because faster runs make every later test faster |
 | **V53** | **Test one STEP many times on saved prompts, and the whole agent only for a winner.** Equal runs of one agent differ by 2 to 6 points, and small differences need tens of runs ([study](https://arxiv.org/abs/2602.07150)). So three runs of the whole agent show only big gains |
 | **V54** | **Questions without files: first run them, then add more, then repair** (the user, 2026-12-25). 12 pairs are too few for a score that we can trust. After the first run they grow to about 50 pairs (an estimate) → [below](#questions-without-files) |
+| **V55** | **A prompt optimizer for questions without files, with its own instruction and its own context** (the user, 2026-12-25). The button works for every question, also for a clear one. If it also runs by itself in the background is decided by a measurement → [below](#a-prompt-optimizer-for-questions-without-files) |
 
 ## What our saved runs say
 
@@ -71,8 +72,52 @@ longer chats; about half go into the closed groups, written by a separate sessio
 - Models are bad at seeing whether a request is complete. When they do ask, the result gets much better: up to 74% in a test with programming tasks
   ([Ambig-SWE](https://arxiv.org/abs/2502.13069); only the summary was read).
 
-**The idea to test first** (an idea, not a rule): add the missing situations to the `CHAT` instruction in general words, one short sentence each. **The danger is an assistant that always asks back.**
+**A first idea to test** (not a rule): add the missing situations to the `CHAT` instruction in general words, one short sentence each. **The danger is an assistant that always asks back.**
 The twins show this, so look at the number of each reaction (`chat: answer`, `chat: ask`, ...) and not only at the sum.
+
+### A prompt optimizer for questions without files
+
+*An idea of the user (V55). Nothing is built. Today a question without files goes to the answer as it was written (`agent/clear.py`), together with the last 4 questions and the last answer.*
+
+**It must not be the rewrite that we have for files** (C12, D168). That one makes a SHORT question for our search, and every detail that it adds misleads the tools. An optimizer for a chat
+makes the wish COMPLETE for the model that answers. It is another job, so it gets another instruction.
+
+**Do other people do this?** (read on 2026-12-25)
+
+| who | what they do | read |
+|---|---|---|
+| [Roo Code](https://docs.roocode.com/features/enhance-prompt), [bolt.new](https://github.com/stackblitz/bolt.new), [Augment](https://docs.augmentcode.com/cli/interactive/prompt-enhancer) | a button. The new text goes into the box, the user reads it, changes it or takes it back, and sends it himself. Roo can add the chat so far. The instruction is only one or two sentences | the code of the first two, the docs of Augment |
+| [prompt-optimizer](https://github.com/linshenkx/prompt-optimizer) (44,000 stars) | the whole product is a prompt optimizer: keep the wish, remove what is unclear, add what is missing, do not answer | its instructions |
+| big chat assistants, for normal text questions in the background | we found no source that says so. For pictures (DALL-E 3) and for search it is known | - |
+
+So the **button is common**. A hidden rewrite of every chat question is not something that we could show others to do.
+
+**Does it make answers better?**
+
+| study | result |
+|---|---|
+| [Microsoft, 2025](https://arxiv.org/abs/2503.16789): real chats in which the user was not happy | with GPT-4o the new answer was better in 69%, worse in 8%. On 500 random places in chats: 77% and 6%. A thinking model gained less. A judge model counted; people checked 100 and mostly agreed |
+| the same study | **a weak model that answers did not gain: 24% better, 40% worse** (Llama 3 8B). A small model can do the REWRITING when a strong one answers (52% better, 17% worse). It helps more later in a chat; at the start of a chat the authors say: ask, do not guess |
+| [BPO](https://arxiv.org/abs/2311.04155), 2023 | 22 points more wins for ChatGPT, 10 for GPT-4 |
+| [Huawei, 2025](https://arxiv.org/abs/2505.08303) | very little on big models: three methods gave DeepSeek V3 and Gemini 2.0 Flash 1 to 3% on average, and BPO moved them by less than 1 point, up or down. (Fixed tests: naming a feeling or a topic, short summaries; not chats) |
+| [a test with 1,900 people](https://mitsloan.mit.edu/ideas-made-to-matter/study-generative-ai-results-depend-user-prompts-much-models) (pictures, DALL-E 3) | **a hidden rewrite made the result 58% worse**, because it added details and changed the meaning |
+
+What we learn: it can help much in open questions, the danger is a changed meaning, and the user should see the new text.
+
+**The design to test** (ideas, not rules)
+
+1. **One optimizer, two uses.** The button: always there, also for a clear question; the text goes into the box, with an undo. In the background: only if the measurement says so.
+2. **Its own context:** the question in the user's own words, the last 4 questions, the last answer. No summaries and no pieces of files.
+3. **Its answer has four fields:** `question` (the better question), `already_clear` (yes or no), `added` (every assumption that it put in, so that the page can show it; the idea of the Microsoft study), and
+   `ask` (one short question, when the wish cannot be known).
+4. **Its rules:** keep the wish, the language and the level of the user; do not answer; do not invent a file, a number or a name; a short question stays short; and **do not repair a false statement silently**:
+   "Why does Adam not need a learning rate?" must keep its mistake, or the answer cannot correct it.
+5. **In the background the answer gets BOTH texts,** the user's own words and the new question, as in [Rephrase and Respond](https://arxiv.org/abs/2311.04205). Then a bad rewrite does less harm.
+6. Files are open, but the question does not need them: this optimizer is the right one there too. Today C12 rewrites it with the files in view.
+
+**How we decide** (on the chat pairs, the same models, three runs): (a) as today; (b) only the new question; (c) both texts; (d) no extra call: the answer model first says the question again and then answers.
+Count the rules, the number of each reaction, the seconds and the calls. The background step stays only when it wins by more than equal runs differ, and when `chat: correct the question` and `chat: ask` do not fall.
+The button does not wait for this result, because there the user decides.
 
 ## Where the design is still weak
 
