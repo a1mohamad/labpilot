@@ -1,12 +1,14 @@
-"""Lesson 3 bench results (section 33): for each task, each model family's
-accuracy 0..1, median seconds and number of cases, measured with the product
-prompts and readers on the labelled cases. WRITTEN BY A SCRIPT
-(scripts/routing/analyze_bench.py) from the bench log,
-artifacts/routing-bench/logs/bench.jsonl.
-A family that is not here gets an accuracy guessed from its strength.
-The tasks of the redesign (2026-12-25) are measured by hand on the development pairs
-(docs page 42): their old rows went with the old prompts (D184). "claims_rank" keeps the
-rows of the old planner, a task of the same kind, until slice 13 measures it."""
+"""The measured results of the models: for each task, each model family's accuracy 0..1,
+median seconds and number of cases. A family that is not here gets an accuracy guessed
+from its strength, and a result on few cases is pulled toward that guess (routes.py).
+
+- "claims", "claims_rank", "gate", "respond_chat" and "summary": the bench of slice 11
+  (section 33) with today's prompts. "claims_rank" keeps the rows of the old planner, a
+  task of the same kind, until slice 13 measures it.
+- the seven tasks of the redesign: scripts/routing/bench_tasks.py on 2026-12-25, one
+  run, each model alone, five to seven real prompts of the development pairs and the
+  clean cases; "judge" counts every verdict on suspects with a proven truth (M95 and
+  M97 on docs page 42). The big test of all models is slice 13."""
 
 ACCURACY: dict[str, dict[str, tuple[float, float, int]]] = {
     "claims": {
@@ -131,5 +133,44 @@ ACCURACY: dict[str, dict[str, tuple[float, float, int]]] = {
         "Nemotron 3.5 Lightning": (0.83, 8.9, 6),
         "North Mini Code": (0.00, 999.0, 2),
         "MiMo V2.5": (0.00, 999.0, 2),
+    },
+    "rewrite": {
+        "Gemini 3.5 Flash-Lite": (1.00, 2.7, 5),
+        "MiniMax M3.1 Flash": (1.00, 4.5, 5),
+        "DeepSeek V4.1 Flash": (1.00, 4.8, 5),
+    },
+    "investigate": {
+        "DeepSeek V4.1 Flash": (0.90, 14.0, 5),
+        "Gemini 3.5 Flash-Lite": (0.87, 3.7, 5),
+        "MiniMax M3.1 Flash": (0.80, 10.9, 5),
+    },
+    "compare": {
+        "MiniMax M3.1 Flash": (0.98, 22.5, 7),
+        "DeepSeek V4.1 Flash": (0.86, 41.2, 7),
+        "Gemini 3.5 Flash-Lite": (0.77, 5.2, 7),
+    },
+    "bug_check": {
+        "DeepSeek V4.1 Flash": (1.00, 25.9, 5),
+        "Ergo 1.0": (1.00, 42.2, 2),
+        "GLM-5.3 Flash": (0.93, 19.7, 5),
+        "Mistral 5 Nano": (0.90, 15.6, 5),
+        "Kimi K3": (0.89, 32.3, 3),
+        "MiniMax M3.1 Flash": (0.83, 20.6, 5),
+        "Gemini 3.5 Flash-Lite": (0.77, 4.9, 5),
+    },
+    "judge": {
+        "DeepSeek V4.1 Flash": (0.99, 14.1, 46),
+        "MiniMax M3.1 Flash": (0.88, 13.4, 12),
+        "Gemini 3.5 Flash-Lite": (0.87, 5.9, 42),
+    },
+    "respond_one": {
+        "Gemini 3.5 Flash-Lite": (0.95, 3.8, 5),
+        "MiniMax M3.1 Flash": (0.95, 8.3, 5),
+        "DeepSeek V4.1 Flash": (0.95, 8.5, 5),
+    },
+    "respond_two": {
+        "MiniMax M3.1 Flash": (0.95, 22.8, 5),
+        "Gemini 3.5 Flash-Lite": (0.92, 7.6, 5),
+        "DeepSeek V4.1 Flash": (0.92, 38.4, 5),
     },
 }
