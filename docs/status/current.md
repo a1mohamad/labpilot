@@ -50,7 +50,8 @@ model beside a late one (the race), a memory of failed models, a full room or bu
 
 ## Last tests
 
-2026-12-25, after the review: unit and api 2,876 passed, 5 skipped; integration on the real Supabase database 145 passed; ruff clean; the CI is green.
+2026-12-25, after the review: unit and api 2,876 passed, 5 skipped; integration on the real Supabase database 145 passed (four files in a
+second run, because the connection was dropped); ruff clean; the CI is green.
 The smoke test with real models passed 6 of 6 earlier the same day, BEFORE the repairs of the review.
 
 ## Open now
