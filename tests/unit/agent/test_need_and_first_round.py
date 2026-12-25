@@ -152,3 +152,13 @@ def test_all_changes_of_one_file_stay_in_one_comparison():
         {"m0.py"},
         {"m1.py"},
     ]
+
+
+@pytest.mark.parametrize("wants", ["results", "explain", "check"])
+def test_only_bugs_and_differences_have_a_complete_list(wants):
+    # "List all results" went to the full check, which has no tool for numbers: nothing
+    # was read, and the answer was written from nothing (2026-12-25).
+    need = Need(True, ("A", "B"), wants, everything=True)
+    assert settled(need, ("A", "B")).everything is False
+    kept = Need(True, ("A", "B"), "differ", everything=True)
+    assert settled(kept, ("A", "B")).everything is True

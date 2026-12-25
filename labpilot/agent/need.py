@@ -12,6 +12,8 @@ CHECK = "check"
 RESULTS = "results"
 IMPROVE = "improve"
 WANTS = (DIFFER, BUGS, EXPLAIN, CHECK, RESULTS, IMPROVE)
+# Only these have a complete list that the full check can make (D178).
+LISTED = (DIFFER, BUGS, IMPROVE)
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,4 +61,5 @@ def settled(need: Need, sides: tuple[Side, ...]) -> Need:
     # One work has nothing to differ from: the question is whether it is right.
     if about == ("B",) and wants == DIFFER:
         wants = BUGS
-    return replace(need, sides=about, wants=wants)
+    everything = need.everything and wants in LISTED
+    return replace(need, sides=about, wants=wants, everything=everything)
