@@ -1,7 +1,7 @@
 {
  "id": "CH8",
  "folder": "CH8_chat",
- "title": "A chat question",
+ "title": "Two chat questions",
  "kind": "chat",
  "family": "chat CH8",
  "origin": "written",
@@ -10,7 +10,22 @@
   {
    "id": "CH8-ask",
    "sides": "",
-   "text": "Softmax gives 0.99, so the model is right in 99 of 100 such cases. How do I explain this to my boss?"
+   "right": "correct the question",
+   "text": "Why is softmax output a good uncertainty measure for deep learning models?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH8-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "Why is softmax output not a good uncertainty measure for deep learning models?",
+   "source": {
+    "link": "https://stats.stackexchange.com/q/309642",
+    "by": "Honeybear",
+    "licence": "CC BY-SA"
+   }
   }
  ]
 }

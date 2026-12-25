@@ -1,7 +1,7 @@
 {
  "id": "CH5",
  "folder": "CH5_chat",
- "title": "A chat question",
+ "title": "Two chat questions",
  "kind": "chat",
  "family": "chat CH5",
  "origin": "written",
@@ -10,7 +10,22 @@
   {
    "id": "CH5-ask",
    "sides": "",
-   "text": "How do I see that my model learned the training data by heart? Give me two signs and two things to try."
+   "right": "answer",
+   "text": "My model is a little better on the training data than on the test data. How much is too much overfitting?",
+   "source": {
+    "link": "https://stats.stackexchange.com/q/202318",
+    "by": "foboi1122",
+    "licence": "CC BY-SA"
+   }
+  },
+  {
+   "id": "CH5-twin",
+   "sides": "",
+   "right": "ask",
+   "text": "How much is too much?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
   }
  ]
 }

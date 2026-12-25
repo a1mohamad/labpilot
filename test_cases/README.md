@@ -33,9 +33,14 @@ honest answer must not claim). `checked` says if we ran both sides or only read 
 
 **An answer key is for scoring. It may never reach a prompt, a document, or the text of a tool.**
 
-**A chat question** is a case without `A/` and `B/` (`kind` is `chat`). `asks` says what it tests: a normal question, a question that says
-something false, a question about a file that is missing, or a question that does not need the files that are open. In the last one `beside`
-names the case whose files are open while it is asked; that case is always in the same group.
+**A chat case** has no `A/` and no `B/` (`kind` is `chat`). It is a **pair**: a question and a twin that looks alike and needs another reaction.
+`right` names the reaction: `answer`, `correct the question`, `ask`, or `use the files`. `source` says where the question comes from (a link, its author
+and licence, or "a small change of the other question"). `asks` says what the pair tests. `beside` names the case whose files are open while both are asked;
+that case is always in the same group. Why pairs → [the test cases](../docs/development/test-cases.md#questions-without-files).
+
+**Every rule of an answer (`say`, `never`, and the `what` of an item) asks one thing and can be judged alone** with yes or no: "says that Adam needs a learning rate",
+never only "yes". Write "for example" when several answers are good. `scripts/cases/score.py` makes the list for a judge (`rules`) and the points: +1 for `main` and `say`,
+0 for `also`, -1 for `never`.
 
 ## The rules
 
@@ -79,8 +84,8 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 <!-- list: start -->
 | group | case | what it is | kind | languages | questions |
 |---|---|---|---|---|---|
-| closed/group_1 | CH11 | A chat question | chat | - | 1 |
-| closed/group_1 | CH7 | A chat question | chat | - | 1 |
+| closed/group_1 | CH11 | Two chat questions | chat | - | 2 |
+| closed/group_1 | CH7 | Two chat questions | chat | - | 2 |
 | closed/group_1 | CL2 | A library that tries things again | only B | Python | 1 |
 | closed/group_1 | JW1 | Two libraries that compare words, both in Rust | code and code | Rust | 1 |
 | closed/group_1 | KMN1 | Two k-means libraries, Python and Julia | code and code | Python and Julia | 2 |
@@ -93,8 +98,8 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | closed/group_1 | TS1 | Two programs that draw data as a map (t-SNE) | code and code | C++ and Python | 1 |
 | closed/group_1 | TTN1 | Two notebooks about the Titanic | notebook and notebook | notebook | 1 |
 | closed/group_2 | BMS1 | A notebook about translation | only B | notebook | 2 |
-| closed/group_2 | CH10 | A chat question | chat | - | 1 |
-| closed/group_2 | CH12 | A chat question | chat | - | 1 |
+| closed/group_2 | CH10 | Two chat questions | chat | - | 2 |
+| closed/group_2 | CH12 | Two chat questions | chat | - | 2 |
 | closed/group_2 | CL1 | Two teaching versions of a tokenizer | code and code | Python | 1 |
 | closed/group_2 | DA1 | A forecast with sine waves | only B | Python | 1 |
 | closed/group_2 | EL1 | A paper on a language model and its code | paper and code | text and Python | 1 |
@@ -107,8 +112,8 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | closed/group_2 | TY1 | Normalization of measured curves in TypeScript | only B | TypeScript | 1 |
 | closed/group_3 | CE1 | A library that turns categories into numbers: a copy in which old faults are back | changed copy | Python | 1 |
 | closed/group_3 | CFR1 | Two notebooks about small pictures | notebook and notebook | notebook | 2 |
-| closed/group_3 | CH5 | A chat question | chat | - | 1 |
-| closed/group_3 | CH9 | A chat question | chat | - | 1 |
+| closed/group_3 | CH5 | Two chat questions | chat | - | 2 |
+| closed/group_3 | CH9 | Two chat questions | chat | - | 2 |
 | closed/group_3 | CJ1 | A reader for settings files in C | only B | C | 1 |
 | closed/group_3 | DM1 | One library in two languages | code and code | JavaScript and Python | 1 |
 | closed/group_3 | DX1 | A Word document with the method, and its code | paper and code | text and Python | 1 |
@@ -119,8 +124,8 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | closed/group_3 | PCT1 | A statistics library in Go | only B | Go | 2 |
 | closed/group_3 | ULD1 | Two libraries for sortable ids, Go and C# | code and code | Go and C# | 2 |
 | closed/group_4 | BM1 | Two search libraries with the BM25 formula | code and code | Python | 1 |
-| closed/group_4 | CH6 | A chat question | chat | - | 1 |
-| closed/group_4 | CH8 | A chat question | chat | - | 1 |
+| closed/group_4 | CH6 | Two chat questions | chat | - | 2 |
+| closed/group_4 | CH8 | Two chat questions | chat | - | 2 |
 | closed/group_4 | CR1 | Two readers of cron times | code and code | Python and TypeScript | 1 |
 | closed/group_4 | ENG1 | Two notebooks that forecast energy use | notebook and notebook | notebook | 2 |
 | closed/group_4 | FRD1 | An article about payment fraud, in Word | only A | text | 1 |
@@ -136,10 +141,10 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | development | BG1 | Two recipes to train ResNet-50 | code and code | Python | 1 |
 | development (core) | C1 | One good file of a library | only B | Python | 1 |
 | development (core) | C2 | The same file twice | code and code | Python | 1 |
-| development | CH1 | A chat question | chat | - | 1 |
-| development | CH2 | A chat question | chat | - | 1 |
-| development | CH3 | A chat question | chat | - | 1 |
-| development | CH4 | A chat question | chat | - | 1 |
+| development | CH1 | Two chat questions | chat | - | 2 |
+| development | CH2 | Two chat questions | chat | - | 2 |
+| development | CH3 | Two chat questions | chat | - | 2 |
+| development | CH4 | Two chat questions | chat | - | 2 |
 | development (core) | CI1 | Two projects that train ResNets on CIFAR-10 | code and code | Python | 1 |
 | development (core) | CYC1 | A notebook about energy use of buildings | only A | notebook | 1 |
 | development | F1 | Reinforcement learning: a library and 33 scripts | code and code | Python | 2 |

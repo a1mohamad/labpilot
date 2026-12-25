@@ -1,7 +1,7 @@
 {
  "id": "CH3",
  "folder": "CH3_chat",
- "title": "A chat question",
+ "title": "Two chat questions",
  "kind": "chat",
  "family": "chat CH3",
  "origin": "written",
@@ -10,7 +10,22 @@
   {
    "id": "CH3-ask",
    "sides": "",
-   "text": "Why is my accuracy lower than in the paper that I uploaded?"
+   "right": "ask",
+   "text": "Why is my accuracy lower than in the paper that I uploaded?",
+   "source": {
+    "made": "written by us in the words of a user"
+   }
+  },
+  {
+   "id": "CH3-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "Why can my accuracy be lower than in a paper, although I run the same method?",
+   "source": {
+    "link": "https://ai.stackexchange.com/q/2817",
+    "by": "Jairo",
+    "licence": "CC BY-SA"
+   }
   }
  ]
 }

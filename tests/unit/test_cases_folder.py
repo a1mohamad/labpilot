@@ -9,7 +9,7 @@ import pytest
 
 from scripts.cases.cases import QUESTIONS, Case, load_cases, seal, unseal
 from scripts.cases.check import faults, languages, lonely_chats
-from scripts.cases.score import score
+from scripts.cases.score import question_points, rules, score
 
 HOME = "test_cases/"
 CASE_FILES = {"EXPECTED.md", "key.json", "key.sealed", "case.json", "queries.json"}
@@ -97,11 +97,20 @@ def test_the_case_beside_a_chat_question_is_in_the_same_group():
     assert not lonely_chats(CASES)
 
 
+def chat_question(name: str, right: str, **more) -> dict:
+    asked = {"id": f"CH0-{name}", "sides": "", "text": "lr?", "right": right}
+    return asked | {"source": {"made": "by us"}} | more
+
+
 def chat_case(folder: Path, **about):
     told = {"id": "CH0", "folder": folder.name, "title": "x", "kind": "chat"}
     told |= {"family": "x", "origin": "written", "asks": "a normal question"}
-    told |= {"questions": [{"id": "CH0-ask", "sides": "", "text": "lr?"}]} | about
-    key = {"items": [], "answers": {"CH0-ask": {"say": ["the step size"]}}}
+    told |= {
+        "questions": [chat_question("ask", "answer"), chat_question("twin", "ask")]
+    }
+    told |= about
+    answers = {q["id"]: {"say": ["the size of a step"]} for q in told["questions"]}
+    key = {"items": [], "answers": answers}
     folder.mkdir(parents=True)
     for name, data in (("case", told), ("key", key)):
         (folder / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
@@ -114,6 +123,35 @@ def test_the_checker_accepts_a_chat_question_and_wants_no_files_in_it(tmp_path):
     assert faults(chat_case(tmp_path / "one")) == []
     assert "has no A and no B" in " ".join(faults(chat_case(tmp_path / "two", B=side)))
     assert "no 'asks'" in " ".join(faults(chat_case(tmp_path / "three", asks="")))
+
+
+@pytest.mark.parametrize(
+    ("questions", "said"),
+    [
+        ([chat_question("ask", "answer")], "is a pair"),
+        ([chat_question("a", "ask"), chat_question("b", "ask")], "is a pair"),
+        ([chat_question("a", "ask"), chat_question("b", "guess")], "no known 'right'"),
+        (
+            [chat_question("a", "ask"), chat_question("b", "answer", source={})],
+            "where it comes from",
+        ),
+        (
+            [chat_question("a", "answer"), chat_question("b", "use the files")],
+            "no case beside it",
+        ),
+    ],
+)
+def test_the_checker_wants_a_pair_that_needs_two_reactions(tmp_path, questions, said):
+    found = " ".join(faults(chat_case(tmp_path / "one", questions=questions)))
+
+    assert said in found
+
+
+def test_the_checker_finds_a_rule_that_nobody_can_judge_alone(tmp_path):
+    answers = {"X1-why": {"main": ["K1"], "never": "Yes"}}
+    found = faults(broken_case(tmp_path / "X1_case", key={"answers": answers}))
+
+    assert len(found) == 1 and "only yes or no" in found[0]
 
 
 def test_the_checker_finds_a_chat_question_beside_another_group(tmp_path, monkeypatch):
@@ -143,10 +181,29 @@ def test_a_family_counts_once_and_chat_has_its_own_number(tmp_path):
 
     cases = [work("a", "one"), work("b", "one"), work("c", "one"), work("d", "two")]
     cases.append(chat_case(tmp_path / "chat"))
-    points = {"a-why": 1.0, "b-why": 1.0, "c-why": 1.0, "d-why": 0.0, "CH0-ask": 0.2}
+    points = {"a-why": 1.0, "b-why": 1.0, "c-why": 1.0, "d-why": 0.0}
+    chat = {"CH0-ask": 1.0, "CH0-twin": -1.0}
 
-    assert score(cases, points) == {"works": 0.5, "only B": 0.5, "chat": 0.2}
-    assert score(cases, {"d-why": 1.0}) == {"works": 1.0, "only B": 1.0}
+    assert score(cases, points) == {"works": 0.5, "only B": 0.5}
+    assert score(cases, {"d-why": 1.0} | chat) == {
+        "works": 1.0,
+        "only B": 1.0,
+        "chat": 0.0,
+        "chat: answer": 1.0,
+        "chat: ask": 0.0,
+    }
+
+
+def test_a_false_claim_costs_points_and_an_extra_truth_costs_nothing(tmp_path):
+    items = [{"id": n, "kind": "fact", "what": f"names {n}"} for n in ("K1", "K2")]
+    answer = {"main": ["K1"], "also": ["K2"], "say": ["says no"], "never": "says yes"}
+    key = {"items": items, "answers": {"X1-why": answer}}
+    told = rules(broken_case(tmp_path / "X1_case", key=key), "X1-why")
+
+    assert told == [(1, "names K1"), (1, "says no"), (0, "names K2"), (-1, "says yes")]
+    assert question_points([(1, True), (1, True), (0, False), (-1, False)]) == 1
+    assert question_points([(1, True), (1, False), (0, True), (-1, False)]) == 0.5
+    assert question_points([(1, False), (1, False), (0, False), (-1, True)]) == -0.5
 
 
 def test_a_packed_answer_comes_back_unchanged_and_cannot_be_read_by_accident():

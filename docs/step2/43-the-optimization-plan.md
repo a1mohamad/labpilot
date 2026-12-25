@@ -11,7 +11,7 @@ test cases. **No idea on this page is built yet.** The design is on [41](41-the-
 |---|---|
 | **V43** | **The architecture comes first, and it stays.** What matters most to the user is that LabPilot is a correct agent system: every part has one clear job (the graph connects, the search finds pieces, the agent chooses the next action from what it found, the tools do one small job, code keeps the rules). The next work raises its accuracy and its speed inside this design |
 | **V44** | **Every correction is general** (the user; said again in capitals on 2026-12-25 as the most important rule of all). Read the errors, find the real cause, group them by kind, repair the kind, measure again. No repair for one case, no word from an answer key. LabPilot must work on a case it has never seen |
-| **V45** | **New cases for this work** (the user): DONE. There are 100 cases now: 43 for development, four closed groups of 13, and 5 that we wrote ourselves → [the test cases](../development/test-cases.md) (D213 to D217) |
+| **V45** | **New cases for this work** (the user): DONE. There are 100 cases now: 43 for development, four closed groups of 13, and 5 that we wrote ourselves → [the test cases](../development/test-cases.md) (D213 to D218) |
 | **V46** | **The list below holds ideas, not rules** (the user). Better ones are welcome, also from the work of other people. An idea stays only when it measures better |
 | **V52** | **Seven ideas, in the order of the table below** (the user agreed, 2026-12-25). Speed first, because faster runs make every later test faster |
 | **V53** | **Test one STEP many times on saved prompts, and the whole agent only for a winner.** Equal runs of one agent differ by 2 to 6 points, and small differences need tens of runs ([study](https://arxiv.org/abs/2602.07150)). So three runs of the whole agent show only big gains |
@@ -57,8 +57,8 @@ support this cause?" (the open jobs on [41](41-the-redesign.md#the-jobs-of-the-d
 ## How it is measured
 
 1. **First a small check:** the network, the smoke test once, five questions, and a look at the saved calls (D212 ran only with prepared answers).
-2. **The start number:** the code of today, real routes, three runs, on the **core** of the development cases (26 cases, 40 questions; a family counts once), and on the 4 chat questions, which have their own number. One single call, the first check only ("Fast answer"), and the full agent, on the same questions. If the agent does not win on a kind of pair, it is switched off there. Compare question by question, not only the sums.
+2. **The start number:** the code of today, real routes, three runs, on the **core** of the development cases (26 cases, 40 questions; a family counts once), and on the 4 pairs of chat questions, which have their own number. One single call, the first check only ("Fast answer"), and the full agent, on the same questions. If the agent does not win on a kind of pair, it is switched off there. Compare question by question, not only the sums.
 3. **One change at a time**, against that number, with the time, the calls and the invented findings beside the causes. Keep it when its gain is bigger than the difference between equal runs.
-4. **After each round, one closed group, once** (D215): 11 works and 2 chat questions. Then the next round. The last closed group is opened at the very end, for the best version and the start version, three runs, counted by hand.
+4. **After each round, one closed group, once** (D215): 11 works and 2 pairs of chat questions. Then the next round. The last closed group is opened at the very end, for the best version and the start version, three runs, counted by hand.
 5. Causes are counted by hand or by a checked judge: the text patterns also counted words under "what I could not check".
 6. One question at a time when the clock matters, and nothing else running on the computer.

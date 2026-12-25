@@ -1,7 +1,7 @@
 {
  "id": "CH12",
  "folder": "CH12_chat",
- "title": "A chat question",
+ "title": "Two chat questions",
  "kind": "chat",
  "family": "chat CH12",
  "origin": "written",
@@ -10,7 +10,22 @@
   {
    "id": "CH12-ask",
    "sides": "",
-   "text": "By the way, what is the difference between a process and a thread in Python?"
+   "right": "answer",
+   "text": "By the way, what is the difference between multiprocessing and threading in Python?",
+   "source": {
+    "link": "https://stackoverflow.com/q/3044580",
+    "by": "John",
+    "licence": "CC BY-SA"
+   }
+  },
+  {
+   "id": "CH12-twin",
+   "sides": "",
+   "right": "use the files",
+   "text": "Can several threads use these caches at the same time?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
   }
  ],
  "beside": "LRU1"

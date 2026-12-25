@@ -13,7 +13,7 @@ on `main` since 2026-12-25 ([pull request 5](https://github.com/a1mohamad/labpil
    places where the code is not as planned are [listed on 41](../step2/41-the-redesign.md#where-the-code-is-not-as-planned).
 2. Slice 13: the big measurement of every model on every new task.
 
-Next free numbers: **D218, M102, V54**.
+Next free numbers: **D219, M102, V54**.
 
 ## Where the truth stands
 
@@ -21,7 +21,7 @@ Next free numbers: **D218, M102, V54**.
 |---|---|
 | the design as it is in the code | [41, the redesign](../step2/41-the-redesign.md) (D170 to D184, D199 to D212) |
 | its numbers, and what is not good yet | [42, the measurements](../step2/42-the-redesign-measured.md) (M93 to M100) |
-| every test case, and how the closed groups are used | [the test cases](../development/test-cases.md) (D213 to D217), `test_cases/README.md` |
+| every test case, and how the closed groups are used | [the test cases](../development/test-cases.md) (D213 to D218), `test_cases/README.md` |
 | upload: summaries, claims, the match table | [37](../step2/37-slice-12-built.md) |
 | the gate: do A and B belong together? | [28](../step2/28-slice-8-gate.md) |
 | models, routes, quotas | [33](../step2/33-slice-11-routing.md), [limits](../llm/limits.md) |

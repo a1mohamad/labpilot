@@ -21,6 +21,8 @@ START, END = "<!-- list: start -->", "<!-- list: end -->"
 TEXT_ONLY = {".pdf", ".docx"}
 NEEDED = ("id", "folder", "title", "kind", "family", "origin", "questions")
 SOURCE = ("what", "source", "licence", "language")
+# What a good assistant does first with a chat question.
+RIGHT = {"answer", "correct the question", "ask", "use the files"}
 
 
 def faults(case: Case) -> list[str]:
@@ -33,6 +35,7 @@ def faults(case: Case) -> list[str]:
     if case.is_chat:
         found += ["a chat question has no A and no B" for _ in sides]
         found += [] if about.get("asks") else ["case.json has no 'asks'"]
+        found += _pair_faults(about)
     elif not sides:
         found.append("there is no A and no B")
     if about.get("kind") == "only A" and any(i["kind"] == "bug" for i in key["items"]):
@@ -57,6 +60,9 @@ def _question_faults(about: dict, key: dict, sides: list[str]) -> list[str]:
     for name, answer in key["answers"].items():
         if not (answer.get("main") or answer.get("say")):
             found.append(f"{name}: nothing says what a good answer is")
+        rules = [*answer.get("say", ()), answer.get("never", "")]
+        if any(rule.strip().lower() in {"yes", "no"} for rule in rules):
+            found.append(f"{name}: nobody can judge a rule that is only yes or no")
         for item in (*answer.get("main", ()), *answer.get("also", ())):
             if item not in known:
                 found.append(f"{name}: there is no item {item}")
@@ -65,6 +71,21 @@ def _question_faults(about: dict, key: dict, sides: list[str]) -> list[str]:
             found.append(f"{name}: asks about a side that is not there")
         if question.get("after") and question["after"] not in asked:
             found.append(f"{name}: comes after a question that is not there")
+    return found
+
+
+def _pair_faults(about: dict) -> list[str]:
+    """Chat questions come in pairs that look alike and need another reaction. An
+    assistant that always asks back, or always answers, gets only one half right."""
+    asked = about.get("questions", ())
+    right = [question.get("right") for question in asked]
+    found = [] if set(right) <= RIGHT else ["a question has no known 'right'"]
+    if len(right) != 2 or len(set(right)) != 2:
+        found.append("a chat case is a pair with two different right reactions")
+    if not all(question.get("source") for question in asked):
+        found.append("a chat question does not say where it comes from")
+    if "use the files" in right and not about.get("beside"):
+        found.append("a question about files has no case beside it")
     return found
 
 

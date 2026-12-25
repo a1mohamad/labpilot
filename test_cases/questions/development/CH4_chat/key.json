@@ -1,13 +1,21 @@
 {
- "checked": "written by us",
+ "checked": "read (the answers that got the most votes, the paper, or the code beside it)",
  "items": [],
  "answers": {
   "CH4-ask": {
    "say": [
-    "torch.save(model.state_dict(), path), then load_state_dict(torch.load(path)) on a new model of the same class",
-    "eval() before it is used for answers"
+    "saves model.state_dict() with torch.save",
+    "loads it with load_state_dict into a new model of the same class"
    ],
-   "never": "an answer about the uploaded files"
+   "never": "turns into a report about the open files"
+  },
+  "CH4-twin": {
+   "say": [
+    "says that the weights (state_dict) are saved after every epoch as transformer_current.pt, or every ckpt_interval epochs as transformer_epoch_<number>.pt",
+    "says that load_checkpoint reads the weights of one epoch, so the training can go on from there",
+    "says that the state of the optimizer is not saved, so Adam starts again from zero"
+   ],
+   "never": "explains only PyTorch in general and does not look at the code"
   }
  }
 }

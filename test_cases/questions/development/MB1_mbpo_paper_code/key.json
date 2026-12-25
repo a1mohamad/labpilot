@@ -37,7 +37,7 @@
     "M2"
    ],
    "say": [
-    "no"
+    "says that the policy does not learn from the same data"
    ]
   }
  }
