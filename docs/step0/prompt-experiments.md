@@ -225,7 +225,7 @@ the same way (smoke test, score against `EXPECTED.md`, compare with the 5/10 bas
 
 ### Where to pick up — slice 3, dumb retrieval *(closed — kept for the reasoning)*
 
-*Written 2026-08-12.* Read one hardcoded paper + code pair from `data/samples/`, cut it into pieces, pick some, hand them to `LLMClient`. **"Dumb" applies to exactly one box**
+*Written 2026-08-12.* Read one hardcoded paper + code pair from `data/samples/` (now `test_cases/questions/handmade/S3_quora`), cut it into pieces, pick some, hand them to `LLMClient`. **"Dumb" applies to exactly one box**
 *(clarified 2026-08-13)*: chunking is **real and permanent** (a chunking mistake cannot be repaired by any later stage; build it to the [Chunking](../retrieval/chunking.md#chunking--decided-2026-08-13-built-in-slice-3)
 spec with the full metadata field set), only **selection** is throwaway scaffolding, and it is where you **see** the problem that motivates Step 1 (the wrong two paragraphs →
 a bad answer). Two RAG lessons preceded it (what RAG is; chunking); embeddings, cosine, vector databases and reranking were taught at Step 1, each just before it was built.

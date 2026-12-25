@@ -43,8 +43,13 @@ A question about existing code gets a plain walk-through, not a lesson.
   file; never restore with `git checkout`. → [Mutation testing](docs/development/mutation-testing.md)
 - **Modular.** Layers, one front door per package, one reason to change per file. Say which file a
   new piece goes in before writing it. → [Modularization](docs/rules/modularization.md)
+- **Every test case lives in `test_cases/` and nowhere else** (D213): pairs, answer keys, questions, sample files. Read its README before
+  you look for, count or add a case. Only real cases count (D214). Every group is a random, good mix, never only Python or only code against
+  code (D216). **Never open `questions/closed/`** (not with a search either) before its turn (D215), and never write its content anywhere.
+  → [The test cases](docs/development/test-cases.md)
+- **Never overfit to our own cases** (the user's most important rule): find the real cause, repair the general KIND, test on a group nobody has seen.
 - **Do not design a node from one example**, and never write a prompt from the answer key
-  (`EXPECTED.md` may score, never write). Every number is a guess until it is measured on many
+  (a `key.json` may score, never write). Every number is a guess until it is measured on many
   pairs. → [Rules for slice 13](docs/step2/27-slice-7-decisions-and-slice-13.md)
 - **After every slice: a full closing review.** At the end of a session: a prompt to continue.
   Both without being asked.
@@ -86,6 +91,7 @@ A question about existing code gets a plain walk-through, not a lesson.
 | search, rerank, embedding | [the search today](docs/step1/ask-path.md), [the ideas behind it](docs/retrieval/design.md), [embedders](docs/llm/embedder-chain.md), [rerankers](docs/llm/reranker-chain.md), [Step 1 measurements](docs/step1/measurements.md) |
 | upload, chat memory, the database | [what an upload makes](docs/step2/37-slice-12-built.md), [chat memory](docs/step2/17a-chat-memory.md), [vector store](docs/step1/vector-store.md), [LangGraph rules](docs/step2/17b-langgraph.md) |
 | the page, Step 3, web search | [UI](docs/product/ui.md), [the plan of the new page and the login](docs/step3/frontend-and-login.md), [build plan](docs/product/build-plan.md), [web search and MCP](docs/product/web-search-and-mcp.md) |
+| a test case, an answer key, a measurement | `test_cases/README.md`, [the test cases](docs/development/test-cases.md) |
 | git history, branches | [branches](docs/status/git-and-branches.md) |
 
 ## Commands
@@ -97,6 +103,7 @@ python -m pytest tests/integration -q         # real Postgres (DATABASE_URL)
 ruff check . && ruff format --check .
 python -m scripts.setup.setup_checkpoints     # all tables; safe to repeat
 python -m scripts.repo.build_docs_index       # after every docs change
+python -m scripts.cases.check                 # are all test cases sound, and is each group a good mix?
 ```
 
 Smoke tests (`--run-smoke`) spend quota: never by default. Use `</dev/null` for Python in Git Bash.

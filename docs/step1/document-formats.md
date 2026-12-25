@@ -177,7 +177,7 @@ mutation-tested.*** **The user refused a one-paper conclusion, and that refusal 
 citation reads `[paper.pdf · page 4 · lines 120-147]`; same loader-marks / splitter-cuts split as the notebook, `to_pieces`
 shared) · `ingest/defaults.py` (`MIN_PDF_CHARS_PER_PAGE = 100`, `MIN_PDF_WORDS_WITH_VOWELS = 0.40`) · `.pdf` in **both**
 `LOADERS` and `SPLITTERS` · `sources/defaults.py` (`MAX_FILE_BYTES` 1MB → **5MB**) · `api/config.py` (`MAX_UPLOAD_BYTES`
-1MB → **5MB**; now 10MB) · `pypdf==6.16.2` a **runtime** dependency · `data/samples/pdf/` fixtures `one_column`,
+1MB → **5MB**; now 10MB) · `pypdf==6.16.2` a **runtime** dependency · `test_cases/files/pdf/` fixtures `one_column`,
 `two_column`, `type3_garbled`.
 
 ### The planned XY-cut layer was CANCELLED by measurement
@@ -323,7 +323,7 @@ broke nothing: `test_a_word_paper_becomes_chunks_through_the_registry` goes thro
 single decision that would end the free tier instantly" (300-500MB resident against 512MB) and nothing checked it. Runtime only:
 `requirements-dev.txt` may hold heavy packages (the local ONNX reranker is a dev dependency that never ships).
 **`test_every_committed_fixture_names_its_source_and_its_licence`:** slice 3 added 4.7MB of third-party binaries (three arXiv
-PDFs and a CC-BY Word paper); `data/samples/SOURCES.md` records source and licence for each, and the test fails the build if a
+PDFs and a CC-BY Word paper); `test_cases/SOURCES.md` records source and licence for each, and the test fails the build if a
 binary is committed without provenance. **A rule written in a document is a rule that will be broken.**
 
 ### What `.docx` deliberately did NOT get

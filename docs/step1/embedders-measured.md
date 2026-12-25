@@ -43,7 +43,7 @@ len(texts)` — "a length shift is silent and total", dimension ≠ the declared
 ### The slice 1 measurement, and its decision rule written first
 
 **Two questions, the second more important:** which model, and **does retrieval work at all on this data?** (recall@5 under ~50% for *both* would mean chunking or the query text is the
-problem). Ground truth: ~15-17 pairs *(query text, the line in `B_train.py` that answers it)* in `data/samples/quora_siamese/queries.json`; queries are `A_paper.md` claims (the
+problem). Ground truth: ~15-17 pairs *(query text, the line in `B_train.py` that answers it)* in `test_cases/search/quora_siamese/queries.json`; queries are `A_paper.md` claims (the
 B-only findings get a short checklist phrase); stored as a **line number** resolved to whichever chunk contains it, so the file survives any change to chunk boundaries.
 `recall@k = (1/|Q|) Σ 1[r_q ≤ k]`, `MRR = (1/|Q|) Σ 1/r_q`. **The decision rule, fixed before any number:** *`codestral-embed` wins only if its recall@5 is at least 10 points
 higher; otherwise use `mistral-embed` (1024 dims, 400× the token rate, one model everywhere).* Using `EXPECTED.md` to **score** retrieval is allowed; using it to **write** a prompt is
