@@ -62,6 +62,7 @@ A small example: "Why does Adam **not** need a learning rate?" (it must correct 
 
 **What is still weak:** these published sets have about 1,000 to 8,400 questions each, and several people who check them. We have 24, and nobody has checked them but Claude. A closed group has two pairs,
 so one wrong answer changes its chat score much: it shows a big problem, never a small gain. That every rule weighs the same is our guess.
+**Next:** more pairs, but after the first run (V54), and how to answer such questions well → [the plan](../step2/43-the-optimization-plan.md#questions-without-files).
 
 ## Why closed groups
 

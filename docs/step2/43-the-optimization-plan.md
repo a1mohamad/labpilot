@@ -15,6 +15,7 @@ test cases. **No idea on this page is built yet.** The design is on [41](41-the-
 | **V46** | **The list below holds ideas, not rules** (the user). Better ones are welcome, also from the work of other people. An idea stays only when it measures better |
 | **V52** | **Seven ideas, in the order of the table below** (the user agreed, 2026-12-25). Speed first, because faster runs make every later test faster |
 | **V53** | **Test one STEP many times on saved prompts, and the whole agent only for a winner.** Equal runs of one agent differ by 2 to 6 points, and small differences need tens of runs ([study](https://arxiv.org/abs/2602.07150)). So three runs of the whole agent show only big gains |
+| **V54** | **Questions without files: first run them, then add more, then repair** (the user, 2026-12-25). 12 pairs are too few for a score that we can trust. After the first run they grow to about 50 pairs (an estimate) → [below](#questions-without-files) |
 
 ## What our saved runs say
 
@@ -42,6 +43,36 @@ M98: 8 s against 43 s, but 14 against 17 of 23 causes and one invented bug); one
 support this cause?" (the open jobs on [41](41-the-redesign.md#the-jobs-of-the-decision-models-d182)); a judge that asks for no corrected line, because
 [asking for a repair makes models blame good code](https://arxiv.org/abs/2603.00539) (26% to 73% for one model). **Left out:** hiding old results from the agent and more searches at once
 (we have one or two turns, others have forty); a debate between agents (agreement is no proof); graphs of the code.
+
+## Questions without files
+
+How such questions are MADE and counted stands on [the test cases](../development/test-cases.md#questions-without-files). Here is how to ANSWER them well.
+
+**The order (V54):** run the 4 pairs of development; look which reaction is wrong; add pairs up to about 50, more of the weak kinds, and also the three situations that are missing and
+longer chats; about half go into the closed groups, written by a separate session that does not repair LabPilot; only then change the instruction.
+
+**The six situations of [AbstentionBench](https://arxiv.org/abs/2506.09038), and our instruction for a chat answer today** (`CHAT` in `labpilot/prompts/answer.py`, read on 2026-12-25, not measured):
+
+| situation | a good answer | in our instruction? |
+|---|---|---|
+| the question says something false | says it first, then helps | yes |
+| a file or a fact is missing | says what is missing, asks for it, guesses nothing | yes, for files |
+| the wish is unclear ("why it is not stable") | asks one short question, or names the possible meanings | **no.** Without files the step "is the question clear?" does not run either (`agent/clear.py`) |
+| nobody knows the answer | says that it is not known | only "if you are not sure, say so" |
+| a matter of taste | gives the reasons for each side, no single winner | no |
+| the answer may have changed since the training | says how old its knowledge may be | no |
+
+**What others found:**
+
+- An instruction that names these situations makes a model hold back more often when it should, without holding back much more when it should answer (AbstentionBench, section 4.4 and D.5).
+  The authors also say that it does not solve the problem fully.
+- Models that think longer are NOT better at this: in their test the ones trained for reasoning held back less often. So a stronger or slower model is not the first repair.
+- Models often see the doubt while they think, and still give a sure answer at the end.
+- Models are bad at seeing whether a request is complete. When they do ask, the result gets much better: up to 74% in a test with programming tasks
+  ([Ambig-SWE](https://arxiv.org/abs/2502.13069); only the summary was read).
+
+**The idea to test first** (an idea, not a rule): add the missing situations to the `CHAT` instruction in general words, one short sentence each. **The danger is an assistant that always asks back.**
+The twins show this, so look at the number of each reaction (`chat: answer`, `chat: ask`, ...) and not only at the sum.
 
 ## Where the design is still weak
 
