@@ -1,8 +1,11 @@
+import re
+
 from labpilot.prompts.instructions import Instructions
 
 # The wording below is FIXED. Change it only together with this number, and the
 # number is logged beside every verdict, so a verdict can be tied to its wording.
-GATE_VERSION = 1
+# 2: a decision model is asked first (below), and this prompt only for its "no".
+GATE_VERSION = 2
 
 # The answer is a verdict and one or two sentences, but a tier that thinks spends
 # tokens first, so this is only a backstop.
@@ -63,3 +66,27 @@ def build_gate_prompt(summary_a: str, summary_b: str) -> str:
             GATE.closing,
         ]
     )
+
+
+# ---- the small question of a decision model, asked before the prompt above
+SAME_WORK = "Do the two works deal with the same task or the same method?"
+SAME_WORK_YES = (
+    "They solve the same problem, or one of them implements, uses or extends the "
+    "method of the other, or one covers a part of the other, also in another "
+    "programming language."
+)
+SAME_WORK_NO = (
+    "They are about different problems: comparing them would find nothing real to "
+    "compare."
+)
+# The start of a summary says what the work is; more text did not help (M102).
+GATE_WORDS = 60
+
+
+def gate_text(summary_a: str, summary_b: str) -> str:
+    """What the decision model reads: the first words of both summaries."""
+
+    def start(summary: str) -> str:
+        return " ".join(re.sub(r"[#*]+", "", summary).split()[:GATE_WORDS])
+
+    return f"WORK A:\n{start(summary_a)}\n\nWORK B:\n{start(summary_b)}"

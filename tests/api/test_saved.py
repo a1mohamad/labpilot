@@ -224,7 +224,7 @@ def test_a_new_instruction_version_makes_the_verdict_again(monkeypatch):
     gate = saved_gate(SavedResults("conn"), make)
 
     gate("A-1", "B-1", "a", "b")
-    monkeypatch.setattr(saved_module, "GATE_VERSION", 2)
+    monkeypatch.setattr(saved_module, "GATE_VERSION", saved_module.GATE_VERSION + 1)
     gate("A-1", "B-1", "a", "b")
 
     assert len(calls) == 2
