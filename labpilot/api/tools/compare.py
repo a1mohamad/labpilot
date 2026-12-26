@@ -27,6 +27,7 @@ from labpilot.agent import (
     read_differences,
 )
 from labpilot.api.tool_calls import ask_tool, at_once
+from labpilot.api.tools.settings_by_code import settings_by_code
 from labpilot.api.tools.showing import not_read, part_of, within
 from labpilot.llm import LLMClient, Tool
 from labpilot.prompts import (
@@ -98,12 +99,13 @@ class CompareTool:
             for r, answer in zip(readings, answers, strict=True)
             if answer is None
         ]
+        found += settings_by_code(case, (*a, *b), found)
         names = f"{_names(a)} with {_names(b)}"
-        if len(failed) == len(readings):
+        if len(failed) == len(readings) and not found:
             return Look(f"compare {names}: no model answered", failed=True)
         line = f"compared {names}: {len(found) or 'no'} difference(s)"
         if failed:
-            line += f" (the reading of the {failed[0]} did not work)"
+            line += f" (the reading of the {' and '.join(failed)} did not work)"
         logger.info("compare v%d: %s", COMPARE_VERSION, line)
         return Look(line, findings=tuple(found), failed=bool(failed))
 

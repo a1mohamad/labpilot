@@ -72,6 +72,7 @@ from labpilot.prompts.decide import (
     SIDES,
     WANT,
     WANTS,
+    WORK_WORDS,
     build_decide_prompt,
     decide_text,
     saved_text,
@@ -103,7 +104,13 @@ from labpilot.prompts.left_out import (
     NAMED_YES,
     left_out_text,
 )
-from labpilot.prompts.match import MATCH_VERSION, match_table, one_side_lists
+from labpilot.prompts.match import (
+    MATCH_VERSION,
+    SettingPair,
+    match_table,
+    one_side_lists,
+    setting_pairs,
+)
 from labpilot.prompts.parts import Part, parts_text
 from labpilot.prompts.pieces import cut, work_pieces
 from labpilot.prompts.results import RESULTS_MAX_TOKENS, build_results_prompt
@@ -112,6 +119,17 @@ from labpilot.prompts.search_order import (
     HAS_THE_ANSWER_NO,
     HAS_THE_ANSWER_YES,
     search_order_text,
+)
+from labpilot.prompts.setting_kinds import (
+    SETTING_KIND,
+    SETTING_KINDS,
+    SETTING_MATTERS,
+    SETTING_MATTERS_NO,
+    SETTING_MATTERS_YES,
+    SETTING_NAMED,
+    SETTING_NAMED_NO,
+    SETTING_NAMED_YES,
+    settings_text,
 )
 from labpilot.prompts.summary import (
     SUMMARY_FINAL_TOKENS,
@@ -186,6 +204,14 @@ __all__ = [
     "SAVED",
     "SAVED_NO",
     "SAVED_YES",
+    "SETTING_KIND",
+    "SETTING_KINDS",
+    "SETTING_MATTERS",
+    "SETTING_MATTERS_NO",
+    "SETTING_MATTERS_YES",
+    "SETTING_NAMED",
+    "SETTING_NAMED_NO",
+    "SETTING_NAMED_YES",
     "SIDES",
     "SITUATIONS",
     "SUMMARY_FINAL_TOKENS",
@@ -193,11 +219,13 @@ __all__ = [
     "SUMMARY_PART_MAX_TOKENS",
     "SUMMARY_PART_TOKENS",
     "SUMMARY_VERSION",
+    "SettingPair",
     "TASTE",
     "TURN_MAX_TOKENS",
     "UNCLEAR",
     "WANT",
     "WANTS",
+    "WORK_WORDS",
     "assign_ids",
     "build_answer_prompt",
     "build_bug_check_prompt",
@@ -235,6 +263,8 @@ __all__ = [
     "resolve",
     "saved_text",
     "search_order_text",
+    "setting_pairs",
+    "settings_text",
     "situation_text",
     "summary_groups",
     "work_pieces",

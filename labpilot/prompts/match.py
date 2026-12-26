@@ -22,9 +22,17 @@ import ast
 import re
 from bisect import bisect_left
 from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
 
 from labpilot.ingest import is_code
-from labpilot.retrieval import all_settings_of, is_config, names_of
+from labpilot.retrieval import (
+    CALLED,
+    DEFAULT,
+    RUNNING,
+    all_settings_of,
+    is_config,
+    names_of,
+)
 from labpilot.tokens import estimate_tokens
 
 # 2: config files (YAML, TOML, INI, JSON) are read too. 3: values that Python code sets
@@ -182,6 +190,78 @@ def _pairs(
     return sorted(out, key=lambda t: -t[0])
 
 
+@dataclass(frozen=True, slots=True)
+class SettingPair:
+    """One setting that both sides have, each with its value and its line."""
+
+    file_a: str
+    file_b: str
+    name_a: str
+    value_a: str
+    line_a: int
+    name_b: str
+    value_b: str
+    line_b: int
+    owner_a: str = ""
+    owner_b: str = ""
+
+    @property
+    def equal(self) -> bool:
+        return _number(self.value_a) == _number(self.value_b)
+
+    @property
+    def declared(self) -> bool:
+        """Both values are settings, and not only a value inside running code: the
+        `bias=False` of one call says nothing about the whole network."""
+        owners = (self.owner_a, self.owner_b)
+        return not any(owner.startswith((CALLED, RUNNING)) for owner in owners)
+
+    @property
+    def one_level(self) -> bool:
+        """An option against an option, or a default argument against another one. A
+        default argument may be overwritten by the option of a script."""
+        return self.owner_a.startswith(DEFAULT) == self.owner_b.startswith(DEFAULT)
+
+
+def setting_pairs(
+    files_a: Mapping[str, str], files_b: Mapping[str, str]
+) -> list[SettingPair]:
+    """Every setting with the same name in two files that do the same job, the best
+    pair of files first; also those with the same value."""
+    a = {f: all_settings_of(f, t) for f, t in files_a.items() if _has_settings(f)}
+    b = {f: all_settings_of(f, t) for f, t in files_b.items() if _has_settings(f)}
+    a, b = {f: s for f, s in a.items() if s}, {f: s for f, s in b.items() if s}
+    a_names = {f: [_norm(n) for _, n, _, _ in s] for f, s in a.items()}
+    b_names = {f: [_norm(n) for _, n, _, _ in s] for f, s in b.items()}
+    found: list[SettingPair] = []
+    for _, fa, fb in _pairs(a_names, b_names, fuzzy=False):
+        told: set[tuple[int, int, str, str]] = set()
+        for owner_a, name_a, value_a, line_a in a[fa]:
+            twin = _twin(name_a, b[fb])
+            if twin is None:
+                continue
+            owner_b, name_b, value_b, line_b = twin
+            # One option with two names is one setting: the same lines, the same values.
+            if (line_a, line_b, value_a, value_b) in told:
+                continue
+            told.add((line_a, line_b, value_a, value_b))
+            found.append(
+                SettingPair(
+                    fa,
+                    fb,
+                    name_a,
+                    value_a,
+                    line_a,
+                    name_b,
+                    value_b,
+                    line_b,
+                    owner_a,
+                    owner_b,
+                )
+            )
+    return found
+
+
 def match_table(
     files_a: Mapping[str, str], files_b: Mapping[str, str], *, quoted: bool = False
 ) -> str:
@@ -194,36 +274,22 @@ def match_table(
         code = text.split("\n")[line - 1].strip()[:LINE_CHARS]
         return f"{name} = {value} ({side}: `{code}`)"
 
-    a = {f: all_settings_of(f, t) for f, t in files_a.items() if _has_settings(f)}
-    b = {f: all_settings_of(f, t) for f, t in files_b.items() if _has_settings(f)}
-    a, b = {f: s for f, s in a.items() if s}, {f: s for f, s in b.items() if s}
-    a_names = {f: [_norm(n) for _, n, _, _ in s] for f, s in a.items()}
-    b_names = {f: [_norm(n) for _, n, _, _ in s] for f, s in b.items()}
+    by_files: dict[tuple[str, str], list[SettingPair]] = {}
+    for one in setting_pairs(files_a, files_b):
+        by_files.setdefault((one.file_a, one.file_b), []).append(one)
     groups: dict[tuple[str, tuple[str, ...]], list[str]] = {}
     same_values: dict[tuple[str, tuple[str, ...]], int] = {}
-    for _, fa, fb in _pairs(a_names, b_names, fuzzy=False):
-        diffs: list[str] = []
-        kept_same = 0
-        told: set[tuple[int, int, str, str]] = set()
-        for _, name_a, value_a, line_a in a[fa]:
-            twin = _twin(name_a, b[fb])
-            if twin is None:
-                continue
-            _, name_b, value_b, line_b = twin
-            # One option with two names is one setting: the same lines, the same values.
-            if (line_a, line_b, value_a, value_b) in told:
-                continue
-            told.add((line_a, line_b, value_a, value_b))
-            if _number(value_a) == _number(value_b):
-                kept_same += 1
-            else:
-                one = shown("A", name_a, value_a, files_a[fa], line_a)
-                other = shown("B", name_b, value_b, files_b[fb], line_b)
-                diffs.append(f"{one} | {other}")
+    for (fa, fb), pairs in by_files.items():
+        diffs = [
+            f"{shown('A', p.name_a, p.value_a, files_a[fa], p.line_a)} | "
+            f"{shown('B', p.name_b, p.value_b, files_b[fb], p.line_b)}"
+            for p in pairs
+            if not p.equal
+        ]
         key = (fa, tuple(dict.fromkeys(diffs)))
         if key[1]:
             groups.setdefault(key, []).append(fb)
-            same_values[key] = kept_same
+            same_values[key] = sum(p.equal for p in pairs)
     lines: list[str] = []
     for (fa, diffs), fbs in list(groups.items())[:MAX_FILE_PAIRS]:
         more = " ..." if len(fbs) > 4 else ""
