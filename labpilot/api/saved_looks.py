@@ -38,9 +38,10 @@ from labpilot.prompts import (
 LOOK = "look"
 # The findings of earlier questions that a new one starts with.
 KNOWN_FINDINGS = 15
-# The rules by which CODE accepts a finding (a real quote, "never does it", the votes).
+# The rules by which CODE accepts a finding: a real quote, "never does it", the votes,
+# and since 3 two readers of a bug check.
 # Change it when they change: a saved "proven" of an older rule may be wrong.
-RULES_VERSION = 2
+RULES_VERSION = 3
 # The wording and the rules of each check that is saved. A better prompt makes a new
 # result, and what an older one found is not read any more: the reason for the change
 # was a mistake.

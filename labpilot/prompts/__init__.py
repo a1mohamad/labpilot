@@ -109,6 +109,7 @@ from labpilot.prompts.match import (
     match_table,
     one_side_lists,
 )
+from labpilot.prompts.optimize import OPTIMIZE_MAX_TOKENS, build_optimize_prompt
 from labpilot.prompts.parts import Part, parts_text
 from labpilot.prompts.pieces import cut, work_pieces
 from labpilot.prompts.results import RESULTS_MAX_TOKENS, build_results_prompt
@@ -147,6 +148,8 @@ __all__ = [
     "CLAIMS_RANK_VERSION",
     "CLAIMS_VERSION",
     "ALONE",
+    "OPTIMIZE_MAX_TOKENS",
+    "build_optimize_prompt",
     "MUST_READ",
     "best_places_text",
     "ALONE_NO",
