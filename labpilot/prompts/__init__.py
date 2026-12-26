@@ -83,7 +83,7 @@ from labpilot.prompts.investigate import (
     build_choose_prompt,
     build_turn_prompt,
 )
-from labpilot.prompts.match import match_table, one_side_lists
+from labpilot.prompts.match import MATCH_VERSION, match_table, one_side_lists
 from labpilot.prompts.parts import Part, parts_text
 from labpilot.prompts.pieces import cut, work_pieces
 from labpilot.prompts.results import RESULTS_MAX_TOKENS, build_results_prompt
@@ -129,6 +129,7 @@ __all__ = [
     "GATE_VERSION",
     "JUDGE_BUGS_MAX_TOKENS",
     "JUDGE_BUGS_VERSION",
+    "MATCH_VERSION",
     "NEEDS_FILES",
     "NEEDS_FILES_NO",
     "NEEDS_FILES_YES",
