@@ -18,9 +18,11 @@ penalties, the measured limits of each provider (sections 31.18 and 31.19).
 from __future__ import annotations
 
 import shutil
+import statistics
 import subprocess
 import sys
 from collections.abc import Iterable, Mapping
+from dataclasses import replace
 
 from labpilot.llm import registry as R
 from labpilot.llm.ratings import ALL, Rating
@@ -118,6 +120,36 @@ def measured(data: dict, name: str, old: Rating | None) -> tuple[float, float, f
     return moved(small, new.seconds), moved(big, new.big_seconds), valid
 
 
+def not_too_quick(
+    table: dict[str, Rating], new: set[str], dead: set[str]
+) -> dict[str, Rating]:
+    """A new id of a known model starts with the usual speed of this model there (D243).
+
+    One weekly test asks five short questions. In its first one deepseek-flash looked
+    quicker than its sister ids, so it led the answer; on 21 real answers it needed 1.34
+    times as long as the sister it had passed (M125). `new`: too few tests until now."""
+    out = dict(table)
+    for name in new & table.keys():
+        row = table[name]
+        sisters = [
+            other
+            for n, other in table.items()
+            if n not in new
+            and n not in dead
+            and (other.family, other.provider) == (row.family, row.provider)
+            and (other.seconds, other.big_seconds, other.valid) != NEVER_MEASURED
+        ]
+        if sisters:
+            small = statistics.median(r.seconds for r in sisters)
+            big = statistics.median(r.big_seconds for r in sisters)
+            out[name] = replace(
+                row,
+                seconds=round(max(row.seconds, small), 1),
+                big_seconds=round(max(row.big_seconds, big), 1),
+            )
+    return out
+
+
 def rows(
     chain,
     dead,
@@ -161,7 +193,8 @@ def rows(
             day <= 20,
             penalty(p, t, valid),
         )
-    return out
+    new = {n for n in lines if history.tests(data, n) < history.RECENT}
+    return not_too_quick(out, new, set(dead))
 
 
 HEAD = '''"""One row per tier: what the routes need to know about it (section 33).

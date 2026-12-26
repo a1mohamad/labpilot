@@ -155,6 +155,11 @@ def trust(data: dict, name: str, trusted_now: bool, strong: bool = False) -> boo
     return sum(verdict(s) is True and good_calls(s) >= GOOD_CALLS for s in last) >= 2
 
 
+def tests(data: dict, name: str) -> int:
+    """How many sittings of this tier are stored."""
+    return len(data["sittings"].get(name, []))
+
+
 def good_calls(sitting: dict) -> int:
     return sum(c is not None for c in sitting["calls"].values())
 

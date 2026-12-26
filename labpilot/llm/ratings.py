@@ -337,10 +337,10 @@ ALL: dict[str, Rating] = {
         "Qwen4 35B A3B", "literouter", 4, "high", 3.0, 3.5, 1.0, 3000, False, 0.1
     ),
     "deepseek-flash-cheap:free (LiteRouter)": Rating(
-        "DeepSeek V4.1 Flash", "literouter", 5, "high", 2.2, 2.6, 1.0, 3000, False, 0.1
+        "DeepSeek V4.1 Flash", "literouter", 5, "high", 3.9, 5.2, 1.0, 3000, False, 0.1
     ),
     "deepseek-flash:free (LiteRouter)": Rating(
-        "DeepSeek V4.1 Flash", "literouter", 5, "high", 2.6, 2.8, 1.0, 3000, False, 0.1
+        "DeepSeek V4.1 Flash", "literouter", 5, "high", 3.9, 5.2, 1.0, 3000, False, 0.1
     ),
     "minimax-m2.5:free (LiteRouter)": Rating(
         "MiniMax M2.5", "literouter", 3, "low", 14.2, 10.4, 1.0, 3000, False, 0.1
