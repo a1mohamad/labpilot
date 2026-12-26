@@ -44,7 +44,7 @@ How the program uses these numbers → [routing](../step2/33-slice-11-routing.md
 3. **What a page says is not an entitlement.** Mistral's console lists models that its API refuses. Only an answered call counts.
 4. **A limit that the program knows costs nothing:** a prompt that does not fit is refused on our side, before the call.
 5. **You cannot see how much is left.** Only Token Harbor says it. OpenRouter's counter is about a minute late.
-6. **Do not add accounts without a decision.** Several accounts behind one address is the pattern that got a Google account flagged on 2026-08-11.
+6. **Do not add accounts without a decision.** Several accounts behind one address is the pattern that got a Google account flagged on 2026-08-11. **And never a second account to get more free calls:** most providers forbid it, and they may close the first account too ([what each one says](platform-accounts.md#may-one-person-have-two-accounts)).
 
 ### Does a prompt fit?
 
