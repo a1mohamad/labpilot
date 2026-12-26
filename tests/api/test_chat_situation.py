@@ -1,11 +1,13 @@
 """Which paragraph does a chat question get? (a decision model with prepared answers)"""
 
+from types import SimpleNamespace
+
 import pytest
 
 from labpilot.api import chat_situation
 from labpilot.api.chat_situation import chat_situations
 from labpilot.llm import AllFreeTiersExhausted
-from labpilot.llm.decisions import Answer, limits, models_for
+from labpilot.llm.decisions import Answer
 from labpilot.llm.decisions.walk import Decided
 from labpilot.prompts import (
     FALSE_CLAIM,
@@ -69,13 +71,19 @@ def test_beside_open_files_no_file_is_asked_for(says):
     assert "No file is given" not in asked[0]
 
 
-def test_each_model_has_its_own_limits(says):
-    first, second = models_for("situation")
-    between = limits("situation", first)[UNCLEAR] + 0.01
-    assert between < limits("situation", second)[UNCLEAR]
-    says(model=0, **{UNCLEAR: between})
+def test_each_model_has_its_own_limits(says, monkeypatch):
+    """Two models of this test: the weekly job changes the real ones and their order."""
+    easy, strict = SimpleNamespace(name="easy"), SimpleNamespace(name="strict")
+    needs = {"easy": 0.4, "strict": 0.8}
+    monkeypatch.setattr(chat_situation, "models_for", lambda job: (easy, strict))
+    monkeypatch.setattr(
+        chat_situation,
+        "limits",
+        lambda job, model: dict.fromkeys(SITUATIONS, needs[model.name]),
+    )
+    says(model=0, **{UNCLEAR: 0.6})
     assert chat_situations("it does not work") == (UNCLEAR,)
-    says(model=1, **{UNCLEAR: between})
+    says(model=1, **{UNCLEAR: 0.6})
     assert chat_situations("it does not work") == ()
 
 
