@@ -32,7 +32,7 @@ def main(wanted: list[str]) -> None:
                 wanted = [row[0] for row in cur.fetchall()]
         saved = SavedResults(conn)
         for artifact_id in wanted:
-            if saved.has(summary_key(artifact_id)):
+            if saved.read(summary_key(artifact_id)) is not None:
                 print(f"{artifact_id}: already stored")
                 continue
             made = store_summary(conn, client, artifact_id)

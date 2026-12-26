@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
+from labpilot._text import storable
 from labpilot.ingest._docx import load_docx
 from labpilot.ingest._markdown import split_markdown
 from labpilot.ingest._notebook import load_notebook, split_notebook
@@ -99,7 +100,9 @@ def read_text(raw: bytes, source: str) -> str:
 
 
 def _load(raw: bytes, suffix: str) -> str:
-    return LOADERS.get(suffix, load_text)(raw)
+    # Cleaned here, where a file becomes text, so the pieces and the whole text of a
+    # file stay equal and a quoted line is found in both.
+    return storable(LOADERS.get(suffix, load_text)(raw))
 
 
 def _split(text: str, suffix: str, *, max_chars: int) -> list[Piece]:
