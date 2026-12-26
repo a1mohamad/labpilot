@@ -44,7 +44,7 @@ thinking" may not be. It needs a channel from the server to the page (SSE), and 
 
 | # | decision |
 |---|---|
-| **D252** | **Effort has three levels, and all three will exist** (the user, 2026-12-27; it changes the meaning of Effort in D32). A level changes the whole agent, not only the thinking of the last model, so its name is true: who waits longer gets more checking. **When Deep does not find more than Normal, its design is changed until it does, or the other levels are moved, so that the three are well balanced. No level is dropped.** The levels behind the button are designed and measured in a session of their own, after the agent; the button comes with the page of Step 3 |
+| **D252** | **Effort has three levels, and all three will exist** (the user, 2026-12-27; it changes the meaning of Effort in D32). A level changes the whole agent, not only the thinking of the last model, so its name is true: who waits longer gets more checking. **The three are designed together, as one balance between accuracy and time.** Normal, or even Quick, may already do the job so well that nothing is left for Deep. Then the levels are moved against each other, or Deep gets another design. No level is dropped. The levels behind the button are designed and measured in a session of their own, after the agent; the button comes with the page of Step 3 |
 
 | level | the first design (nothing is built or measured) |
 |---|---|
