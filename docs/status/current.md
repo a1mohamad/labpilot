@@ -14,7 +14,7 @@ on `main` since 2026-12-25 ([pull request 5](https://github.com/a1mohamad/labpil
    The old slice 14 (decision models on more jobs, with Jev) is part of this work ([D219](../step2/41-the-redesign.md#the-jobs-of-the-decision-models-d182)).
 2. Slice 13: the big measurement of every model on every new task.
 
-Next free numbers: **D242, M123, V56**.
+Next free numbers: **D243, M125, V56**.
 
 **The list of models** was renewed by the weekly job on 2026-12-26 (pull request 11): 4 models came, 5 left. A guessed size shut one of them (`deepseek-flash`) out of 8 routes; repaired the same day ([D240](../step3/daily-chain-update.md)).
 
@@ -63,7 +63,7 @@ The smoke test with real models passed 6 of 6 earlier the same day, BEFORE the r
 ## Open now
 
 - **Not better than the old product on the held-out pairs**, and the other eight weak points → [what is not good yet](../step2/42-the-redesign-measured.md#what-is-not-good-yet).
-  Two of them wait for a decision of the user: when the race starts a second model for a long answer (`HEDGE_REPORT`), and a quick first answer for a small pair.
+  One of them waits for a decision of the user: a quick first answer for a small pair. (When a second model starts beside a long answer is measured: D242.)
 - **"Always under 5 minutes" is not proven.** The mean was 109 s on the development questions; the slowest held-out answer took 328 s (one run each).
 - **A live check of streaming** for Gemini 4 Hydrogen, Token Harbor and Cloudflare is owed ([33.8](../archive/step2/33-slice-11-routing.md#338-slice-11-is-closed-the-last-work-and-the-closing-review--2026-11-24)).
 - **The upload of a big repository** (time, embedding quota, database space) was never checked (S12-19).

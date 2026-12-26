@@ -396,6 +396,14 @@ def test_a_model_placed_many_times_is_not_pushed_down_for_it(task):
     assert scores == sorted(scores, reverse=True)
 
 
+@pytest.mark.parametrize("task", ["respond_one", "respond_two"])
+def test_a_report_gives_the_strong_writer_a_minute(task):
+    """The second model is mostly a quick and weaker one, and the first finished answer
+    wins. A strong writer needs 39 seconds, and 1.5 times of it on a slow evening."""
+    assert routes.ROUTES[task].hedge >= 39 * 1.5
+    assert routes.ROUTES["respond_chat"].hedge < 39  # a short answer waits less
+
+
 def test_a_step_with_several_calls_at_once_begins_with_a_tier_that_takes_them():
     """The judges of a bug check send up to six calls together, and LiteRouter takes
     one. So the best tier that takes several leads, also when LiteRouter has the better

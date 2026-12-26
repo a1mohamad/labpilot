@@ -363,7 +363,12 @@ HEDGE = {
     "hidden": 30.0,
     "answer": 10.0,
 }
-HEDGE_REPORT = 40.0  # an answer about one or two files is long by nature
+# An answer about one or two files. A strong writer needs 39 seconds (the middle of 30),
+# and the model that starts beside it is mostly Flash-Lite: 9 seconds, but 63 of 82
+# facts and not 70. The first finished answer wins. So after 20 seconds the quick one
+# would write 21 of the 30, and on a slow evening 18 after 40 seconds. After 60 seconds
+# nothing is lost, and it costs 3 seconds (M124).
+HEDGE_REPORT = 60.0
 # A whole `generate`, with every tier it walks, ends here. A step waits for its
 # slowest call, so one unlucky call must not hold the step: the caller goes on
 # without that answer (every step does that already when all tiers fail).
