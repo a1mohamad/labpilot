@@ -46,6 +46,9 @@ def two_voices(client: Any) -> tuple[Any, Any]:
 # In 35 saved bug checks the strong reader answered 20 times: in 35 to 96 seconds, 18 of
 # them within 85. When it says nothing, the quick reader has been done for a minute.
 STRONG_READER_SECONDS = 85.0
+# The account of the strongest free models rests for 8 to 10 seconds after each call. A
+# bug check that did not wait for 2 of them had no strong reader at all (2026-12-26).
+STRONG_READER_WAIT = 10.5
 
 
 def two_readers(client: Any) -> tuple[Any, ...]:
@@ -63,13 +66,9 @@ def two_readers(client: Any) -> tuple[Any, ...]:
     if not quick:
         return (client,)
     seconds = min(client.total_budget, STRONG_READER_SECONDS)
-    strong = replace(client, rescue=(), total_budget=seconds)
+    wait = STRONG_READER_WAIT
+    strong = replace(client, rescue=(), total_budget=seconds, turn_wait=wait)
     return strong, replace(client, chain=quick, rescue=())
-
-
-# The account of the strongest free models rests for 8 to 10 seconds after each call. A
-# reading that did not wait for 3 of them was made by a weak model (2026-12-26).
-STRONG_READER_WAIT = 10.5
 
 
 def compare_readers(client: Any) -> tuple[Any, Any | None]:
@@ -88,5 +87,5 @@ def compare_readers(client: Any) -> tuple[Any, Any | None]:
     return (
         # Behind the quick model stand the others, for a day when it is used up.
         replace(quick, chain=(*quick.chain, *others)),
-        replace(strong, chain=others, turn_wait=STRONG_READER_WAIT),
+        replace(strong, chain=others),
     )

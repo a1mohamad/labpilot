@@ -111,6 +111,8 @@ def test_the_second_reader_is_a_quick_model_of_another_family():
     assert set(names(quick.chain)) <= set(names(measured))
     assert strong.rescue == quick.rescue == ()
     assert strong.total_budget < ROUTES["bug_check"].budget
+    # It waits for the account that rests 8 to 10 seconds after a call.
+    assert strong.turn_wait > 10 > quick.turn_wait
 
 
 def test_without_a_quick_model_there_is_one_reader():
