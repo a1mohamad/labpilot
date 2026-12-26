@@ -13,7 +13,13 @@ import dataclasses
 
 import pytest
 
-from labpilot.api.reranking import CHAIN, PROVIDERS, RANKING_CONFIG, _listwise
+from labpilot.api.reranking import (
+    CHAIN,
+    DECISIONS,
+    PROVIDERS,
+    RANKING_CONFIG,
+    _listwise,
+)
 from labpilot.llm import GOOGLE_KEYS, GeminiProvider, LLMResult
 from labpilot.rerank import (
     JEV_NETLIFY_RERANK,
@@ -68,7 +74,7 @@ def test_the_llm_tiers_lead_the_chain_in_the_order_rerank_measured():
     assert CHAIN[len(CHAIN) - len(RERANK_CHAIN) :] == RERANK_CHAIN
 
 
-def test_jev_sits_fourth_behind_every_flash_lite_key():
+def test_jev_sits_behind_every_free_key_of_the_better_models():
     """A PAID tier must never come before a FREE allowance of a better one.
 
     Jev measured 0.770 on quora and 0.712 on geo, against flash-lite's 0.799
@@ -80,11 +86,19 @@ def test_jev_sits_fourth_behind_every_flash_lite_key():
     would spend money while a free allowance sat unused, and would break the
     reason _every_account keeps the twins adjacent.
     """
-    assert CHAIN[len(GOOGLE_KEYS)] is JEV_RERANK, (
-        "Jev must sit fourth - after EVERY flash-lite key, ahead of everything "
-        f"else. The chain now starts {[t.name for t in CHAIN[:5]]}"
+    free = len(DECISIONS) + len(GOOGLE_KEYS)
+    assert CHAIN[free] is JEV_RERANK, (
+        "Jev must sit after EVERY flash-lite key, ahead of everything else. The "
+        f"chain now starts {[t.name for t in CHAIN[: free + 1]]}"
     )
-    assert {tier.model for tier in CHAIN[:3]} == {"gemini-3.5-flash-lite"}
+    lite = CHAIN[len(DECISIONS) : free]
+    assert {tier.model for tier in lite} == {"gemini-3.5-flash-lite"}
+
+
+def test_the_decision_models_lead_and_spare_the_daily_calls_of_flash_lite():
+    """As good as Flash-Lite on 144 questions (M103), and with their own limits."""
+    assert CHAIN[: len(DECISIONS)] == DECISIONS
+    assert [t.model for t in DECISIONS] == ["gemini-decision-2", "gemini-decision-1"]
 
 
 def test_jev_is_the_only_tier_that_does_not_depend_on_google():

@@ -17,7 +17,8 @@ from __future__ import annotations
 import dataclasses
 from collections.abc import Sequence
 
-from labpilot.llm import GOOGLE_KEYS, GeminiProvider, tiers
+from labpilot.api.decision_reranker import DecisionReranker
+from labpilot.llm import GOOGLE_KEYS, DecisionModel, GeminiProvider, tiers
 from labpilot.rerank import (
     JEV_NETLIFY_RERANK,
     JEV_RERANK,
@@ -163,7 +164,17 @@ def _every_account(provider: GeminiProvider) -> tuple[LLMReranker, ...]:
 # and JEV_PROXY_URL is set it refuses before any request, so it costs nothing.
 LEAD_MODEL, *REMAINING_MODELS = LLM_RERANK_ORDER
 
+# THE DECISION MODELS LEAD SINCE 2026-12-26 (M103). On the first 20 pieces of 144
+# questions from 18 projects they put the right piece first as often as Flash-Lite
+# (0.737 against 0.731, among the first 8 equally often) in the same time. What decides
+# is the quota: every search used one of Flash-Lite's 500 calls a day, and on 2026-12-25
+# they ran out while the agent's own turns needed them.
+DECISIONS = tuple(
+    DecisionReranker(DecisionModel("GOOGLE", model))
+    for model in ("gemini-decision-2", "gemini-decision-1")
+)
 CHAIN: tuple[Reranker, ...] = (
+    *DECISIONS,
     *_every_account(PROVIDERS[LEAD_MODEL]),
     JEV_RERANK,
     JEV_NETLIFY_RERANK,

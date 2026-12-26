@@ -6,7 +6,16 @@ import logging
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 
-from labpilot.agent import CHECK, EXPLAIN, Case, Load, Notes, Place, State, case_of
+from labpilot.agent import (
+    CHECK,
+    EXPLAIN,
+    Case,
+    Load,
+    Notes,
+    Place,
+    State,
+    case_of,
+)
 from labpilot.api.chains import for_task
 from labpilot.api.chat_situation import chat_situations
 from labpilot.api.errors import GenerationUnavailable

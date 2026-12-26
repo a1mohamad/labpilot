@@ -193,3 +193,10 @@ def test_the_list_of_known_findings_stays_short(store):
 
 def test_a_comparison_made_with_an_older_table_of_settings_is_not_read_again():
     assert f"m{MATCH_VERSION}" in saved_looks.VERSIONS[COMPARE]
+
+
+def test_the_notes_know_which_findings_are_from_earlier_questions(store):
+    run(FakeTool(COMPARE, Look("one", findings=(finding(), finding("the seed")))))
+    notes = known()
+    assert notes.earlier == len(notes.findings) > 0
+    assert notes.with_findings([finding("a new one")]).earlier == notes.earlier
