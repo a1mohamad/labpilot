@@ -106,6 +106,7 @@ class Race:
         self.attempts: list[Attempt] = []
         self.waiting: list[Provider] = list(chain)
         self.passed: set[str] = set()
+        self.silent: set[str] = set()  # the models that said nothing once
         self.look_again_at = 0.0
         self.rescue_at = rules.deadline - rules.rescue_seconds if rules.rescue else None
         self.open: dict[int, _Call] = {}
@@ -151,9 +152,16 @@ class Race:
         self.open.clear()
 
     def _siblings_last(self, slow: Provider) -> None:
-        """A model that was silent is likely silent on its other keys too, and
-        each costs the whole wait again: ask every other model first."""
-        self.waiting.sort(key=lambda p: _family(p) == _family(slow))
+        """Ask every other model first after a silence, because each try costs the
+        whole wait again. But a key of ANOTHER account gets one chance before that: in 7
+        of 9 calls it answered, and in 26 more nobody asked it, so that slow models took
+        up to 100 seconds (M133)."""
+        model = _family(slow)
+        again, account = model in self.silent, slow.api_key_env
+        self.silent.add(model)
+        self.waiting.sort(
+            key=lambda p: _family(p) == model and (again or p.api_key_env == account)
+        )
 
     # ---- time
 
