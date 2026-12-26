@@ -148,6 +148,20 @@ def test_the_strong_model_reads_only_the_best_places_of_a_big_pair():
     assert "RATE = 0.1" in few and not look.failed
 
 
+def test_the_strong_model_never_reads_a_pair_with_an_empty_side():
+    """A long script without functions is over its limit, and nothing in it can be
+    opened alone. With no code of B it would write that B never does a thing."""
+    script = "\n".join(f"step_{n} = {n}  # {'x' * 60}" for n in range(700))
+    works = {"A": work("A", {"a.py": A_CODE * 1_500}), "B": work("B", {"b.py": script})}
+    assert BEST_TOKENS < works["B"].tokens < SIDE_TOKENS
+    quick, strong = (FakeModel(list_differences={"differences": []}) for _ in range(2))
+    tool = CompareTool(quick, lambda works, places: "", strong=strong)
+    places = (works["A"].units_in("a.py")[0], *works["B"].whole())
+    tool.run(Action(COMPARE, places=places), Case("why?", works))
+    ((_, prompt),) = strong.prompts
+    assert "step_699 = 699" in prompt and "def train(x):" in prompt
+
+
 def test_a_small_pair_is_said_to_be_shown_whole():
     model = FakeModel(list_differences={"differences": []})
     compare(model)

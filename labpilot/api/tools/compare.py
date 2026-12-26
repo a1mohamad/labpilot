@@ -122,9 +122,11 @@ class CompareTool:
     def _best(
         self, case: Case, places: dict[str, tuple[Place, ...]]
     ) -> dict[str, tuple[Place, ...]]:
-        """The first places of each side, the best ones, that a strong model reads."""
+        """The first places of each side, the best ones, that a strong model reads. A
+        side in one big piece is shown as it is: with none of its code a model would
+        write that this side never does a thing."""
         return {
-            side: within(case.works, named, BEST_TOKENS)[0]
+            side: within(case.works, named, BEST_TOKENS)[0] or named
             for side, named in places.items()
         }
 
