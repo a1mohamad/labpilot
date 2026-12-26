@@ -112,4 +112,4 @@ def known_findings(saved: SavedResults, state: State, case: Case) -> Notes:
         return Notes()
     notes = Notes().with_findings(findings[:KNOWN_FINDINGS])
     line = f"findings of earlier questions about these files: {len(notes.findings)}"
-    return replace(notes, looked=(line,))
+    return replace(notes, looked=(line,), earlier=len(notes.findings))

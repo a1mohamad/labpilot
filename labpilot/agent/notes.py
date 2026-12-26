@@ -24,7 +24,8 @@ GUESSES_KEPT = 8
 class Notes:
     """`done` = the keys of the actions that ran; `looked` = one line for each, with
     its result; `open` = the places whose code the next turn reads; `checked` = the
-    first round has run (D179); `failed` = checks that no model answered."""
+    first round has run (D179); `failed` = checks that no model answered; `earlier` =
+    how many of the first findings came from earlier questions."""
 
     guesses: tuple[Guess, ...] = ()
     findings: tuple[Finding, ...] = ()
@@ -34,6 +35,7 @@ class Notes:
     checked: bool = False
     failed: tuple[str, ...] = ()
     stopped: str = ""
+    earlier: int = 0
 
     def __post_init__(self) -> None:
         with_tuples(self)

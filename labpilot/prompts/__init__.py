@@ -1,4 +1,5 @@
 from labpilot.prompts._groups import groups_of
+from labpilot.prompts._ids import assign_ids
 from labpilot.prompts.answer import (
     REFERENCE_NOTE,
     build_answer_prompt,
@@ -93,6 +94,15 @@ from labpilot.prompts.investigate import (
     build_choose_prompt,
     build_turn_prompt,
 )
+from labpilot.prompts.left_out import (
+    BELONGS,
+    BELONGS_NO,
+    BELONGS_YES,
+    NAMED,
+    NAMED_NO,
+    NAMED_YES,
+    left_out_text,
+)
 from labpilot.prompts.match import MATCH_VERSION, match_table, one_side_lists
 from labpilot.prompts.parts import Part, parts_text
 from labpilot.prompts.pieces import cut, work_pieces
@@ -119,6 +129,9 @@ from labpilot.prompts.united import PlacedClaim, build_united
 
 __all__ = [
     "ABOUT",
+    "BELONGS",
+    "BELONGS_NO",
+    "BELONGS_YES",
     "BUG_CHECK_MAX_TOKENS",
     "BUG_CHECK_VERSION",
     "CHOOSE_MAX_TOKENS",
@@ -152,6 +165,9 @@ __all__ = [
     "MATCH_VERSION",
     "MAY_HAVE_CHANGED",
     "MISSING_FILE",
+    "NAMED",
+    "NAMED_NO",
+    "NAMED_YES",
     "NEEDS_FILES",
     "NEEDS_FILES_NO",
     "NEEDS_FILES_YES",
@@ -182,6 +198,7 @@ __all__ = [
     "UNCLEAR",
     "WANT",
     "WANTS",
+    "assign_ids",
     "build_answer_prompt",
     "build_bug_check_prompt",
     "build_chat_prompt",
@@ -209,6 +226,7 @@ __all__ = [
     "groups_of",
     "instructions_for",
     "kept_answer",
+    "left_out_text",
     "match_table",
     "one_side_lists",
     "parts_text",
