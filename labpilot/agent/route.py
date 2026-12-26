@@ -43,8 +43,10 @@ def after_start(state: State) -> str:
 
 def after_first_check(state: State) -> str:
     """A small work that is read whole for a fact or an explanation needs no turn: the
-    answer reads all of it. `fast`: the person wants the answer after this round."""
-    return RESPOND if state["read_all"] or state.get("fast") else "think"
+    answer reads all of it. Nor does a check that left nothing open (`stopped`). `fast`:
+    the person wants the answer after this round."""
+    enough = state["read_all"] or state["notes"].stopped or state.get("fast")
+    return RESPOND if enough else "think"
 
 
 def after_think(state: State) -> str:
