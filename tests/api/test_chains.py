@@ -2,7 +2,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from labpilot.api.chains import for_task, two_voices
+from labpilot.api import asking
+from labpilot.api.answering import Shown
+from labpilot.api.chains import for_task, two_readers, two_voices
+from labpilot.api.saved import SavedResults
 from labpilot.llm import CHAIN, LLMClient, LLMError, routes
 from labpilot.llm.routes import ROUTES
 from labpilot.prompts import GATE_MAX_TOKENS, SUMMARY_FINAL_TOKENS, SUMMARY_MAX_TOKENS
@@ -98,3 +101,27 @@ def test_the_second_voice_is_never_rescued_by_the_model_of_the_first():
     lead = routes.family_of(first.chain[0])
     assert first.rescue
     assert lead not in {routes.family_of(tier) for tier in second.rescue}
+
+
+def test_the_second_reader_is_a_quick_model_of_another_family():
+    strong, quick = two_readers(for_task(LLMClient(), "bug_check"))
+    lead = routes.family_of(strong.chain[0])
+    assert {routes.family_of(tier) for tier in quick.chain}.isdisjoint({lead})
+    measured = routes.rescue("bug_check")
+    assert set(names(quick.chain)) <= set(names(measured))
+    assert strong.rescue == quick.rescue == ()
+
+
+def test_without_a_quick_model_there_is_one_reader():
+    fake = SimpleNamespace(name="fake", model="m")
+    assert len(two_readers(LLMClient(chain=(fake,)))) == 1
+    assert two_readers("a stand-in") == ("a stand-in",)
+
+
+def test_the_app_gives_the_bug_check_two_readers_and_two_judges():
+    client = LLMClient()
+    parts = asking._parts(object(), client, saved=SavedResults(object()), shown=Shown())
+    check = parts.tools["bug_check"]._tool
+    leads = [routes.family_of(reader.chain[0]) for reader in check._readers]
+    assert len(set(leads)) == 2
+    assert len({routes.family_of(judge.chain[0]) for judge in check._judges}) == 2

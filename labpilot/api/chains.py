@@ -40,3 +40,20 @@ def two_voices(client: Any) -> tuple[Any, Any]:
     # The rescue too: the same quick model in both voices would prove a bug alone.
     quick = tuple(tier for tier in client.rescue if routes.family_of(tier) != lead)
     return client, replace(client, chain=(*others, *leaders), rescue=quick)
+
+
+def two_readers(client: Any) -> tuple[Any, ...]:
+    """The client, and beside it a QUICK model of another family on the same text.
+
+    On 11 saved bug checks the strong reader named 13 of 39 facts, the quick one 8, and
+    both together 18; in 6 of them the strong one had no answer after 100 seconds
+    (M117). A rescue would only ask the quick model a second time, so there is none.
+    """
+    chain = getattr(client, "chain", None)
+    if not chain:
+        return (client,)
+    lead = routes.family_of(chain[0])
+    quick = tuple(tier for tier in client.rescue if routes.family_of(tier) != lead)
+    if not quick:
+        return (client,)
+    return replace(client, rescue=()), replace(client, chain=quick, rescue=())

@@ -18,7 +18,7 @@ from labpilot.agent import (
 )
 from labpilot.api.answering import Shown, make_answerer
 from labpilot.api.best_places import make_best_places
-from labpilot.api.chains import for_task, two_voices
+from labpilot.api.chains import for_task, two_readers, two_voices
 from labpilot.api.checkpoints import open_saver, prune
 from labpilot.api.claims import make_claims_extractor
 from labpilot.api.clearing import make_clearer
@@ -179,7 +179,8 @@ def _parts(
             ),
             SavedTool(
                 BugCheckTool(
-                    for_task(client, "bug_check"), two_voices(for_task(client, "judge"))
+                    two_readers(for_task(client, "bug_check")),
+                    two_voices(for_task(client, "judge")),
                 ),
                 saved,
             ),
