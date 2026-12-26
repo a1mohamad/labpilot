@@ -197,3 +197,9 @@ def investigator(**given: Any) -> FakeModel:
         "take_turn": LAST_TURN,
     }
     return FakeModel(**{**answers, **given})
+
+
+def one_reading_fails(difference: dict = RATE) -> list[dict | None]:
+    """For `list_differences`: one of the two readings gets no answer. So the first
+    check leaves something open, and the agent takes a turn."""
+    return [{"differences": [difference]}, None]

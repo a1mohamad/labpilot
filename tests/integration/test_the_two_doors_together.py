@@ -32,7 +32,7 @@ from labpilot.api import (
 )
 from labpilot.embed import MAX_BATCH_SIZE
 from labpilot.embed.contracts import EmbeddingBatch
-from tests.fakes import LAST_TURN, NEED, FakeModel, investigator
+from tests.fakes import LAST_TURN, NEED, FakeModel, investigator, one_reading_fails
 
 pytestmark = pytest.mark.database
 
@@ -150,6 +150,7 @@ def test_two_uploads_then_a_question_produces_a_cited_answer(api, embedder, llm)
     reordered the chunks, the quote would still be found in the text and would
     resolve to the WRONG line, confidently and with nothing raising.
     """
+    llm.tools["list_differences"] = one_reading_fails(ADDS)
     a_id = ingest(api, "paper.md", PAPER, "A")
     b_id = ingest(api, "train.py", CODE, "B")
 
@@ -232,6 +233,7 @@ def test_a_second_question_searches_the_stored_work_and_never_embeds_it_again(
     DOCUMENT embeds stop after the upload, QUERY embeds carry on.
     """
     monkeypatch.setattr(first_round, "WHOLE_TOKENS", 1_000)
+    monkeypatch.setattr("labpilot.api.best_places.SIDE_TOKENS", 1_000)
     a_id = ingest(api, "paper.md", PAPER, "A")
     b_id = ingest(api, "train.py", a_long_file(20), "B")
     ingested = embedder.documents
