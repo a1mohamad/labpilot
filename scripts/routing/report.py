@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from labpilot.llm.ratings import Rating
 from labpilot.llm.registry import added
-from scripts.routing import decision_check, new_models, scores
+from scripts.routing import decision_check, job_check, new_models, scores
 from scripts.routing._common import LLM
 from scripts.routing.decisions import (
     ADDED,
@@ -72,6 +72,7 @@ class Week:
     weak: list[str] = field(default_factory=list)
     refused_now: list[str] = field(default_factory=list)
     outcome: decision_check.Outcome = field(default_factory=decision_check.Outcome)
+    jobs: job_check.Outcome = field(default_factory=job_check.Outcome)
     strengths_changed: bool = False
 
 
@@ -179,6 +180,20 @@ def decision_text(outcome: decision_check.Outcome) -> list[str]:
     ]
 
 
+def jobs_text(outcome: job_check.Outcome) -> list[str]:
+    if not outcome.notes:
+        return []
+    return [
+        "### Who does which small job",
+        "",
+        "Each working decision model answered 171 small questions with known answers. "
+        "The app asks the models of a job in this order (decision_jobs.jsonl).",
+        "",
+        *(f"- {clean(note, 500)}" for note in outcome.notes),
+        "",
+    ]
+
+
 def pull_request_text(
     week: Week, speeds: list[str], routes: list[str], day: str
 ) -> str:
@@ -208,7 +223,8 @@ def pull_request_text(
         )
     if not rows:
         lines.append("| | | | nothing to say | |")
-    lines += ["", *decision_text(week.outcome), "What the words mean:", ""]
+    lines += ["", *decision_text(week.outcome), *jobs_text(week.jobs)]
+    lines += ["What the words mean:", ""]
     lines += [f"- **{k}**: {text}" for k, text in LABELS.items() if k in used]
     if week.refused_now:
         names_ = ", ".join(clean(k) for k in week.refused_now)

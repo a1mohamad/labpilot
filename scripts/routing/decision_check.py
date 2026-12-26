@@ -309,6 +309,10 @@ def _next(k: Known, gone: bool, found, data, day) -> tuple[Known, str, str]:
     now = k.state == TRUSTED
     then = trusted(data, k.name, now)
     if then == now:
+        # The day in the line is the day of the last good test, not of the first one.
+        if len(found) == len(CASES) and all(r.ok for r in found):
+            why = f"{day}: {len(found)} of {len(found)} tests right"
+            k = dataclasses.replace(k, why=why)
         return k, "", ""
     if then:
         why = f"{day}: good in 2 of its last 3 weeks"

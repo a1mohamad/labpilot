@@ -17,6 +17,7 @@ from collections.abc import Mapping, Sequence
 # belong to one wording.
 DECIDE_VERSION = 2
 CLEAR_VERSION = 1
+ALONE_VERSION = 1
 
 # What a person can want. The names are used in code (agent/need.py).
 WANTS: dict[str, str] = {

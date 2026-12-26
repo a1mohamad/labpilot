@@ -5,7 +5,8 @@
 
 SPENDS QUOTA: about one short call for each live model, five for a model that is new,
 not trusted or came back and for the strong Gemini models, each call on another Google
-key, and three for each decision model. Hard end after 50 minutes (calls.py). It needs
+key, and three for each decision model, and about 170 small ones for each that works
+(job_check.py). Hard end after 50 minutes (calls.py). It needs
 no git and no GitHub: publish.py does that part, in a step of its own that holds no
 model keys.
 
@@ -13,7 +14,7 @@ It writes to artifacts/routing-bench/weekly/:
 
     state.py, ratings.py, model_history.json   the new files (--apply copies them),
     added_models.jsonl, strengths.jsonl,       see job_files.py
-    decision_models.jsonl, refused_models.txt
+    decision_models.jsonl, decision_jobs.jsonl, refused_models.txt
     pull_request.md                            what a person reads
     result.json                                {"change": ..., "warnings": [...]}
 
@@ -32,6 +33,7 @@ from functools import partial
 from pathlib import Path
 
 from labpilot.llm import registry as R
+from labpilot.llm.decisions import jobs as decision_jobs
 from labpilot.llm.decisions import models as decision_models
 from labpilot.llm.ratings import ALL
 from labpilot.llm.registry import added, order, state
@@ -39,6 +41,7 @@ from scripts.routing import (
     compare_routes,
     decision_check,
     history,
+    job_check,
     names,
     new_models,
     refused,
@@ -83,6 +86,7 @@ def has_change(week: Week, old: dict, new: dict) -> bool:
         or week.news.first_time
         or week.strengths_changed
         or week.outcome.changed
+        or week.jobs.changed
         or any(old.get(name) != row for name, row in new.items())
     )
 
@@ -125,6 +129,7 @@ def write_out(week: Week, day: str) -> dict:
         "added_models.jsonl": added.as_text(files.added),
         "strengths.jsonl": strengths,
         "decision_models.jsonl": decision_models.as_text(files.decisions),
+        "decision_jobs.jsonl": decision_jobs.as_text(files.seats),
         "refused_models.txt": refused.as_text(files.refused),
         "pull_request.md": pull_request_text(
             week, speed_changes(ALL, table), routes, day
@@ -221,12 +226,14 @@ def run_week(
     *,
     ask,
     ask_decisions,
+    ask_jobs=lambda models: {},
     found_scores: scores.Scores | None = None,
     why_no_scores: str = scores.KEY,
     refused_now: list[str] | None = None,
 ) -> Week:
     """All the decisions of one week. `ask` takes the jobs and gives their results, and
-    `ask_decisions` the same for decision models, so a test needs no network."""
+    `ask_decisions` and `ask_jobs` the same for decision models, so a test needs no
+    network."""
     turn = date.fromisoformat(day).toordinal() // 7
     week = Week(Decision(), files, refused_now=refused_now or [])
     correct_strengths(week, found_scores, R.CHAIN, R.KNOWN_DEAD, day)
@@ -276,6 +283,14 @@ def run_week(
         reports, asked, files.data, day, files.refused, files.decisions
     )
     files.data, files.decisions = week.outcome.data, week.outcome.models
+
+    said = ask_jobs(decision_models.working(files.decisions))
+    week.jobs = job_check.conclude(
+        said, files.decisions, day, files.seats, files.refused
+    )
+    files.seats = week.jobs.seats
+    offered = {**files.data["offered"], **dict.fromkeys(week.jobs.added, 1)}
+    files.data = {**files.data, "offered": offered}
     return week
 
 
@@ -315,6 +330,9 @@ def main() -> int:
         day,
         ask=ask,
         ask_decisions=lambda models, turn: decision_check.ask_all(models, turn=turn),
+        ask_jobs=lambda models: job_check.ask_all(
+            [m for m in models if decision_check.has_key(m)], job_check.load()
+        ),
         found_scores=found_scores,
         why_no_scores=why,
         refused_now=refused_now,

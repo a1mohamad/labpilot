@@ -12,11 +12,12 @@ from labpilot.agent import (
 from labpilot.api.tool_calls import ask_tool
 from labpilot.llm import (
     AllFreeTiersExhausted,
-    DecisionModel,
     LLMClient,
     LLMResult,
     Tool,
     decide_with,
+    limits,
+    models_for,
     yes_no,
 )
 from labpilot.prompts import (
@@ -36,13 +37,7 @@ TOOL_DESCRIPTION = "say whether two works correspond."
 # Measured on 108 pairs, one run (M102): real pairs and works of one field against works
 # of other fields. Right at 0.5: Decision 2 108, Decision 1 107, clef-2 107, in 0.4 s;
 # the normal model needs 3 to 15 s.
-GATE_MODELS = (
-    DecisionModel("GOOGLE", "gemini-decision-2"),
-    DecisionModel("GOOGLE", "gemini-decision-1"),
-    DecisionModel("CLOUDFLARE", "@cf/cloudflare/clef-2"),
-)
-SAME_FROM = 0.5
-_SAME = {"same": yes_no(SAME_WORK, yes=SAME_WORK_YES, no=SAME_WORK_NO)}
+SAME = {"same": yes_no(SAME_WORK, yes=SAME_WORK_YES, no=SAME_WORK_NO)}
 
 # No model wrote the text of a halt, and the page shows who answered.
 HALT_MODEL = "correspondence gate"
@@ -52,12 +47,12 @@ def surely_belong(summary_a: str, summary_b: str) -> bool:
     """True when a decision model says so. False is no verdict: a "no" stops the whole
     question, so a normal model has to confirm it and to say why."""
     try:
-        got = decide_with(GATE_MODELS, gate_text(summary_a, summary_b), _SAME)
+        got = decide_with(models_for("gate"), gate_text(summary_a, summary_b), SAME)
     except AllFreeTiersExhausted:
         return False
     chance = got.answers["same"].value
     logger.info("gate: the same task or method %.2f (%s)", chance, got.model.model)
-    return chance >= SAME_FROM
+    return chance >= limits("gate", got.model)["same"]
 
 
 def make_gate(client: LLMClient) -> Callable[[str, str], Correspondence]:

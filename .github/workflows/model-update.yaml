@@ -53,7 +53,8 @@ jobs:
             scripts/routing/strengths.jsonl \
             scripts/routing/refused_models.txt \
             labpilot/llm/registry/added_models.jsonl \
-            labpilot/llm/decisions/decision_models.jsonl
+            labpilot/llm/decisions/decision_models.jsonl \
+            labpilot/llm/decisions/decision_jobs.jsonl
           do
             gh api -H "Accept: application/vnd.github.raw" \
               "repos/$GITHUB_REPOSITORY/contents/$file?ref=auto/model-update" \

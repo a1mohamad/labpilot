@@ -9,6 +9,7 @@ A key names one line:
     LITEROUTER glm-5.5:free          a line of added_models.jsonl
     STRENGTH Kimi K3.2 Flash         a line of strengths.jsonl
     DECISION GOOGLE gemini-decision-3    a line of decision_models.jsonl
+    JOB gate NETLIFY jev-1.13.0      a line of decision_jobs.jsonl
 """
 
 from __future__ import annotations
@@ -20,7 +21,8 @@ FILE = Path(__file__).with_name("refused_models.txt")
 HEAD = """\
 # Models that you deleted from a pull request of the weekly job. It never adds them
 # again. To allow one again, delete its line here. One line for each: the provider and
-# the id, or STRENGTH and a family, or DECISION, the provider and the id.
+# the id, or STRENGTH and a family, or DECISION, the provider and the id, or JOB, the
+# job, the provider and the id.
 """
 
 
@@ -34,6 +36,10 @@ def strength_key(family: str) -> str:
 
 def decision_key(provider: str, model_id: str) -> str:
     return f"DECISION {provider} {model_id}"
+
+
+def seat_key(job: str, provider: str, model_id: str) -> str:
+    return f"JOB {job} {provider} {model_id}"
 
 
 def read(text: str) -> set[str]:

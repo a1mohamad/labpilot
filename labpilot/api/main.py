@@ -10,11 +10,12 @@ from fastapi.staticfiles import StaticFiles
 
 from labpilot.api.config import ApiConfig
 from labpilot.api.error_handlers import register_error_handlers
+from labpilot.api.free_use import DatabaseLedger
 from labpilot.api.middleware.body_limit import RequestBodyLimitMiddleware
 from labpilot.api.middleware.request_id import RequestIDMiddleware
 from labpilot.api.routers import api_router, service_router
 from labpilot.api.startup import validate_provider_keys
-from labpilot.llm import LLMClient
+from labpilot.llm import InMemory, LLMClient, use_ledger
 from labpilot.store import NotConfigured, make_pool
 
 logger = logging.getLogger(__name__)
@@ -47,12 +48,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     # database. No DATABASE_URL means no pool, and the routes answer 503.
     try:
         app.state.pool = make_pool()
+        use_ledger(DatabaseLedger(app.state.pool))
     except NotConfigured:
         app.state.pool = None
 
     try:
         yield
     finally:
+        use_ledger(InMemory())  # the pool behind the other one is closed now
         if app.state.pool is not None:
             app.state.pool.close()
         del app.state.client

@@ -11,16 +11,17 @@ from __future__ import annotations
 import logging
 from collections.abc import Sequence
 
-from labpilot.llm import AllFreeTiersExhausted, DecisionModel, decide_with, yes_no
+from labpilot.llm import (
+    AllFreeTiersExhausted,
+    decide_with,
+    limits,
+    models_for,
+    yes_no,
+)
 from labpilot.prompts import DOES_IT, DOES_IT_NO, DOES_IT_YES, Part, screen_text
 
 logger = logging.getLogger(__name__)
 
-# Only the model that was measured: Decision 1 threw out half as many.
-SCREEN_MODELS = (DecisionModel("GOOGLE", "gemini-decision-2"),)
-# Below this chance the code does not do what the suspect says. Low on purpose: a real
-# bug that is thrown out here is lost.
-DOES_NOT_BELOW = 0.3
 SCREEN_SECONDS = 6.0
 
 
@@ -34,13 +35,15 @@ def misread(
     }
     try:
         got = decide_with(
-            SCREEN_MODELS,
+            models_for("screen"),
             screen_text(question, parts, suspects),
             asked,
             total_seconds=SCREEN_SECONDS,
-        ).answers
+        )
     except AllFreeTiersExhausted:
         return frozenset()  # then the judges read all of them, as before
-    found = frozenset(int(n) for n, a in got.items() if a.value < DOES_NOT_BELOW)
+    # Low on purpose: a real bug that is thrown out here is lost.
+    does = limits("screen", got.model)["does"]
+    found = frozenset(int(n) for n, a in got.answers.items() if a.value < does)
     logger.info("screen: %d of %d suspects misread the code", len(found), len(suspects))
     return found

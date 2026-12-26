@@ -23,6 +23,7 @@ from labpilot.store.errors import (
     UnknownArtifact,
 )
 from labpilot.store.files import read_files, write_files
+from labpilot.store.free_use import add_free_use
 from labpilot.store.keyword import bm25_search
 from labpilot.store.reader import measure, read_chunks
 from labpilot.store.saved import read_saved, read_saved_like, write_saved
@@ -30,6 +31,7 @@ from labpilot.store.vector_search import search
 from labpilot.store.writer import write_artifact
 
 __all__ = [
+    "add_free_use",
     "ArtifactRecord",
     "bm25_search",
     "ChunkRecord",

@@ -19,14 +19,13 @@ from dotenv import load_dotenv
 from labpilot.agent import HALT_VERDICT
 from labpilot.api import asking, ingestion
 from labpilot.api.chains import for_task
-from labpilot.api.deciding import MODELS
 from labpilot.api.gate import make_gate
 from labpilot.api.reranking import rank
 from labpilot.api.saved import SavedResults
 from labpilot.api.summaries import store_summary, stored_summary
 from labpilot.embed import MIGRATION, EmbeddingError
 from labpilot.llm import LLMClient
-from labpilot.llm.decisions import yes_no
+from labpilot.llm.decisions import models_for, yes_no
 from labpilot.llm.decisions.walk import decide_with
 from labpilot.prompts import find_citations, resolve
 from labpilot.rerank import SKIP
@@ -138,5 +137,5 @@ def test_a_reranker_puts_the_line_that_answers_first():
 
 def test_a_decision_model_decides():
     asked = {"code": yes_no("Is this text program code?", yes="code", no="prose")}
-    given = decide_with(MODELS, "def add(a, b):\n    return a + b", asked)
+    given = decide_with(models_for("need"), "def add(a, b):\n    return a + b", asked)
     assert given.answers["code"].value > 0.5
