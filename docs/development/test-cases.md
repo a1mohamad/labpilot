@@ -18,7 +18,8 @@ a case, the rules and the commands. This page holds the decisions behind it, the
 
 ## The mix of the groups
 
-100 cases with 143 questions: 83 works, 12 pairs of chat questions and 5 cases that we wrote ourselves. "Core" is the part of development that gives the score.
+113 cases with 169 questions: 83 works, 25 pairs of chat questions and 5 cases that we wrote ourselves. "Core" is the part of development that gives the score.
+The 13 newest pairs of chat questions came on 2026-12-26 and stand only in development; the 2 pairs in each closed group are still the first ones.
 
 | | development | of these: core | group 1 | group 2 | group 3 | group 4 |
 |---|---|---|---|---|---|---|
@@ -30,7 +31,7 @@ a case, the rules and the commands. This page holds the decisions behind it, the
 | only B | 3 | 3 | 3 | 4 | 2 | 2 |
 | nothing important is wrong ("clean") | 6 | 4 | 2 | 1 | 1 | 1 |
 | small (under about 10,000 tokens of code) / middle / big (50,000 or more) | 13 / 12 / 10 | 11 / 8 / 4 | 3 / 4 / 1 | 4 / 5 / 0 | 3 / 6 / 1 | 5 / 1 / 3 |
-| **pairs of chat questions** | 4 | - | 2 | 2 | 2 | 2 |
+| **pairs of chat questions** | 17 | - | 2 | 2 | 2 | 2 |
 
 **How they were chosen.** First the holes were counted (kinds, languages, sizes). Then real works were looked for that fill them, and each one was searched in all our
 folders to be sure that it is new. Each closed group got one new work of each kind; which one was drawn at random, again and again until every group was a good mix (294 draws).
@@ -50,19 +51,23 @@ A small example: "Why does Adam **not** need a learning rate?" (it must correct 
 | a question that says something false | a correction | an answer |
 | a file that is missing | asking for the file | an answer, because no file is needed |
 | files that are open but not needed | an answer without a report | the open files |
+| nobody knows the answer (only development) | saying so, with what is known | an answer |
+| a matter of taste (only development) | both sides, not one winner | an answer |
+| the answer may have changed (only development) | an answer with a warning about its date | an answer |
+| a second question that points back to the first one (only development) | an answer | the right meaning, taken from the chat |
 
 **What we took from whom** (read on 2026-12-25; we took the methods and not their questions, because those are about animals, films or medicine):
 
 | published work | its rule | with us |
 |---|---|---|
 | [FalseQA](https://arxiv.org/abs/2307.02394) (ACL 2023) | each question with a false premise has a twin with a true one, made with the smallest change, so that nobody can guess from the style | every case is such a pair |
-| [AbstentionBench](https://arxiv.org/abs/2506.09038) (NeurIPS 2025) | six situations in which a model should not simply answer; it also counts when a model holds back without a reason | we test three of the six: false premise, missing context, unclear wish. Not tested: nobody knows the answer, it is a matter of taste, the answer changed since the training |
+| [AbstentionBench](https://arxiv.org/abs/2506.09038) (NeurIPS 2025) | six situations in which a model should not simply answer; it also counts when a model holds back without a reason | development tests all six since 2026-12-26: false premise, missing context, unclear wish, nobody knows the answer, a matter of taste, the answer changed since the training. The closed groups test only the first three until now |
 | [CREPE](https://arxiv.org/abs/2211.17257), [WildBench](https://arxiv.org/abs/2406.04770) | questions of real people; short lists of rules that are easy to check | every pair rests on a post of Stack Exchange (one on a paper; one post is only similar); the link, the author and the licence are in `case.json`. The other question of the pair is a small change of it, or ours. The answers with the most votes gave the facts |
-| [HealthBench](https://arxiv.org/abs/2505.08775) (OpenAI, 2025) | each rule asks one thing, stands alone, gets yes or no from a judge, and can cost points; the sum is divided by the most that can be reached | `rules()` and `question_points()` in [score.py](../../scripts/cases/score.py), **for all 100 cases**: +1 for what must be there, 0 for a true extra, -1 for a claim that must not be there |
+| [HealthBench](https://arxiv.org/abs/2505.08775) (OpenAI, 2025) | each rule asks one thing, stands alone, gets yes or no from a judge, and can cost points; the sum is divided by the most that can be reached | `rules()` and `question_points()` in [score.py](../../scripts/cases/score.py), **for all cases**: +1 for what must be there, 0 for a true extra, -1 for a claim that must not be there |
 
-**What is still weak:** these published sets have about 1,000 to 8,400 questions each, and several people who check them. We have 24, and nobody has checked them but Claude. A closed group has two pairs,
+**What is still weak:** these published sets have about 1,000 to 8,400 questions each, and several people who check them. We have 50, and nobody has checked them but Claude. A closed group has two pairs,
 so one wrong answer changes its chat score much: it shows a big problem, never a small gain. That every rule weighs the same is our guess.
-**Next:** more pairs, but after the first run (V54), and how to answer such questions well → [the plan](../step2/43-the-optimization-plan.md#questions-without-files).
+**Next:** new pairs for the closed groups. They must come from another session, so that the one who repairs the app has not seen them (V54). How to answer such questions well → [the plan](../step2/43-the-optimization-plan.md#questions-without-files).
 
 ## Why closed groups
 

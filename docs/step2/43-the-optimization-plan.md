@@ -3,7 +3,8 @@
 [Docs home](../README.md)
 
 *Agreed with the user after the redesign was built. **Done so far:** the search for ideas of other people, a look at our own saved runs, and the
-test cases. **No idea on this page is built yet.** The design is on [41](41-the-redesign.md), its numbers are on [42](42-the-redesign-measured.md).*
+test cases. **Most of it is built since 2026-12-26: what each idea gave, also the bad numbers → [44, the optimization measured](44-the-optimization-measured.md).** This page keeps the reasons.
+The design is on [41](41-the-redesign.md), its first numbers are on [42](42-the-redesign-measured.md).*
 
 ## What was agreed
 
@@ -11,7 +12,7 @@ test cases. **No idea on this page is built yet.** The design is on [41](41-the-
 |---|---|
 | **V43** | **The architecture comes first, and it stays.** What matters most to the user is that LabPilot is a correct agent system: every part has one clear job (the graph connects, the search finds pieces, the agent chooses the next action from what it found, the tools do one small job, code keeps the rules). The next work raises its accuracy and its speed inside this design |
 | **V44** | **Every correction is general** (the user; said again in capitals on 2026-12-25 as the most important rule of all). Read the errors, find the real cause, group them by kind, repair the kind, measure again. No repair for one case, no word from an answer key. LabPilot must work on a case it has never seen |
-| **V45** | **New cases for this work** (the user): DONE. There are 100 cases now: 43 for development, four closed groups of 13, and 5 that we wrote ourselves → [the test cases](../development/test-cases.md) (D213 to D218) |
+| **V45** | **New cases for this work** (the user): DONE. There are 113 cases now: 56 for development (13 pairs of chat questions came on 2026-12-26), four closed groups of 13, and 5 that we wrote ourselves → [the test cases](../development/test-cases.md) (D213 to D218) |
 | **V46** | **The list below holds ideas, not rules** (the user). Better ones are welcome, also from the work of other people. An idea stays only when it measures better |
 | **V52** | **Seven ideas, in the order of the table below** (the user agreed, 2026-12-25). Speed first, because faster runs make every later test faster |
 | **V53** | **Test one STEP many times on saved prompts, and the whole agent only for a winner.** Equal runs of one agent differ by 2 to 6 points, and small differences need tens of runs ([study](https://arxiv.org/abs/2602.07150)). So three runs of the whole agent show only big gains |

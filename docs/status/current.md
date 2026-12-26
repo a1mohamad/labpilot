@@ -7,16 +7,16 @@ on `main` since 2026-12-25 ([pull request 5](https://github.com/a1mohamad/labpil
 
 **Next, in this order (the user):**
 
-1. Make it better in accuracy and speed → [43, the optimization plan](../step2/43-the-optimization-plan.md) (V43 to V46, V52 to V55), on the branch `feat/optimize-redesign`.
-   **Ready since 2026-12-25:** seven ideas in their order, what our saved runs say (M101), and [the test cases](../development/test-cases.md) in one folder, `test_cases/`: 100 cases, 52 of them in four closed groups.
-   **Next step:** the small check with real models, then the start number on the core of the development cases. The review of the redesign made the repairs D212, and the
-   places where the code is not as planned are [listed on 41](../step2/41-the-redesign.md#where-the-code-is-not-as-planned).
-   The old slice 14 (decision models on more jobs, with Jev) is part of this work now ([D219](../step2/41-the-redesign.md#the-jobs-of-the-decision-models-d182)).
+1. **Running since 2026-12-26:** make it better in accuracy and speed ([issue 16](https://github.com/a1mohamad/labpilot/issues/16)), on the branch `feat/optimize-redesign`, one small pull request for each part.
+   What each part gave, the start number and what did not work → **[44, the optimization measured](../step2/44-the-optimization-measured.md)**; the reasons → [43, the plan](../step2/43-the-optimization-plan.md).
+   **The most important finding:** the agent of 2026-12-25 named 95 of 117 facts in 119 s (middle), and one single call that reads all the code named 103 in 31 s. So the answer reads much more code now, together with the checked findings.
+   **Still to do:** the start version and the new one side by side (runs 2 and 3), the closed groups, the final test.
+   The old slice 14 (decision models on more jobs, with Jev) is part of this work ([D219](../step2/41-the-redesign.md#the-jobs-of-the-decision-models-d182)).
 2. Slice 13: the big measurement of every model on every new task.
 
-Next free numbers: **D221, M102, V56**.
+Next free numbers: **D242, M123, V56**.
 
-**The list of models** was renewed by the weekly job on 2026-12-26 (pull request 11): 4 models came, 5 left. The new ones are not measured on our tasks yet.
+**The list of models** was renewed by the weekly job on 2026-12-26 (pull request 11): 4 models came, 5 left. A guessed size shut one of them (`deepseek-flash`) out of 8 routes; repaired the same day ([D240](../step3/daily-chain-update.md)).
 
 ## Where the truth stands
 

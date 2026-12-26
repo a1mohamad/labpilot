@@ -79,6 +79,7 @@ compared when they answer each question right after each other.
 
 - **Two safety nets for lost findings (D225, D226).** On older saved runs 5 of 82 proven findings were lost in the answer, and 5 of 99 facts were seen only by the table of settings (M105, M106). In 17 new answers of the whole agent it was 0 of 79 and 0 of 31: the answer names every proven finding since it reads them in their own list (D229). So both were taken out: 250 lines and two small calls for each question.
 - **"A difference that both lines show is a fact, also when it is only probable"** as a new rule for the answer (19 questions, 2 answers each, Flash-Lite): 50 of 88 facts, with the rule of today 50 of 83. No gain, so the wording stays.
+- **"Look at the code yourself first, the notes are only a start"** as a new rule for the answer (Flash-Lite, one run): 42 of 68 facts, with the rule of today 44 of 72. No gain, so the wording stays.
 - **A check of the quotes** (M118) and **claims made by a decision model**: the first has almost nothing to repair, and the claims of a paper are only read by the rewrite and by the second road since D231. If an upload should still make them is a question for the user.
 - A decision model as the judge of a bug (M107).
 - Decision 1 for the choice of functions (M110).
