@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
+from labpilot._text import storable
 from labpilot.ingest._docx import load_docx
 from labpilot.ingest._markdown import split_markdown
 from labpilot.ingest._notebook import load_notebook, split_notebook
@@ -99,16 +100,9 @@ def read_text(raw: bytes, source: str) -> str:
 
 
 def _load(raw: bytes, suffix: str) -> str:
-    return _storable(LOADERS.get(suffix, load_text)(raw))
-
-
-def _storable(text: str) -> str:
-    """The text without what Postgres refuses: a NUL, and half of a character pair (a
-    cut emoji in a notebook). A real paper held 67 NULs, and its upload failed
-    (2026-12-26). It is done here, where a file becomes text, so the pieces and the
-    whole text stay equal; no line goes away."""
-    text = text.replace("\x00", "")
-    return text.encode("utf-8", errors="replace").decode("utf-8")
+    # Cleaned here, where a file becomes text, so the pieces and the whole text of a
+    # file stay equal and a quoted line is found in both.
+    return storable(LOADERS.get(suffix, load_text)(raw))
 
 
 def _split(text: str, suffix: str, *, max_chars: int) -> list[Piece]:

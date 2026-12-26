@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from stat import S_ISREG
 
+from labpilot._text import storable
 from labpilot.sources.contracts import Source, SourceFile
 from labpilot.sources.defaults import (
     MAX_FILE_BYTES,
@@ -46,7 +47,7 @@ def walk(source: Source) -> Iterator[SourceFile]:
 
             yield SourceFile(
                 path=path,
-                relpath=path.relative_to(source.root).as_posix(),
+                relpath=storable(path.relative_to(source.root).as_posix()),
                 size=size,
             )
 

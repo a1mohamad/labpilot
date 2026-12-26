@@ -156,3 +156,15 @@ def test_a_file_that_cannot_be_inspected_is_counted_and_does_not_stop_the_walk(
 
     assert relpaths(source) == ["fine.py"]
     assert source.skipped == {"unreadable file": 1}
+
+
+def test_a_file_name_that_is_not_utf8_can_still_be_stored(tmp_path):
+    """An old project can hold a name in another encoding. The database refuses it, and
+    the whole upload failed for one name (2026-12-26)."""
+    (tmp_path / "caf\udce9.py").write_text("x = 1\n", encoding="utf-8")
+
+    (found,) = walk(Source(name="old", root=tmp_path))
+
+    found.relpath.encode("utf-8")
+    assert found.relpath.startswith("caf") and found.relpath.endswith(".py")
+    assert found.path.read_text(encoding="utf-8") == "x = 1\n"
