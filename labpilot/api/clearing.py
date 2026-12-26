@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from functools import partial
 
 from labpilot.agent import (
@@ -26,6 +27,9 @@ from labpilot.llm import (
     yes_no,
 )
 from labpilot.prompts import (
+    ALONE,
+    ALONE_NO,
+    ALONE_YES,
     CLEAR,
     CLEAR_NO,
     CLEAR_YES,
@@ -34,6 +38,7 @@ from labpilot.prompts import (
     REWRITE_VERSION,
     build_rewrite_prompt,
     decide_text,
+    later_text,
 )
 
 logger = logging.getLogger(__name__)
@@ -54,6 +59,27 @@ CLEAR_FROM = {"gemini-decision-2": 0.7, "gemini-decision-1": 0.6}
 CLEAR_MODELS = tuple(DecisionModel("GOOGLE", name) for name in CLEAR_FROM)
 
 
+# The same for "does this later question stand alone?" (M109): 112 examples in 28 chats,
+# written for this. At these numbers none of the 56 that need the chat was taken as
+# alone; 4 (Decision 1) and 15 (Decision 2) of the other 56 got a needless rewrite.
+STANDS_ALONE = {"alone": yes_no(ALONE, yes=ALONE_YES, no=ALONE_NO)}
+ALONE_FROM = {"gemini-decision-1": 0.25, "gemini-decision-2": 0.3}
+ALONE_MODELS = tuple(DecisionModel("GOOGLE", name) for name in ALONE_FROM)
+
+
+def stands_alone(question: str, history: Sequence[str]) -> bool:
+    """False also when no decision model answers: then the rewrite reads the chat."""
+    if not history:
+        return True
+    try:
+        got = decide_with(ALONE_MODELS, later_text(question, history), STANDS_ALONE)
+    except AllFreeTiersExhausted:
+        return False
+    chance = got.answers["alone"].value
+    logger.info("stands alone: %.2f (%s)", chance, got.model.model)
+    return chance >= ALONE_FROM[got.model.model]
+
+
 def is_clear(question: str, sides: tuple[str, ...]) -> bool:
     """False also when no decision model answers: the rewrite is the safe way."""
     try:
@@ -72,7 +98,7 @@ def make_clearer(client: LLMClient, pieces: QuestionPieces) -> Clear:
         history = state.get("history", [])
         # A question later in the chat may point back ("and the second one?"), and
         # only the rewrite reads the chat.
-        if not history and is_clear(asked, sides):
+        if stands_alone(asked, history) and is_clear(asked, sides):
             return ClearQuestion(asked)
         prompt = build_rewrite_prompt(
             asked,

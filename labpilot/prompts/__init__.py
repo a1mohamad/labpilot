@@ -61,6 +61,9 @@ from labpilot.prompts.compare import (
 )
 from labpilot.prompts.decide import (
     ABOUT,
+    ALONE,
+    ALONE_NO,
+    ALONE_YES,
     CLEAR,
     CLEAR_NO,
     CLEAR_YES,
@@ -79,6 +82,7 @@ from labpilot.prompts.decide import (
     WANTS,
     build_decide_prompt,
     decide_text,
+    later_text,
     saved_text,
 )
 from labpilot.prompts.followups import kept_answer
@@ -141,6 +145,10 @@ __all__ = [
     "CLAIMS_RANK_MAX_TOKENS",
     "CLAIMS_RANK_VERSION",
     "CLAIMS_VERSION",
+    "ALONE",
+    "ALONE_NO",
+    "ALONE_YES",
+    "later_text",
     "CLEAR",
     "CLEAR_NO",
     "CLEAR_YES",
