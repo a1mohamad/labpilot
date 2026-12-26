@@ -83,7 +83,7 @@ TASKS: dict[str, Task] = {
     "gate": Task("small", 2, 3_000, 3_000, 1, 30, simple=True, alone=True),
     # the agent: its choice of places and its turns, then its tools
     "investigate": Task("turn", 3, 26_000, 6_000, 4, 45, reads_files=True, alone=True),
-    "compare": Task("hidden", 3, 36_000, 14_000, 2, 100, reads_files=True),
+    "compare": Task("hidden", 3, 90_000, 14_000, 2, 100, reads_files=True),
     "bug_check": Task(
         "hidden", 4, 24_000, 14_000, 1, 100, reads_files=True, then=JUDGE_SECONDS
     ),

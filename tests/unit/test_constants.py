@@ -62,16 +62,18 @@ def test_no_search_keeps_more_than_it_found():
 
 
 def test_the_limits_of_the_agent_keep_their_order():
-    """No prompt adds two readings together (D174): one side of a comparison and the
-    open code of a turn are each far smaller than a small pair that is read whole once.
-    Only the answer reads more: as much of a very big work as of one that it reads
-    whole (M119)."""
+    """The strong model reads less than the quick one (M131, M132), and a turn reads
+    far less than a small pair that is read whole once. The answer reads the most: as
+    much of a very big work as of one that it reads whole (M119)."""
+    from labpilot.agent import BEST_TOKENS
     from labpilot.agent.first_round import READ_WHOLE_TOKENS, WHOLE_TOKENS
     from labpilot.api.answering import ANSWER_CODE_TOKENS
     from labpilot.api.investigating import OPEN_TOKENS
     from labpilot.api.tools.compare import SIDE_TOKENS
+    from labpilot.llm.routes import TASKS
 
-    assert 2 * SIDE_TOKENS < WHOLE_TOKENS
+    assert 2 * BEST_TOKENS < WHOLE_TOKENS <= 2 * SIDE_TOKENS
+    assert 2 * SIDE_TOKENS < TASKS["compare"].prompt_tokens <= READ_WHOLE_TOKENS
     assert OPEN_TOKENS < WHOLE_TOKENS / 2
     assert WHOLE_TOKENS < ANSWER_CODE_TOKENS == READ_WHOLE_TOKENS
 

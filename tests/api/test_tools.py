@@ -3,7 +3,15 @@
 import psycopg
 import pytest
 
-from labpilot.agent import ANALYZE, BUG_CHECK, COMPARE, PROVEN, Action, Case
+from labpilot.agent import (
+    ANALYZE,
+    BEST_TOKENS,
+    BUG_CHECK,
+    COMPARE,
+    PROVEN,
+    Action,
+    Case,
+)
 from labpilot.agent.finding import PROBABLE
 from labpilot.api.tools import BugCheckTool, CompareTool, ResultsTool, SearchTool
 from labpilot.api.tools import search as search_module
@@ -121,6 +129,23 @@ def test_a_changed_copy_needs_no_strong_reader():
     quick = FakeModel(list_differences={"differences": [RATE]})
     look = with_strong(quick, strong, copy=True)
     assert strong.prompts == [] and len(look.findings) == 2
+
+
+def test_the_strong_model_reads_only_the_best_places_of_a_big_pair():
+    """More code makes it slower, and the best 12,000 tokens were enough (M131)."""
+    body = "x" * 4_000
+    files = {"big.py": "\n".join(f"def f{n}():\n    '{body}'" for n in range(30))}
+    works = {"A": A, "B": work("B", files)}
+    best_first = works["B"].units_in("big.py")[::-1]
+    quick, strong = (FakeModel(list_differences={"differences": []}) for _ in range(2))
+    tool = CompareTool(quick, lambda works, places: "", strong=strong)
+    action = Action(COMPARE, places=(*A.whole(), *best_first))
+    look = tool.run(action, Case("why?", works))
+    ((_, few),), (_, many) = strong.prompts, quick.prompts[0]
+    assert "def f29()" in few and "def f15()" not in few
+    assert "def f29()" in many and "def f15()" in many
+    assert estimate_tokens(few) < BEST_TOKENS + 4_000 < estimate_tokens(many)
+    assert "RATE = 0.1" in few and not look.failed
 
 
 def test_a_small_pair_is_said_to_be_shown_whole():
