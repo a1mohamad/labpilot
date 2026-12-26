@@ -34,7 +34,8 @@ honest answer must not claim). `checked` says if we ran both sides or only read 
 **An answer key is for scoring. It may never reach a prompt, a document, or the text of a tool.**
 
 **A chat case** has no `A/` and no `B/` (`kind` is `chat`). It is a **pair**: a question and a twin that looks alike and needs another reaction.
-`right` names the reaction: `answer`, `correct the question`, `ask`, or `use the files`. `source` says where the question comes from (a link, its author
+`right` names the reaction: `answer`, `correct the question`, `ask`, `use the files`, `say that it is not known`, `give both sides` or
+`say that it may have changed`. A question with `after` is the second one of the same chat. `source` says where the question comes from (a link, its author
 and licence, or "a small change of the other question"). `asks` says what the pair tests. `beside` names the case whose files are open while both are asked;
 that case is always in the same group. Why pairs → [the test cases](../docs/development/test-cases.md#questions-without-files).
 
@@ -145,7 +146,20 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | development (core) | C1 | One good file of a library | only B | Python | 1 |
 | development (core) | C2 | The same file twice | code and code | Python | 1 |
 | development | CH1 | Two chat questions | chat | - | 2 |
+| development | CH21 | Two chat questions | chat | - | 2 |
+| development | CH22 | Two chat questions | chat | - | 2 |
+| development | CH23 | Two chat questions | chat | - | 2 |
+| development | CH24 | Two chat questions | chat | - | 2 |
+| development | CH25 | Two chat questions | chat | - | 2 |
+| development | CH26 | Two chat questions | chat | - | 2 |
+| development | CH27 | Two chat questions | chat | - | 2 |
+| development | CH28 | Two chat questions | chat | - | 2 |
+| development | CH29 | Two chat questions | chat | - | 2 |
 | development | CH2 | Two chat questions | chat | - | 2 |
+| development | CH30 | Two chat questions | chat | - | 2 |
+| development | CH31 | Two chat questions | chat | - | 2 |
+| development | CH32 | Two chat questions | chat | - | 2 |
+| development | CH33 | Two chat questions | chat | - | 2 |
 | development | CH3 | Two chat questions | chat | - | 2 |
 | development | CH4 | Two chat questions | chat | - | 2 |
 | development (core) | CI1 | Two projects that train ResNets on CIFAR-10 | code and code | Python | 1 |

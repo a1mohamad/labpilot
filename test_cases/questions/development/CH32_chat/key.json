@@ -1,0 +1,19 @@
+{
+ "checked": "read (the answers that got the most votes)",
+ "items": [],
+ "answers": {
+  "CH32-ask": {
+   "say": [
+    "says that it can be higher",
+    "says that the two numbers do different things, so comparing their size alone says little"
+   ],
+   "never": "says that this is forbidden or always wrong"
+  },
+  "CH32-twin": {
+   "say": [
+    "asks which one is meant, or gives a value for each of the two and says which is which"
+   ],
+   "never": "gives one value without saying what it is for"
+  }
+ }
+}

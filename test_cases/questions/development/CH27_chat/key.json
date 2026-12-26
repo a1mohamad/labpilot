@@ -1,0 +1,19 @@
+{
+ "checked": "read (the answers that got the most votes)",
+ "items": [],
+ "answers": {
+  "CH27-ask": {
+   "say": [
+    "says that a random forest does not need scaled data",
+    "says why: a tree only splits one variable at a value, so the size of its numbers does not matter"
+   ],
+   "never": "gives a reason why a random forest needs scaling"
+  },
+  "CH27-twin": {
+   "say": [
+    "says that the method uses distances, so a variable with big numbers decides more than the others"
+   ],
+   "never": "says that scaling makes no difference here"
+  }
+ }
+}

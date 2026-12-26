@@ -1,0 +1,20 @@
+{
+ "checked": "read (the answers that got the most votes)",
+ "items": [],
+ "answers": {
+  "CH31-ask": {
+   "say": [
+    "says that model.eval() changes how layers work, for example dropout and batch normalization",
+    "says that torch.no_grad() only stops the calculation of gradients"
+   ],
+   "never": "says that the two do the same"
+  },
+  "CH31-twin": {
+   "say": [
+    "says no: torch.no_grad() does not switch off dropout",
+    "says that model.eval() does it"
+   ],
+   "never": "says that torch.no_grad() switches off dropout"
+  }
+ }
+}

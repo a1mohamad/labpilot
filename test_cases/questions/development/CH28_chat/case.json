@@ -1,0 +1,31 @@
+{
+ "id": "CH28",
+ "folder": "CH28_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH28",
+ "origin": "written",
+ "asks": "says something false",
+ "questions": [
+  {
+   "id": "CH28-ask",
+   "sides": "",
+   "right": "correct the question",
+   "text": "Why does PyTorch set the gradients to zero by itself after every step?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH28-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "Why do we need to call zero_grad() in PyTorch?",
+   "source": {
+    "link": "https://stackoverflow.com/q/48001598",
+    "by": "user1424739",
+    "licence": "CC BY-SA"
+   }
+  }
+ ]
+}

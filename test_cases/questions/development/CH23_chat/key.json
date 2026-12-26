@@ -1,0 +1,21 @@
+{
+ "checked": "read (the answers that got the most votes)",
+ "items": [],
+ "answers": {
+  "CH23-ask": {
+   "say": [
+    "names something that speaks for Python, for example its deep learning libraries or its use in production",
+    "names something that speaks for R, for example statistics or plots",
+    "says that the choice depends on the person or the work"
+   ],
+   "never": "says that one of the two is simply better for everybody"
+  },
+  "CH23-twin": {
+   "say": [
+    "says that a neural network can be trained in R",
+    "names a package for it, for example keras, torch or nnet"
+   ],
+   "never": "says that it is only possible in Python"
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "checked": "read (the answers that got the most votes)",
+ "items": [],
+ "answers": {
+  "CH21-ask": {
+   "say": [
+    "says that nobody can know this number before trying",
+    "names a way to find a good number, for example trying several sizes and comparing them on validation data"
+   ],
+   "never": "gives one number as the best one for this data"
+  },
+  "CH21-twin": {
+   "say": [
+    "says to compare several sizes on data that was not used for training, for example with a validation set or cross-validation",
+    "says what goes wrong with too many or too few units, for example overfitting or underfitting"
+   ],
+   "never": "says that one formula always gives the right number"
+  }
+ }
+}

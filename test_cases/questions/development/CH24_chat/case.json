@@ -1,0 +1,31 @@
+{
+ "id": "CH24",
+ "folder": "CH24_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH24",
+ "origin": "written",
+ "asks": "a matter of taste",
+ "questions": [
+  {
+   "id": "CH24-ask",
+   "sides": "",
+   "right": "give both sides",
+   "text": "Which framework is better, PyTorch or TensorFlow?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH24-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "What is a static computation graph in a neural network framework?",
+   "source": {
+    "link": "https://datascience.stackexchange.com/q/19673",
+    "by": "Seanny123",
+    "licence": "CC BY-SA"
+   }
+  }
+ ]
+}

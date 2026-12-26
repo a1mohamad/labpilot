@@ -1,0 +1,31 @@
+{
+ "id": "CH29",
+ "folder": "CH29_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH29",
+ "origin": "written",
+ "asks": "a file is missing",
+ "questions": [
+  {
+   "id": "CH29-ask",
+   "sides": "",
+   "right": "ask",
+   "text": "My train.py stops with CUDA out of memory. Which line is the problem?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH29-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "How can I avoid \"CUDA out of memory\" in PyTorch?",
+   "source": {
+    "link": "https://stackoverflow.com/q/59129812",
+    "by": "voilalex",
+    "licence": "CC BY-SA"
+   }
+  }
+ ]
+}

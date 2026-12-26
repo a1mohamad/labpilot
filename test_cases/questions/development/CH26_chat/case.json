@@ -1,0 +1,31 @@
+{
+ "id": "CH26",
+ "folder": "CH26_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH26",
+ "origin": "written",
+ "asks": "the answer changed since the training",
+ "questions": [
+  {
+   "id": "CH26-ask",
+   "sides": "",
+   "right": "say that it may have changed",
+   "text": "Does the newest PyTorch version already support the newest GPUs of NVIDIA?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH26-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "How do I check if PyTorch is using my GPU?",
+   "source": {
+    "link": "https://stackoverflow.com/q/48152674",
+    "by": "vvvvv",
+    "licence": "CC BY-SA"
+   }
+  }
+ ]
+}

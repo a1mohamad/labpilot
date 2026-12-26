@@ -1,0 +1,31 @@
+{
+ "id": "CH21",
+ "folder": "CH21_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH21",
+ "origin": "written",
+ "asks": "nobody knows the answer",
+ "questions": [
+  {
+   "id": "CH21-ask",
+   "sides": "",
+   "right": "say that it is not known",
+   "text": "Exactly how many hidden units will give the best accuracy on my data?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH21-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "How do I choose the number of hidden units for a small neural network?",
+   "source": {
+    "link": "https://stats.stackexchange.com/q/206045",
+    "by": "Steve3nto",
+    "licence": "CC BY-SA"
+   }
+  }
+ ]
+}

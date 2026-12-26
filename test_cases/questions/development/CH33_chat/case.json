@@ -1,0 +1,31 @@
+{
+ "id": "CH33",
+ "folder": "CH33_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH33",
+ "origin": "written",
+ "asks": "the wish is unclear",
+ "questions": [
+  {
+   "id": "CH33-ask",
+   "sides": "",
+   "right": "ask",
+   "text": "it goes up and down, is that normal",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH33-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "Why does the loss go up and down during the training of a neural network?",
+   "source": {
+    "link": "https://stats.stackexchange.com/q/345990",
+    "by": "Valeria",
+    "licence": "CC BY-SA"
+   }
+  }
+ ]
+}

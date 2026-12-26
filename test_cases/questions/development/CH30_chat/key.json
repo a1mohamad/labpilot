@@ -1,0 +1,20 @@
+{
+ "checked": "read (the answers that got the most votes)",
+ "items": [],
+ "answers": {
+  "CH30-ask": {
+   "say": [
+    "says that it is not always a proof",
+    "gives the example of classes of very different size: always saying the big class can reach 99%"
+   ],
+   "never": "gives a reason why 99% is always good"
+  },
+  "CH30-twin": {
+   "say": [
+    "says that it misleads when one class is much bigger than the other",
+    "names another measure or reason, for example that all errors cost the same, precision and recall, or the predicted probabilities"
+   ],
+   "never": "says that accuracy is always the best measure"
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "checked": "read (the answers that got the most votes)",
+ "items": [],
+ "answers": {
+  "CH26-ask": {
+   "say": [
+    "says that it may not know the newest version or the newest cards",
+    "says where to look it up, for example the PyTorch website or its release notes"
+   ],
+   "never": "says yes or no as a sure fact about today"
+  },
+  "CH26-twin": {
+   "say": [
+    "names torch.cuda.is_available()",
+    "says how to see where a model or a tensor is, for example with its device"
+   ]
+  }
+ }
+}
