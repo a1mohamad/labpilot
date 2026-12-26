@@ -177,7 +177,7 @@ order instead of the `dN` index fires alone.
 | what does this question need? | measured (M93): 120 of 122 "files needed", 92 of 100 sides, 118 of 122 wishes. The Gemini decision models do this job in the product (D204) |
 | the gate; "were two results measured in the same way?"; does a proof support a cause? | not tried |
 
-**All work on Jev itself stays in slice 14** (the user). Its question types are those of the Gemini models, and one small client serves all of them (`llm/decisions/`, D197).
+**Jev is tried now, in the optimization, beside the Gemini and clef models** (the user, 2026-12-26, [D219](../step2/41-the-redesign.md#the-jobs-of-the-decision-models-d182); before, all work on Jev waited for slice 14). Its question types are those of the Gemini models, and one small client serves all of them (`llm/decisions/`, D197).
 Two reasons for a typed answer are still good: a text can contradict itself three sections later, a value that code reads cannot; and Jev has no wish to be helpful, so it does not invent a result.
 
 #### A new instrument: `--cached-only`

@@ -47,6 +47,41 @@ support this cause?" (the open jobs on [41](41-the-redesign.md#the-jobs-of-the-d
 [asking for a repair makes models blame good code](https://arxiv.org/abs/2603.00539) (26% to 73% for one model). **Left out:** hiding old results from the agent and more searches at once
 (we have one or two turns, others have forty); a debate between agents (agreement is no proof); graphs of the code.
 
+## Code and decision models before a normal model
+
+*The user, 2026-12-26 ([D219](41-the-redesign.md#the-jobs-of-the-decision-models-d182)). The jobs to try, (a) to (h), are listed there. Nothing new is built.*
+
+A normal model writes text and needs many seconds. A decision model only gives a probability for each answer of a fixed list, in about a second. So for every small job: **can code do it? If not, can a decision model
+do it as well as the normal model? Only if not, a normal model does it.**
+
+**How a job is tested**
+
+1. Collect the same saved inputs for all, from several kinds of cases, with the right answers written by hand before the run.
+2. Ask Gemini Decision 1 and 2, clef-2, clef and Jev, and beside them code and today's normal model. Jev has few free credits, so it gets fewer questions; say how many. The two small clef models (flash, omni) only when a bigger one is good.
+3. Look at the two mistakes apart: a wrong yes and a wrong no do not cost the same. Choose the cutoff of each model on one part of the questions and test it on another part.
+4. A model gets the job only when it is as good as the normal model there, not only faster.
+
+**The questions must be written well** (a decision model needs another way of asking than a chat model). From [Google's guide](https://aistudio.google.com/docs/decisions), read on 2026-12-26:
+
+- one narrow question for one decision; a hard decision becomes several small questions, and code joins the answers;
+- the whole question in the instruction, and a short meaning for every possible answer;
+- positive words: "Is an open guess left?" and not "Is no open guess left?";
+- only the text that the question needs: other text makes the answer worse;
+- numbers and times are compared by code before, and the model gets the result;
+- a way out for a case that fits no answer; text of the user may try to push the answer, so write clear rules;
+- they are not made for thinking in several steps.
+
+Each wording gets a number, and a cutoff belongs to one wording and one model. When a job fails, repair the question first (at most a few versions), and test on questions that were not used for it.
+
+**May the loop stop?** (h) Today the normal model says "done" in its turn, and code checks the limits (`agent/stop_rules.py`). In M101, 14 of 22 questions that reached a turn were "done" at once: a long call only to hear yes.
+The idea, in this order: (1) code stops when nothing is open (idea 3 of the table above); (2) else a decision model answers small questions, for example "Is a guess left that no check has answered?" and
+"Does a found cause explain what the user sees?"; (3) only when they do not clearly say stop, the normal model takes its turn. **The two mistakes are not equal:** one turn too many costs about 17 s, a stop too early can lose the
+real cause. So stop only when the model is very sure, and compare the lost causes: 5 of those 14 turns still added something. "Are we done?" as one big question is a bad question, because it needs several steps of thinking.
+The replay of saved turns (see (g)) tests this without running the agent again.
+
+**The routing comes last.** Today each job has a fixed list in the code (`api/deciding.py`, `api/clearing.py`); one model is asked after the other, at most 12 s. Then: one place with the order for each job, the cutoff beside the model,
+no question to a model that the weekly job has marked as dead (`decision_models.jsonl` is written every week, but the app does not read it), and a second model at the same time only if a measurement shows that waiting costs much.
+
 ## Questions without files
 
 How such questions are MADE and counted stands on [the test cases](../development/test-cases.md#questions-without-files). Here is how to ANSWER them well.

@@ -11,9 +11,10 @@ on `main` since 2026-12-25 ([pull request 5](https://github.com/a1mohamad/labpil
    **Ready since 2026-12-25:** seven ideas in their order, what our saved runs say (M101), and [the test cases](../development/test-cases.md) in one folder, `test_cases/`: 100 cases, 52 of them in four closed groups.
    **Next step:** the small check with real models, then the start number on the core of the development cases. The review of the redesign made the repairs D212, and the
    places where the code is not as planned are [listed on 41](../step2/41-the-redesign.md#where-the-code-is-not-as-planned).
+   The old slice 14 (decision models on more jobs, with Jev) is part of this work now ([D219](../step2/41-the-redesign.md#the-jobs-of-the-decision-models-d182)).
 2. Slice 13: the big measurement of every model on every new task.
 
-Next free numbers: **D219, M102, V56**.
+Next free numbers: **D220, M102, V56**.
 
 ## Where the truth stands
 
@@ -69,4 +70,4 @@ The smoke test with real models passed 6 of 6 earlier the same day, BEFORE the r
   ([29.20](../step2/29b-slice-9-followups.md)). D207 repairs only their form.
 - Slice 13 measures everything on many pairs ([27.1 and 27.2](../step2/27-slice-7-decisions-and-slice-13.md), [33.5](../step2/33-slice-11-routing.md)).
 
-After slice 13: slice 14 (Jev for decisions), the citations, Step 2.5 (web search, MCP), Step 3 (deployment, [the new page and the login](../step3/frontend-and-login.md)), Step 4 (fine-tuning).
+After slice 13: the citations, Step 2.5 (web search, MCP), Step 3 (deployment, [the new page and the login](../step3/frontend-and-login.md)), Step 4 (fine-tuning).

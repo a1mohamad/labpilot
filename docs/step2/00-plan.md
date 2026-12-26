@@ -70,7 +70,7 @@ F5, F6 and F12 are the shape of the loop of today. F9 is why the steps around th
 | M17 | **are the proposed fixes right?** Right, partly, wrong or none; and does a fix break the code? | owed, slice 13. The answer keys need a column "right fix" first |
 | M18 | the instructions of the answer, on more pairs and more models | owed, slice 13, for the answer shapes of D180 |
 | M24 | a reranker for each claim | done: not worth it ([25.4](25-slice-7-measurements.md)) |
-| M25 | Jev on the jobs of slice 14 | owed, slice 14 |
+| M25 | Jev on the jobs of a decision model | owed, now part of the optimization (D219; it was slice 14) |
 
 *M10 to M14 and M27 stand on [claims](23-claims.md). The full wording of each row → [the archive](../archive/step2/00-plan.md#6-measurements-owed).*
 

@@ -86,7 +86,7 @@ Same 32 claims, same evidence for every arm. "Shipped" is the first 6 parts of t
 - Gemma 26B fails on the per-minute input room (about 16K for each key and model) when 4 checks run together: it is not a checker.
 - Jev gives a verdict and no quote and no part number, so code must pick the part that goes into the `Finding`.
 - **`G30` ("a function is defined and never called") is a false MATCH in every arm of every kind.** The checker sees the definition and answers match. This is the class the report most needs.
-- Verdict for the pilot: on this one pair Jev is at least as good as the LLM tiers, 10 to 30 times faster, and nearly free. It is NOT proven (one pair, one run for each cell, 1 or 2 claims of difference). Slice 14 stays in the plan.
+- Verdict for the pilot: on this one pair Jev is at least as good as the LLM tiers, 10 to 30 times faster, and nearly free. It is NOT proven (one pair, one run for each cell, 1 or 2 claims of difference). Slice 14 stays in the plan (since 2026-12-26 it is part of the optimization, D219).
 
 #### 25.6 D74 — the end-to-end baseline on the SEARCH path (one run, scored by reading)
 

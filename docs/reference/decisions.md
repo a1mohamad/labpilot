@@ -81,7 +81,7 @@ The first words only: open the page for the whole text. A number that was change
 | D70 | (BUILT in slice 11, 31e) "Rooms": the free minute limit of Google counts for each pair of key and model, so calls are spread over the pairs | [step2/23-claims.md](../step2/23-claims.md) |
 | D71 | (CHANGED by D152 and D192) Three Google keys. There are six now | [step2/23-claims.md](../step2/23-claims.md) |
 | D72 | (REPLACED by the computed routes, 33) Which model writes the claims | [step2/23-claims.md](../step2/23-claims.md) |
-| D73 | In force, changed by D182. Jev, the decision model, is tried on every job whose answer is a choice, and all work on Jev stays in slice 14. The decision model... | [step2/23-claims.md](../step2/23-claims.md) |
+| D73 | In force, changed by D182 and D219. Jev, the decision model, is tried on every job whose answer is a choice (until D219 all work on Jev waited for slice 14).... | [step2/23-claims.md](../step2/23-claims.md) |
 | D74 | (REPLACED by how the redesign is measured) One full run after every slice, scored by hand | [step2/23-claims.md](../step2/23-claims.md) |
 | D75 | (BUILT in slice 9; its form today is D202 and D209) A suspected bug is judged by a second call that sees only its lines | [step2/23-claims.md](../step2/23-claims.md) |
 | D76 | (REPLACED by D170) "No agent until a measurement asks for one." The investigation is an agent loop now; its tools are still small functions with one job | [step2/23-claims.md](../step2/23-claims.md) |
@@ -90,7 +90,7 @@ The first words only: open the page for the whole text. A number that was change
 | D79 | (IN FORCE) The verdict is FULL, PARTIAL or NONE, with a short reason, and only a clear NONE halts. FULL = the same work (a paper and the code that implements... | [step2/28-slice-8-gate.md](../step2/28-slice-8-gate.md) |
 | D80 | (REPLACED by D171: the gate stands after "what does the question need?" and before the investigation) The graph shape (28.3): the planner runs BESIDE the sum... | [step2/28-slice-8-gate.md](../step2/28-slice-8-gate.md) |
 | D81 | (IN FORCE) Failure rules: fail OPEN, and always write the key. (1) With fewer than two files, or when a summary is empty, the gate makes no call and writes `... | [step2/28-slice-8-gate.md](../step2/28-slice-8-gate.md) |
-| D82 | (DONE: the gate has its own route (33), and its verdict is saved. Jev as the gate waits for slice 14) Where it goes later. Slice 11 gives the gate its own ch... | [step2/28-slice-8-gate.md](../step2/28-slice-8-gate.md) |
+| D82 | (DONE: the gate has its own route (33), and its verdict is saved. A decision model as the gate is tried in the optimization, D219) Where it goes later. Slice... | [step2/28-slice-8-gate.md](../step2/28-slice-8-gate.md) |
 | D83 | (DONE, M28; the words did not change since, `GATE_VERSION` 1) A small test at the END of the slice (M28), and the instruction is allowed to change after it.... | [step2/28-slice-8-gate.md](../step2/28-slice-8-gate.md) |
 | D84 | (REPLACED by D96, then D173) find_missing is CR. One call for each group of about 2,000 tokens of B, at most 4 at once, with the WHOLE list of A's claims and... | [step2/29a-slice-9-findings.md](../step2/29a-slice-9-findings.md) |
 | D85 | (CHANGED by D140 and D167: up to 100 claims are kept) The claims list is kept whole. `join_claims` no longer caps it; `fan_out_claims` checks only the first... | [step2/29a-slice-9-findings.md](../step2/29a-slice-9-findings.md) |
@@ -239,3 +239,4 @@ The first words only: open the page for the whole text. A number that was change
 | D216 | Every group is a good mix, chosen at random (the user, 2026-12-25). Papers and code, code and code, one side alone, notebooks; other languages beside Python;... | [development/test-cases.md](../development/test-cases.md) |
 | D217 | 100 cases, and three rules for them (the user, 2026-12-25). (a) The new ones fill what we lacked: one side alone, PDF and Word, pairs of notebooks, languages... | [development/test-cases.md](../development/test-cases.md) |
 | D218 | Questions without files follow the published methods (the user asked for it, 2026-12-25; the first 12 were written by Claude without looking at any standard)... | [development/test-cases.md](../development/test-cases.md) |
+| D219 | There is no slice 14 any more: its work is part of the optimization (the user, 2026-12-26; it changes D73 and D182). Every small job is tried in this order:... | [step2/41-the-redesign.md](../step2/41-the-redesign.md) |
