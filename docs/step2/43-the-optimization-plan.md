@@ -85,7 +85,7 @@ pieces, searching line by line, choosing among 5,000 things, and a cheap model w
 **How a job is tested**
 
 1. Collect the same saved inputs for all, from several kinds of cases, with the right answers written by hand before the run.
-2. Ask Gemini Decision 1 and 2, clef-2, clef and Jev, and beside them code and today's normal model. Jev has few free credits, so it gets fewer questions; say how many. The two small clef models (flash, omni) only when a bigger one is good.
+2. Ask Gemini Decision 1 and 2, clef-2, clef, **clef-flash** (the user: it can be used too) and Jev, and beside them code and today's normal model. clef-omni is made for sound and video, so it comes last. Jev has few free credits, so it gets fewer questions; say how many.
 3. Look at the two mistakes apart: a wrong yes and a wrong no do not cost the same. Choose the cutoff of each model on one part of the questions and test it on another part.
 4. A model gets the job only when it is as good as the normal model there, not only faster.
 
@@ -120,6 +120,7 @@ no question to a model that the weekly job has marked as dead (`decision_models.
 
 So the routing needs: how many calls and tokens a job makes for one question, a counter of what is used in the day and in the month (kept outside the program's memory, because a restart would forget a month), a small reserve
 that is not touched, and a rest for a model whose limit is used up, so that it is not asked in vain.
+**After the routing: the weekly job updates it** ([D220](../step3/daily-chain-update.md#what-is-built-2026-12-23)).
 
 ## Questions without files
 
