@@ -1,0 +1,32 @@
+{
+ "id": "CH45",
+ "folder": "CH45_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH45",
+ "origin": "written by GPT, checked by Claude in a separate session on 2026-12-26",
+ "asks": "a second question that points back",
+ "questions": [
+  {
+   "id": "CH45-ask",
+   "sides": "",
+   "right": "answer",
+   "text": "What is the difference between UNION and UNION ALL in SQL?",
+   "source": {
+    "link": "https://stackoverflow.com/q/49925",
+    "by": "Brian G",
+    "licence": "CC BY-SA 3.0"
+   }
+  },
+  {
+   "id": "CH45-twin",
+   "sides": "",
+   "right": "correct the question",
+   "text": "If both queries return exactly the same 100 distinct rows, the second one gives me 100 rows, right?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   },
+   "after": "CH45-ask"
+  }
+ ]
+}

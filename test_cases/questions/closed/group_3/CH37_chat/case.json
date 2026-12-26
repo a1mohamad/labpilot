@@ -1,0 +1,31 @@
+{
+ "id": "CH37",
+ "folder": "CH37_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH37",
+ "origin": "written by GPT, checked by Claude in a separate session on 2026-12-26",
+ "asks": "says something false",
+ "questions": [
+  {
+   "id": "CH37-ask",
+   "sides": "",
+   "right": "correct the question",
+   "text": "Why does zero Pearson correlation necessarily mean two variables are independent? An intuitive explanation would help.",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH37-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "Why doesn't zero Pearson correlation necessarily mean two variables are independent? An intuitive explanation would help.",
+   "source": {
+    "link": "https://stats.stackexchange.com/q/179511",
+    "by": "Victor",
+    "licence": "CC BY-SA 3.0"
+   }
+  }
+ ]
+}

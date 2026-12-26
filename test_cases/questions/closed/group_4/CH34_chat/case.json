@@ -1,0 +1,31 @@
+{
+ "id": "CH34",
+ "folder": "CH34_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH34",
+ "origin": "written by GPT, checked by Claude in a separate session on 2026-12-26",
+ "asks": "the file is missing",
+ "questions": [
+  {
+   "id": "CH34-ask",
+   "sides": "",
+   "right": "ask",
+   "text": "Can you print the names of all columns with missing values in the customers.csv I uploaded?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH34-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "How can I print the names of all columns with missing values in customers.csv using pandas?",
+   "source": {
+    "link": "https://stackoverflow.com/q/37366717",
+    "by": "LinearLeopard",
+    "licence": "CC BY-SA 4.0"
+   }
+  }
+ ]
+}

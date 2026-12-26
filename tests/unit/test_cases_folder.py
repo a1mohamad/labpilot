@@ -88,10 +88,10 @@ def test_a_closed_group_is_a_good_mix(group):
 
 
 @pytest.mark.parametrize("group", CLOSED)
-def test_a_closed_group_has_two_kinds_of_chat_questions(group):
+def test_a_closed_group_has_five_kinds_of_chat_questions(group):
     asks = [c.about["asks"] for c in CASES if c.group == group and c.is_chat]
 
-    assert len(asks) == len(set(asks)) == 2
+    assert len(asks) == len(set(asks)) == 5
 
 
 def test_the_case_beside_a_chat_question_is_in_the_same_group():

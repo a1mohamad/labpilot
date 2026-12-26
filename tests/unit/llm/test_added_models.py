@@ -80,6 +80,7 @@ SHARED = (
     "api_key_env",
     "seconds_between_calls",
     "seconds_after_call",
+    "seconds_after_cut",
     "max_concurrent",
     "extra_headers",
     "account_env",

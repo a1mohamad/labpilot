@@ -290,15 +290,19 @@ def test_the_answer_reads_all_of_works_that_fit_and_not_only_the_places_found(st
     assert len([chunk for chunk in out.chunks if chunk.side == "B"]) == 2
 
 
-def test_the_answer_reads_a_part_of_a_big_work_and_says_so(stored, monkeypatch):
+def test_the_answer_reads_a_part_of_a_very_big_work_and_says_so(stored, monkeypatch):
+    """More than the check: what it had no room for, in the order of the chances."""
+
     def first_ones(case):
         return {side: work.pieces() for side, work in case.works.items()}
 
     monkeypatch.setattr(asking, "make_best_places", lambda: first_ones)
-    big = "\n".join(f"def f{n}():\n    return '{'x' * 200}'" for n in range(900))
+    big = "\n".join(f"def f{n}():\n    return '{'x' * 200}'" for n in range(1500))
     stored["B-1"] = {"b.py": TRAIN_B, "big.py": big}
     client = investigator()
     ask(client)
     prompt = client.prompts_of("")[-1]
     assert "(all of it)" not in prompt.split("SIDE B")[1][:20]
-    assert "def f899()" not in prompt
+    assert "def f1499()" not in prompt
+    (checked, _) = client.prompts_of("list_differences")
+    assert "def f500()" in prompt and "def f500()" not in checked

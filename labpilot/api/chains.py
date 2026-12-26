@@ -20,6 +20,7 @@ def for_task(client: Any, task: str) -> Any:
         total_budget=found.budget,
         leaves=found.leaves,
         at_least=found.at_least,
+        turn_wait=found.turn_wait,
         rescue=routes.rescue(task, chain),
         rescue_seconds=routes.RESCUE_SECONDS[routes.TASKS[task].kind],
     )
@@ -42,6 +43,11 @@ def two_voices(client: Any) -> tuple[Any, Any]:
     return client, replace(client, chain=(*others, *leaders), rescue=quick)
 
 
+# In 35 saved bug checks the strong reader answered 20 times: in 35 to 96 seconds, 18 of
+# them within 85. When it says nothing, the quick reader has been done for a minute.
+STRONG_READER_SECONDS = 85.0
+
+
 def two_readers(client: Any) -> tuple[Any, ...]:
     """The client, and beside it a QUICK model of another family on the same text.
 
@@ -56,4 +62,6 @@ def two_readers(client: Any) -> tuple[Any, ...]:
     quick = tuple(tier for tier in client.rescue if routes.family_of(tier) != lead)
     if not quick:
         return (client,)
-    return replace(client, rescue=()), replace(client, chain=quick, rescue=())
+    seconds = min(client.total_budget, STRONG_READER_SECONDS)
+    strong = replace(client, rescue=(), total_budget=seconds)
+    return strong, replace(client, chain=quick, rescue=())

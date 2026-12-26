@@ -23,6 +23,20 @@
 
 **Dead:** Cerebras (402, wants a payment method; tested again on 2026-09-19).
 
+### May one person have two accounts?
+
+*Read on the providers' own pages on 2026-12-26. The rule for LabPilot: **one account for each provider, and no second key to get more free calls.** Losing the first account would cost more than waiting for the next free day.*
+
+| provider | its rules |
+|---|---|
+| [LiteRouter](https://literouter.com/terms) | forbidden: the free limits count for the person, not for the account; all accounts may be closed, also the first one |
+| [Requesty](https://requesty.ai/terms), [Kilo](https://kilo.ai/terms), [Cohere](https://cohere.com/terms-of-use) | one account for each person |
+| [Cloudflare](https://www.cloudflare.com/terms/) | no automatically made accounts, and no way around the quotas |
+| [OrcaRouter](https://www.orcarouter.ai/terms.html), [Token Harbor](https://tokenharbor.ai/terms), [Routeway](https://routeway.ai/terms), [TeamoRouter](https://teamorouter.com/terms), [Bazaarlink](https://bazaarlink.ai/terms), [Voyage](https://www.voyageai.com/tos), [Groq](https://console.groq.com/docs/legal/services-agreement) | a second account is not named, but getting around the free limits or the fees is forbidden |
+| [Mistral](https://legal.mistral.ai/terms/commercial-terms-of-service) | nothing found; its rules for free accounts were not read |
+
+Token Harbor and Cloudflare announce new versions for January 2027; those were not read.
+
 ### Google AI Studio — the account restriction of 2026-08-11
 
 **What happened.** Every `generateContent` call returned

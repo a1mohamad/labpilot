@@ -34,6 +34,13 @@ LITEROUTER_MAX_CONCURRENT = 1
 LITEROUTER_QUIET_AFTER_CALL = 1.0
 
 
+# A model that was silent for 10 seconds is cut, but on their side the call is still
+# open: of 48 calls that asked the NEXT model of the account right after it, 40 were
+# refused ("too many concurrent requests"), 6 were silent too, and ONE answered (saved
+# calls, 2026-12-26). About ten seconds later the account answers again.
+LITEROUTER_QUIET_AFTER_CUT = 10.0
+
+
 def _literouter(*, model: str, **kwargs) -> OpenAICompatibleProvider:
     return _gateway(
         url=LITEROUTER_URL,
@@ -42,6 +49,7 @@ def _literouter(*, model: str, **kwargs) -> OpenAICompatibleProvider:
         quota_pool=f"LITEROUTER_API_KEY:{model}",
         seconds_between_calls=LITEROUTER_SECONDS_BETWEEN_CALLS,
         seconds_after_call=LITEROUTER_QUIET_AFTER_CALL,
+        seconds_after_cut=LITEROUTER_QUIET_AFTER_CUT,
         max_concurrent=LITEROUTER_MAX_CONCURRENT,
         **kwargs,
     )

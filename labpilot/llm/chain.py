@@ -14,6 +14,7 @@ from labpilot.llm.defaults import (
     DEFAULT_MAX_TOKENS,
     DEFAULT_TOTAL_BUDGET,
     RETRY_DELAYS,
+    TURN_WAIT_MAX,
 )
 from labpilot.llm.errors import AllFreeTiersExhausted
 from labpilot.llm.registry import CHAIN
@@ -44,6 +45,7 @@ class LLMClient:
     # The quick models that help when a call is nearly out of time (_race.py).
     rescue: tuple[Provider, ...] = ()
     rescue_seconds: float = 0.0
+    turn_wait: float = TURN_WAIT_MAX
 
     def _budget(self) -> float:
         left = max(seconds_left() - self.leaves, self.at_least)
@@ -73,6 +75,7 @@ class LLMClient:
                 retry_delays=self.retry_delays,
                 rescue=self.rescue,
                 rescue_seconds=self.rescue_seconds,
+                turn_wait=self.turn_wait,
             ),
         )
         rejected = 0

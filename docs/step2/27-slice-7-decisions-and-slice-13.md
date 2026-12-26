@@ -77,7 +77,7 @@ The others (2, 5 to 7, 9 to 12, 15 to 18) belonged to steps that do not exist an
 | the decision models | `SURE_CHOICE`, `NO_FILES_BELOW`, `EVERYTHING_FROM`, `SAVED_FROM` | 0.5, 0.2, 0.8, 0.8 | `api/deciding.py` | 134 questions, one run (M93) |
 | calls | `CALLS_AT_ONCE`, `ACTIONS_AT_ONCE` | 6, 4 | `api/tool_calls.py`, `agent/run_actions.py` | guess |
 | | `DEFAULT_MAX_REJECTED_ANSWERS` | 3 | `llm/defaults.py` | guess (D50) |
-| | `HEDGE_REPORT` | 40 s | `llm/routes.py` | too patient, the user decides ([42](42-the-redesign-measured.md#what-is-not-good-yet)) |
+| | `HEDGE_REPORT` | 60 s (40 until 2026-12-26) | `llm/routes.py` | measured on 30 answers: earlier is quicker and worse ([D242, M124](44-the-optimization-measured.md)) |
 
 **Out of this list on purpose:** the chunk sizes (`CHUNK_SIZE`, `MAX_CHUNK_TOKENS`, ...), because a change there means that every stored file is cut and embedded again; limits that a provider sets; and
 the safety limits of uploads (`MAX_UPLOAD_BYTES`, `MAX_FILE_BYTES`, ...).

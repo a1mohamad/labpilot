@@ -45,6 +45,7 @@ def _gateway(
     quota_pool: str | None = None,
     seconds_between_calls: float = 0.0,
     seconds_after_call: float = 0.0,
+    seconds_after_cut: float = 0.0,
     max_concurrent: int | None = None,
     requests_per_minute: int | None = None,
 ) -> OpenAICompatibleProvider:
@@ -59,6 +60,7 @@ def _gateway(
         max_output_tokens=max_output_tokens,
         seconds_between_calls=seconds_between_calls,
         seconds_after_call=seconds_after_call,
+        seconds_after_cut=seconds_after_cut,
         max_concurrent=max_concurrent,
         requests_per_minute=requests_per_minute,
         # glm-5.3-flash returns EMPTY content without an explicit effort on

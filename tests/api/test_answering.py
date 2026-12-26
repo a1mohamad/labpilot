@@ -72,11 +72,11 @@ def test_the_code_behind_what_matters_comes_first_then_the_newest_open_place():
 
 
 def test_the_code_of_an_answer_stays_under_its_limit():
-    long = {"b.py": "\n\n".join(f"def f{n}():\n    '{'x' * 9000}'" for n in range(20))}
+    long = {"b.py": "\n\n".join(f"def f{n}():\n    '{'x' * 9000}'" for n in range(60))}
     case = Case("why?", {"B": work("B", long)}, DIFFER)
     places = answer_places(case, Notes(open=case.works["B"].units_in("b.py")))
     used = sum(case.works["B"].cost(place) for place in places)
-    assert 0 < used <= ANSWER_CODE_TOKENS and len(places) < 20
+    assert 0 < used <= ANSWER_CODE_TOKENS and len(places) < 60
 
 
 def test_a_place_of_a_side_that_the_question_left_out_is_not_read():

@@ -110,6 +110,7 @@ def test_the_second_reader_is_a_quick_model_of_another_family():
     measured = routes.rescue("bug_check")
     assert set(names(quick.chain)) <= set(names(measured))
     assert strong.rescue == quick.rescue == ()
+    assert strong.total_budget < ROUTES["bug_check"].budget
 
 
 def test_without_a_quick_model_there_is_one_reader():
@@ -125,3 +126,8 @@ def test_the_app_gives_the_bug_check_two_readers_and_two_judges():
     leads = [routes.family_of(reader.chain[0]) for reader in check._readers]
     assert len(set(leads)) == 2
     assert len({routes.family_of(judge.chain[0]) for judge in check._judges}) == 2
+
+
+def test_a_report_brings_its_patience_to_the_client():
+    report, check = (for_task(LLMClient(), n) for n in ("respond_two", "compare"))
+    assert report.turn_wait == ROUTES["respond_two"].turn_wait > check.turn_wait

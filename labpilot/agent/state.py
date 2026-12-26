@@ -6,6 +6,7 @@ from labpilot.agent.claim import Claim
 from labpilot.agent.correspondence import Correspondence
 from labpilot.agent.need import Need
 from labpilot.agent.notes import Notes
+from labpilot.agent.place import Place
 
 
 class State(TypedDict):
@@ -31,6 +32,8 @@ class State(TypedDict):
     fits: bool
     copied: bool
     read_all: bool
+    # Of a very big work: the best functions that the answer reads, the best one first.
+    wider: tuple[Place, ...]
     turn: int
     actions: tuple[Action, ...]
     # The answer and the chat.

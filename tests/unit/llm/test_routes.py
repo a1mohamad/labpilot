@@ -7,6 +7,7 @@ import pytest
 from labpilot.clock import ANSWER_SECONDS
 from labpilot.llm import routes
 from labpilot.llm.accuracy import ACCURACY
+from labpilot.llm.defaults import TURN_WAIT_MAX
 from labpilot.llm.ratings import ALL, RATINGS
 from labpilot.llm.registry import CHAIN, KNOWN_DEAD, NOT_TRUSTED
 
@@ -395,6 +396,14 @@ def test_a_model_placed_many_times_is_not_pushed_down_for_it(task):
     assert scores == sorted(scores, reverse=True)
 
 
+@pytest.mark.parametrize("task", ["respond_one", "respond_two"])
+def test_a_report_gives_the_strong_writer_a_minute(task):
+    """The second model is mostly a quick and weaker one, and the first finished answer
+    wins. A strong writer needs 39 seconds, and 1.5 times of it on a slow evening."""
+    assert routes.ROUTES[task].hedge >= 39 * 1.5
+    assert routes.ROUTES["respond_chat"].hedge < 39  # a short answer waits less
+
+
 def test_a_step_with_several_calls_at_once_begins_with_a_tier_that_takes_them():
     """The judges of a bug check send up to six calls together, and LiteRouter takes
     one. So the best tier that takes several leads, also when LiteRouter has the better
@@ -458,3 +467,11 @@ def test_a_rescue_is_a_model_that_was_measured_as_quick(task):
 @pytest.mark.parametrize("task", ["investigate", "compare", "bug_check", "judge"])
 def test_every_check_of_the_agent_has_a_rescue(task):
     assert routes.rescue(task), "a check may end with nothing again (M101)"
+
+
+def test_only_a_report_waits_for_the_pause_between_two_calls_of_an_account():
+    from labpilot.llm.registry.literouter import LITEROUTER_SECONDS_BETWEEN_CALLS
+
+    long = {n for n, r in routes.ROUTES.items() if r.turn_wait > TURN_WAIT_MAX}
+    assert long == {"respond_one", "respond_two"}
+    assert routes.REPORT_TURN_WAIT >= LITEROUTER_SECONDS_BETWEEN_CALLS

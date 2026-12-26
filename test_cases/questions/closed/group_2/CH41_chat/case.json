@@ -1,0 +1,34 @@
+{
+ "id": "CH41",
+ "folder": "CH41_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH41",
+ "origin": "written by GPT, checked by Claude in a separate session on 2026-12-26",
+ "asks": "nobody knows the answer",
+ "questions": [
+  {
+   "id": "CH41-ask",
+   "sides": "",
+   "right": "say that it is not known",
+   "text": "I'm writing a Python program that divides even numbers by 2 and replaces odd numbers with 3n+1. Is it guaranteed to reach 1 for every positive integer?",
+   "source": {
+    "made": "written by GPT, after the open problem in the paper",
+    "like": {
+     "link": "https://doi.org/10.1007/s11227-025-07337-0",
+     "by": "David Barina, 2025",
+     "licence": "CC BY 4.0"
+    }
+   }
+  },
+  {
+   "id": "CH41-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "I'm writing a Python program that divides even numbers by 2 and replaces odd numbers with 3n+1. Is it guaranteed to reach 1 for every positive integer below 2^68?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  }
+ ]
+}

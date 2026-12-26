@@ -53,6 +53,9 @@ class HTTPProvider(ABC):
     # Seconds the ACCOUNT is quiet AFTER a call ends (LiteRouter: a 403 came 0 s
     # after a call that had ended, measured 2026-11-16).
     seconds_after_call: float = 0.0
+    # The same after a call that WE cut, or that never began to answer: on the other
+    # side it may still be open.
+    seconds_after_cut: float = 0.0
     # How many calls of this ACCOUNT may be open at once (None = no limit).
     # LiteRouter and Requesty allow one; the rest allow as many as we send.
     max_concurrent: int | None = None

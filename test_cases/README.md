@@ -7,7 +7,7 @@ they stood in seven places, and some were forgotten. A test (`tests/unit/test_ca
 | folder | what is in it | used for |
 |---|---|---|
 | `questions/development/` | cases that may be read and used while we work | finding out what is wrong, and measuring a change |
-| `questions/closed/group_1` to `group_4` | 13 cases each that nobody has run yet. The answers are packed (`key.sealed`) | one group, once, after a round of improvement |
+| `questions/closed/group_1` to `group_4` | 16 cases each that nobody has run yet. The answers are packed (`key.sealed`) | one group, once, after a round of improvement |
 | `questions/handmade/` | small cases that we wrote ourselves, and `planted/`: the bugs that were once put into real code | a quick check, **never in a score** |
 | `questions/old_keys/` | the keys as they were first written: how they were made and scored | history |
 | `questions/user_wordings.md` | 240 ways to ask, in the words of users, for 14 of the cases and for a chat | questions in the words of users |
@@ -89,6 +89,9 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | group | case | what it is | kind | languages | questions |
 |---|---|---|---|---|---|
 | closed/group_1 | CH11 | Two chat questions | chat | - | 2 |
+| closed/group_1 | CH36 | Two chat questions | chat | - | 2 |
+| closed/group_1 | CH43 | Two chat questions | chat | - | 2 |
+| closed/group_1 | CH45 | Two chat questions | chat | - | 2 |
 | closed/group_1 | CH7 | Two chat questions | chat | - | 2 |
 | closed/group_1 | CL2 | A library that tries things again | only B | Python | 1 |
 | closed/group_1 | JW1 | Two libraries that compare words, both in Rust | code and code | Rust | 1 |
@@ -104,6 +107,9 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | closed/group_2 | BMS1 | A notebook about translation | only B | notebook | 2 |
 | closed/group_2 | CH10 | Two chat questions | chat | - | 2 |
 | closed/group_2 | CH12 | Two chat questions | chat | - | 2 |
+| closed/group_2 | CH41 | Two chat questions | chat | - | 2 |
+| closed/group_2 | CH42 | Two chat questions | chat | - | 2 |
+| closed/group_2 | CH44 | Two chat questions | chat | - | 2 |
 | closed/group_2 | CL1 | Two teaching versions of a tokenizer | code and code | Python | 1 |
 | closed/group_2 | DA1 | A forecast with sine waves | only B | Python | 1 |
 | closed/group_2 | EL1 | A paper on a language model and its code | paper and code | text and Python | 1 |
@@ -116,6 +122,9 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | closed/group_2 | TY1 | Normalization of measured curves in TypeScript | only B | TypeScript | 1 |
 | closed/group_3 | CE1 | A library that turns categories into numbers: a copy in which old faults are back | changed copy | Python | 1 |
 | closed/group_3 | CFR1 | Two notebooks about small pictures | notebook and notebook | notebook | 2 |
+| closed/group_3 | CH37 | Two chat questions | chat | - | 2 |
+| closed/group_3 | CH39 | Two chat questions | chat | - | 2 |
+| closed/group_3 | CH40 | Two chat questions | chat | - | 2 |
 | closed/group_3 | CH5 | Two chat questions | chat | - | 2 |
 | closed/group_3 | CH9 | Two chat questions | chat | - | 2 |
 | closed/group_3 | CJ1 | A reader for settings files in C | only B | C | 1 |
@@ -128,6 +137,9 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | closed/group_3 | PCT1 | A statistics library in Go | only B | Go | 2 |
 | closed/group_3 | ULD1 | Two libraries for sortable ids, Go and C# | code and code | Go and C# | 2 |
 | closed/group_4 | BM1 | Two search libraries with the BM25 formula | code and code | Python | 1 |
+| closed/group_4 | CH34 | Two chat questions | chat | - | 2 |
+| closed/group_4 | CH35 | Two chat questions | chat | - | 2 |
+| closed/group_4 | CH38 | Two chat questions | chat | - | 2 |
 | closed/group_4 | CH6 | Two chat questions | chat | - | 2 |
 | closed/group_4 | CH8 | Two chat questions | chat | - | 2 |
 | closed/group_4 | CR1 | Two readers of cron times | code and code | Python and TypeScript | 1 |

@@ -9,6 +9,9 @@ nothing breaks. How each one was measured → [reranking](../step1/reranking.md)
 
 *From the code (`api/reranking.py`). MRR says how high the right piece stands: 1.0 is always first. Without a reranker it was 0.608 (quora) and 0.526 (geo).*
 
+**Since 2026-12-26 the decision models stand before this table** (D223): Decision 2, then Decision 1. On 144 questions of 18 of our own projects they put the right piece first as often as Flash-Lite, in the same time, and Flash-Lite keeps its daily calls for the agent ([M103](../step2/44-the-optimization-measured.md#the-step-tests)).
+They have no MRR on the two old collections. Their order is in `decision_jobs.jsonl` (D233). When none of them answers, this list goes on:
+
 | # | model | provider | MRR quora | MRR geo | quota |
 |---|---|---|---|---|---|
 | 1 | Gemini 3.5 Flash-Lite | Google, 6 keys | **0.799** | 0.681 | 500 a day for each key |

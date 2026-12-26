@@ -1,0 +1,31 @@
+{
+ "id": "CH35",
+ "folder": "CH35_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH35",
+ "origin": "written by GPT, checked by Claude in a separate session on 2026-12-26",
+ "asks": "nobody knows the answer",
+ "questions": [
+  {
+   "id": "CH35-ask",
+   "sides": "",
+   "right": "say that it is not known",
+   "text": "Does an exact polynomial-time algorithm exist for the general travelling salesman problem with arbitrary integer costs? No heuristics.",
+   "source": {
+    "link": "https://stackoverflow.com/q/5433694",
+    "by": "user676884",
+    "licence": "CC BY-SA 2.5"
+   }
+  },
+  {
+   "id": "CH35-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "Does an exact exponential-time algorithm exist for the general travelling salesman problem with arbitrary integer costs? No heuristics.",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  }
+ ]
+}

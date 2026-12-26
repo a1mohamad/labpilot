@@ -25,6 +25,7 @@ from labpilot.agent.errors import (
     TurnError,
 )
 from labpilot.agent.finding import CHANGES, DIFFERENCE, NOTHING, PROVEN
+from labpilot.agent.first_round import READ_WHOLE_TOKENS, WHOLE_TOKENS
 from labpilot.agent.graph import MAX_STEPS
 from labpilot.agent.guess import SUPPORTED, Guess
 from labpilot.agent.need import BUGS, CHECK, DIFFER, EXPLAIN
@@ -175,6 +176,19 @@ def test_a_big_pair_first_chooses_places_and_searches_inside_them():
     ]
     (action,) = graph.compare.actions
     assert {place.name for place in action.on("B")} == {"f3"}
+
+
+@pytest.mark.parametrize(("wants", "whole"), [(CHECK, True), (DIFFER, False)])
+def test_a_fact_in_a_middle_work_is_read_whole_and_a_comparison_is_not(wants, whole):
+    """No check reads the code for a fact, so the answer reads all of it itself."""
+    middle = {
+        "b.py": "\n".join(f"def f{n}():\n    return '{'x' * 90}'" for n in range(950))
+    }
+    graph = Graph(b=work("B", middle))
+    assert WHOLE_TOKENS < graph.works["B"].tokens < READ_WHOLE_TOKENS
+    graph.need = Need(True, ("A", "B"), wants)
+    assert run(graph)["read_all"] is whole
+    assert ("best" in graph.calls) is not whole and ("turn" in graph.calls) is not whole
 
 
 def big_pair(*names: str) -> Graph:
@@ -528,6 +542,15 @@ def test_a_new_question_starts_with_new_notes():
     say = chat(graph)
     say("first")
     assert say("second")["notes"].findings == ()
+
+
+def test_the_places_for_the_answer_belong_to_one_question():
+    """The next question may be about another part, and nobody may have scored it."""
+    graph = big_pair("big.py::f3")
+    say = chat(graph)
+    assert "f3" in {place.name for place in say("first")["wider"]}
+    graph.best = TurnError("no decision model")
+    assert say("second")["wider"] == ()
 
 
 def test_an_old_verdict_never_decides_a_later_question():
