@@ -9,7 +9,7 @@ from labpilot.agent.bug_check_schema import (
     verdicts_schema,
 )
 from labpilot.agent.cases import Load, case_of
-from labpilot.agent.choose import Choose
+from labpilot.agent.choose import SIDE_TOKENS, BestPlaces, Choose
 from labpilot.agent.claim import METHOD, RESULT, Claim
 from labpilot.agent.claims_order import RANK_TOOL_NAME, rank_schema, read_order
 from labpilot.agent.claims_schema import (
@@ -126,6 +126,8 @@ __all__ = [
     "COMPARE_TOOL_NAME",
     "Case",
     "Choice",
+    "BestPlaces",
+    "SIDE_TOKENS",
     "Choose",
     "Claim",
     "ClaimsError",

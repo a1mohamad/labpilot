@@ -1,5 +1,5 @@
 import logging
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from functools import partial
@@ -12,17 +12,23 @@ from labpilot.agent.state import State
 from labpilot.agent.tools import Case
 from labpilot.agent.turn_schema import Choice
 from labpilot.agent.work import Work
-from labpilot.ingest import Chunk
+from labpilot.ingest import Chunk, Side
 from labpilot.timing import in_this_context
 
 logger = logging.getLogger(__name__)
 
+# What one call may read of each side when the work does not fit whole. Both sides stay
+# under 25,000 tokens: answers were fullest with prompts of 15,000 to 30,000 (M88); the
+# old way sent about 31,000 of whole files (M87).
+SIDE_TOKENS = 12_000
 # A chosen file of at most this size is read as it is: about 400 lines. With 2,000 the
 # comparison of two scripts of 4,500 and 3,200 tokens read nine fragments, more tokens
-# than both files, and not the function with the loss (2026-12-25). The limit of a side
-# (SIDE_TOKENS in api/tools/compare.py) still holds, so many files never come whole.
+# than both files, and not the function with the loss (2026-12-25). SIDE_TOKENS still
+# holds, so many files never come whole.
 SMALL_FILE_TOKENS = 5_000
 
+# The pieces of each side, the best first. It raises TurnError when nobody can say it.
+BestPlaces = Callable[[Case], Mapping[Side, Sequence[Place]]]
 Choose = Callable[[State, Case], Choice]
 # (the side, the queries, only these files or None) -> its best chunks.
 SearchInside = Callable[
@@ -31,17 +37,34 @@ SearchInside = Callable[
 
 
 def make_choose_node(
-    load: Load, choose: Choose, search: SearchInside
+    load: Load, best: BestPlaces, choose: Choose, search: SearchInside
 ) -> Callable[[State], dict[str, Any]]:
-    """The agent's first turn on a big work (D172, D174).
+    """What is read first of a big work (D172, D174, D221).
 
-    The model names the places and writes the searches; code then searches INSIDE the
-    files of those places and widens every hit to its whole function. The chosen files
-    are never sent whole.
+    Every function gets a chance (`best`), and the best ones that fit are opened. When
+    nobody gives the chances, a normal model names the places and writes the searches;
+    code then searches INSIDE the files of those places and widens every hit to its
+    whole function. The chosen files are never sent whole.
     """
 
     def choose_node(state: State) -> dict[str, Any]:
         case = case_of(state, load)
+        try:
+            ranked = best(case)
+        except TurnError as exc:
+            logger.warning("no chance for each function, a model chooses: %s", exc)
+            return by_a_normal_model(state, case)
+        asked = f"{case.question} {state.get('asked', '')}"
+        found = [
+            place
+            for side, work in case.works.items()
+            for place in _that_fit(work, (*_named(work, asked), *ranked[side]))
+        ]
+        notes = state["notes"].with_open(found)
+        logger.info("best places: %s", [place.label for place in reversed(notes.open)])
+        return {"notes": notes}
+
+    def by_a_normal_model(state: State, case: Case) -> dict[str, Any]:
         try:
             choice = choose(state, case)
         except TurnError as exc:
@@ -59,6 +82,30 @@ def make_choose_node(
     return choose_node
 
 
+def _that_fit(work: Work, places: Iterable[Place]) -> list[Place]:
+    """The first places that fit in SIDE_TOKENS, the best one LAST: the steps after
+    this one read the newest open place first."""
+    kept: list[Place] = []
+    used = 0
+    for place in places:
+        cost = work.cost(place)
+        if used + cost <= SIDE_TOKENS and not any(k.covers(place) for k in kept):
+            kept.append(place)
+            used += cost
+    return kept[::-1]
+
+
+def _named(work: Work, asked: str) -> list[Place]:
+    """What the person named: the model once chose the parent classes of PPO and not
+    ppo.py. A big file only says WHERE to look: as a place it would swallow the pieces
+    in it."""
+    return [p for p in work.called_in(asked) if _small(work, p)]
+
+
+def _small(work: Work, place: Place) -> bool:
+    return bool(place.name) or work.cost(place) <= SMALL_FILE_TOKENS
+
+
 def _look(
     case: Case, choice: Choice, search: SearchInside, asked: str, side: str
 ) -> tuple[Place, ...]:
@@ -67,11 +114,9 @@ def _look(
     words = [text for of, text in choice.searches if of == side]
     files = {place.source for place in named} or None
     chunks = search(work, [case.question, *words], files)
-    # What the model named comes first: it read the map of the whole work. Then what the
-    # person named: the model once chose the parent classes of PPO and not ppo.py. A big
-    # file only says WHERE to search: as a place it would swallow the pieces in it.
-    wanted = (*named, *work.called_in(f"{case.question} {asked}"))
-    opened = [p for p in wanted if p.name or work.cost(p) <= SMALL_FILE_TOKENS]
+    # What the model named comes first: it read the map of the whole work.
+    opened = [p for p in named if _small(work, p)]
+    opened += _named(work, f"{case.question} {asked}")
     found = [work.of_chunk(chunk) for chunk in chunks]
     # A search that finds nothing must not leave the first round without code.
     return (*opened, *found) or named

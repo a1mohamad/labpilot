@@ -34,6 +34,7 @@ from labpilot.retrieval import (
     blocks_of,
     find_unit,
     lines_of,
+    pieces_of,
     unit_at,
     units_of,
 )
@@ -246,6 +247,14 @@ class Work:
     def units_in(self, source: str) -> tuple[Place, ...]:
         """Every function, class, cell or section of a file, as places."""
         return tuple(self._place(source, unit) for unit in self._units(source))
+
+    def pieces(self) -> tuple[Place, ...]:
+        """Every function, section or block of this side, no line in two of them."""
+        return tuple(
+            self._place(source, piece)
+            for source, text in self.files.items()
+            for piece in pieces_of(self._units(source), text)
+        )
 
     def split(self, source: str, limit: int) -> tuple[Place, ...]:
         """A whole file in places of about `limit` tokens, cut at the start of functions

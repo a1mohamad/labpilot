@@ -6,6 +6,7 @@ from langgraph.types import Command
 
 from labpilot.agent import Correspondence, Finding, Need, Place, Proof, build_graph
 from labpilot.agent.action import READ, TEXT_SEARCH, Action
+from labpilot.agent.choose import SIDE_TOKENS
 from labpilot.agent.clear_schema import ClearQuestion
 from labpilot.agent.errors import (
     ClearError,
@@ -53,6 +54,9 @@ RATE = Finding(
 BIG = {
     "big.py": "\n".join(f"def f{n}():\n    return '{'x' * 90}'" for n in range(1400))
 }
+
+
+BIG_WORK = work("B", BIG)
 
 
 def run(graph, question="why?", a="A-1", b="B-1", **given):
@@ -151,6 +155,7 @@ def test_a_big_pair_first_chooses_places_and_searches_inside_them():
     run(graph)
     assert steps(graph)[3:] == [
         "copies",
+        "best",
         "choose",
         "search",
         "search",
@@ -159,6 +164,47 @@ def test_a_big_pair_first_chooses_places_and_searches_inside_them():
     ]
     (action,) = graph.compare.actions
     assert {place.name for place in action.on("B")} == {"f3"}
+
+
+def big_pair(*names: str) -> Graph:
+    """B is too big to be read whole, and its best places are these, best first."""
+    b = work("B", BIG)
+    graph = Graph(b=b)
+    graph.best = {"A": graph.works["A"].whole(), "B": b.find_all(names)}
+    return graph
+
+
+def test_the_best_places_of_a_big_pair_need_no_normal_model_and_no_search():
+    graph = big_pair("big.py::f3", "big.py::f1")
+    run(graph)
+    assert "choose" not in graph.calls and "search" not in graph.calls
+    (action,) = graph.compare.actions
+    assert {place.name for place in action.on("B")} == {"f3", "f1"}
+
+
+def test_the_best_place_is_the_newest_one_so_the_next_steps_read_it_first():
+    graph = big_pair("big.py::f3", "big.py::f1")
+    run(graph)
+    opened = graph.states[0]["notes"].open
+    assert [place.name for place in opened if place.side == "B"] == ["f1", "f3"]
+
+
+def test_only_the_best_places_that_fit_a_side_are_opened():
+    names = [place.name for place in BIG_WORK.units_in("big.py")]
+    graph = big_pair(*(f"big.py::{name}" for name in names))
+    run(graph)
+    chosen = graph.compare.actions[0].on("B")
+    used = sum(BIG_WORK.cost(place) for place in chosen)
+    assert SIDE_TOKENS - 2_000 < used <= SIDE_TOKENS < BIG_WORK.tokens
+    assert "f0" in {place.name for place in chosen}
+
+
+def test_what_the_person_named_is_opened_before_the_best_places():
+    b = work("B", {**BIG, "ppo.py": "RATE = 0.5"})
+    graph = Graph(b=b)
+    graph.best = {"A": graph.works["A"].whole(), "B": b.units_in("big.py")}
+    run(graph, question="why is my PPO worse?")
+    assert "ppo.py" in {place.source for place in graph.compare.actions[0].on("B")}
 
 
 def test_a_big_file_that_was_chosen_only_says_where_to_search():
@@ -487,7 +533,8 @@ def test_every_node_of_the_graph_runs_in_some_situation(caplog):
     test_two_works_that_do_not_belong_together_stop_with_a_prepared_answer()
     test_an_action_that_the_agent_chose_runs_and_the_next_turn_sees_its_result()
     test_a_skip_goes_on_without_a_reply()
-    ran = {r.timing["name"] for r in caplog.records if r.timing["kind"] == "step"}
+    timings = [r.timing for r in caplog.records if r.name == "labpilot.timing"]
+    ran = {timing["name"] for timing in timings if timing["kind"] == "step"}
     nodes = set(build_graph(Graph().parts()).get_graph().nodes)
     assert nodes - {"__start__", "__end__"} == ran
 

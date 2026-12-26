@@ -6,6 +6,7 @@ from labpilot.prompts.answer import (
     build_chat_prompt,
     instructions_for,
 )
+from labpilot.prompts.best_places import MUST_READ, best_places_text
 from labpilot.prompts.bug_check import (
     BUG_CHECK_MAX_TOKENS,
     BUG_CHECK_VERSION,
@@ -146,6 +147,8 @@ __all__ = [
     "CLAIMS_RANK_VERSION",
     "CLAIMS_VERSION",
     "ALONE",
+    "MUST_READ",
+    "best_places_text",
     "ALONE_NO",
     "ALONE_YES",
     "later_text",
