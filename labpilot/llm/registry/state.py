@@ -25,11 +25,12 @@ from __future__ import annotations
 
 NOT_TRUSTED: dict[str, str] = {
     "Gemma 4 31B": "2026-11-17: good in 1 of 3 sittings, 36 to 66 s a call",
-    "GLM-5.3 Flash (OrcaRouter)": "2026-11-16: 429 'free model capacity is limited'",
     "DeepSeek Flash (Bazaarlink)": "2026-12-23: new, only one test call",
     "Beam Contributor (Bazaarlink)": "2026-12-23: new, only one test call",
     "Glyph Cluster (Bazaarlink)": "2026-12-23: new, only one test call",
     "Nemotron 3.5 Lightning (Bazaarlink)": "2026-12-23: new, only one test call",
+    "Qwen3.8 27B (LiteRouter)": "2026-12-26: bad in 2 of its last 3 sittings",
+    "Gemma 4 26B A4B": "2026-12-26: bad in 2 of its last 3 sittings",
 }
 
 DEAD: dict[str, str] = {
@@ -76,11 +77,15 @@ DEAD: dict[str, str] = {
     "MiniMax M3.1 Flash (Routeway)": "2026-12-23: not listed, 404",
     "Muse Glimmer 30B (Routeway)": "2026-12-23: not listed, 404",
     "DeepSeek V4 Flash 0731 (Bazaarlink)": "2026-12-23: not listed, 410",
-    "DeepSeek V4 Pro 0813 (LiteRouter)": "2026-12-23: not listed, a call was refused",
     "Hy3 (LiteRouter)": "2026-12-23: not listed, a call was refused",
     # New on 2026-12-23. OpenRouter answered 429 twice for GLM-5.3. LiteRouter's free
     # list changes within minutes. The weekly job tests them again when they are listed.
     "GLM-5.3 (OpenRouter)": "2026-12-23: new, not tested yet",
+    "Kimi K3.1 Pro cheap (LiteRouter)": "2026-12-26: not listed, a call was refused",
+    "Kimi K3 cheap (LiteRouter)": "2026-12-26: not listed, a call was refused",
+    "Qwen3.8 Max (LiteRouter)": "2026-12-26: not listed, a call was refused",
+    "Kimi K3.2 Flash (LiteRouter)": "2026-12-26: not listed, a call was refused",
+    "Nemotron 3.5 Lightning (Cline)": "2026-12-26: not listed, a call was refused",
 }
 
 
