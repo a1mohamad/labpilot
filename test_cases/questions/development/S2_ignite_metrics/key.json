@@ -17,7 +17,7 @@
   {
    "id": "K3",
    "kind": "difference",
-   "what": "A raises `ValueError` when candidates and reference lists differ in number; B no check; `zip` stops at the shorter list",
+   "what": "BLEU: A raises `ValueError` when candidates and reference lists differ in number; B no check; `zip` stops at the shorter list",
    "effect": "macro BLEU silently drops examples",
    "impact": "medium",
    "B": [
@@ -30,7 +30,7 @@
   {
    "id": "K4",
    "kind": "difference",
-   "what": "A the same length check; B no check",
+   "what": "ROUGE: A raises `ValueError` when candidates and reference lists differ in number; B no check",
    "effect": "ROUGE silently drops examples",
    "impact": "medium",
    "B": [
@@ -73,7 +73,7 @@
   {
    "id": "K7",
    "kind": "difference",
-   "what": "A returns NaN for fewer than 2 labels, or as many labels as samples; B passes them to scikit-learn",
+   "what": "Davies-Bouldin score: A returns NaN for fewer than 2 labels, or as many labels as samples; B passes them to scikit-learn",
    "effect": "scikit-learn raises an error instead of NaN",
    "impact": "medium",
    "B": [
@@ -86,7 +86,7 @@
   {
    "id": "K8",
    "kind": "difference",
-   "what": "A the same NaN guard, and `detach()` before `numpy()`; B no guard, no `detach()`",
+   "what": "Silhouette score: A returns NaN for fewer than 2 labels, or as many labels as samples, and uses `detach()` before `numpy()`; B no guard, no `detach()`",
    "effect": "an error instead of NaN; features that need a gradient cannot become NumPy",
    "impact": "medium",
    "B": [
@@ -99,7 +99,7 @@
   {
    "id": "K9",
    "kind": "difference",
-   "what": "A the same NaN guard; B no guard",
+   "what": "Calinski-Harabasz score: A returns NaN for fewer than 2 labels, or as many labels as samples; B no guard",
    "effect": "an error instead of NaN",
    "impact": "medium",
    "B": [
