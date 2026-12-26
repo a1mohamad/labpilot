@@ -170,6 +170,53 @@ def test_a_missing_limit_is_a_small_safe_number_and_says_so():
     assert N.limits("LITEROUTER", Facts(4_000, None)) == (4_000, 4_000, "safe guess")
 
 
+def list_of(**facts) -> dict[str, Facts]:
+    return {k.replace("_", "-").replace("v41", "v4.1"): f for k, f in facts.items()}
+
+
+FLASH = list_of(
+    deepseek_flash=Facts(),
+    deepseek_v41_flash=Facts(1_000_000, 90_000),
+    deepseek_v41_flash_1214=Facts(900_000, 100_000),
+    glm_5=Facts(5_000, 500),
+)
+
+
+def test_a_size_that_is_not_stated_comes_from_the_same_model():
+    """The smallest of each, and never from another model."""
+    (c,) = N.find(
+        [report("LITEROUTER", FLASH, new=["deepseek-flash"], facts=FLASH)],
+        CHAIN,
+        set(),
+        strengths(),
+        empty(),
+        DAY,
+    ).candidates
+    line = c.model
+    assert (line.context_window, line.max_output_tokens) == (900_000, 90_000)
+    assert line.limits == N.SAME_MODEL
+
+
+def test_a_stated_size_is_never_replaced_by_the_one_of_a_relative():
+    own = N.limits("LITEROUTER", Facts(4_000, None), Facts(900_000, 90_000))
+    assert own == (4_000, 4_000, N.SAME_MODEL)
+    own = N.limits("LITEROUTER", Facts(4_000, 300), Facts(900_000, 90_000))
+    assert own == (4_000, 300, N.STATED)
+
+
+def test_half_a_size_of_a_relative_is_still_a_guess():
+    assert N.limits("LITEROUTER", Facts(), Facts(900_000, None)) == (
+        N.SAFE_CONTEXT,
+        N.SAFE_OUTPUT,
+        N.SAFE_GUESS,
+    )
+
+
+def test_a_model_that_no_rule_knows_has_no_relatives():
+    unknown = {"zeta-9": Facts(), "zeta-9-cheap": Facts(900_000, 90_000)}
+    assert N.same_model("zeta-9", unknown) == Facts()
+
+
 def test_our_own_account_limit_is_stronger_than_the_list():
     assert N.limits("GROQ", Facts(131_072, 65_536))[:2] == (8_000, 2_000)
 
@@ -299,3 +346,50 @@ def test_paid_models_do_not_stop_the_test_of_the_free_ones_behind_them():
 def test_an_id_that_is_a_link_is_never_used(bad):
     found = find(offer("KILO", bad))
     assert not found.candidates and found.strange
+
+
+def guessed(**changes):
+    facts = {"deepseek-flash": Facts()}
+    found = N.find(
+        [report("LITEROUTER", facts, new=["deepseek-flash"], facts=facts)],
+        CHAIN,
+        set(),
+        strengths(),
+        empty(),
+        DAY,
+    )
+    return dataclasses.replace(found.candidates[0].model, **changes)
+
+
+def test_a_guessed_size_is_replaced_as_soon_as_the_list_states_it():
+    old = guessed()
+    assert old.limits == N.SAFE_GUESS
+    (new,), changed = N.better_limits([old], [report("LITEROUTER", FLASH, facts=FLASH)])
+    assert (new.context_window, new.max_output_tokens) == (900_000, 90_000)
+    assert changed == [(old, new)]
+
+
+def test_a_size_that_a_person_wrote_stays():
+    old = guessed(max_output_tokens=20_000)
+    (new,), _ = N.better_limits([old], [report("LITEROUTER", FLASH, facts=FLASH)])
+    assert (new.context_window, new.max_output_tokens) == (900_000, 20_000)
+
+
+@pytest.mark.parametrize(
+    "today",
+    [
+        report("LITEROUTER", None),  # its list could not be read
+        report("LITEROUTER", ["other"], facts=FLASH),  # not listed today
+        report("KILO", FLASH, facts=FLASH),  # another provider
+    ],
+)
+def test_without_the_list_of_its_provider_a_guess_stays(today):
+    assert N.better_limits([guessed()], [today]) == ([guessed()], [])
+
+
+def test_no_added_model_keeps_a_guess_that_shuts_it_out_of_the_answer():
+    """deepseek-flash had 8,192 tokens of answer, and the answer asks for 12,000."""
+    from labpilot.llm.registry.added import ADDED
+
+    lines = [m for m in ADDED if m.model.startswith("deepseek-flash")]
+    assert all(m.max_output_tokens > 24_000 for m in lines)

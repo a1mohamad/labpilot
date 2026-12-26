@@ -16,6 +16,7 @@ from scripts.routing import (
     decisions,
     job_files,
     names,
+    new_models,
     refused,
     report,
     scores,
@@ -352,3 +353,37 @@ def test_a_family_gets_one_number_also_when_its_tiers_differ(nothing):
         weekly.correct_strengths(week, Two(), tiers, (), FIRST)
         assert len(week.decision.rows) == rows
         assert week.files.strengths["GLM-5.2"]["strength"] == 5
+
+
+def test_a_guessed_size_is_corrected_in_the_next_week_and_said(nothing):
+    """The list of the first week states no size, the one of the second week does."""
+    new = "deepseek-flash-latest"
+    first = lists(LITEROUTER=(new,))
+    first = [dataclasses.replace(r, facts={}) for r in first]
+    week = run(nothing, first)
+    assert [m.limits for m in week.files.added] == [new_models.SAFE_GUESS]
+    assert not week.limits_changed
+
+    relative = {"deepseek-v4.1-flash:free": Facts(900_000, 90_000)}
+    second = [
+        dataclasses.replace(
+            r,
+            ids=r.ids | {new},
+            facts=relative,
+            skipped={"zeta-1b": "too small"},
+        )
+        if r.provider == "LITEROUTER"
+        else r
+        for r in lists()
+    ]
+    again = run(week.files, second, SECOND)
+    (line,) = again.files.added
+    assert (line.context_window, line.max_output_tokens) == (900_000, 90_000)
+    assert weekly.has_change(again, {}, {})
+    text = report.pull_request_text(again, [], [], SECOND)
+    assert "| **LIMITS** | deepseek-flash-latest (LiteRouter) |" in text
+    assert "32,768 to 900,000 tokens in, 8,192 to 90,000 out" in text
+    assert "zeta-1b (LiteRouter)" in text
+
+    third = run(again.files, second, THIRD)
+    assert not third.limits_changed

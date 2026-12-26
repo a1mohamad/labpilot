@@ -11,8 +11,9 @@ No network and no files here. `find` looks at the lists, `jobs` says what to cal
 - Bazaarlink allows about 60 units a day: one call, and it is only shown.
 - A new name at Google that one of OUR models answers is not a new model: its reply says
   who answered, and both names share one quota.
-- Limits come from the list of the provider. Where it states none, small safe numbers
-  are taken and the table says "safe guess".
+- Limits come from the list of the provider. Where it states none for this id, the
+  smallest ones that it states for another id of the SAME model are taken. Only when
+  there is none, small safe numbers are taken and the table says "safe guess" (D240).
 """
 
 from __future__ import annotations
@@ -35,20 +36,22 @@ from scripts.routing.calls import (
     provider_key,
 )
 from scripts.routing.free_lists import Facts, Report
-from scripts.routing.names import plain
+from scripts.routing.names import family_of_id, plain
 from scripts.routing.refused import model_key
 from scripts.routing.scores import effort_of
 from scripts.routing.strength import WEAKEST, Strength
 
 MOST_A_WEEK = 10
 SAFE_CONTEXT, SAFE_OUTPUT = 32_768, 8_192
-STATED, SAFE_GUESS = "stated", "safe guess"
+STATED, SAME_MODEL = "stated", "stated for the same model"
+SAFE_GUESS = "safe guess"
 # What OUR free account allows, whatever the model can do: 8,000 tokens a minute, and
 # 1,000 to 2,000 of them for the answer (measured on Groq, 2026-12-23).
 ACCOUNT_LIMIT = {"GROQ": (8_000, 2_000)}
 
 # Their gateway function sets the output cap itself, so nothing is guessed there.
 OUR_OUTPUT = ("ROUTEWAY", "TOKEN_HARBOR", "MISTRAL")
+NOTHING = Facts()
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,8 +113,32 @@ def _once(ids: Iterable[str], facts: dict[str, Facts]) -> list[str]:
     return chosen
 
 
-def limits(provider: str, facts: Facts) -> tuple[int, int, str]:
-    """(window, output cap, "stated" or "safe guess")"""
+def same_model(model_id: str, facts: dict[str, Facts]) -> Facts:
+    """The smallest limits that this list states for the other ids of the same model.
+
+    LiteRouter states nothing for "deepseek-flash", but the size of every other id of
+    DeepSeek V4.1 Flash. The guess was 8,192 tokens of answer, so 8 of our 13 routes
+    never asked one of the strongest free models (2026-12-26)."""
+    family = family_of_id(model_id)
+    others = [
+        f
+        for other, f in facts.items()
+        if family and other != model_id and family_of_id(other) == family
+    ]
+    return Facts(
+        min((f.context for f in others if f.context), default=None),
+        min((f.output for f in others if f.output), default=None),
+    )
+
+
+def limits(
+    provider: str, facts: Facts, others: Facts = NOTHING
+) -> tuple[int, int, str]:
+    """(window, output cap, STATED, SAME_MODEL or SAFE_GUESS). `others`: same_model."""
+    if facts.context is None or facts.output is None:
+        filled = Facts(facts.context or others.context, facts.output or others.output)
+        if filled.context and filled.output:
+            return *limits(provider, filled)[:2], SAME_MODEL
     stated = facts.context is not None
     context = facts.context or SAFE_CONTEXT
     output = min(facts.output or SAFE_OUTPUT, context)
@@ -123,8 +150,13 @@ def limits(provider: str, facts: Facts) -> tuple[int, int, str]:
     return context, output, STATED if stated and known else SAFE_GUESS
 
 
-def _line(provider: str, model_id: str, facts: Facts, s: Strength, day: str):
-    context, output, words = limits(provider, facts)
+def _limits_here(provider: str, model_id: str, facts: dict[str, Facts]):
+    own = facts.get(model_id, NOTHING)
+    return limits(provider, own, same_model(model_id, facts))
+
+
+def _line(provider: str, model_id: str, facts: dict[str, Facts], s: Strength, day: str):
+    context, output, words = _limits_here(provider, model_id, facts)
     return AddedModel(
         provider=provider,
         model=model_id,
@@ -178,8 +210,7 @@ def find(
                 shown = SHOWN.get(r.provider, r.provider.capitalize())
                 out.weak.append(f"{plain(model_id)} ({shown})")
                 continue
-            facts = r.facts.get(model_id, Facts())
-            line = _line(r.provider, model_id, facts, s, day)
+            line = _line(r.provider, model_id, r.facts, s, day)
             if r.provider in SHOWN:
                 line, tiers = _as_built(line)
                 c = Candidate(line, tiers, model_id in seen)
@@ -284,5 +315,36 @@ def better_strengths(
                 )
         lines.append(new)
         if new.strength != old.strength:
+            changed.append((old, new))
+    return lines, changed
+
+
+def better_limits(
+    added: Iterable[AddedModel], reports: Iterable[Report]
+) -> tuple[list[AddedModel], list[tuple[AddedModel, AddedModel]]]:
+    """(all added models, the pairs that changed): a guessed size is replaced as soon as
+    the list states it. A number that is not our guess was written by a person: it
+    stays."""
+    lists = {r.provider: r for r in reports if r.ids is not None}
+    lines, changed = [], []
+    for old in added:
+        new, today = old, lists.get(old.provider)
+        if old.limits == SAFE_GUESS and today and old.model in today.ids:
+            context, output, words = _limits_here(old.provider, old.model, today.facts)
+            if words != SAFE_GUESS:
+                if old.context_window != SAFE_CONTEXT:
+                    context = old.context_window
+                if old.max_output_tokens != min(SAFE_OUTPUT, old.context_window):
+                    output = old.max_output_tokens
+                new, _ = _as_built(
+                    dataclasses.replace(
+                        old,
+                        context_window=context,
+                        max_output_tokens=min(output, context),
+                        limits=words,
+                    )
+                )
+        lines.append(new)
+        if new != old:
             changed.append((old, new))
     return lines, changed

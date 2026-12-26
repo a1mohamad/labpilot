@@ -44,7 +44,7 @@ from scripts.routing.names import family_of
 
 ADDED, REMOVED, BACK = "ADDED", "REMOVED", "BACK"
 TRUSTED, NOT_TRUSTED, NOT_KNOWN = "TRUSTED", "NOT TRUSTED", "UNKNOWN"
-STRENGTH, TOO_WEAK = "STRENGTH", "TOO WEAK"
+STRENGTH, LIMITS, TOO_WEAK = "STRENGTH", "LIMITS", "TOO WEAK"
 
 # About 60 units a day for the whole account, and a burst blocks it for minutes: one
 # short call each. So the job never makes one of its models trusted: a person does.

@@ -52,6 +52,7 @@ from scripts.routing import (
 from scripts.routing._common import BENCH, check_network, load_env, today
 from scripts.routing.calls import Run
 from scripts.routing.decisions import (
+    LIMITS,
     STRENGTH,
     Decision,
     Row,
@@ -85,6 +86,7 @@ def has_change(week: Week, old: dict, new: dict) -> bool:
         or week.news.added
         or week.news.first_time
         or week.strengths_changed
+        or week.limits_changed
         or week.outcome.changed
         or week.jobs.changed
         or any(old.get(name) != row for name, row in new.items())
@@ -202,6 +204,20 @@ def correct_added(week: Week, found: scores.Scores | None) -> None:
     files.data = {**files.data, "offered": offered}
 
 
+def correct_limits(week: Week, reports) -> None:
+    """The guessed sizes of the models that the job added before."""
+    files = week.files
+    lines, changed = new_models.better_limits(files.added, reports)
+    files.added = tuple(lines)
+    for old, new in changed:
+        why = (
+            f"{old.context_window:,} to {new.context_window:,} tokens in, "
+            f"{old.max_output_tokens:,} to {new.max_output_tokens:,} out: {new.limits}"
+        )
+        week.decision.rows.append(Row(LIMITS, new.name, "", why))
+        week.limits_changed = True
+
+
 def score_warning(found: scores.Scores | None, why: str) -> list[str]:
     """What a person has to know. No key is no fault: the job works without it."""
     if found is None:
@@ -238,6 +254,8 @@ def run_week(
     week = Week(Decision(), files, refused_now=refused_now or [])
     correct_strengths(week, found_scores, R.CHAIN, R.KNOWN_DEAD, day)
     correct_added(week, found_scores)
+    correct_limits(week, reports)
+    week.skipped = {r.provider: r.skipped for r in reports if r.skipped}
     first = week.decision.rows
 
     rule = _strength_rule(found_scores, files)

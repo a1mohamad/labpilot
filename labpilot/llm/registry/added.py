@@ -63,7 +63,7 @@ class AddedModel:
     strength_from: str  # where the strength comes from, in a few words
     context_window: int
     max_output_tokens: int
-    limits: str  # "stated" or "safe guess"
+    limits: str  # where they come from: stated, stated for the same model, safe guess
     added: str  # the day
 
     @property
