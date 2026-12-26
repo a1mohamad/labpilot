@@ -17,8 +17,8 @@ A **cutoff** is the chance from which their "yes" counts. It belongs to one mode
 | **D222** | **The gate asks a decision model first** (2026-12-26; it changes D107). Its "yes, A and B belong together" is believed. A "no" would stop the question, so a normal model must confirm it. The numbers: M102. `labpilot/api/gate.py` |
 | **D223** | **A decision model puts the search results in order first** (2026-12-26). As good as Flash-Lite, and it spares the 500 daily calls of Flash-Lite that ran out on 2026-12-25. The numbers: M103. `labpilot/api/decision_reranker.py` |
 | **D224** | **A chat question gets only the paragraph of its own situation** (2026-12-26). Six situations: a false claim inside the question, a file that nobody gave, an unclear wish, a thing that nobody knows, a matter of taste, an answer that may have changed. A normal question gets none of them, so LabPilot does not become an assistant that always asks back. The numbers: M104. `labpilot/api/chat_situation.py` |
-| **D225** | **A proven finding cannot get lost in the answer** (2026-12-26). When the answer leaves out a proven finding of this question, code adds it, at most four. The numbers: M105. `labpilot/api/left_out.py` |
-| **D226** | **Settings that differ and that code itself read become findings** (2026-12-26). Code reads `lr = 0.1`, `config.lr = 0.1`, `SGD(lr=0.1)`, dictionaries and options with two names. An option against a default value is only "probable", because the caller may change it. The model's reading of the settings stays, because it alone found 20 causes. The numbers: M106. `labpilot/api/tools/settings_by_code.py` |
+| **D225** | (TAKEN OUT AGAIN the same day, see "What did not work".) A proven finding that the answer left out was added by code |
+| **D226** | (TAKEN OUT AGAIN the same day.) Settings that differ, that code itself read and that stand in no finding, became findings. What stays: the table of settings reads more forms (`config.lr = 0.1`, `SGD(lr=0.1)`, dictionaries, options with two names), `labpilot/retrieval/settings.py` |
 | **D227** | **A suspected bug that misreads the code never reaches the judges** (2026-12-26). One small question to Decision 2: "does the code really do this?". It throws out, it never proves. The numbers: M107. `labpilot/api/tools/screen_suspects.py` |
 | **D228** | **A quick model rescues a call that runs out of time** (2026-12-26). 10 to 20 seconds before the end of a call, a model that was measured as quick on this task starts beside the slow ones. The second judge is never rescued by the model of the first one, because two votes of one model are one vote. `labpilot/llm/_race.py` |
 | **D229** | **The answer reads its findings in two lists: PROVEN and ONLY PROBABLE** (2026-12-26). The list says how a point may be told. The numbers: M108. `labpilot/api/finding_lines.py` |
@@ -27,9 +27,28 @@ A **cutoff** is the chance from which their "yes" counts. It belongs to one mode
 | **D232** | **A turn of the agent begins only when something is open** (2026-12-26; it adds to D179): a check did not work, or part of a big work was read and nothing in it matters. The numbers: M112. A check that did not work may start once more. `labpilot/agent/stop_rules.py` |
 | **D233** | **One routing for the decision models** (2026-12-26; it changes D197). `labpilot/llm/decisions/decision_jobs.jsonl` has one line for each model on each small job: the order, the chance from which its answer counts, the number of the wording, and how good it was. No step has its own list any more. A model that the weekly job marked as dead is not asked, and a text that is too long for a model is not sent to it (clef cuts it without an error). **The free limits:** Cloudflare's 10,000 "neurons" a day and the 300 credits a month of Jev are counted in the table `free_use`, so a restart does not forget them. The decision models take at most 40% and 50% of them; the rest is for the writers, the embedder and the reranker. After this update run `python -m scripts.setup.setup_checkpoints` once: it adds the table. |
 | **D234** | **The weekly job checks who is good at which small job** (2026-12-26; it builds D220). `scripts/routing/job_check.py` asks each working decision model 171 small questions with known answers, for five jobs. A model moves before another one only when it is 8 points better, because one example is already 2 to 4 points. A working model that is as good as the first one gets the last place. A person deletes a line to refuse it. |
-| **D235** | **The answer reads small works whole, and up to 30,000 tokens of a big one** (2026-12-26; it changes D174, which gave it only the places behind the findings, 14,000 tokens). The findings come first, then the open places, the best one first. The numbers: M111 and M116. `labpilot/api/answering.py` |
+| **D235** | **The answer reads all the code of works up to 90,000 tokens** (2026-12-26; it changes D174, which gave it only the places behind the findings, 14,000 tokens). Of a bigger work it reads the findings first, then the open places, then the best functions of D231, up to the same size. A question for one fact or an explanation in a work of this size needs no check and no turn: the answer reads everything. The numbers: M111, M116, M119. `labpilot/agent/first_round.py`, `labpilot/api/answering.py` |
 | **D236** | **Two readers look for bugs at the same time** (2026-12-26): the strong model of the route, and a quick one of another family. Their lists are joined, and the screen and the judges check every suspect as before. One silent reader does not stop the check. The numbers: M117. `labpilot/api/chains.py` (`two_readers`) |
 | **D237** | **The prompt optimizer for a question without files is built, and nothing calls it yet** (2026-12-26, V55). A model corrects and orders the person's own words; code throws the new text away when a number, a name, a link or a piece of code is lost or new, or when it grew too much. The button is Step 3. `labpilot/api/improving.py`, `labpilot/api/kept_facts.py` |
+| **D238** | **The report waits up to 8.5 seconds for a strong model** (2026-12-26). LiteRouter wants a pause of 8 seconds between two calls, and for a rest of 2 to 7 seconds the report took a weak model at once (5 of 14 reports in one run). The checks do not wait: they go to the next account. `REPORT_TURN_WAIT` in `labpilot/llm/routes.py` |
+| **D239** | **An account that takes one call at a time rests for 10 seconds after a cut call** (2026-12-26). On their side the call is still open. The numbers: M120. `seconds_after_cut` in `labpilot/llm/base.py` |
+
+## The start number
+
+*The version before this work (commit 5c28b7c), 2026-12-26, run 1 of 3, one question at a time: 40 questions of the core and 8 chat questions. A judge (Decision 1 and 2, one rule at a time)
+says which facts of the key an answer names. On 84 verdicts by hand it was right in 82 and 81.*
+
+| way | points of the works (0 to 1) | facts named | false claims | seconds: middle / mean / slowest | calls | checks without an answer |
+|---|---|---|---|---|---|---|
+| the full agent | 0.70 | 95 of 117 | 2 | 119 / 123 / 360 | 5.5 | 20 |
+| the agent, stopped after its first check | 0.75 | 97 of 117 | 1 | 76 / 95 / 300 | 3.8 | 15 |
+| **one single call with all the code** | **0.82** | **103 of 117** | **0** | **31 / 36 / 134** | 1 | 0 |
+
+**So the start version was slower than one simple call and named less.** Of the 14 facts that the single call missed, 8 were named in at least one run with checks. So the checks have something to add,
+but the answer must not see less than the single call does (D235).
+
+**The free models are part of every number.** The runs of one day used up the free week of one provider and the day of another. After that a weak model wrote most answers. So two versions can only be
+compared when they answer each question right after each other.
 
 ## The step tests
 
@@ -52,9 +71,15 @@ A **cutoff** is the chance from which their "yes" counts. It belongs to one mode
 | **M116** | **How much code should the answer read in a big work?** (9 questions, 2 answers each, Flash-Lite, the same notes, one run.) 14,000 tokens: 35 of 68 facts; 30,000: 41; 60,000: 39 of 64. False claims 2, 2 and 1. Seconds 8, 8 and 10. The biggest gain was a question about reported results (0 and 4 of 4), because the lines with the numbers stood in the code that was not shown before. |
 | **M117** | **One reader or two for the bug check?** (11 saved bug checks, 39 facts of the keys; the quick reader is Flash-Lite, two runs.) The strong reader named 13 facts, the quick one 8, both together 18. In 6 of the 11 the strong one had no answer after 100 seconds. The quick one twice found the same 8, so asking it a second time gives nothing. |
 | **M118** | **Does the quoted line support its sentence?** (360 citations of the start version, Decision 1 and 2, one run.) 24 had a chance below 0.3. Read by hand, 2 to 4 of them are really wrong, the others are the end of a table row or a true sentence with a weak line. So a check of the citations is not worth a step. |
+| **M119** | **How much code should the answer read? The runs of the whole agent** (9 questions about works of 34,000 to 87,000 tokens, start version, one run). One call with all the code: 19 of 25 facts in 15 to 54 seconds (one took 123). The agent, whose answer read 12,000 to 32,000 tokens: 14 of 25. |
+| **M120** | **After a silent LiteRouter model, does the next model of the same account answer?** (all saved calls.) 48 times it was asked in the same call: 40 times refused ("too many concurrent requests"), 6 times silent too, **once an answer**. Each try cost up to 10 seconds and marked a healthy model as broken. |
+| **M121** | **The plain single call written by the weak model** (Flash-Lite, 24 questions, one run): 44 of 62 facts, one false claim, 10 seconds. The new flow of that day, with the same model as the writer of most answers, was not better. This was the reason for D235. |
 
 ## What did not work
 
+- **Two safety nets for lost findings (D225, D226).** On older saved runs 5 of 82 proven findings were lost in the answer, and 5 of 99 facts were seen only by the table of settings (M105, M106). In 17 new answers of the whole agent it was 0 of 79 and 0 of 31: the answer names every proven finding since it reads them in their own list (D229). So both were taken out: 250 lines and two small calls for each question.
+- **"A difference that both lines show is a fact, also when it is only probable"** as a new rule for the answer (19 questions, 2 answers each, Flash-Lite): 50 of 88 facts, with the rule of today 50 of 83. No gain, so the wording stays.
+- **A check of the quotes** (M118) and **claims made by a decision model**: the first has almost nothing to repair, and the claims of a paper are only read by the rewrite and by the second road since D231. If an upload should still make them is a question for the user.
 - A decision model as the judge of a bug (M107).
 - Decision 1 for the choice of functions (M110).
 - A second and a third group of code for the comparison of a big pair (M113).
