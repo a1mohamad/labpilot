@@ -54,6 +54,34 @@ support this cause?" (the open jobs on [41](41-the-redesign.md#the-jobs-of-the-d
 A normal model writes text and needs many seconds. A decision model only gives a probability for each answer of a fixed list, in about a second. So for every small job: **can code do it? If not, can a decision model
 do it as well as the normal model? Only if not, a normal model does it.**
 
+**First: look at every step, without prejudice** (the user, 2026-12-26). The jobs (a) to (h) came from talks, not from a full look. So before anything is built, go through EVERY step below and cut each one into its
+small decisions. A step that writes a text can still hold parts that only choose. For each part write one line: what goes in, which fixed answers it could have, and what we do: test it, or not, **with a reason that can be
+checked**. "It looks too hard" is no reason; then a small test decides.
+
+| today's model task (`llm/routes.py`) | what it does | a first question to ask about it (only a start) |
+|---|---|---|
+| `summary` | the summary at the upload | is one step only choosing: which parts are worth reading, is the summary true to its parts? |
+| `claims`, `claims_rank` | the claims of a paper, and their order | is this sentence a claim? how important is it, on a scale? |
+| `rewrite` | a clear question for the search | is it clear (built)? is the new question true to the old one? which part is meant? |
+| `decide` | what does the question need (built) | are the other decision models better for one of its answers? |
+| `gate` | do A and B belong together? | one choice, or several small yes / no questions? |
+| `investigate` | which files first, the agent's turn, reading the results | which files, which action, may it stop, were two results measured in the same way? |
+| `compare` | the differences between A and B | code finds the changed places: does this one matter for the question? |
+| `bug_check` | looks for bugs | is this place worth a careful look? are two finds the same? |
+| `judge` | is a found bug real? | does this line prove it? a second voice beside the normal model? |
+| `respond_chat`, `respond_one`, `respond_two` | the answer | before: which form, which findings go in? after: is each sentence supported by the shown code? is the citation right? |
+
+Also look at the steps that have no model of their own today, or have a special one: the search and its order (the rerankers), asking the user back, what a chat should remember, what may be taken from saved results, and the
+prompt optimizer ("is it good already?", "did the meaning change?"). And the other way round: a decision that code makes today with a fixed number.
+
+**Guides to read first:** [Google](https://aistudio.google.com/docs/decisions); [Cloudflare, clef-2](https://developers.cloudflare.com/workers-ai/models/clef-2/); and the about 40 worked examples of [the makers of
+Jev](https://docs.typesafe.ai/llms.txt). Only their list was read until now. Near to our jobs: checking a citation, checking an answer against its source, function calling, choosing one skill out of 194, sorting the found
+pieces, searching line by line, choosing among 5,000 things, and a cheap model whose fields are checked before a strong one is called. These are the providers' own examples, so their numbers are no proof for us.
+
+**Choosing a tool:** they can choose the tool and also an input that stands in a fixed list, but they cannot write a new input such as a search text. So code makes the list of possible actions, with "other" for the normal model.
+
+**A trap:** clef takes at most 64 questions in one call and **cuts a long text without an error**. So count the tokens before a call; the limit itself must still be measured.
+
 **How a job is tested**
 
 1. Collect the same saved inputs for all, from several kinds of cases, with the right answers written by hand before the run.

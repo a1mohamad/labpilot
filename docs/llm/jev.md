@@ -175,7 +175,7 @@ order instead of the `dN` index fires alone.
 |---|---|
 | is a claim right, wrong or missing in the code? | tried once (M15): 27 to 29 of 32 right, 10 to 30 times faster than a normal model ([25.5](../step2/25-slice-7-measurements.md)). Not proven |
 | what does this question need? | measured (M93): 120 of 122 "files needed", 92 of 100 sides, 118 of 122 wishes. The Gemini decision models do this job in the product (D204) |
-| the gate; "were two results measured in the same way?"; does a proof support a cause? | not tried |
+| the gate; "were two results measured in the same way?"; does a proof support a cause? | not tried. The full list of steps to look at → [the plan](../step2/43-the-optimization-plan.md#code-and-decision-models-before-a-normal-model) |
 
 **Jev is tried now, in the optimization, beside the Gemini and clef models** (the user, 2026-12-26, [D219](../step2/41-the-redesign.md#the-jobs-of-the-decision-models-d182); before, all work on Jev waited for slice 14). Its question types are those of the Gemini models, and one small client serves all of them (`llm/decisions/`, D197).
 Two reasons for a typed answer are still good: a text can contradict itself three sections later, a value that code reads cannot; and Jev has no wish to be helpful, so it does not invent a result.
