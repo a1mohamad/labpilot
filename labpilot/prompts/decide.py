@@ -75,6 +75,27 @@ CLEAR_NO = (
     "chat."
 )
 
+# Does a later question of a chat point back ("and the timeout?")? Then only a model
+# that reads the chat can say what it means. Measured as it stands here (M109).
+ALONE = "Can a reader who sees only the new question know what it is about?"
+ALONE_YES = "The new question itself names its subject."
+ALONE_NO = (
+    "It points back to the chat (it, that, the second one, and ...?), or it leaves out "
+    "its subject."
+)
+# How many earlier questions, and how much of each, this small question reads.
+EARLIER_SHOWN = 4
+EARLIER_CHARS = 300
+
+
+def later_text(question: str, history: Sequence[str]) -> str:
+    earlier = "\n".join(f"- {q[:EARLIER_CHARS]}" for q in history[-EARLIER_SHOWN:])
+    return (
+        f"Earlier questions of this chat:\n{earlier}\n\n"
+        f"The new question:\n{question.strip()}"
+    )
+
+
 # The first words of a summary say what the work is.
 WORK_WORDS = 45
 

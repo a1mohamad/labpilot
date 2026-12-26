@@ -109,3 +109,18 @@ def test_a_blank_question_is_a_caller_bug():
             chunks=(),
             whole=True,
         )
+
+
+@pytest.mark.parametrize("wants", ["differ", "bugs"])
+def test_what_is_only_probable_has_its_own_part_in_the_answer(wants):
+    text = instructions_for("AB", wants, everything=False)
+    assert "**Probable**" in text and "never count it as a problem" in text
+
+
+def test_the_rules_name_the_lists_that_the_notes_really_have():
+    """Two files, one contract: a list with another name would have no rule."""
+    from labpilot.api.finding_lines import PROBABLE_LIST, PROVEN_LIST, SMALL_LIST
+
+    text = instructions_for("AB", "differ", everything=False)
+    for head in (PROVEN_LIST, PROBABLE_LIST, SMALL_LIST):
+        assert f"{head.split(' (')[0]}:" in text

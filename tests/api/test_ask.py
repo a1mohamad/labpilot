@@ -15,6 +15,7 @@ from labpilot.api.errors import (
     NothingToAnswer,
     UnknownArtifactId,
 )
+from labpilot.api.finding_lines import PROVEN_LIST
 from labpilot.clock import QUESTION_SECONDS, seconds_left
 from labpilot.prompts import SITUATIONS, TASTE
 from labpilot.store import StoredChunk, UnknownArtifact
@@ -254,3 +255,12 @@ def test_a_chat_answer_is_told_the_situation_of_its_question(stored, monkeypatch
     ask(client, "PyTorch or TensorFlow?", a="", b="")
     assert SITUATIONS[TASTE].write in client.prompts_of("")[-1]
     assert asked == [("PyTorch or TensorFlow?", False)]
+
+
+def test_the_answer_reads_the_findings_in_lists_and_the_agent_reads_one(stored):
+    """The agent needs the numbers of all findings; the answer, how to tell each."""
+    client = investigator()
+    ask(client)
+    answer, turn = client.prompts_of("")[-1], client.prompts_of("take_turn")[0]
+    assert f"\n{PROVEN_LIST}\n" in answer and "\nFINDINGS\n" not in answer
+    assert "\nFINDINGS\n" in turn and f"\n{PROVEN_LIST}\n" not in turn
