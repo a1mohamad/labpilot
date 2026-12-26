@@ -29,7 +29,7 @@ def report(provider: str = "KILO", ids=("x",), **kwargs) -> Report:
 
 
 def empty() -> dict:
-    return {"sittings": {}, "seen": {}, "offered": {}, "refused": []}
+    return {"sittings": {}, "seen": {}, "offered": {}, "refused": [], "daily": {}}
 
 
 def listing(*ids: str, decisions=()) -> Listing:

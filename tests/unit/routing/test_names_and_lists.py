@@ -147,6 +147,16 @@ def test_a_list_is_read_again_after_one_broken_connection(monkeypatch):
     assert (found.ids, why) == ({"a:free"}, "")
 
 
+def test_the_calls_a_day_arrive_only_from_the_provider_that_states_them(monkeypatch):
+    body = {"data": [{"id": "a:free", "limit": 70}]}
+    lite = next(s for s in L.SOURCES if s.provider == "LITEROUTER")
+    for source, calls in ((lite, 70), (KILO, None)):
+        monkeypatch.setenv(f"{source.provider}_API_KEY", "test")
+        answering(monkeypatch, Reply(body))
+        found, _ = L.read_list(source)
+        assert found.facts["a:free"].calls_a_day == calls
+
+
 def test_an_unknown_list_takes_no_model_away():
     ours = [tier("A", model="a:free")]
     report = L.compare(KILO, None, "no connection", ours, ())

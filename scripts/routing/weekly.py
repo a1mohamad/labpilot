@@ -39,6 +39,7 @@ from labpilot.llm.ratings import ALL
 from labpilot.llm.registry import added, order, state
 from scripts.routing import (
     compare_routes,
+    daily_limits,
     decision_check,
     history,
     job_check,
@@ -50,7 +51,7 @@ from scripts.routing import (
     write_ratings,
 )
 from scripts.routing._common import BENCH, check_network, load_env, today
-from scripts.routing.calls import Run
+from scripts.routing.calls import Run, provider_key
 from scripts.routing.decisions import (
     LIMITS,
     STRENGTH,
@@ -218,6 +219,17 @@ def correct_limits(week: Week, reports) -> None:
         week.limits_changed = True
 
 
+def correct_daily(week: Week, reports, chain) -> None:
+    """How often a model can be asked, for each provider that states it."""
+    files = week.files
+    ours = [(provider_key(t), t.model) for t in chain]
+    ours += [(m.provider, m.model) for m in files.added]
+    files.data, changed = daily_limits.remember(files.data, reports, ours)
+    for (provider, words), ids in changed.items():
+        why = f"calls a day, {words}: {', '.join(ids)}"
+        week.decision.rows.append(Row(LIMITS, f"{len(ids)} models", provider, why))
+
+
 def score_warning(found: scores.Scores | None, why: str) -> list[str]:
     """What a person has to know. No key is no fault: the job works without it."""
     if found is None:
@@ -301,6 +313,8 @@ def run_week(
         reports, asked, files.data, day, files.refused, files.decisions
     )
     files.data, files.decisions = week.outcome.data, week.outcome.models
+
+    correct_daily(week, reports, R.CHAIN)
 
     said = ask_jobs(decision_models.working(files.decisions))
     week.jobs = job_check.conclude(

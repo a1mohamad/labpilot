@@ -62,6 +62,9 @@ class Task:
     simple: bool = False  # strength-1 tiers may serve it, at the end
     alone: bool = False  # no other model step runs at the same time
     then: float = 0.0  # seconds that the step right after it needs (before the answer)
+    # It sends several calls at the same moment, so a tier that takes one at a time
+    # stands behind the others of its group (D241).
+    crowded: bool = False
 
 
 # What a bug check leaves for its judges: without them its suspects are thrown away.
@@ -82,7 +85,7 @@ TASKS: dict[str, Task] = {
     "bug_check": Task(
         "hidden", 4, 24_000, 14_000, 1, 100, reads_files=True, then=JUDGE_SECONDS
     ),
-    "judge": Task("serial", 3, 20_000, 8_000, 2, 50, reads_files=True),
+    "judge": Task("serial", 3, 20_000, 8_000, 2, 50, reads_files=True, crowded=True),
     # the answer
     "respond_chat": Task("answer", 2, 8_000, 8_000, 1, 45, simple=True, alone=True),
     "respond_one": Task(
@@ -317,6 +320,10 @@ def route(task_name: str) -> tuple[str, ...]:
             and accuracy(rating, task_name) >= best - NEARLY_AS_GOOD
         )
 
+    def rank(tier) -> tuple[bool, float]:
+        one = getattr(tier, "max_concurrent", None) == 1
+        return not (task.crowded and one), keys[tier.name]
+
     placed: list[str] = []
     for group in (
         [t for t in strong if quick(t) and not few(t)],
@@ -331,7 +338,7 @@ def route(task_name: str) -> tuple[str, ...]:
     ):
         pool = list(group)
         while pool:
-            lead = max(pool, key=lambda t: keys[t.name])
+            lead = max(pool, key=rank)
             rating = RATINGS[lead.name]
             # The keys of one Google model stay together, in key order.
             twins = [

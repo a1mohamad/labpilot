@@ -49,6 +49,7 @@ line of `labpilot/llm/registry/added_models.jsonl`.
 | `calls.py` | one test call with a hard end; a stop for each provider and the job | |
 | `names.py` | which model is this id? The family and strength of each model | none |
 | `history.py` | the last 3 sittings in `model_history.json`: trust and speed | none |
+| `daily_limits.py` | the calls a day of a model, where the list of its provider states them (LiteRouter) | none |
 | `speed_check.py` | the same calls by hand, for the models you name | 1 or 5 a model |
 | `write_ratings.py` | proposes `ratings.py` | none |
 | `compare_routes.py` | how the first models of each task would change | none |

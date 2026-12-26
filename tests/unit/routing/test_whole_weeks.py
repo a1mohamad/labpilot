@@ -12,6 +12,7 @@ from labpilot.llm.ratings import ALL
 from labpilot.llm.registry import CHAIN, added, order, state
 from scripts.routing import (
     compare_routes,
+    daily_limits,
     decision_check,
     decisions,
     job_files,
@@ -387,3 +388,22 @@ def test_a_guessed_size_is_corrected_in_the_next_week_and_said(nothing):
 
     third = run(again.files, second, THIRD)
     assert not third.limits_changed
+
+
+def test_the_stated_limits_enter_the_memory_and_the_text(nothing):
+    ours = next(t.model for t in CHAIN if provider_key(t) == "LITEROUTER")
+
+    def today(calls):
+        facts = {ours: Facts(calls_a_day=calls)}
+        return [
+            dataclasses.replace(r, facts=facts) if r.provider == "LITEROUTER" else r
+            for r in lists()
+        ]
+
+    week = run(nothing, today(100))
+    assert week.files.data["daily"] == {f"LITEROUTER {ours}": 100}
+    again = run(week.files, today(daily_limits.NO_LIMIT), SECOND)
+    text = report.pull_request_text(again, [], [], SECOND)
+    assert f"calls a day, 100 to no limit: {ours}" in text
+    third = run(again.files, today(daily_limits.NO_LIMIT), THIRD)
+    assert "calls a day" not in report.pull_request_text(third, [], [], THIRD)
