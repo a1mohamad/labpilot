@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import runpy
+from dataclasses import replace
 
 import pytest
 
 from labpilot.llm.ratings import ALL, RATINGS, Rating
 from labpilot.llm.registry import CHAIN, KNOWN_DEAD
+from labpilot.llm.registry.added import AddedModel
 from scripts.routing import history as H
 from scripts.routing import write_ratings as W
 from scripts.routing.calls import ACCOUNT, BROKEN, EMPTY, FULL, QUOTA, UNKNOWN
@@ -137,6 +139,61 @@ def test_a_model_without_calls_keeps_its_row():
 def test_a_model_that_was_never_measured_takes_the_first_call_it_gets():
     assert W.measured(past(sitting(1, 1, seconds=9.8)), "A", None) == (9.8, 9.8, 1.0)
     assert W.measured(empty(), "A", None) == W.NEVER_MEASURED
+
+
+def row(seconds, family="F", provider="kilo", valid=1.0) -> Rating:
+    return Rating(
+        family, provider, 5, "high", seconds, 2 * seconds, valid, 100, False, 0.1
+    )
+
+
+TABLE = {
+    "new": row(2.0),
+    "a": row(3.0),
+    "b": row(4.0),
+    "c": row(9.0),
+    "another family": row(50.0, family="G"),
+    "another provider": row(60.0, provider="groq"),
+    "dead": row(70.0),
+    "never measured": Rating("F", "kilo", 5, "high", *W.NEVER_MEASURED, 9, False, 0.1),
+}
+
+
+def test_a_new_id_starts_with_the_usual_speed_of_its_model():
+    """The middle of its sisters on the same provider: one lucky test is no proof."""
+    out = W.not_too_quick(TABLE, {"new"}, {"dead"})
+    assert (out["new"].seconds, out["new"].big_seconds) == (4.0, 8.0)
+    assert {n: r for n, r in out.items() if n != "new"} == {
+        n: r for n, r in TABLE.items() if n != "new"
+    }
+
+
+def test_a_new_id_that_is_slower_or_alone_keeps_its_own_speed():
+    slow = {**TABLE, "new": row(20.0)}
+    assert W.not_too_quick(slow, {"new"}, {"dead"}) == slow
+    alone = {"new": row(2.0), "another family": TABLE["another family"]}
+    assert W.not_too_quick(alone, {"new"}, set()) == alone
+    # Two new ids of one model prove nothing for each other.
+    pair = {"new": row(2.0), "new too": row(5.0)}
+    assert W.not_too_quick(pair, set(pair), set()) == pair
+
+
+def test_after_three_weekly_tests_the_own_speed_counts():
+    model = AddedModel(
+        "KILO", "f-2:free", "F", 5, "high", "x", 9_000, 900, "stated", "2026-12-26"
+    )
+    old = tier("GLM-5 (Kilo)", model="glm-5")
+    family = W.rows([old], set(), empty(), {})[old.name].family
+    model = replace(model, family=family)
+    chain = [tier(model.name, model=model.model), old]
+    known = {old.name: replace(row(6.0), family=family)}
+
+    def seconds(weeks: int) -> float:
+        tests = [sitting(d, 5, seconds=2.0) for d in range(1, weeks + 1)]
+        data = {**empty(), "sittings": {model.name: tests}}
+        return W.rows(chain, set(), data, known, added=[model])[model.name].seconds
+
+    assert [seconds(n) for n in (1, 2, 3)] == [6.0, 6.0, 2.0]
 
 
 def test_two_accounts_without_a_pool_name_do_not_share_their_calls():

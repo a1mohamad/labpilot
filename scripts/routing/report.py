@@ -53,7 +53,7 @@ LABELS = {
     TRUSTED: "it worked in 2 of 3 weeks; it takes its normal place",
     NOT_TRUSTED: "it failed in 2 of 3 weeks (strong Gemini 3 of 4); it is asked late",
     STRENGTH: "our number for it (1 weak, 5 strong) was a guess and is better now",
-    LIMITS: "how much it reads and writes was a guess and is known now",
+    LIMITS: "how much it reads and writes, or how often it can be asked, is known now",
     NOT_KNOWN: "we could not find out; nothing was changed",
     TOO_WEAK: "new and free, but below strength 3: not tested and not added",
 }

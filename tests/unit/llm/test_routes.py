@@ -387,15 +387,38 @@ def test_a_model_placed_many_times_is_not_pushed_down_for_it(task):
                 continue
             seen.add(model)
         leaders.append(name)
-    scores = [
-        routes.key(
-            RATINGS[n],
-            task,
-            one_at_a_time=getattr(by_name[n], "max_concurrent", None) == 1,
-        )
-        for n in leaders
-    ]
+    scores = []
+    for n in leaders:
+        one = getattr(by_name[n], "max_concurrent", None) == 1
+        score = routes.key(RATINGS[n], task, one_at_a_time=one)
+        scores.append((not (t.crowded and one), score))
     assert scores == sorted(scores, reverse=True)
+
+
+def test_a_step_with_several_calls_at_once_begins_with_a_tier_that_takes_them():
+    """The judges of a bug check send up to six calls together, and LiteRouter takes
+    one. So the best tier that takes several leads, also when LiteRouter has the better
+    score (D241)."""
+    from dataclasses import replace
+
+    by_name = {tier.name: tier for tier in routes.CHAIN}
+
+    def takes_one(name):
+        return getattr(by_name[name], "max_concurrent", None) == 1
+
+    assert routes.TASKS["judge"].crowded
+    lite = [
+        n for n in routes.route("judge") if takes_one(n) and n in quick_ones("judge")
+    ]
+    assert lite and not takes_one(routes.route("judge")[0])
+    with pytest.MonkeyPatch.context() as patch:
+        for n in lite:
+            patch.setitem(routes.RATINGS, n, replace(RATINGS[n], per_day=3_000))
+        assert not takes_one(routes.route("judge")[0])
+        patch.setitem(
+            routes.TASKS, "judge", replace(routes.TASKS["judge"], crowded=False)
+        )
+        assert takes_one(routes.route("judge")[0]), "then this test shows nothing"
 
 
 def test_the_two_checks_think_harder_and_only_where_a_tier_takes_a_level():

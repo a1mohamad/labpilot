@@ -27,11 +27,12 @@ import os
 import threading
 import time
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import requests
 
 from labpilot.llm import registry as R
+from scripts.routing import daily_limits
 from scripts.routing._common import LOGS, load_env, today
 from scripts.routing.calls import provider_key
 from scripts.routing.names import DECISION, normal_ids, plain, why_skip
@@ -77,6 +78,7 @@ class Facts:
     context: int | None = None
     output: int | None = None
     aliases: tuple[str, ...] = ()  # other ids of the same model (Mistral)
+    calls_a_day: int | None = None  # daily_limits.py
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,14 +151,15 @@ def _id_of(item: dict) -> str:
     return str(name).removeprefix("models/")
 
 
-def listing(body, read: Callable[[object], set[str]]) -> Listing:
-    """Everything that is used of one list."""
+def listing(body, read: Callable[[object], set[str]], daily: str = "") -> Listing:
+    """Everything that is used of one list. `daily`: Source.daily."""
     ids = read(body)
     facts, decisions = {}, set()
     for item in _all_items(body):
         name = _id_of(item)
         if name in ids:
-            facts[name] = facts_of(item)
+            calls = daily_limits.read(item, daily)
+            facts[name] = replace(facts_of(item), calls_a_day=calls)
         # Google says it with a method, the others only with the name of the model.
         by_method = "createDecision" in (item.get("supportedGenerationMethods") or [])
         if by_method or (name in ids and DECISION.search(name.lower())):
@@ -199,12 +202,13 @@ class Source:
     priced: bool = True
     header: str = "Authorization"
     needs: tuple[str, ...] = ()  # other variables that the url names
+    daily: str = ""  # the field that states the calls a day of a model
 
 
 SOURCES = (
     Source("KILO", "https://api.kilo.ai/api/gateway/models"),
     Source("REQUESTY", "https://router.requesty.ai/v1/models"),
-    Source("LITEROUTER", "https://api.literouter.com/v1/models"),
+    Source("LITEROUTER", "https://api.literouter.com/v1/models", daily="limit"),
     Source("ORCAROUTER", "https://api.orcarouter.ai/v1/models"),
     Source("ROUTEWAY", "https://api.routeway.ai/v1/models"),
     Source("BAZAARLINK", "https://api.bazaarlink.ai/v1/models"),
@@ -265,7 +269,7 @@ def read_list(source: Source) -> tuple[Listing | None, str]:
         if response.status_code != 200:
             return None, f"HTTP {response.status_code}"
         try:
-            found = listing(response.json(), source.read)
+            found = listing(response.json(), source.read, source.daily)
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
             return None, f"the list has another shape ({exc.__class__.__name__})"
         return (found, "") if found.ids else (None, "the list came back empty")

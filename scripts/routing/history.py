@@ -8,14 +8,16 @@ memory that outlives one run, and the weekly job runs on a new machine every tim
                                               "calls": {"100": 3.1, "4k": null}}]},
      "seen": {"literouter": ["some-new-model:free"]},
      "offered": {"LITEROUTER glm-5.5:free": 5},
-     "refused": ["KILO some-model:free"]}
+     "refused": ["KILO some-model:free"],
+     "daily": {"LITEROUTER glm-5.5:free": 100}}
 
 A number is the seconds of a good call, null is a call the MODEL failed. Calls that
 say nothing about the model (a broken connection, a spent quota, never asked) are not
 written at all. `seen` holds the ids that a pull request already showed to a person.
 `offered` holds every line that the job wrote in a data file (refused.py): when the line
 is gone later, a person has deleted it. `refused` is a copy of refused_models.txt: when
-a key stands here and not in that file, a person has allowed the model again.
+a key stands here and not in that file, a person has allowed the model again. `daily`:
+the calls a day that a provider states for a model (daily_limits.py).
 """
 
 from __future__ import annotations
@@ -31,15 +33,16 @@ FILE = Path(__file__).with_name("model_history.json")
 KEEP = 4  # stored; most rules look at the last RECENT of them
 RECENT = 3
 FULL_SITTING = 5
+KEPT = ("sittings", "seen", "offered", "daily")
 GOOD_CALLS = 4  # of 5
 ENOUGH_CALLS = 3  # fewer good calls do not move a speed: one call is noise
 
 
 def load(path: Path = FILE) -> dict:
     if not path.exists():
-        return {"sittings": {}, "seen": {}, "offered": {}, "refused": []}
+        return {"sittings": {}, "seen": {}, "offered": {}, "refused": [], "daily": {}}
     data = json.loads(path.read_text(encoding="utf-8"))
-    found = {key: data.get(key, {}) for key in ("sittings", "seen", "offered")}
+    found = {key: data.get(key, {}) for key in KEPT}
     return {**found, "refused": data.get("refused", [])}
 
 
@@ -63,6 +66,12 @@ def as_text(data: dict) -> str:
     lines += [
         f"  {json.dumps(key)}: {json.dumps(value)}{',' if i < len(offered) - 1 else ''}"
         for i, (key, value) in enumerate(offered)
+    ]
+    lines += [" },", ' "daily": {']
+    daily = sorted(data.get("daily", {}).items())
+    lines += [
+        f"  {json.dumps(key)}: {json.dumps(value)}{',' if i < len(daily) - 1 else ''}"
+        for i, (key, value) in enumerate(daily)
     ]
     lines += [" },", f' "refused": {json.dumps(sorted(data["refused"]))}', "}"]
     return "\n".join(lines) + "\n"
@@ -144,6 +153,11 @@ def trust(data: dict, name: str, trusted_now: bool, strong: bool = False) -> boo
     if trusted_now:
         return sum(verdict(s) is False for s in last) < (3 if strong else 2)
     return sum(verdict(s) is True and good_calls(s) >= GOOD_CALLS for s in last) >= 2
+
+
+def tests(data: dict, name: str) -> int:
+    """How many sittings of this tier are stored."""
+    return len(data["sittings"].get(name, []))
 
 
 def good_calls(sitting: dict) -> int:

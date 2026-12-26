@@ -10,21 +10,24 @@ registry/state.py.
 
 The present ratings.py is the memory. A speed moves only when the sittings
 (model_history.json) hold at least 3 good calls and say something clearly different
-(CLEARLY): one slow evening must not change a route. per_day and the penalties follow
-the measured limits of each provider (sections 31.18 and 31.19).
+(CLEARLY): one slow evening must not change a route. per_day comes from
+the list of the provider where it states it (daily_limits.py); else it follows, like the
+penalties, the measured limits of each provider (sections 31.18 and 31.19).
 """
 
 from __future__ import annotations
 
 import shutil
+import statistics
 import subprocess
 import sys
 from collections.abc import Iterable, Mapping
+from dataclasses import replace
 
 from labpilot.llm import registry as R
 from labpilot.llm.ratings import ALL, Rating
 from labpilot.llm.registry.added import ADDED, AddedModel
-from scripts.routing import history
+from scripts.routing import daily_limits, history
 from scripts.routing._common import LLM, PROPOSED
 from scripts.routing.names import family_of
 from scripts.routing.speed_check import is_scarce
@@ -50,7 +53,12 @@ def provider_of(t):
     return next(p.lower() for p in PROVIDERS if t.api_key_env.startswith(p))
 
 
-def per_day(p, t):  # calls a day of the POOL (31.18 B, 31.19 table 2)
+def per_day(p, t, data: Mapping | None = None):
+    """Calls a day of the POOL: what the list of the provider states (D241), else our
+    own number (31.18 B, 31.19 table 2)."""
+    said = daily_limits.stated(data or {}, p.upper(), t.model)
+    if said is not None:
+        return said
     name = t.name
     if p == "google":
         return 20 if is_scarce(t) else 14_400 if "Gemma" in name else 500
@@ -112,6 +120,36 @@ def measured(data: dict, name: str, old: Rating | None) -> tuple[float, float, f
     return moved(small, new.seconds), moved(big, new.big_seconds), valid
 
 
+def not_too_quick(
+    table: dict[str, Rating], new: set[str], dead: set[str]
+) -> dict[str, Rating]:
+    """A new id of a known model starts with the usual speed of this model there (D243).
+
+    One weekly test asks five short questions. In its first one deepseek-flash looked
+    quicker than its sister ids, so it led the answer; on 21 real answers it needed 1.34
+    times as long as the sister it had passed (M125). `new`: too few tests until now."""
+    out = dict(table)
+    for name in new & table.keys():
+        row = table[name]
+        sisters = [
+            other
+            for n, other in table.items()
+            if n not in new
+            and n not in dead
+            and (other.family, other.provider) == (row.family, row.provider)
+            and (other.seconds, other.big_seconds, other.valid) != NEVER_MEASURED
+        ]
+        if sisters:
+            small = statistics.median(r.seconds for r in sisters)
+            big = statistics.median(r.big_seconds for r in sisters)
+            out[name] = replace(
+                row,
+                seconds=round(max(row.seconds, small), 1),
+                big_seconds=round(max(row.big_seconds, big), 1),
+            )
+    return out
+
+
 def rows(
     chain,
     dead,
@@ -142,7 +180,7 @@ def rows(
         small, big, valid = measured(data, t.name, old.get(t.name))
         p = provider_of(t)
         sharing = live_in_pool.get(t.pool, 0) + (t.name in dead)
-        day = per_day(p, t)
+        day = per_day(p, t, data)
         out[t.name] = Rating(
             family,
             p,
@@ -155,7 +193,8 @@ def rows(
             day <= 20,
             penalty(p, t, valid),
         )
-    return out
+    new = {n for n in lines if history.tests(data, n) < history.RECENT}
+    return not_too_quick(out, new, set(dead))
 
 
 HEAD = '''"""One row per tier: what the routes need to know about it (section 33).
