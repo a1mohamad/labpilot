@@ -26,7 +26,7 @@ from labpilot.api import saved_looks
 from labpilot.api.saved import SavedResults
 from labpilot.api.saved_looks import KNOWN_FINDINGS, SavedTool, known_findings
 from labpilot.ingest import Chunk
-from labpilot.prompts import JUDGE_BUGS_VERSION
+from labpilot.prompts import JUDGE_BUGS_VERSION, MATCH_VERSION
 from tests.fakes import FakeTool, work
 
 WORKS = {"A": work("A", {"a.py": "x = 1"}), "B": work("B", {"b.py": "x = 2\ny = 3"})}
@@ -189,3 +189,7 @@ def test_the_list_of_known_findings_stays_short(store):
     many = tuple(finding(f"thing {n}") for n in range(30))
     run(FakeTool(COMPARE, Look("one", findings=many)))
     assert len(known().findings) == KNOWN_FINDINGS
+
+
+def test_a_comparison_made_with_an_older_table_of_settings_is_not_read_again():
+    assert f"m{MATCH_VERSION}" in saved_looks.VERSIONS[COMPARE]

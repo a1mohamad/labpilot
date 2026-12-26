@@ -1,5 +1,7 @@
 """The match table and the one-side lists of a pair, made by code (D153, D155)."""
 
+import pytest
+
 from labpilot.prompts import match_table, one_side_lists
 from labpilot.retrieval import settings_of
 
@@ -136,3 +138,70 @@ def test_the_line_of_an_option_is_the_one_with_its_default():
         {"t.py": code.format(90)}, {"t.py": code.format(300)}, quoted=True
     )
     assert "default=90," in table and "default=300," in table
+
+
+# ---- values that are set while the code runs (2026-12-26): the table of two small GPT
+# projects was empty, although batch size, learning rate and dropout differed
+
+
+@pytest.mark.parametrize(
+    "way",
+    [
+        "def config():\n    C = Node()\n    C.batch_size = {}\n    return C\n",
+        "def main():\n    batch_size = {}\n    run(batch_size)\n",
+        "loader = DataLoader(data, batch_size={})\n",
+        "CONFIG = {{'batch_size': {}}}\n",
+    ],
+)
+def test_every_common_way_to_set_a_value_is_in_the_table(way):
+    table = match_table({"train.py": way.format(64)}, {"train.py": way.format(12)})
+    assert "batch_size = 64 (A" in table and "batch_size = 12 (B" in table
+
+
+def test_a_value_inside_a_call_meets_the_option_of_the_other_side():
+    a = {"train.py": "opt = SGD(net.parameters(), weight_decay=5e-4)\n"}
+    b = {"train.py": "p.add_argument('--weight-decay', '--wd', default=1e-4)\n"}
+    table = match_table(a, b, quoted=True)
+    assert "weight_decay = 0.0005" in table and "weight-decay = 0.0001" in table
+
+
+def test_an_option_with_two_names_is_one_setting():
+    code = "p.add_argument('--learning-rate', '--lr', default={})\n"
+    table = match_table({"t.py": code.format(0.1)}, {"t.py": code.format(0.2)})
+    assert len([line for line in table.split("\n") if line.startswith("  - ")]) == 1
+
+
+def test_a_name_that_gets_two_values_is_no_setting():
+    a = {"t.py": "def f():\n    size = 1\n    size = 2\n    rate = 5\n"}
+    b = {"t.py": "def f():\n    size = 3\n    rate = 6\n"}
+    table = match_table(a, b)
+    assert "rate = 5" in table and "size" not in table
+
+
+def test_a_longer_name_with_more_words_is_another_setting():
+    a = {"t.py": "model_ema_decay = 0.99\nworkers = 16\ntrain_freq = 4\n"}
+    b = {"t.py": "model = 'resnet50'\nworker_seeding = 'all'\ntrain_frequency = 10\n"}
+    table = match_table(a, b)
+    assert "train_freq = 4" in table
+    assert "resnet50" not in table and "worker_seeding" not in table
+
+
+def test_the_exact_name_wins_over_a_similar_one():
+    a = {"t.py": "train_freq = 4\nbatch = 1\nlimit = 2\n"}
+    b = {"t.py": "train_frequency = 9\ntrain_freq = 7\nbatch = 1\nlimit = 2\n"}
+    assert "train_freq = 7 (B L2)" in match_table(a, b)
+
+
+def test_how_something_is_printed_or_shaped_is_no_setting():
+    a = {"t.py": "x = f(dim=1, end=' ', rate=1)\n"}
+    b = {"t.py": "x = f(dim=2, end='', rate=2)\n"}
+    table = match_table(a, b)
+    assert "rate" in table and "dim" not in table and "end" not in table
+
+
+def test_the_names_that_only_one_side_has_stay_the_public_ones():
+    """A local name or an argument of a call is not something that A "has"."""
+    a = {"t.py": "def f():\n    temperature_scale = 3\n    g(warmup_rounds=5)\n"}
+    b = {"t.py": "def f():\n    return 1\n"}
+    lists = one_side_lists(a, b)
+    assert "temperature" not in lists and "warmup" not in lists

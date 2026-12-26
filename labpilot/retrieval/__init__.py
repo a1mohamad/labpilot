@@ -9,7 +9,12 @@ from labpilot.retrieval.copies import (
 from labpilot.retrieval.fusion import SCORE_ALPHA, score_fusion
 from labpilot.retrieval.links import PARENT, USES, Link, SideLinks, link_line
 from labpilot.retrieval.reported import reported_numbers, tells_nothing
-from labpilot.retrieval.settings import is_config, names_of, settings_of
+from labpilot.retrieval.settings import (
+    all_settings_of,
+    is_config,
+    names_of,
+    settings_of,
+)
 from labpilot.retrieval.text_search import file_with, text_search
 from labpilot.retrieval.units import (
     Unit,
@@ -43,6 +48,7 @@ __all__ = [
     "reported_numbers",
     "score_fusion",
     "settings_of",
+    "all_settings_of",
     "tells_nothing",
     "text_search",
     "unit_at",

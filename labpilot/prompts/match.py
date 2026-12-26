@@ -24,10 +24,13 @@ from bisect import bisect_left
 from collections.abc import Iterable, Mapping
 
 from labpilot.ingest import is_code
-from labpilot.retrieval import is_config, names_of, settings_of
+from labpilot.retrieval import all_settings_of, is_config, names_of
 from labpilot.tokens import estimate_tokens
 
-MATCH_VERSION = 2  # 2: config files (YAML, TOML, INI, JSON) are read too
+# 2: config files (YAML, TOML, INI, JSON) are read too. 3: values that Python code sets
+# while it runs, options with two names, and no match of `model` with `model_ema`. It is
+# in the key of a saved comparison, because the comparison reads this table.
+MATCH_VERSION = 3
 
 MAX_FILE_PAIRS = 12
 MAX_DIFFS = 14
@@ -60,6 +63,29 @@ def _subtokens(name: str) -> set[str]:
 
 def _words(source: str) -> set[str]:
     return {w for w in re.split(r"[/_.\-]", source.lower()) if w and w not in GENERIC}
+
+
+def _ordered_words(name: str) -> list[str]:
+    return [w.lower() for w in re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|\d+", name)]
+
+
+def _same_setting(a: str, b: str) -> bool:
+    """The same name, or the same words of which some are cut: train_freq and
+    train_frequency. `model` and `model_ema_decay` are two settings."""
+    if _norm(a) == _norm(b):
+        return True
+    first, second = _ordered_words(a), _ordered_words(b)
+    if len(first) != len(second) or len(_norm(a)) < 5 or len(_norm(b)) < 5:
+        return False
+    return all(x.startswith(y) or y.startswith(x) for x, y in zip(first, second))  # noqa: B905
+
+
+def _twin(
+    name: str, others: list[tuple[str, str, str, int]]
+) -> tuple[str, str, str, int] | None:
+    """The setting of the other file with this name, the exact name first."""
+    exact = [one for one in others if _norm(one[1]) == _norm(name)]
+    return next(iter(exact or [o for o in others if _same_setting(name, o[1])]), None)
 
 
 def _number(value: str) -> object:
@@ -168,8 +194,8 @@ def match_table(
         code = text.split("\n")[line - 1].strip()[:LINE_CHARS]
         return f"{name} = {value} ({side}: `{code}`)"
 
-    a = {f: settings_of(f, t) for f, t in files_a.items() if _has_settings(f)}
-    b = {f: settings_of(f, t) for f, t in files_b.items() if _has_settings(f)}
+    a = {f: all_settings_of(f, t) for f, t in files_a.items() if _has_settings(f)}
+    b = {f: all_settings_of(f, t) for f, t in files_b.items() if _has_settings(f)}
     a, b = {f: s for f, s in a.items() if s}, {f: s for f, s in b.items() if s}
     a_names = {f: [_norm(n) for _, n, _, _ in s] for f, s in a.items()}
     b_names = {f: [_norm(n) for _, n, _, _ in s] for f, s in b.items()}
@@ -178,16 +204,22 @@ def match_table(
     for _, fa, fb in _pairs(a_names, b_names, fuzzy=False):
         diffs: list[str] = []
         kept_same = 0
+        told: set[tuple[int, int, str, str]] = set()
         for _, name_a, value_a, line_a in a[fa]:
-            for _, name_b, value_b, line_b in b[fb]:
-                if _same(_norm(name_a), _norm(name_b)):
-                    if _number(value_a) == _number(value_b):
-                        kept_same += 1
-                    else:
-                        one = shown("A", name_a, value_a, files_a[fa], line_a)
-                        other = shown("B", name_b, value_b, files_b[fb], line_b)
-                        diffs.append(f"{one} | {other}")
-                    break
+            twin = _twin(name_a, b[fb])
+            if twin is None:
+                continue
+            _, name_b, value_b, line_b = twin
+            # One option with two names is one setting: the same lines, the same values.
+            if (line_a, line_b, value_a, value_b) in told:
+                continue
+            told.add((line_a, line_b, value_a, value_b))
+            if _number(value_a) == _number(value_b):
+                kept_same += 1
+            else:
+                one = shown("A", name_a, value_a, files_a[fa], line_a)
+                other = shown("B", name_b, value_b, files_b[fb], line_b)
+                diffs.append(f"{one} | {other}")
         key = (fa, tuple(dict.fromkeys(diffs)))
         if key[1]:
             groups.setdefault(key, []).append(fb)

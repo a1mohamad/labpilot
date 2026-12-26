@@ -93,14 +93,70 @@ def _python_settings(code: str, shift: int = 0) -> list[Setting]:
             ]
             given = [k.value for k in node.keywords if k.arg == "default"]
             value = _literal(given[0]) if given else None
-            if names and value is not None:
-                name = names[-1].lstrip("-")
-                out.append(("argparse", name, value, given[0].lineno + shift))
+            if value is not None:
+                # An option may have two names (--lr, --learning-rate), and the other
+                # side may use either of them.
+                line = given[0].lineno + shift
+                long = [n for n in names if n.startswith("--")] or names
+                out += [("argparse", n.lstrip("-"), value, line) for n in long]
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             defaults(node, node.name)
     assigns(tree.body, "module")
     return out
+
+
+# Arguments that say how something is written or shaped, and not how it is trained.
+_NO_SETTINGS = frozenset(
+    "dim axis keepdim keepdims inplace end sep flush help encoding exist_ok parents "
+    "indent key reverse index ignore_index color label figsize title dtype type "
+    "stacklevel newline errors total desc leave".split()
+)
+
+
+def _python_values(code: str, shift: int = 0) -> list[Setting]:
+    """Values that are set while the code RUNS: `config.lr = 1e-3`, `lr = 1e-3` inside a
+    function, `SGD(..., lr=1e-3)` and `{"lr": 1e-3}`. A name that gets two different
+    values in this way says nothing about a setting, so it is left out."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return []
+    found: list[Setting] = []
+
+    def add(owner: str, name: str, node: ast.AST | None) -> None:
+        value = _literal(node)
+        if value is None or value == "None" or len(name) < 2 or name in _NO_SETTINGS:
+            return
+        found.append((owner, name, value, node.lineno + shift))  # type: ignore[union-attr]
+
+    def visit(node: ast.AST, owner: str, inside: bool) -> None:
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                visit(child, child.name, True)
+                continue
+            if isinstance(child, ast.Assign) and len(child.targets) == 1:
+                target = child.targets[0]
+                if isinstance(target, ast.Attribute):
+                    add(owner, target.attr, child.value)
+                elif isinstance(target, ast.Name) and inside:
+                    add(owner, target.id, child.value)
+            elif isinstance(child, ast.Call):
+                called = ast.unparse(child.func).rsplit(".", 1)[-1]
+                if called != "add_argument":
+                    for given in child.keywords:
+                        add(called, given.arg or "", given.value)
+            elif isinstance(child, ast.Dict):
+                for key, value in zip(child.keys, child.values, strict=True):
+                    if isinstance(key, ast.Constant) and isinstance(key.value, str):
+                        add(owner, key.value, value)
+            visit(child, owner, inside)
+
+    visit(tree, "module", False)
+    values: dict[str, set[str]] = {}
+    for _, name, value, _ in found:
+        values.setdefault(name, set()).add(value)
+    return [one for one in found if len(values[one[1]]) == 1]
 
 
 def _cells(text: str) -> list[tuple[int, str]]:
@@ -198,6 +254,26 @@ def settings_of(source: str, text: str) -> list[Setting]:
     if lower.endswith((".go", ".rs")):
         return _go_settings(text)
     return []
+
+
+def all_settings_of(source: str, text: str) -> list[Setting]:
+    """The settings, and behind them the values that Python code sets while it runs.
+    One line gives a name only once."""
+    lower = source.lower()
+    values: list[Setting] = []
+    if lower.endswith(".py"):
+        values = _python_values(text)
+    elif lower.endswith(".ipynb"):
+        values = [
+            s for first, code in _cells(text) for s in _python_values(code, first)
+        ]
+    found = settings_of(source, text)
+    seen = {(name, line) for _, name, _, line in found}
+    for one in values:
+        if (one[1], one[3]) not in seen:
+            seen.add((one[1], one[3]))
+            found.append(one)
+    return found
 
 
 def _python_names(code: str) -> list[str]:
