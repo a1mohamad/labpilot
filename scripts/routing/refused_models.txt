@@ -1,3 +1,4 @@
 # Models that you deleted from a pull request of the weekly job. It never adds them
 # again. To allow one again, delete its line here. One line for each: the provider and
-# the id, or STRENGTH and a family, or DECISION, the provider and the id.
+# the id, or STRENGTH and a family, or DECISION, the provider and the id, or JOB, the
+# job, the provider and the id.
