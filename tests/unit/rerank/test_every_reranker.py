@@ -9,6 +9,7 @@ import responses
 # labpilot.api.reranking.CHAIN for every non-smoke test, but a name bound here
 # still holds the real tuple - and the real tuple is the list the ask path
 # reaches for, which is the one worth checking.
+from labpilot.api.decision_reranker import DecisionReranker
 from labpilot.api.reranking import CHAIN as SHIPPED_CHAIN
 from labpilot.ingest.defaults import MAX_CHUNK_TOKENS
 from labpilot.llm.registry import GOOGLE_KEYS
@@ -169,8 +170,9 @@ def test_cohere_outranks_voyage_on_breadth_even_though_quora_disagrees():
 
 def _env_names(tier) -> set[str]:
     """Every environment variable a shipped rerank tier reads at call time."""
-    if isinstance(tier, LLMReranker):
-        # Its key lives inside the `complete` callable, which cannot be read
+    if isinstance(tier, (LLMReranker, DecisionReranker)):
+        # A decision model takes the next Google key itself; for the other its key
+        # lives inside the `complete` callable, which cannot be read
         # back - so name the accounts the assembled chain is built from.
         return set(GOOGLE_KEYS)
     assert isinstance(tier, HTTPReranker), (
