@@ -41,7 +41,7 @@ def compare(model, action=WHOLE, case=CASE):
 
 
 def check(model, action=CHECK, case=CASE):
-    return BugCheckTool(model, (model, model)).run(action, case)
+    return BugCheckTool((model,), (model, model)).run(action, case)
 
 
 # ---- compare
@@ -287,7 +287,7 @@ def test_a_group_without_a_judge_is_not_checked_and_the_others_stay():
 
 def test_one_judge_alone_proves_nothing():
     one = FakeModel(list_suspects={"suspects": [SUSPECT]}, judge_suspects=says_real)
-    tool = BugCheckTool(one, (one, FakeModel()))
+    tool = BugCheckTool((one,), (one, FakeModel()))
     (kept,) = tool.run(CHECK, CASE).findings
     assert kept.sure == PROBABLE
 
@@ -337,3 +337,24 @@ def test_a_search_without_the_database_is_a_failed_look_and_not_the_end(
     monkeypatch.setattr(search_module, "search_side", broken)
     look = SearchTool(None).run(Action("search", b=("b.py",), text="rate"), CASE)
     assert look.failed and "rate" in look.line
+
+
+def test_two_readers_find_more_and_each_suspect_is_judged_once():
+    b, found = many_suspects(3)
+    first, second = found["suspects"][:2], found["suspects"][1:]
+    judge = FakeModel(judge_suspects=says_real)
+    readers = [FakeModel(list_suspects={"suspects": s}) for s in (first, second)]
+    tool = BugCheckTool(readers, (judge, judge))
+    look = tool.run(Action(BUG_CHECK, places=b.whole()), Case("ok?", {"B": b}))
+    assert [f.what for f in look.findings] == ["w0", "w1", "w2"] and not look.failed
+
+
+def test_when_the_strong_reader_is_silent_the_quick_one_still_counts():
+    """In 6 of 11 saved checks nobody answered in 100 seconds, and nothing was read."""
+    b, found = many_suspects(1)
+    judge = FakeModel(judge_suspects=says_real)
+    tool = BugCheckTool([FakeModel(), FakeModel(list_suspects=found)], (judge, judge))
+    look = tool.run(Action(BUG_CHECK, places=b.whole()), Case("ok?", {"B": b}))
+    assert len(look.findings) == 1 and not look.failed
+    silent = BugCheckTool([FakeModel(), FakeModel()], (judge, judge))
+    assert silent.run(Action(BUG_CHECK, places=b.whole()), Case("ok?", {"B": b})).failed

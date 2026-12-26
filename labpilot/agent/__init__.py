@@ -76,7 +76,7 @@ from labpilot.agent.need import (
     safe_need,
     settled,
 )
-from labpilot.agent.notes import Notes
+from labpilot.agent.notes import Notes, same
 from labpilot.agent.place import Place, without_repeats
 from labpilot.agent.results_schema import (
     RESULTS_TOOL_NAME,
@@ -199,6 +199,7 @@ __all__ = [
     "judged",
     "present_sides",
     "rank_schema",
+    "same",
     "read_choice",
     "read_claims",
     "read_clear",

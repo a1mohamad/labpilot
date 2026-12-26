@@ -21,6 +21,7 @@ from labpilot.agent import (
     judged,
     read_suspects,
     read_verdicts,
+    same,
     suspects_schema,
     verdicts_schema,
     without_repeats,
@@ -60,12 +61,24 @@ JUDGE_TOKENS = 16_000
 JUDGED_AT_ONCE = 6
 
 
+def joined(lists: Sequence[Sequence[Finding]]) -> list[Finding]:
+    """The suspects of all readers, each one once."""
+    kept: list[Finding] = []
+    for suspect in (one for found in lists for one in found):
+        if not any(same(suspect, other) for other in kept):
+            kept.append(suspect)
+    return kept
+
+
 class BugCheckTool:
     name = BUG_CHECK
 
-    def __init__(self, reader: LLMClient, judges: Sequence[LLMClient]) -> None:
-        """`judges`: each of them judges every suspect once, at the same time (D92)."""
-        self._reader = reader
+    def __init__(
+        self, readers: Sequence[LLMClient], judges: Sequence[LLMClient]
+    ) -> None:
+        """`readers` read the same code at the same time, and their lists are joined.
+        `judges`: each of them judges every suspect once, at the same time (D92)."""
+        self._readers = tuple(readers)
         self._judges = tuple(judges)
 
     def run(self, action: Action, case: Case) -> Look:
@@ -93,16 +106,20 @@ class BugCheckTool:
         summary = case.summaries.get("B", "")
         names = ", ".join(place.label for place in places[:5])
         parts = [part_of(work, place, links=not whole) for place in places]
-        suspects = ask_tool(
-            self._reader,
-            build_bug_check_prompt(case.question, parts, whole=whole, summary=summary),
+        read = partial(
+            ask_tool,
+            prompt=build_bug_check_prompt(
+                case.question, parts, whole=whole, summary=summary
+            ),
             tool=LIST_SUSPECTS,
             max_tokens=BUG_CHECK_MAX_TOKENS,
             read=partial(read_suspects, work=work, pieces=places, found_by="bug check"),
             errors=(BugsError,),
         )
-        if suspects is None:
+        lists = [found for found in at_once(read, self._readers) if found is not None]
+        if not lists:
             return Look(f"bug check of {names}: no model answered", failed=True)
+        suspects = joined(lists)
         if not suspects:
             return Look(f"checked {names} for bugs: nothing wrong was found")
         suspects = self._screened(case, work, places, suspects)

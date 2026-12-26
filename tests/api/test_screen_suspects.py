@@ -46,7 +46,7 @@ def chances(monkeypatch):
 
 def check(model, b):
     action = Action(BUG_CHECK, places=b.whole())
-    return BugCheckTool(model, (model, model)).run(action, Case("ok?", {"B": b}))
+    return BugCheckTool((model,), (model, model)).run(action, Case("ok?", {"B": b}))
 
 
 def test_a_suspect_that_misreads_the_code_never_reaches_a_judge(chances):
