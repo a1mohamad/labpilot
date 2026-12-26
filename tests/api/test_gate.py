@@ -1,8 +1,11 @@
 import pytest
 
-from labpilot.agent import Correspondence, GateError
+from labpilot.agent import HALT_VERDICT, Correspondence, GateError
+from labpilot.api import gate as gate_module
 from labpilot.api.gate import HALT_MODEL, halt_answer, make_gate
 from labpilot.llm import AllFreeTiersExhausted, Attempt, LLMResult
+from labpilot.llm.decisions import Answer
+from labpilot.llm.decisions.walk import Decided
 from labpilot.prompts import GATE_MAX_TOKENS
 
 GOOD = {"verdict": "NONE", "reason": "one is about memory, one about images"}
@@ -23,6 +26,44 @@ class FakeClient:
         return LLMResult(
             text="{}", model="fake-model", tier=1, arguments=self.arguments
         )
+
+
+@pytest.fixture
+def says(monkeypatch):
+    """What the decision model says: a chance, or None when no model answers."""
+    asked = []
+
+    def given(chance):
+        def decide_with(models, text, questions):
+            asked.append(text)
+            if chance is None:
+                raise AllFreeTiersExhausted(())
+            return Decided(models[0], {"same": Answer("noul", chance)})
+
+        monkeypatch.setattr(gate_module, "decide_with", decide_with)
+        return asked
+
+    return given
+
+
+def test_two_works_that_surely_belong_together_ask_no_normal_model(says):
+    asked, client = says(0.9), FakeClient(GOOD)
+    long = "## WHAT IT IS\n" + "word " * 500
+
+    assert make_gate(client)(long, "code that routes").verdict != HALT_VERDICT
+    assert client.calls == []
+    assert "code that routes" in asked[0] and "#" not in asked[0]
+    assert len(asked[0].split()) < 100, "only the start of a summary is read"
+
+
+@pytest.mark.parametrize("chance", [0.0, 0.49, None])
+def test_a_decision_model_alone_never_stops_a_question(says, chance):
+    """A wrong stop ends the whole analysis, so a normal model must confirm it."""
+    says(chance)
+    client = FakeClient({"verdict": "PARTIAL", "reason": "one covers a part"})
+
+    assert make_gate(client)("a", "b").verdict == "PARTIAL"
+    assert len(client.calls) == 1
 
 
 def test_the_verdict_comes_back_as_a_correspondence():

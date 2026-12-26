@@ -19,8 +19,8 @@ from labpilot.agent.guess import SUPPORTED
 from labpilot.agent.notes import FINDINGS_KEPT, GUESSES_KEPT
 from labpilot.agent.run_actions import noted
 from labpilot.agent.stop_rules import (
+    ACTIONS_SECONDS,
     DONE,
-    LOOP_SECONDS,
     MAX_TURNS,
     NO_ACTIONS,
     TIME_LIMIT,
@@ -111,19 +111,19 @@ def test_the_same_check_of_the_same_code_has_one_key_whatever_the_words():
     ("given", "reason"),
     [
         ({"turn": MAX_TURNS}, TURN_LIMIT),
-        ({"seconds": LOOP_SECONDS}, TIME_LIMIT),
+        ({"left": ACTIONS_SECONDS - 1}, TIME_LIMIT),
         ({"done": True}, DONE),
         ({"actions": 0}, NO_ACTIONS),
         ({}, ""),
     ],
 )
 def test_the_loop_stops_for_a_named_reason(given, reason):
-    state = {"turn": 1, "seconds": 1.0, "done": False, "actions": 1, **given}
+    state = {"turn": 1, "left": 99.0, "done": False, "actions": 1, **given}
     assert why_stop(Notes(checked=True), **state) == reason
 
 
 def test_the_agent_may_not_be_done_before_the_first_round():
-    state = {"turn": 1, "seconds": 1.0, "done": True, "actions": 1}
+    state = {"turn": 1, "left": 99.0, "done": True, "actions": 1}
     assert why_stop(Notes(checked=False), **state) == ""
 
 

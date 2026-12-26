@@ -18,6 +18,8 @@ def for_task(client: Any, task: str) -> Any:
         call_stop=found.stop,
         hedge_after=found.hedge,
         total_budget=found.budget,
+        leaves=found.leaves,
+        at_least=found.at_least,
     )
 
 

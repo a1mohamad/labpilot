@@ -66,7 +66,16 @@ from labpilot.prompts.decide import (
     saved_text,
 )
 from labpilot.prompts.followups import kept_answer
-from labpilot.prompts.gate import GATE, GATE_MAX_TOKENS, GATE_VERSION, build_gate_prompt
+from labpilot.prompts.gate import (
+    GATE,
+    GATE_MAX_TOKENS,
+    GATE_VERSION,
+    SAME_WORK,
+    SAME_WORK_NO,
+    SAME_WORK_YES,
+    build_gate_prompt,
+    gate_text,
+)
 from labpilot.prompts.investigate import (
     CHOOSE_MAX_TOKENS,
     CHOOSE_PIECES_TOKENS,
@@ -131,6 +140,9 @@ __all__ = [
     "REWRITE_PIECES_TOKENS",
     "REWRITE_VERSION",
     "Reading",
+    "SAME_WORK",
+    "SAME_WORK_NO",
+    "SAME_WORK_YES",
     "SAVED",
     "SAVED_NO",
     "SAVED_YES",
@@ -166,6 +178,7 @@ __all__ = [
     "decide_text",
     "file_block",
     "find_citations",
+    "gate_text",
     "groups_of",
     "instructions_for",
     "kept_answer",

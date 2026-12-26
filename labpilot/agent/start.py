@@ -1,4 +1,3 @@
-import time
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Any
@@ -72,7 +71,6 @@ def make_start_node(
             "fits": fits_whole(case.works),
             "copied": bool(copies.places),
             "read_all": False,
-            "started": time.time(),
             "turn": 0,
             "actions": (),
         }

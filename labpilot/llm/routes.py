@@ -44,6 +44,7 @@ import math
 import statistics
 from dataclasses import dataclass, replace
 
+from labpilot.clock import ANSWER_SECONDS
 from labpilot.llm.accuracy import ACCURACY
 from labpilot.llm.ratings import RATINGS, Rating
 from labpilot.llm.registry import CHAIN, KNOWN_DEAD, NOT_TRUSTED
@@ -60,7 +61,11 @@ class Task:
     reads_files: bool = False
     simple: bool = False  # strength-1 tiers may serve it, at the end
     alone: bool = False  # no other model step runs at the same time
+    then: float = 0.0  # seconds that the step right after it needs (before the answer)
 
+
+# What a bug check leaves for its judges: without them its suspects are thrown away.
+JUDGE_SECONDS = 30.0
 
 TASKS: dict[str, Task] = {
     # made once for a file, at upload
@@ -74,7 +79,9 @@ TASKS: dict[str, Task] = {
     # the agent: its choice of places and its turns, then its tools
     "investigate": Task("turn", 3, 26_000, 6_000, 4, 45, reads_files=True, alone=True),
     "compare": Task("hidden", 3, 36_000, 14_000, 2, 100, reads_files=True),
-    "bug_check": Task("hidden", 4, 24_000, 14_000, 1, 100, reads_files=True),
+    "bug_check": Task(
+        "hidden", 4, 24_000, 14_000, 1, 100, reads_files=True, then=JUDGE_SECONDS
+    ),
     "judge": Task("serial", 3, 20_000, 8_000, 2, 50, reads_files=True),
     # the answer
     "respond_chat": Task("answer", 2, 8_000, 8_000, 1, 45, simple=True, alone=True),
@@ -369,6 +376,10 @@ class Route:
     stop: float
     hedge: float
     budget: float
+    # The clock of the question: what a step before the answer leaves for the steps
+    # after it, and what the answer gets in any case.
+    leaves: float
+    at_least: float
 
 
 def _route(name: str, task: Task) -> Route:
@@ -378,6 +389,8 @@ def _route(name: str, task: Task) -> Route:
         stop=task.stop,
         hedge=HEDGE_REPORT if report else HEDGE[task.kind],
         budget=BUDGET_REPORT if report else BUDGET[task.kind],
+        leaves=0.0 if task.kind == "answer" else ANSWER_SECONDS + task.then,
+        at_least=ANSWER_SECONDS if task.kind == "answer" else 0.0,
     )
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from labpilot.clock import ANSWER_SECONDS
 from labpilot.llm import routes
 from labpilot.llm.accuracy import ACCURACY
 from labpilot.llm.ratings import ALL, RATINGS
@@ -405,3 +406,17 @@ def test_the_two_checks_think_harder_and_only_where_a_tier_takes_a_level():
     assert "HIGH" not in {
         getattr(t, "thinking", None) for t in routes.resolve("investigate")
     }
+
+
+def test_every_step_before_the_answer_leaves_it_its_time():
+    for name, task in routes.TASKS.items():
+        route = routes.ROUTES[name]
+        if task.kind == "answer":
+            assert (route.leaves, route.at_least) == (0.0, ANSWER_SECONDS), name
+        else:
+            assert route.leaves >= ANSWER_SECONDS and route.at_least == 0.0, name
+
+
+def test_a_bug_check_also_leaves_time_for_its_judges():
+    """A suspect that no judge saw is thrown away, and with it the whole check."""
+    assert routes.ROUTES["bug_check"].leaves > routes.ROUTES["judge"].leaves

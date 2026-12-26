@@ -31,7 +31,12 @@ from labpilot.agent.compare_schema import (
     compare_schema,
     read_differences,
 )
-from labpilot.agent.correspondence import GATE_VERDICTS, HALT_VERDICT, Correspondence
+from labpilot.agent.correspondence import (
+    GATE_VERDICTS,
+    HALT_VERDICT,
+    PARTIAL,
+    Correspondence,
+)
 from labpilot.agent.decide import Decide
 from labpilot.agent.decide_schema import DECIDE_TOOL_NAME, decide_schema, read_need
 from labpilot.agent.errors import (
@@ -152,6 +157,7 @@ __all__ = [
     "NOTHING",
     "Need",
     "Notes",
+    "PARTIAL",
     "PROVEN",
     "Parts",
     "Place",
