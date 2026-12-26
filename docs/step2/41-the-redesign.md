@@ -267,8 +267,8 @@ turns with the decision model; the whole agent does not run again.
 
 What we know: "is it clear?" Decision 1 right 155 and 154 of about 163 at 0.5, Decision 2 best at another cutoff, 0.78 (M61);
 what the user wants 104 of 118 (M57); as a JUDGE of rewrites 20 to 32 false alarms (M56, M61). Google's guide says they
-are a poor fit for reasoning in several steps. **They need their own way of asking, different from a normal prompt; no
-rules are fixed here on purpose: measure first** ([Google's guide](https://aistudio.google.com/docs/decisions)).
+are a poor fit for reasoning in several steps. **They need their own way of asking, different from a normal prompt; the
+advice to start with stands on [the plan](43-the-optimization-plan.md#code-and-decision-models-before-a-normal-model), and what is right for us is measured**.
 
 ## A warning from our own tests
 
