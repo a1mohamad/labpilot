@@ -11,7 +11,7 @@ How the program uses these numbers → [routing](../step2/33-slice-11-routing.md
 | provider (key) | a minute | a day | tokens | at the same time | counted for | how sure |
 |---|---|---|---|---|---|---|
 | **Google** (6 keys) | strong Flash models 5, Flash-Lite 15, Gemma 30 | strong Flash 20, Flash-Lite 500, Gemma 14,400; new day at midnight Pacific | Flash and Flash-Lite 250,000 in a minute; **Gemma 16,000**, only input counts | no limit | **each model of each key** | AI Studio page (August) and live refusals; M42 |
-| **LiteRouter** | - | a number for each model on the dashboard ("100" or no limit) | its cards say "up to 15k tokens" a call, but 50,000 were answered (M92) | **one call**, then 8 s between two starts and 1 s after an end | gap and slot: the account; day: each model | measured; no outside source |
+| **LiteRouter** | - | a number for each model on the dashboard ("100" or no limit) | its cards say "up to 15k tokens" a call, but 90,000 were read and answered (M122) | **one call**, then 8 s between two starts and 1 s after an end | gap and slot: the account; day: each model | measured; no outside source |
 | **OrcaRouter** | 10 | 50 | - | - | the account | its own API; "free capacity limited" comes also without our fault |
 | **Token Harbor** | 60, and 1,800 an hour | a weekly allowance of unknown size; every answer says how many % are used | 4 MB a call | no limit | the account | its FAQ and headers. **Its staff may read free chats** |
 | **Kilo** | - | 200 an HOUR | - | - | **our internet address**, which we share with other users of the VPN | its docs |

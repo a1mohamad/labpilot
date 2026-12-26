@@ -16,6 +16,7 @@ from scripts.routing._common import LLM
 from scripts.routing.decisions import (
     ADDED,
     BACK,
+    LIMITS,
     NOT_KNOWN,
     NOT_TRUSTED,
     REMOVED,
@@ -52,6 +53,7 @@ LABELS = {
     TRUSTED: "it worked in 2 of 3 weeks; it takes its normal place",
     NOT_TRUSTED: "it failed in 2 of 3 weeks (strong Gemini 3 of 4); it is asked late",
     STRENGTH: "our number for it (1 weak, 5 strong) was a guess and is better now",
+    LIMITS: "how much it reads and writes was a guess and is known now",
     NOT_KNOWN: "we could not find out; nothing was changed",
     TOO_WEAK: "new and free, but below strength 3: not tested and not added",
 }
@@ -74,6 +76,9 @@ class Week:
     outcome: decision_check.Outcome = field(default_factory=decision_check.Outcome)
     jobs: job_check.Outcome = field(default_factory=job_check.Outcome)
     strengths_changed: bool = False
+    limits_changed: bool = False
+    # provider -> {a free id that a rule of names.py leaves out: why}
+    skipped: dict[str, dict[str, str]] = field(default_factory=dict)
 
 
 def speed_changes(old: dict[str, Rating], new: dict[str, Rating]) -> list[str]:
@@ -194,6 +199,34 @@ def jobs_text(outcome: job_check.Outcome) -> list[str]:
     ]
 
 
+def skipped_text(skipped: dict[str, dict[str, str]]) -> list[str]:
+    """Every free id that no test and no route sees, and why. A person can find a wrong
+    rule only when the text shows what the rules leave out (D240)."""
+    groups: dict[str, list[str]] = {}
+    for provider, ids in sorted(skipped.items()):
+        shown = added.SHOWN.get(provider, provider.capitalize())
+        for model_id, why in sorted(ids.items()):
+            groups.setdefault(why, []).append(f"{model_id} ({shown})")
+    if not groups:
+        return []
+    return [
+        "",
+        f"### Free ids that a rule leaves out: {sum(map(len, groups.values()))}",
+        "",
+        "They are not tested and not used. Is one of them wrong? Then its rule in "
+        "`scripts/routing/names.py` has to change.",
+        "",
+        "<details><summary>Show them</summary>",
+        "",
+        *(
+            f"- **{clean(why)}** ({len(ids)}): {clean(', '.join(ids), 3000)}"
+            for why, ids in sorted(groups.items(), key=lambda g: -len(g[1]))
+        ),
+        "",
+        "</details>",
+    ]
+
+
 def pull_request_text(
     week: Week, speeds: list[str], routes: list[str], day: str
 ) -> str:
@@ -241,6 +274,7 @@ def pull_request_text(
     if speeds:
         speeds = [x.replace("@", "") for x in speeds]
         lines += ["", "### Speeds that clearly changed", "", *speeds]
+    lines += skipped_text(week.skipped)
     if scores.SOURCE in "\n".join(lines):
         lines += ["", CREDIT]
     return "\n".join(lines) + "\n"

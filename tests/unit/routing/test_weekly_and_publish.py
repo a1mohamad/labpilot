@@ -90,6 +90,13 @@ def test_every_kind_of_change_is_one(decision):
     assert weekly.has_change(Week(decision, Files(empty())), {}, {})
 
 
+def test_a_corrected_size_alone_is_a_change():
+    w = week()
+    assert not weekly.has_change(w, {}, {})
+    w.limits_changed = True
+    assert weekly.has_change(w, {}, {})
+
+
 def test_a_new_order_of_a_small_job_is_a_change_and_stands_in_the_text():
     week = Week(Decision(), Files(empty()))
     assert not weekly.has_change(week, {}, {})
@@ -312,3 +319,20 @@ def test_no_model_id_of_cloudflare_calls_a_person_on_github():
         DAY,
     )
     assert "@" not in text and text.count("cf/x/zeta") == 3
+
+
+def test_the_text_names_every_free_id_that_a_rule_leaves_out():
+    """The user saw ten models on LiteRouter that no text of the job had named."""
+    w = week()
+    w.skipped = {
+        "LITEROUTER": {"x-thinking:free": "it thinks as well"},
+        "KILO": {"z-thinking": "it thinks as well", "@cf/tiny-1b": "too small"},
+    }
+    text = report.pull_request_text(w, [], [], DAY)
+    assert "leaves out: 3" in text
+    assert (
+        "- **it thinks as well** (2): z-thinking (Kilo), x-thinking:free (LiteRouter)"
+        in text
+    )
+    assert "@cf" not in text
+    assert "leaves out" not in report.pull_request_text(week(), [], [], DAY)
