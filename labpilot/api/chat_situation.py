@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 # The answer waits for this call, and it is only a help.
 SITUATION_SECONDS = 5.0
 
-_ASKED = {name: yes_no(s.ask, yes=s.yes, no=s.no) for name, s in SITUATIONS.items()}
+ASKED = {name: yes_no(s.ask, yes=s.yes, no=s.no) for name, s in SITUATIONS.items()}
 
 
 def chat_situations(
@@ -39,7 +39,7 @@ def chat_situations(
     text = situation_text(question, history, last_answer, files_open=files_open)
     try:
         got = decide_with(
-            models_for("situation"), text, _ASKED, total_seconds=SITUATION_SECONDS
+            models_for("situation"), text, ASKED, total_seconds=SITUATION_SECONDS
         )
     except AllFreeTiersExhausted:
         return ()

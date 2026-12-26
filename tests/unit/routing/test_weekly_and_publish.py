@@ -11,7 +11,14 @@ from labpilot.llm import routes
 from labpilot.llm.decisions import DECISION_MODELS
 from labpilot.llm.ratings import ALL
 from labpilot.llm.registry import GOOGLE_KEYS, state
-from scripts.routing import compare_routes, job_files, publish, report, weekly
+from scripts.routing import (
+    compare_routes,
+    job_check,
+    job_files,
+    publish,
+    report,
+    weekly,
+)
 from scripts.routing._common import REPO
 from scripts.routing.decision_check import NEEDS
 from scripts.routing.decisions import BACK, NOT_KNOWN, REMOVED, Decision, Row
@@ -81,6 +88,15 @@ def test_sittings_alone_are_not_a_change():
 )
 def test_every_kind_of_change_is_one(decision):
     assert weekly.has_change(Week(decision, Files(empty())), {}, {})
+
+
+def test_a_new_order_of_a_small_job_is_a_change_and_stands_in_the_text():
+    week = Week(Decision(), Files(empty()))
+    assert not weekly.has_change(week, {}, {})
+    week.jobs = job_check.Outcome(notes=["gate: the new order is a, b"], changed=True)
+    assert weekly.has_change(week, {}, {})
+    text = report.pull_request_text(week, [], [], "2027-01-02")
+    assert "Who does which small job" in text and "gate: the new order is a, b" in text
 
 
 def test_a_dry_run_writes_nothing_in_the_repository(tmp_path, monkeypatch):
@@ -248,8 +264,11 @@ def test_the_workflow_reads_every_file_in_which_a_person_can_delete_a_line():
     steps = workflow()["jobs"]["update"]["steps"]
     text = next(s["run"] for s in steps if "own branch" in s.get("name", ""))
     data = [f for f in publish.FILES if not f.endswith(".py")]
-    assert len(data) == 5
-    assert all(path in text for path in data)
+    assert len(data) == 6
+    # The shell reads the list as ONE line: a file without a backslash behind it would
+    # end the list, and the next file would be run as a command.
+    loop = text.replace("\\\n", " ").split("for file in")[1].split("\n")[0]
+    assert set(loop.split()) == set(data)
 
 
 def test_a_branch_with_a_missing_file_is_not_a_branch_with_deleted_lines(tmp_path):
@@ -266,7 +285,7 @@ def test_a_branch_with_a_missing_file_is_not_a_branch_with_deleted_lines(tmp_pat
 
 
 def test_every_file_that_the_job_writes_is_committed_and_exists():
-    assert len(publish.FILES) == len(job_files.FILES) == 7
+    assert len(publish.FILES) == len(job_files.FILES) == 8
     assert all((REPO / f).exists() for f in publish.FILES)
 
 

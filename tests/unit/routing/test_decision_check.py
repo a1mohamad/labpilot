@@ -227,3 +227,13 @@ def test_a_decision_model_is_never_a_new_chat_model(model_id):
 
 def test_the_router_of_jev_is_a_chat_model():
     assert not DECISION.search("typesafe/jev-router")
+
+
+def test_the_day_in_a_line_is_the_day_of_the_last_good_test():
+    """It said "2026-12-24: 3 of 3 tests right" for weeks after new tests."""
+    good = test_of(NAME, OK, OK, OK)
+    out = conclude(lists("d-1"), good, [known()])
+    assert out.models[0].why.startswith(DAY) and not out.changed
+    bad = test_of(NAME, OK, EMPTY, OK)
+    out = conclude(lists("d-1"), bad, [known()])
+    assert out.models[0].why == "2026-12-01: test"

@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from labpilot.llm.decisions import jobs as decision_jobs
 from labpilot.llm.decisions import models as decision_models
 from labpilot.llm.registry import added
 from scripts.routing import history, names, refused
@@ -24,6 +25,7 @@ FILES = {
     "added_models.jsonl": added.FILE,
     "strengths.jsonl": names.STRENGTHS,
     "decision_models.jsonl": decision_models.FILE,
+    "decision_jobs.jsonl": decision_jobs.FILE,
     "refused_models.txt": refused.FILE,
 }
 
@@ -37,6 +39,7 @@ class Files:
     strengths: dict[str, dict] = field(default_factory=dict)
     decisions: tuple[decision_models.Known, ...] = ()
     refused: set[str] = field(default_factory=set)
+    seats: tuple[decision_jobs.Seat, ...] = ()
 
     def present(self) -> set[str]:
         """The keys (refused.py) of every line that is there."""
@@ -44,6 +47,7 @@ class Files:
             *(refused.model_key(m.provider, m.model) for m in self.added),
             *(refused.strength_key(f) for f in self.strengths),
             *(refused.decision_key(d.provider, d.model) for d in self.decisions),
+            *(refused.seat_key(s.job, s.provider, s.model) for s in self.seats),
         }
 
 
@@ -54,6 +58,7 @@ def files_here() -> Files:
         names.load_strengths(),
         decision_models.load(),
         refused.load(),
+        decision_jobs.load(),
     )
 
 
@@ -70,6 +75,7 @@ def files_of_branch(folder: Path) -> Files | None:
             names.load_strengths(folder / "strengths.jsonl"),
             decision_models.load(folder / "decision_models.jsonl"),
             refused.load(folder / "refused_models.txt"),
+            decision_jobs.load(folder / "decision_jobs.jsonl"),
         )
     except (ValueError, KeyError, TypeError):
         print("the files of the branch could not be read; going on without them")

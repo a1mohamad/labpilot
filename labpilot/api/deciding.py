@@ -59,7 +59,7 @@ logger = logging.getLogger(__name__)
 # a wrong answer and a file read for nothing costs seconds. A choice with less than
 # `sure` is unsure. `everything` starts a long check of all files, so it must be clearly
 # asked. From `saved` on, the notes of the chat are enough.
-_FILES = yes_no(NEEDS_FILES, yes=NEEDS_FILES_YES, no=NEEDS_FILES_NO)
+FILES = yes_no(NEEDS_FILES, yes=NEEDS_FILES_YES, no=NEEDS_FILES_NO)
 _WANTS = choice(WANT, WANTS)
 _EVERYTHING = yes_no(EVERYTHING, yes=EVERYTHING_YES, no=EVERYTHING_NO)
 _ABOUT = choice(ABOUT, SIDES)
@@ -68,7 +68,7 @@ _SAVED = {"saved": yes_no(SAVED, yes=SAVED_YES, no=SAVED_NO)}
 
 def _by_decision_model(text: str, sides: tuple[str, ...]) -> Need | None:
     """The need, or None when the model is unsure or no model answered."""
-    asked = {"files": _FILES, "wants": _WANTS, "everything": _EVERYTHING}
+    asked = {"files": FILES, "wants": _WANTS, "everything": _EVERYTHING}
     if len(sides) == 2:
         asked["about"] = _ABOUT
     try:

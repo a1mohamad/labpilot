@@ -37,7 +37,7 @@ TOOL_DESCRIPTION = "say whether two works correspond."
 # Measured on 108 pairs, one run (M102): real pairs and works of one field against works
 # of other fields. Right at 0.5: Decision 2 108, Decision 1 107, clef-2 107, in 0.4 s;
 # the normal model needs 3 to 15 s.
-_SAME = {"same": yes_no(SAME_WORK, yes=SAME_WORK_YES, no=SAME_WORK_NO)}
+SAME = {"same": yes_no(SAME_WORK, yes=SAME_WORK_YES, no=SAME_WORK_NO)}
 
 # No model wrote the text of a halt, and the page shows who answered.
 HALT_MODEL = "correspondence gate"
@@ -47,7 +47,7 @@ def surely_belong(summary_a: str, summary_b: str) -> bool:
     """True when a decision model says so. False is no verdict: a "no" stops the whole
     question, so a normal model has to confirm it and to say why."""
     try:
-        got = decide_with(models_for("gate"), gate_text(summary_a, summary_b), _SAME)
+        got = decide_with(models_for("gate"), gate_text(summary_a, summary_b), SAME)
     except AllFreeTiersExhausted:
         return False
     chance = got.answers["same"].value
