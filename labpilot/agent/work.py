@@ -28,6 +28,7 @@ from labpilot.ingest import (
 from labpilot.retrieval import (
     PARENT,
     USES,
+    DefaultsInUse,
     Link,
     SideLinks,
     Unit,
@@ -206,6 +207,20 @@ class Work:
             if place is not None:
                 return Proof(place, " ".join(wanted.split()))
         return None
+
+    @cached_property
+    def _defaults(self) -> DefaultsInUse:
+        return DefaultsInUse(self.files)
+
+    def replaced(self, proof: Proof) -> str:
+        """Who sets the quoted default to another value, or "" (DefaultsInUse)."""
+        place = proof.place
+        lines = self.files[place.source].split("\n")[place.start - 1 : place.end]
+        for number, line in enumerate(lines, start=place.start):
+            if " ".join(line.split()) == proof.quote:
+                if found := self._defaults.replaced(place.source, number):
+                    return found
+        return ""
 
     # ---- code
 
