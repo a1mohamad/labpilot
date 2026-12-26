@@ -110,6 +110,17 @@ The replay of saved turns (see (g)) tests this without running the agent again.
 **The routing comes last.** Today each job has a fixed list in the code (`api/deciding.py`, `api/clearing.py`); one model is asked after the other, at most 12 s. Then: one place with the order for each job, the cutoff beside the model,
 no question to a model that the weekly job has marked as dead (`decision_models.jsonl` is written every week, but the app does not read it), and a second model at the same time only if a measurement shows that waiting costs much.
 
+**The free limits belong to the routing, as in the routing of the normal models** (the user, 2026-12-26; the numbers → [limits](../llm/limits.md)). The best model for a job is not always the first one that is asked:
+
+| models | limit | what it means for the order |
+|---|---|---|
+| Gemini Decision 1 and 2 | by minute and by day, for each project; several keys | the normal first choice for jobs with many calls |
+| clef | the 10,000 free "neurons" a DAY of the Cloudflare account, shared with its writers and its embedder. What one clef call costs is not measured | count its use together with the others |
+| **Jev** | **300 credits a MONTH on Netlify, shared with its work as a reranker**; the OpenRouter way costs money and has no credit | only for a job where it is clearly better and which has few calls, or as a late reserve. Never first for a job that runs many times in one question |
+
+So the routing needs: how many calls and tokens a job makes for one question, a counter of what is used in the day and in the month (kept outside the program's memory, because a restart would forget a month), a small reserve
+that is not touched, and a rest for a model whose limit is used up, so that it is not asked in vain.
+
 ## Questions without files
 
 How such questions are MADE and counted stands on [the test cases](../development/test-cases.md#questions-without-files). Here is how to ANSWER them well.
