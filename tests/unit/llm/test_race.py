@@ -273,3 +273,30 @@ def test_a_short_pause_of_an_account_is_waited_for_only_when_the_task_wants_it(
     assert ask(first, hedge_after=None).text == "first"
     found = ask(strong, Tier("weak"), hedge_after=None, turn_wait=turn_wait)
     assert found.text == who
+
+
+# ---- an account that takes one call at a time, after a call was cut
+
+
+def one_at_a_time(name, **kw):
+    tier = Tier(name, key="ONE_AT_A_TIME", max_concurrent=1, **kw)
+    tier.seconds_after_cut = 30.0
+    return tier
+
+
+@pytest.mark.parametrize(("slow", "asked"), [(True, 0), (False, 1)])
+def test_after_a_silent_model_the_next_account_is_asked_and_not_its_sister(slow, asked):
+    """On their side the cut call is still open: 1 of 48 sisters answered."""
+    silent = one_at_a_time("silent", error=LLMError("no piece", slow=slow, status=404))
+    sister, other = one_at_a_time("sister"), Tier("other")
+    ask(silent, sister, other, hedge_after=None)
+    assert sister.calls == asked and other.calls == 1 - asked
+
+
+def test_the_loser_of_a_race_leaves_its_account_closed_for_a_while():
+    loser = one_at_a_time("loser", seconds=5)
+    assert ask(loser, Tier("quick"), hedge_after=0.05).text == "quick"
+    assert loser.cancelled.wait(2)
+    time.sleep(0.05)
+    found = ask(one_at_a_time("sister"), Tier("third"), hedge_after=None)
+    assert found.text == "third"

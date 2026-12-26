@@ -296,21 +296,25 @@ class Race:
 
         def run() -> None:
             cancel_token.set(call.cancel)
+            silent = False
             try:
                 if rest > 0:
                     time.sleep(rest)
                 self.events.put((number, self._complete(provider, call)))
             except LLMError as exc:
+                silent = exc.slow
                 self.events.put((number, exc))
             except BaseException as exc:  # a bug of ours must not hang the race
                 self.events.put((number, LLMError(f"{provider.name}: {exc!r}")))
                 if not isinstance(exc, Exception):
                     raise
             finally:
+                cut = silent or call.cancel.done
+                pause = "seconds_after_cut" if cut else "seconds_after_call"
                 leave(
                     provider.api_key_env,
                     concurrent=getattr(provider, "max_concurrent", None),
-                    quiet=getattr(provider, "seconds_after_call", 0.0),
+                    quiet=getattr(provider, pause, 0.0),
                 )
 
         threading.Thread(target=lambda: context.run(run), daemon=True).start()

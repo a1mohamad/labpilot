@@ -179,5 +179,7 @@ def test_literouter_rests_8_seconds_between_calls_and_1_second_after_one():
         if tier.api_key_env == "LITEROUTER_API_KEY":
             assert tier.seconds_between_calls == 8.0, tier.name
             assert tier.seconds_after_call == 1.0, tier.name
+            assert tier.seconds_after_cut == 10.0, tier.name
         else:
             assert tier.seconds_after_call == 0.0, tier.name
+            assert tier.seconds_after_cut == 0.0, tier.name
