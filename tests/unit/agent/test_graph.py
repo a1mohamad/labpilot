@@ -544,6 +544,15 @@ def test_a_new_question_starts_with_new_notes():
     assert say("second")["notes"].findings == ()
 
 
+def test_the_places_for_the_answer_belong_to_one_question():
+    """The next question may be about another part, and nobody may have scored it."""
+    graph = big_pair("big.py::f3")
+    say = chat(graph)
+    assert "f3" in {place.name for place in say("first")["wider"]}
+    graph.best = TurnError("no decision model")
+    assert say("second")["wider"] == ()
+
+
 def test_an_old_verdict_never_decides_a_later_question():
     graph = Graph()
     graph.verdict = Correspondence("NONE", "birds")

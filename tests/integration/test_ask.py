@@ -155,6 +155,7 @@ def big_pair(db, embedder, monkeypatch) -> tuple[str, str]:
     """Two works that do not fit whole, because the limit is small here: a real big
     pair would cost hundreds of rows over the network."""
     monkeypatch.setattr(first_round, "WHOLE_TOKENS", 1_000)
+    monkeypatch.setattr(first_round, "READ_WHOLE_TOKENS", 1_000)
     monkeypatch.setattr("labpilot.agent.choose.SMALL_FILE_TOKENS", 500)
     monkeypatch.setattr("labpilot.api.best_places.SIDE_TOKENS", 1_000)
 

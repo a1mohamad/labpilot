@@ -9,13 +9,14 @@ from dataclasses import dataclass, replace
 from labpilot.agent import (
     CHECK,
     EXPLAIN,
+    READ_WHOLE_TOKENS,
     Case,
     Load,
     Notes,
     Place,
     State,
     case_of,
-    fits_whole,
+    fits_the_answer,
 )
 from labpilot.api.chains import for_task
 from labpilot.api.chat_situation import chat_situations
@@ -29,10 +30,9 @@ from labpilot.prompts import build_answer_prompt, build_chat_prompt, repaired
 
 logger = logging.getLogger(__name__)
 
-# The code that the answer reads of a big work; works that fit in one call are read
-# whole. On the same notes, 30,000 tokens gave 41 of 68 facts and 14,000 gave 35, in the
-# same time; 60,000 gave no more (M116).
-ANSWER_CODE_TOKENS = 30_000
+# The code that the answer reads of a very big work: as much as of one that it reads
+# whole (M119).
+ANSWER_CODE_TOKENS = READ_WHOLE_TOKENS
 
 
 @dataclass(slots=True)
@@ -64,12 +64,15 @@ def answer_task(sides: Sequence[str], wants: str) -> str:
     return "respond_two"
 
 
-def answer_places(case: Case, notes: Notes) -> tuple[Place, ...]:
+def answer_places(
+    case: Case, notes: Notes, wider: Sequence[Place] = ()
+) -> tuple[Place, ...]:
     """The places the answer reads: those of the findings that matter first, then what
-    is still open, the newest first."""
+    is still open, the newest first, then the best ones that no check had room for."""
     behind = [place for _, finding in notes.ordered for place in finding.places]
     opened = list(reversed(notes.open))
-    mine = [p for p in dict.fromkeys((*behind, *opened)) if p.side in case.works]
+    wanted = dict.fromkeys((*behind, *opened, *wider))
+    mine = [p for p in wanted if p.side in case.works]
     return within(case.works, mine, ANSWER_CODE_TOKENS)[0]
 
 
@@ -102,11 +105,11 @@ def make_answerer(
     def _with_files(state: State, last_answer: str) -> str:
         case, need = case_of(state, load), state["need"]
         notes = state.get("notes") or Notes()
-        whole = bool(state.get("read_all")) or fits_whole(case.works)
+        whole = bool(state.get("read_all")) or fits_the_answer(case.works)
         works = case.works.values()
         places = [p for work in works for p in work.whole()]
         if not whole:
-            places = list(answer_places(case, notes))
+            places = list(answer_places(case, notes, state.get("wider", ())))
         shown.chunks = tuple(c for work in works for c in work.parts_at(places))
         shown.totals = {side: w.part_count for side, w in case.works.items()}
         return build_answer_prompt(

@@ -64,14 +64,16 @@ def test_no_search_keeps_more_than_it_found():
 def test_the_limits_of_the_agent_keep_their_order():
     """No prompt adds two readings together (D174): one side of a comparison and the
     open code of a turn are each far smaller than a small pair that is read whole once.
-    The answer may read as much as such a pair, and not more (M116)."""
-    from labpilot.agent.first_round import WHOLE_TOKENS
+    Only the answer reads more: as much of a very big work as of one that it reads
+    whole (M119)."""
+    from labpilot.agent.first_round import READ_WHOLE_TOKENS, WHOLE_TOKENS
     from labpilot.api.answering import ANSWER_CODE_TOKENS
     from labpilot.api.investigating import OPEN_TOKENS
     from labpilot.api.tools.compare import SIDE_TOKENS
 
     assert 2 * SIDE_TOKENS < WHOLE_TOKENS
-    assert OPEN_TOKENS < WHOLE_TOKENS / 2 and ANSWER_CODE_TOKENS <= WHOLE_TOKENS
+    assert OPEN_TOKENS < WHOLE_TOKENS / 2
+    assert WHOLE_TOKENS < ANSWER_CODE_TOKENS == READ_WHOLE_TOKENS
 
 
 def test_a_notebook_checkpoint_directory_is_never_walked():

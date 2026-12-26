@@ -25,11 +25,11 @@ COPY_GROUP_TOKENS = 9_000
 COPY_GROUPS = 4
 
 
-# For a fact or an explanation no check runs: the answer alone reads the code. Two such
-# questions about works of 44,000 and 78,000 tokens took 136 and 124 seconds with the
-# agent's turns, and 21 and 15 in one call that read everything, with the same facts
-# (start version, one run). A longer text was not tried often enough.
-READ_WHOLE_TOKENS = 60_000
+# Up to here the ANSWER reads the works whole. Nine questions about works of 34,000 to
+# 87,000 tokens: one call with all the code named 19 of 25 facts in 15 to 54 seconds
+# (one took 123); the agent, whose answer read 12,000 to 32,000, named 14 (start
+# version, one run, M119). A longer text was not tried.
+READ_WHOLE_TOKENS = 90_000
 
 
 def _tokens(works: Works) -> int:
@@ -37,7 +37,12 @@ def _tokens(works: Works) -> int:
 
 
 def fits_whole(works: Works) -> bool:
+    """Small enough for every step: a check reads all of it in one call."""
     return _tokens(works) <= WHOLE_TOKENS
+
+
+def fits_the_answer(works: Works) -> bool:
+    return _tokens(works) <= READ_WHOLE_TOKENS
 
 
 def main_checks(need: Need) -> tuple[str, ...]:
@@ -106,4 +111,4 @@ def copy_groups(places: Sequence[Place], works: Works) -> list[tuple[Place, ...]
 def reads_all(need: Need, works: Works) -> bool:
     """A fact or an explanation in a work of this size: the answer reads all of it
     itself, and there is nothing left for the agent to look for."""
-    return main_checks(need) == (READ,) and _tokens(works) <= READ_WHOLE_TOKENS
+    return main_checks(need) == (READ,) and fits_the_answer(works)

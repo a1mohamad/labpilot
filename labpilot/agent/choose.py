@@ -7,6 +7,7 @@ from typing import Any
 
 from labpilot.agent.cases import Load, case_of
 from labpilot.agent.errors import TurnError
+from labpilot.agent.first_round import READ_WHOLE_TOKENS
 from labpilot.agent.place import Place
 from labpilot.agent.state import State
 from labpilot.agent.tools import Case
@@ -55,14 +56,24 @@ def make_choose_node(
             logger.warning("no chance for each function, a model chooses: %s", exc)
             return by_a_normal_model(state, case)
         asked = f"{case.question} {state.get('asked', '')}"
+        order = {
+            side: (*_named(work, asked), *ranked[side])
+            for side, work in case.works.items()
+        }
         found = [
             place
             for side, work in case.works.items()
-            for place in _that_fit(work, (*_named(work, asked), *ranked[side]))
+            for place in _that_fit(work, order[side], SIDE_TOKENS)[::-1]
         ]
         notes = state["notes"].with_open(found)
         logger.info("best places: %s", [place.label for place in reversed(notes.open)])
-        return {"notes": notes}
+        wide = READ_WHOLE_TOKENS // len(case.works)
+        wider = tuple(
+            place
+            for side, work in case.works.items()
+            for place in _that_fit(work, order[side], wide)
+        )
+        return {"notes": notes, "wider": wider}
 
     def by_a_normal_model(state: State, case: Case) -> dict[str, Any]:
         try:
@@ -82,17 +93,17 @@ def make_choose_node(
     return choose_node
 
 
-def _that_fit(work: Work, places: Iterable[Place]) -> list[Place]:
-    """The first places that fit in SIDE_TOKENS, the best one LAST: the steps after
-    this one read the newest open place first."""
+def _that_fit(work: Work, places: Iterable[Place], budget: int) -> list[Place]:
+    """The first places that fit in `budget`, the best one first. (The open places of
+    the notes are kept the other way round: the next steps read the newest first.)"""
     kept: list[Place] = []
     used = 0
     for place in places:
         cost = work.cost(place)
-        if used + cost <= SIDE_TOKENS and not any(k.covers(place) for k in kept):
+        if used + cost <= budget and not any(k.covers(place) for k in kept):
             kept.append(place)
             used += cost
-    return kept[::-1]
+    return kept
 
 
 def _named(work: Work, asked: str) -> list[Place]:

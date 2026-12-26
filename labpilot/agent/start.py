@@ -71,6 +71,7 @@ def make_start_node(
             "fits": fits_whole(case.works) or reads_all(need, case.works),
             "copied": bool(copies.places),
             "read_all": False,
+            "wider": (),
             "turn": 0,
             "actions": (),
         }

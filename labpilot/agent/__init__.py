@@ -61,7 +61,11 @@ from labpilot.agent.finding import (
     Proof,
     honest,
 )
-from labpilot.agent.first_round import fits_whole
+from labpilot.agent.first_round import (
+    READ_WHOLE_TOKENS,
+    fits_the_answer,
+    fits_whole,
+)
 from labpilot.agent.gate_schema import GATE_TOOL_NAME, gate_schema, read_correspondence
 from labpilot.agent.graph import Parts, build_graph
 from labpilot.agent.guess import Guess
@@ -192,6 +196,8 @@ __all__ = [
     "clear_schema",
     "compare_schema",
     "decide_schema",
+    "READ_WHOLE_TOKENS",
+    "fits_the_answer",
     "fits_whole",
     "gate_schema",
     "honest",
