@@ -63,8 +63,9 @@ class Task:
     simple: bool = False  # strength-1 tiers may serve it, at the end
     alone: bool = False  # no other model step runs at the same time
     then: float = 0.0  # seconds that the step right after it needs (before the answer)
-    # It sends several calls at the same moment, so a tier that takes one at a time
-    # stands behind the others of its group (D241).
+    # A tier that takes one call at a time stands behind the others of its group: the
+    # task sends several calls at the same moment (D241), or it is a small step right
+    # before a check that needs this account, and the account rests after each call.
     crowded: bool = False
 
 
@@ -77,7 +78,7 @@ TASKS: dict[str, Task] = {
     "claims": Task("many", 2, 3_000, 6_000, 11, 45),
     "claims_rank": Task("small", 3, 30_000, 12_000, 1, 40),  # D167, M55
     # the fixed steps before the investigation
-    "rewrite": Task("small", 2, 24_000, 3_000, 1, 30, alone=True),
+    "rewrite": Task("small", 2, 24_000, 3_000, 1, 30, alone=True, crowded=True),
     "decide": Task("small", 2, 2_000, 2_000, 1, 20, simple=True, alone=True),
     "gate": Task("small", 2, 3_000, 3_000, 1, 30, simple=True, alone=True),
     # the agent: its choice of places and its turns, then its tools

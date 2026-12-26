@@ -73,6 +73,56 @@ def test_one_reading_that_fails_keeps_the_other_and_is_named():
     assert len(look.findings) == 1 and look.failed and "did not work" in look.line
 
 
+BEHAVIOUR = "only BEHAVIOUR"
+LINES = {"a_line": "return x * RATE", "b_line": "def train(x):"}
+SECOND = {**RATE, **LINES, "what": "the order"}
+
+
+def with_strong(quick, strong, *, copy=False):
+    tool = CompareTool(
+        quick,
+        lambda works, places: "",
+        strong=strong,
+        changed_copy=lambda works: copy,
+    )
+    return tool.run(WHOLE, CASE)
+
+
+def test_a_strong_model_reads_the_behaviour_too_and_the_lists_are_joined():
+    """In a race the quick model was always first, and the better list was lost."""
+    quick = FakeModel(list_differences={"differences": [RATE]})
+    strong = FakeModel(list_differences={"differences": [SECOND]})
+    look = with_strong(quick, strong)
+    assert {f.what for f in look.findings} == {"the rate", "the order"}
+    assert look.findings[0].what == "the order"
+    assert strong.prompts_of("list_differences") == [
+        prompt for prompt in quick.prompts_of("list_differences") if BEHAVIOUR in prompt
+    ]
+
+
+def test_a_strong_model_that_says_nothing_does_not_make_the_check_fail():
+    quick = FakeModel(list_differences={"differences": [RATE]})
+    look = with_strong(quick, FakeModel())
+    assert len(look.findings) == 2 and not look.failed
+
+
+def test_a_reading_that_only_the_strong_model_did_has_worked():
+    def only_settings(prompt):
+        return None if BEHAVIOUR in prompt else {"differences": [RATE]}
+
+    strong = FakeModel(list_differences={"differences": [SECOND]})
+    look = with_strong(FakeModel(list_differences=only_settings), strong)
+    assert len(look.findings) == 2 and not look.failed
+
+
+def test_a_changed_copy_needs_no_strong_reader():
+    """Code shows its changed lines, and up to four groups would wait for one model."""
+    strong = FakeModel(list_differences={"differences": []})
+    quick = FakeModel(list_differences={"differences": [RATE]})
+    look = with_strong(quick, strong, copy=True)
+    assert strong.prompts == [] and len(look.findings) == 2
+
+
 def test_a_small_pair_is_said_to_be_shown_whole():
     model = FakeModel(list_differences={"differences": []})
     compare(model)

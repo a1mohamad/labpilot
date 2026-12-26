@@ -430,6 +430,16 @@ def test_a_step_with_several_calls_at_once_begins_with_a_tier_that_takes_them():
         assert takes_one(routes.route("judge")[0]), "then this test shows nothing"
 
 
+def test_the_small_step_before_a_check_leaves_the_strong_account_free():
+    """LiteRouter rests for 8 seconds after a call. The rewrite took it, and the bug
+    check right after it had no strong reader (2026-12-26)."""
+    by_name = {tier.name: tier for tier in routes.CHAIN}
+    lead = by_name[routes.route("rewrite")[0]]
+    assert getattr(lead, "max_concurrent", None) != 1
+    check = {by_name[name].api_key_env for name in routes.route("compare")[:3]}
+    assert "LITEROUTER_API_KEY" in check, "then this rule is not needed any more"
+
+
 def test_the_two_checks_think_harder_and_only_where_a_tier_takes_a_level():
     # M84: the two comparison calls stated 101 instead of 86 of 172 items with it.
     for task in ("compare", "bug_check"):

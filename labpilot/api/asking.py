@@ -18,7 +18,7 @@ from labpilot.agent import (
 )
 from labpilot.api.answering import Shown, make_answerer
 from labpilot.api.best_places import make_best_places
-from labpilot.api.chains import for_task, two_readers, two_voices
+from labpilot.api.chains import compare_readers, for_task, two_readers, two_voices
 from labpilot.api.checkpoints import open_saver, prune
 from labpilot.api.claims import make_claims_extractor
 from labpilot.api.clearing import make_clearer
@@ -166,6 +166,7 @@ def _parts(
     pieces = QuestionPieces(works)
     facts = StartFacts(pieces)
     summary = stored_summary(saved)
+    reader, strong_reader = compare_readers(for_task(client, "compare"))
     tools = {
         tool.name: tool
         for tool in (
@@ -174,7 +175,12 @@ def _parts(
             FollowLinksTool(),
             SearchTool(conn),
             SavedTool(
-                CompareTool(for_task(client, "compare"), facts.for_compare),
+                CompareTool(
+                    reader,
+                    facts.for_compare,
+                    strong=strong_reader,
+                    changed_copy=lambda works: bool(copied(pieces, works).places),
+                ),
                 saved,
             ),
             SavedTool(
