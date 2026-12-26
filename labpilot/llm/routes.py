@@ -368,6 +368,16 @@ BUDGET = {
     "answer": 90.0,
 }
 BUDGET_REPORT = 300.0
+# How long before the end of a call a QUICK model starts beside the slow ones, when none
+# of them has answered (_race.py). It needs about half of this time (accuracy.py).
+RESCUE_SECONDS = {
+    "small": 10.0,
+    "turn": 12.0,
+    "many": 15.0,
+    "serial": 15.0,
+    "hidden": 20.0,
+    "answer": 20.0,
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -441,6 +451,28 @@ def _thinking_more(tier):
     if getattr(tier, "thinking", None) is None:
         return tier
     return replace(tier, thinking="HIGH")
+
+
+def rescue(task_name: str, chain=CHAIN) -> tuple:
+    """The quick tiers of `chain` for a call that is nearly out of time: the families
+    that were MEASURED on this task and answered in half of the time that is left then.
+    Also one that is too weak for the route: no answer at all is weaker."""
+    limit = RESCUE_SECONDS[TASKS[task_name].kind] / 2
+    found = tuple(
+        tier
+        for tier in chain
+        if (rating := RATINGS.get(getattr(tier, "name", ""))) is not None
+        and tier.name not in KNOWN_DEAD
+        and rating.family in bench(task_name)
+        and bench(task_name)[rating.family][1] <= limit
+        # A model that takes one call at a time is often the one that is waited for.
+        and getattr(tier, "max_concurrent", None) != 1
+    )
+    # The quickest family first; the keys of one model stay together.
+    quickest = sorted(found, key=lambda t: bench(task_name)[RATINGS[t.name].family][1])
+    if task_name in THINK_HARD:
+        return tuple(_thinking_more(t) for t in quickest)
+    return tuple(quickest)
 
 
 def resolve(task_name: str, chain=CHAIN) -> tuple:

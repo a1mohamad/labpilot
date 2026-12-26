@@ -151,3 +151,19 @@ def build_judge_bugs_prompt(
         parts=parts_text(parts, "B"),
         suspects="\n".join(f"{n}. {line}" for n, line in enumerate(suspects, start=1)),
     )
+
+
+# ---- the small question of a decision model, asked before the judges (M107)
+SCREEN_VERSION = 1
+DOES_IT = "Does the code really do what suspect {n} says?"
+DOES_IT_YES = "The lines of the code show exactly this behaviour."
+DOES_IT_NO = "The suspect misreads the code, or another line handles the case."
+
+
+def screen_text(question: str, parts: Sequence[Part], suspects: Sequence[str]) -> str:
+    listed = "\n".join(f"{n}. {line}" for n, line in enumerate(suspects))
+    return (
+        f"The question of the person: {question.strip()}\n\n"
+        f"=== THE CODE ===\n{parts_text(parts, 'B')}\n\n"
+        f"=== THE SUSPECTS ===\n{listed}"
+    )

@@ -41,6 +41,9 @@ class LLMClient:
     # after it, and what it gets in any case, also when the time is over (the answer).
     leaves: float = 0.0
     at_least: float = 0.0
+    # The quick models that help when a call is nearly out of time (_race.py).
+    rescue: tuple[Provider, ...] = ()
+    rescue_seconds: float = 0.0
 
     def _budget(self) -> float:
         left = max(seconds_left() - self.leaves, self.at_least)
@@ -68,6 +71,8 @@ class LLMClient:
                 call_stop=self.call_stop,
                 hedge_after=self.hedge_after,
                 retry_delays=self.retry_delays,
+                rescue=self.rescue,
+                rescue_seconds=self.rescue_seconds,
             ),
         )
         rejected = 0

@@ -55,6 +55,9 @@ class RaceRules:
     call_stop: float | None
     hedge_after: float | None
     retry_delays: tuple[float, ...]
+    # The quick models of this task, and how long before the deadline one starts.
+    rescue: tuple[Provider, ...] = ()
+    rescue_seconds: float = 0.0
 
 
 @dataclass(slots=True)
@@ -76,6 +79,11 @@ class Race:
     at once. When a call has been open for `hedge_after` seconds the next tier is
     started BESIDE it, and the first good answer wins (D130): no check on the
     first piece or on silence can see a model that starts well and writes slowly.
+
+    THE RESCUE: a strong free model may think for longer than the whole time of the call
+    (12,000 hidden tokens for an answer of 300 words), and then nobody has answered: 10
+    of 57 calls of the first check (M101). So a little before the deadline a QUICK model
+    starts beside the others. What it says is weaker, and better than nothing.
     """
 
     def __init__(
@@ -97,6 +105,7 @@ class Race:
         self.waiting: list[Provider] = list(chain)
         self.passed: set[str] = set()
         self.look_again_at = 0.0
+        self.rescue_at = rules.deadline - rules.rescue_seconds if rules.rescue else None
         self.open: dict[int, _Call] = {}
         self.events: queue.Queue[tuple[int, LLMResult | LLMError]] = queue.Queue()
         self.numbers = itertools.count()
@@ -155,6 +164,8 @@ class Race:
         hedge = self._hedge_at()
         if hedge is not None:
             moments.append(hedge)
+        if self.rescue_at is not None:
+            moments.append(self.rescue_at)
         return max(0.0, min(moments) - now)
 
     def _hedge_at(self) -> float | None:
@@ -180,12 +191,31 @@ class Race:
                     self._siblings_last(call.provider)
         if now >= self.deadline:
             self._out_of_time()
+        elif self.rescue_at is not None and now >= self.rescue_at:
+            self._start_rescue(now)
         elif self.open and hedge is not None and now >= hedge:
             if not self._start_one(beside=True):
                 # No tier is free for help now. One may be soon.
                 self.look_again_at = now + LOOK_AGAIN
 
     # ---- starting
+
+    def _start_rescue(self, now: float) -> None:
+        """A quick model beside whatever is open, also when three calls are open. When
+        one of its family writes already, there is nothing to add."""
+        self.rescue_at = None
+        quick = {_family(p) for p in self.rules.rescue}
+        if any(_family(call.provider) in quick for call in self.open.values()):
+            return
+        for provider in self.rules.rescue:
+            reason, rest = self._admit(provider, resting=True)
+            if reason is None:
+                if provider in self.waiting:
+                    self.waiting.remove(provider)
+                self._launch(provider, rest)
+                return
+        if now + LOOK_AGAIN < self.deadline:
+            self.rescue_at = now + LOOK_AGAIN  # its minute may be free soon
 
     def _start_one(self, *, beside: bool = False) -> bool:
         """Start the next tier that can take a call now. False when none can.

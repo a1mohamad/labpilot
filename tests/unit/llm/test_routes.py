@@ -420,3 +420,18 @@ def test_every_step_before_the_answer_leaves_it_its_time():
 def test_a_bug_check_also_leaves_time_for_its_judges():
     """A suspect that no judge saw is thrown away, and with it the whole check."""
     assert routes.ROUTES["bug_check"].leaves > routes.ROUTES["judge"].leaves
+
+
+@pytest.mark.parametrize("task", TASKS)
+def test_a_rescue_is_a_model_that_was_measured_as_quick(task):
+    """A slow or an unknown model would run out of time like the ones before it."""
+    window = routes.RESCUE_SECONDS[routes.TASKS[task].kind]
+    for tier in routes.rescue(task):
+        _, seconds, _ = ACCURACY[task][RATINGS[tier.name].family]
+        assert 2 * seconds <= window, tier.name
+        assert getattr(tier, "max_concurrent", None) != 1, tier.name
+
+
+@pytest.mark.parametrize("task", ["investigate", "compare", "bug_check", "judge"])
+def test_every_check_of_the_agent_has_a_rescue(task):
+    assert routes.rescue(task), "a check may end with nothing again (M101)"

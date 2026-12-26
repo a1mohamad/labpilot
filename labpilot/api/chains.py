@@ -20,6 +20,8 @@ def for_task(client: Any, task: str) -> Any:
         total_budget=found.budget,
         leaves=found.leaves,
         at_least=found.at_least,
+        rescue=routes.rescue(task, chain),
+        rescue_seconds=routes.RESCUE_SECONDS[routes.TASKS[task].kind],
     )
 
 
@@ -35,4 +37,6 @@ def two_voices(client: Any) -> tuple[Any, Any]:
     lead = routes.family_of(chain[0])
     others = tuple(tier for tier in chain if routes.family_of(tier) != lead)
     leaders = tuple(tier for tier in chain if routes.family_of(tier) == lead)
-    return client, replace(client, chain=(*others, *leaders))
+    # The rescue too: the same quick model in both voices would prove a bug alone.
+    quick = tuple(tier for tier in client.rescue if routes.family_of(tier) != lead)
+    return client, replace(client, chain=(*others, *leaders), rescue=quick)
