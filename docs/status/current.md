@@ -12,9 +12,10 @@ on `main` since 2026-12-25 ([pull request 5](https://github.com/a1mohamad/labpil
    **The most important finding:** the agent of 2026-12-25 named 95 of 117 facts in 119 s (middle), and one single call that reads all the code named 103 in 31 s. So the answer reads much more code now, together with the checked findings.
    **Still to do:** the start version and the new one side by side (runs 2 and 3), the closed groups, the final test.
    The old slice 14 (decision models on more jobs, with Jev) is part of this work ([D219](../step2/41-the-redesign.md#the-jobs-of-the-decision-models-d182)).
-2. Slice 13: the big measurement of every model on every new task.
+2. **The three levels of Effort: Quick, Normal, Deep** ([D252](../product/ui.md#two-controls-effort-and-strength-d32-d252)), in a session of its own. The numbers of the agent on large projects (M127 to M135) are its start.
+3. Slice 13: the big measurement of every model on every new task.
 
-Next free numbers: **D245, M127, V56**.
+Next free numbers: **D253, M136, V56**.
 
 **The list of models** was renewed by the weekly job on 2026-12-26 (pull request 11): 4 models came, 5 left. A guessed size shut one of them (`deepseek-flash`) out of 8 routes; repaired the same day ([D240](../step3/daily-chain-update.md)).
 

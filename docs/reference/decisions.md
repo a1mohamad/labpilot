@@ -39,7 +39,7 @@ The first words only: open the page for the whole text. A number that was change
 | D29 | In force. A fixed form when code reads the answer, plain text when a person reads it | [step2/00-plan.md](../step2/00-plan.md) |
 | D30 | (REPLACED by D172) The planner is a model call and not a list of key words. The questions it answered are asked by DECIDE now, with a decision model | [step2/00-plan.md](../step2/00-plan.md) |
 | D31 | In force. One last node, `respond`, writes every answer, for 0, 1 and 2 files | [step2/00-plan.md](../step2/00-plan.md) |
-| D32 | Planned for Step 3. The page gets two controls: Effort (how much the model thinks and writes) and Strength (which models). A request, not a promise, because... | [step2/00-plan.md](../step2/00-plan.md) |
+| D32 | Planned for Step 3. The page gets two controls: Effort (how much the agent checks, in three levels: D252) and Strength (which models). A request, not a promi... | [step2/00-plan.md](../step2/00-plan.md) |
 | D33 | Planned for Step 2.5. Two kinds of web search: a quick one (one call, only the short texts) and a deep one (read the pages) → web search | [step2/00-plan.md](../step2/00-plan.md) |
 | D34 | (DONE) A small lesson about function calling | [step2/00-plan.md](../step2/00-plan.md) |
 | D35 | In force. The cleanup of old copies runs right after each message. When it fails, the answer is sent anyway and the next message tries again | [step2/17a-chat-memory.md](../step2/17a-chat-memory.md) |
@@ -272,3 +272,4 @@ The first words only: open the page for the whole text. A number that was change
 | D249 | The quick reader of a comparison gets 30,000 tokens of each side, the strong one the best 12,000 (2026-12-26; it changes the 12,000 of D203 and D205). The nu... | [step2/44-the-optimization-measured.md](../step2/44-the-optimization-measured.md) |
 | D250 | After a silent key, the next account of the same model gets one chance (2026-12-26). Before, one silent key sent all keys of the model to the end of the line... | [step2/44-the-optimization-measured.md](../step2/44-the-optimization-measured.md) |
 | D251 | The strong model of a comparison thinks less (2026-12-27): the effort "low" and not "high", as for an answer. So its time limit is 55 seconds and not 85. The... | [step2/44-the-optimization-measured.md](../step2/44-the-optimization-measured.md) |
+| D252 | Effort has three levels, and all three will exist (the user, 2026-12-27; it changes the meaning of Effort in D32). A level changes the whole agent, not only... | [product/ui.md](../product/ui.md) |
