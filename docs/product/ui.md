@@ -42,6 +42,16 @@ thinking" may not be. It needs a channel from the server to the page (SSE), and 
 
 Effort (Low, Medium, High) is how much the model thinks and writes. Strength (Fast, Medium, Strong) is which models may answer. Both start at Medium. Strength is a wish, not a promise, because models fail, so the page always shows which one answered. Today there is one switch, "Fast answer", which leaves out the turns of the agent.
 
+**What Effort should change (the idea of the user, 2026-12-27; not built, not measured).** The user first thought of the thinking of the final answer alone. Better is the whole agent, because then the name on the page is true: a person who waits longer really gets more checking.
+
+| level | what the agent does |
+|---|---|
+| Quick | the first check, then the answer (today's "Fast answer") |
+| Normal | as today; the start value |
+| Deep | a second strong reading, more turns, more time, and a final answer that thinks longer |
+
+"Every model thinks more" is not the meaning of Deep: in a comparison "high" found no more than "low" and took almost three times as long ([M134](../step2/44-the-optimization-measured.md)), and some free models do not follow the setting. **To measure before it becomes a button:** the final answer at low, medium and high (today it is "low"), and Deep against Normal. If Deep does not find more, two levels are enough.
+
 #### The button "Optimize prompt" (an idea of the user, 2026-10-22)
 
 It writes the question again BEFORE it is sent. The new text goes into the box, and the person may change it, take it back with one click, or send it. **It works for every question, also for a clear one and also without files** (the user, 2026-12-25, V55): the page then says that the question was clear already, and changes almost nothing. It never sends by itself.
