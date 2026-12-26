@@ -14,7 +14,9 @@ on `main` since 2026-12-25 ([pull request 5](https://github.com/a1mohamad/labpil
    The old slice 14 (decision models on more jobs, with Jev) is part of this work now ([D219](../step2/41-the-redesign.md#the-jobs-of-the-decision-models-d182)).
 2. Slice 13: the big measurement of every model on every new task.
 
-Next free numbers: **D220, M102, V56**.
+Next free numbers: **D221, M102, V56**.
+
+**The list of models** was renewed by the weekly job on 2026-12-26 (pull request 11): 4 models came, 5 left. The new ones are not measured on our tasks yet.
 
 ## Where the truth stands
 

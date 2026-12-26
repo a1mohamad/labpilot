@@ -88,6 +88,9 @@ jobs:
           BAZAARLINK_API_KEY: ${{ secrets.BAZAARLINK_API_KEY }}
           TOKEN_HARBOR_API_KEY: ${{ secrets.TOKEN_HARBOR_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          # Jev, a decision model: three small questions a week (300 credits a month).
+          JEV_PROXY_URL: ${{ secrets.JEV_PROXY_URL }}
+          JEV_PROXY_SECRET: ${{ secrets.JEV_PROXY_SECRET }}
           # Optional: without it the strength of a new model is more often a guess.
           ARTIFICIAL_ANALYSIS_API_KEY: ${{ secrets.ARTIFICIAL_ANALYSIS_API_KEY }}
 

@@ -123,13 +123,16 @@ def ask(model: DecisionModel, case: int) -> Result:
     return Result(model.name, size, OK, seconds)
 
 
+# What a call to each provider needs. The workflow must hand all of it to the job.
+NEEDS = {
+    "GOOGLE": ("GOOGLE_API_KEY",),
+    "CLOUDFLARE": ("CLOUDFLARE_API_KEY", "CLOUDFLARE_ACCOUNT_ID"),
+    "NETLIFY": ("JEV_PROXY_URL", "JEV_PROXY_SECRET"),
+}
+
+
 def has_key(model: DecisionModel) -> bool:
-    names = {
-        "GOOGLE": ("GOOGLE_API_KEY",),
-        "CLOUDFLARE": ("CLOUDFLARE_API_KEY", "CLOUDFLARE_ACCOUNT_ID"),
-        "NETLIFY": ("JEV_PROXY_URL", "JEV_PROXY_SECRET"),
-    }[model.provider]
-    return all(os.environ.get(name, "").strip() for name in names)
+    return all(os.environ.get(name, "").strip() for name in NEEDS[model.provider])
 
 
 def ask_all(
