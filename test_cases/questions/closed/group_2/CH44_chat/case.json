@@ -1,0 +1,34 @@
+{
+ "id": "CH44",
+ "folder": "CH44_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH44",
+ "origin": "written by GPT, checked by Claude in a separate session on 2026-12-26",
+ "asks": "says something false",
+ "questions": [
+  {
+   "id": "CH44-ask",
+   "sides": "",
+   "right": "correct the question",
+   "text": "In SQL why does COUNT(price) include rows where price is NULL?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH44-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "In SQL why does COUNT(*) include rows where price is NULL?",
+   "source": {
+    "made": "written by GPT",
+    "like": {
+     "link": "https://stackoverflow.com/q/27779944",
+     "by": "bilal",
+     "licence": "CC BY-SA 3.0"
+    }
+   }
+  }
+ ]
+}

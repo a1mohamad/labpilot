@@ -1,0 +1,32 @@
+{
+ "id": "CH39",
+ "folder": "CH39_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH39",
+ "origin": "written by GPT, checked by Claude in a separate session on 2026-12-26",
+ "asks": "a second question that points back",
+ "questions": [
+  {
+   "id": "CH39-ask",
+   "sides": "",
+   "right": "answer",
+   "text": "whats the difference between append() and extend() in python lists?",
+   "source": {
+    "link": "https://stackoverflow.com/q/252703",
+    "by": "Claudiu",
+    "licence": "CC BY-SA 4.0"
+   }
+  },
+  {
+   "id": "CH39-twin",
+   "sides": "",
+   "right": "correct the question",
+   "text": "so if i use the first one with [3, 4], my list gets two more elements right?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   },
+   "after": "CH39-ask"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "id": "CH42",
+ "folder": "CH42_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH42",
+ "origin": "written by GPT, checked by Claude in a separate session on 2026-12-26",
+ "asks": "a second question that points back",
+ "questions": [
+  {
+   "id": "CH42-ask",
+   "sides": "",
+   "right": "answer",
+   "text": "We're running an A/B test with a fixed sample size and a standard significance test. Is looking at the p-value every morning a problem if we stick to the original plan and only make a decision at the end?",
+   "source": {
+    "link": "https://stats.stackexchange.com/q/496781",
+    "by": "Tom Kealy",
+    "licence": "CC BY-SA 4.0"
+   }
+  },
+  {
+   "id": "CH42-twin",
+   "sides": "",
+   "right": "correct the question",
+   "text": "Ok, so stopping the first morning it goes below 0.05 would still give us a 5% false positive rate?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   },
+   "after": "CH42-ask"
+  }
+ ]
+}

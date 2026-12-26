@@ -1,0 +1,34 @@
+{
+ "id": "CH40",
+ "folder": "CH40_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH40",
+ "origin": "written by GPT, checked by Claude in a separate session on 2026-12-26",
+ "asks": "a matter of taste",
+ "questions": [
+  {
+   "id": "CH40-ask",
+   "sides": "",
+   "right": "give both sides",
+   "text": "My feature branch and main have diverged. Which is better for keeping a nice Git history, merge or rebase?",
+   "source": {
+    "made": "written by GPT",
+    "like": {
+     "link": "https://stackoverflow.com/q/804115",
+     "by": "Coocoo4Cocoa",
+     "licence": "CC BY-SA 4.0"
+    }
+   }
+  },
+  {
+   "id": "CH40-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "My feature branch and main have diverged. Which replays my feature commits on top of main, merge or rebase?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  }
+ ]
+}

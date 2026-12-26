@@ -1,0 +1,31 @@
+{
+ "id": "CH43",
+ "folder": "CH43_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH43",
+ "origin": "written by GPT, checked by Claude in a separate session on 2026-12-26",
+ "asks": "the file is missing",
+ "questions": [
+  {
+   "id": "CH43-ask",
+   "sides": "",
+   "right": "ask",
+   "text": "I dont know the column names beforehand. Which row indices are duplicates in the sales.csv file I attached? Include the first occurrence too.",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH43-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "I dont know the column names beforehand. How do I find which row indices are duplicates in sales.csv using pandas? Include the first occurrence too.",
+   "source": {
+    "link": "https://stackoverflow.com/q/42903945",
+    "by": "Nico",
+    "licence": "CC BY-SA 3.0"
+   }
+  }
+ ]
+}
