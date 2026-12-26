@@ -24,11 +24,12 @@ from labpilot.api.finding_lines import notes_text
 from labpilot.api.tool_calls import ask_tool
 from labpilot.llm import (
     AllFreeTiersExhausted,
-    DecisionModel,
     LLMClient,
     Tool,
     choice,
     decide_with,
+    limits,
+    models_for,
     yes_no,
 )
 from labpilot.prompts import (
@@ -53,22 +54,11 @@ from labpilot.prompts import (
 
 logger = logging.getLogger(__name__)
 
-# Measured 2026-12-25 on 134 labelled questions of the development pairs, 1 run (M93):
-# Decision 2 and clef-2 were right in 95 to 100% of every decision, so they come first.
-MODELS = (
-    DecisionModel("GOOGLE", "gemini-decision-2"),
-    DecisionModel("CLOUDFLARE", "@cf/cloudflare/clef-2"),
-    DecisionModel("GOOGLE", "gemini-decision-1"),
-)
-# Below this chance the question does not need the files. It is low on purpose: a file
-# that is not read is a wrong answer, a file read for nothing costs seconds.
-NO_FILES_BELOW = 0.2
-# A choice with less than this chance is "unsure".
-SURE_CHOICE = 0.5
-# "Everything" starts a long check of all files, so it must be clearly asked.
-EVERYTHING_FROM = 0.8
-SAVED_FROM = 0.8
-
+# What the limits of the job "need" mean (llm/decisions/jobs.py): below `files` the
+# question needs no file; that one is low on purpose, because a file that is not read is
+# a wrong answer and a file read for nothing costs seconds. A choice with less than
+# `sure` is unsure. `everything` starts a long check of all files, so it must be clearly
+# asked. From `saved` on, the notes of the chat are enough.
 _FILES = yes_no(NEEDS_FILES, yes=NEEDS_FILES_YES, no=NEEDS_FILES_NO)
 _WANTS = choice(WANT, WANTS)
 _EVERYTHING = yes_no(EVERYTHING, yes=EVERYTHING_YES, no=EVERYTHING_NO)
@@ -82,23 +72,24 @@ def _by_decision_model(text: str, sides: tuple[str, ...]) -> Need | None:
     if len(sides) == 2:
         asked["about"] = _ABOUT
     try:
-        got = decide_with(MODELS, text, asked).answers
+        decided = decide_with(models_for("need"), text, asked)
     except AllFreeTiersExhausted:
         return None
-    if got["files"].value < NO_FILES_BELOW:
+    got, of = decided.answers, limits("need", decided.model)
+    if got["files"].value < of["files"]:
         return Need(files=False, sides=())
     wants = got["wants"]
-    if wants.probabilities.get(wants.value, 0.0) < SURE_CHOICE:
+    if wants.probabilities.get(wants.value, 0.0) < of["sure"]:
         return None
     about = sides
     side = got.get("about")
-    if side is not None and side.probabilities.get(side.value, 0.0) >= SURE_CHOICE:
+    if side is not None and side.probabilities.get(side.value, 0.0) >= of["sure"]:
         about = tuple(one for one in sides if one in side.value)
     return Need(
         files=True,
         sides=about,
         wants=wants.value,
-        everything=got["everything"].value >= EVERYTHING_FROM,
+        everything=got["everything"].value >= of["everything"],
     )
 
 
@@ -128,10 +119,11 @@ def _saved_is_enough(state: State) -> bool:
         return False
     text = saved_text(state["question"], notes_text(notes), last_answer)
     try:
-        got = decide_with(MODELS, text, _SAVED).answers
+        got = decide_with(models_for("need"), text, _SAVED)
     except AllFreeTiersExhausted:
         return False
-    return got["saved"].value >= SAVED_FROM
+    enough = limits("need", got.model)["saved"]
+    return got.answers["saved"].value >= enough
 
 
 def make_decider(client: LLMClient) -> Decide:

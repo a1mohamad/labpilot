@@ -3,9 +3,9 @@
 import pytest
 
 from labpilot.api import chat_situation
-from labpilot.api.chat_situation import CUTOFFS, chat_situations
+from labpilot.api.chat_situation import chat_situations
 from labpilot.llm import AllFreeTiersExhausted
-from labpilot.llm.decisions import Answer
+from labpilot.llm.decisions import Answer, limits, models_for
 from labpilot.llm.decisions.walk import Decided
 from labpilot.prompts import (
     FALSE_CLAIM,
@@ -70,16 +70,13 @@ def test_beside_open_files_no_file_is_asked_for(says):
 
 
 def test_each_model_has_its_own_limits(says):
-    between = (CUTOFFS["gemini-decision-2"][UNCLEAR] + 0.01,) * 2
-    says(model=0, **{UNCLEAR: between[0]})
+    first, second = models_for("situation")
+    between = limits("situation", first)[UNCLEAR] + 0.01
+    assert between < limits("situation", second)[UNCLEAR]
+    says(model=0, **{UNCLEAR: between})
     assert chat_situations("it does not work") == (UNCLEAR,)
-    says(model=1, **{UNCLEAR: between[1]})
+    says(model=1, **{UNCLEAR: between})
     assert chat_situations("it does not work") == ()
-
-
-def test_every_model_has_a_limit_for_every_situation():
-    for model in chat_situation.SITUATION_MODELS:
-        assert set(CUTOFFS[model.model]) == set(SITUATIONS)
 
 
 def test_the_small_question_sees_what_a_second_question_points_to(says):

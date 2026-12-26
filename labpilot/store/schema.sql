@@ -95,3 +95,13 @@ create table if not exists files (
     primary key (artifact_id, source)
 );
 alter table files enable row level security;
+
+-- What was used of a free allowance that lasts a day or a month (2026-12-26). It stands
+-- in the database, because a restart of the app would forget a month.
+create table if not exists free_use (
+    pool   text             not null,
+    period text             not null,
+    used   double precision not null,
+    primary key (pool, period)
+);
+alter table free_use enable row level security;

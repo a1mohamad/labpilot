@@ -18,6 +18,7 @@ from dataclasses import dataclass
 
 from labpilot.llm._rooms import book, with_margin
 from labpilot.llm.contracts import Attempt
+from labpilot.llm.decisions.allowance import spend, why_not
 from labpilot.llm.decisions.client import Answer, DecisionModel, decide, on_key
 from labpilot.llm.errors import AllFreeTiersExhausted, LLMError
 from labpilot.llm.registry import GOOGLE_KEYS
@@ -64,11 +65,15 @@ def decide_with(
     tokens = with_margin(estimate_tokens(text) + estimate_tokens(json.dumps(questions)))
     attempts: list[Attempt] = []
     for place, model in enumerate(models):
+        if why := why_not(model, tokens):
+            attempts.append(Attempt(place, model.name, why))
+            continue
         for asked in _on_its_keys(model, tokens, attempts, place):
             left = total_seconds - (time.monotonic() - started)
             if left <= 0:
                 break
             wait = (min(CONNECT_SECONDS, left), min(CALL_SECONDS, left))
+            spend(asked, tokens)
             try:
                 answers = decide(asked, text, questions, timeout=wait)
             except LLMError as exc:

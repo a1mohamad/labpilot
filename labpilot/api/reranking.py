@@ -18,7 +18,7 @@ import dataclasses
 from collections.abc import Sequence
 
 from labpilot.api.decision_reranker import DecisionReranker
-from labpilot.llm import GOOGLE_KEYS, DecisionModel, GeminiProvider, tiers
+from labpilot.llm import GOOGLE_KEYS, GeminiProvider, models_for, tiers
 from labpilot.rerank import (
     JEV_NETLIFY_RERANK,
     JEV_RERANK,
@@ -169,10 +169,7 @@ LEAD_MODEL, *REMAINING_MODELS = LLM_RERANK_ORDER
 # (0.737 against 0.731, among the first 8 equally often) in the same time. What decides
 # is the quota: every search used one of Flash-Lite's 500 calls a day, and on 2026-12-25
 # they ran out while the agent's own turns needed them.
-DECISIONS = tuple(
-    DecisionReranker(DecisionModel("GOOGLE", model))
-    for model in ("gemini-decision-2", "gemini-decision-1")
-)
+DECISIONS = tuple(DecisionReranker(model) for model in models_for("search_order"))
 CHAIN: tuple[Reranker, ...] = (
     *DECISIONS,
     *_every_account(PROVIDERS[LEAD_MODEL]),

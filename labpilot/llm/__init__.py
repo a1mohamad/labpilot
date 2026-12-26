@@ -6,8 +6,13 @@ from labpilot.llm.decisions import (
     Answer,
     Decided,
     DecisionModel,
+    InMemory,
+    Ledger,
     choice,
     decide_with,
+    limits,
+    models_for,
+    use_ledger,
     yes_no,
 )
 from labpilot.llm.errors import AllFreeTiersExhausted, LLMError
@@ -40,6 +45,11 @@ __all__ = [
     "OpenAICompatibleProvider",
     "Tool",
     "choice",
+    "InMemory",
+    "Ledger",
     "decide_with",
+    "limits",
+    "models_for",
+    "use_ledger",
     "yes_no",
 ]

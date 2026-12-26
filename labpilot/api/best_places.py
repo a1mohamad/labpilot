@@ -13,13 +13,11 @@ from collections.abc import Mapping, Sequence
 from labpilot.agent import SIDE_TOKENS, BestPlaces, Case, Place, TurnError, Work
 from labpilot.api.tool_calls import at_once
 from labpilot.ingest import Side
-from labpilot.llm import AllFreeTiersExhausted, DecisionModel, decide_with, yes_no
+from labpilot.llm import AllFreeTiersExhausted, decide_with, models_for, yes_no
 from labpilot.prompts import MUST_READ, best_places_text
 
 logger = logging.getLogger(__name__)
 
-# One model for all pieces: the chances of two models cannot be put in one order.
-PLACES_MODEL = (DecisionModel("GOOGLE", "gemini-decision-2"),)
 # What one call reads: about 8,000 tokens, and a key has 50,000 a minute.
 PIECES_A_CALL = 60
 PIECE_CHARS = 300
@@ -74,7 +72,8 @@ def _chances(
     asked = {str(n): yes_no(MUST_READ.format(n=n)) for n in range(len(places))}
     try:
         got = decide_with(
-            PLACES_MODEL,
+            # One model for all: the chances of two cannot be put in one order.
+            models_for("places")[:1],
             best_places_text(question, shown),
             asked,
             total_seconds=PLACES_SECONDS,

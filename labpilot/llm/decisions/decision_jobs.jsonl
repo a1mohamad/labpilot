@@ -1,0 +1,16 @@
+{"job": "clear", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"clear": 0.7}, "right": 0.89, "tested": 167, "day": "2026-12-25"}
+{"job": "clear", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {"clear": 0.6}, "right": 0.88, "tested": 154, "day": "2026-12-25"}
+{"job": "alone", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {"alone": 0.25}, "right": 0.96, "tested": 112, "day": "2026-12-26"}
+{"job": "alone", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"alone": 0.3}, "right": 0.87, "tested": 112, "day": "2026-12-26"}
+{"job": "need", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 2, "cutoffs": {"files": 0.2, "sure": 0.5, "everything": 0.8, "saved": 0.8}, "right": 0.98, "tested": 134, "day": "2026-12-25"}
+{"job": "need", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-2", "wording": 2, "cutoffs": {"files": 0.2, "sure": 0.5, "everything": 0.8, "saved": 0.8}, "right": 0.97, "tested": 134, "day": "2026-12-25"}
+{"job": "need", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 2, "cutoffs": {"files": 0.2, "sure": 0.5, "everything": 0.8, "saved": 0.8}, "right": 0.93, "tested": 106, "day": "2026-12-25"}
+{"job": "gate", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 2, "cutoffs": {"same": 0.5}, "right": 1.0, "tested": 108, "day": "2026-12-26"}
+{"job": "gate", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 2, "cutoffs": {"same": 0.5}, "right": 0.99, "tested": 108, "day": "2026-12-26"}
+{"job": "gate", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-2", "wording": 2, "cutoffs": {"same": 0.5}, "right": 0.99, "tested": 108, "day": "2026-12-26"}
+{"job": "situation", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"false_claim": 0.76, "missing_file": 0.92, "unclear": 0.64, "nobody_knows": 0.88, "taste": 0.9, "may_have_changed": 0.6}, "right": 0.92, "tested": 72, "day": "2026-12-26"}
+{"job": "situation", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {"false_claim": 0.91, "missing_file": 0.94, "unclear": 0.88, "nobody_knows": 0.9, "taste": 0.88, "may_have_changed": 0.7}, "right": 0.91, "tested": 72, "day": "2026-12-26"}
+{"job": "search_order", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {}, "right": 0.74, "tested": 137, "day": "2026-12-26"}
+{"job": "search_order", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {}, "right": 0.73, "tested": 140, "day": "2026-12-26"}
+{"job": "places", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {}, "right": 0.84, "tested": 75, "day": "2026-12-26"}
+{"job": "screen", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"does": 0.3}, "right": 0.91, "tested": 44, "day": "2026-12-26"}
