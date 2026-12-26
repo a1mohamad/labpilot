@@ -110,6 +110,7 @@ def test_the_second_reader_is_a_quick_model_of_another_family():
     measured = routes.rescue("bug_check")
     assert set(names(quick.chain)) <= set(names(measured))
     assert strong.rescue == quick.rescue == ()
+    assert strong.total_budget < ROUTES["bug_check"].budget
 
 
 def test_without_a_quick_model_there_is_one_reader():
