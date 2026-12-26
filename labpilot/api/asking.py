@@ -41,6 +41,7 @@ from labpilot.api.summaries import (
 )
 from labpilot.api.tools import BugCheckTool, CompareTool, ResultsTool, SearchTool
 from labpilot.api.works import LoadedWorks
+from labpilot.clock import question_clock
 from labpilot.llm import LLMClient
 
 logger = logging.getLogger(__name__)
@@ -77,7 +78,8 @@ def ask(
     graph: CompiledStateGraph = build_graph(parts, checkpointer=saver)
     start = {"question": question, "a": a_id, "b": b_id, "fast": fast}
     if thread_id is None:
-        final = graph.invoke(start)
+        with question_clock():
+            final = graph.invoke(start)
     else:
         config = {"configurable": {"thread_id": thread_id}}
         # A reply goes on from the pause the last call left. The empty text is a
@@ -85,7 +87,8 @@ def ask(
         if reply is not None and not graph.get_state(config).next:
             raise NothingToAnswer("this chat is not waiting for an answer")
         given = start if reply is None else Command(resume=reply)
-        final = graph.invoke(given, config, durability="exit")
+        with question_clock():
+            final = graph.invoke(given, config, durability="exit")
         _forget_old_copies(_saving_place(conn, pool), thread_id)
     if "__interrupt__" in final:
         return Question(text=final["__interrupt__"][0].value["question"])

@@ -1,5 +1,4 @@
 import logging
-import time
 from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
@@ -10,9 +9,15 @@ from labpilot.agent.errors import TurnError
 from labpilot.agent.need import Need
 from labpilot.agent.notes import Notes
 from labpilot.agent.state import State
-from labpilot.agent.stop_rules import MODEL_FAILED, why_stop
+from labpilot.agent.stop_rules import (
+    MODEL_FAILED,
+    TIME_LIMIT,
+    no_time_for_a_turn,
+    why_stop,
+)
 from labpilot.agent.tools import Case
 from labpilot.agent.turn_schema import Turn
+from labpilot.clock import seconds_for_checks
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +43,9 @@ def make_think_node(
 
     def think_node(state: State) -> dict[str, Any]:
         notes, number = state["notes"], state["turn"] + 1
+        if no_time_for_a_turn(seconds_for_checks()):
+            logger.info("turn %d: not begun, the time is over", number)
+            return {"notes": replace(notes, stopped=TIME_LIMIT), "actions": ()}
         try:
             turn = take_turn(state, case_of(state, load))
         except TurnError as exc:
@@ -50,7 +58,7 @@ def make_think_node(
         reason = why_stop(
             notes,
             turn=number,
-            seconds=time.time() - state["started"],
+            left=seconds_for_checks(),
             done=turn.done,
             actions=len(actions),
         )

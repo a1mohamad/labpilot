@@ -5,6 +5,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 
+from labpilot.clock import seconds_left
 from labpilot.llm._race import Provider, Race, RaceRules
 from labpilot.llm.contracts import LLMResult, Tool
 from labpilot.llm.defaults import (
@@ -36,6 +37,14 @@ class LLMClient:
     # The waits before the retries of one tier. () = no retry, which
     # a measurement of one model alone wants. The product never changes it.
     retry_delays: tuple[float, ...] = RETRY_DELAYS
+    # The clock of the question (clock.py): what this call must leave for the steps
+    # after it, and what it gets in any case, also when the time is over (the answer).
+    leaves: float = 0.0
+    at_least: float = 0.0
+
+    def _budget(self) -> float:
+        left = max(seconds_left() - self.leaves, self.at_least)
+        return min(self.total_budget, left)
 
     def generate(
         self,
@@ -55,7 +64,7 @@ class LLMClient:
             max_tokens=max_tokens,
             tool=tool,
             rules=RaceRules(
-                deadline=started + self.total_budget,
+                deadline=started + self._budget(),
                 call_stop=self.call_stop,
                 hedge_after=self.hedge_after,
                 retry_delays=self.retry_delays,

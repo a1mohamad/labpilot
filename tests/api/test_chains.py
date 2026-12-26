@@ -83,3 +83,10 @@ def test_a_client_with_one_model_votes_twice_with_it():
     one, two = two_voices(LLMClient(chain=(fake,)))
     assert names(one.chain) == names(two.chain) == ["fake"]
     assert two_voices("a stand-in") == ("a stand-in", "a stand-in")
+
+
+def test_a_task_brings_its_share_of_the_clock_to_the_client():
+    """Without it a slow check eats the time of the answer (clock.py)."""
+    check, answer = (for_task(LLMClient(), name) for name in ("compare", "respond_two"))
+    assert check.leaves == routes.ROUTES["compare"].leaves > 0
+    assert answer.at_least == routes.ROUTES["respond_two"].at_least > 0

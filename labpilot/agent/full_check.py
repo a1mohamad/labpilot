@@ -18,6 +18,7 @@ from labpilot.agent.run_actions import Tools, noted, run_actions
 from labpilot.agent.state import State
 from labpilot.agent.tools import Case
 from labpilot.agent.work import Work
+from labpilot.clock import EVERYTHING_SECONDS, QUESTION_SECONDS, give_more
 
 # What one group holds of B, and how many groups one question may check. Both are first
 # guesses: the quota of a day and the time of a person set them, not the code.
@@ -33,6 +34,7 @@ BESIDE = frozenset(
 
 def make_full_check_node(load: Load, tools: Tools) -> Callable[[State], dict[str, Any]]:
     def full_check_node(state: State) -> dict[str, Any]:
+        give_more(EVERYTHING_SECONDS - QUESTION_SECONDS)
         case, notes = case_of(state, load), state["notes"]
         checks = [c for c in main_checks(state["need"]) if c in (COMPARE, BUG_CHECK)]
         work = case.works.get("B") or next(iter(case.works.values()))

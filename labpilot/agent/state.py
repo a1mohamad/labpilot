@@ -31,7 +31,6 @@ class State(TypedDict):
     fits: bool
     copied: bool
     read_all: bool
-    started: float
     turn: int
     actions: tuple[Action, ...]
     # The answer and the chat.

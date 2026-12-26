@@ -1,6 +1,8 @@
 """ask(): whole questions through the real graph, the real tools and the real prompts.
 Only the database, the embedder and the models are faked."""
 
+import math
+
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
@@ -13,6 +15,7 @@ from labpilot.api.errors import (
     NothingToAnswer,
     UnknownArtifactId,
 )
+from labpilot.clock import QUESTION_SECONDS, seconds_left
 from labpilot.store import StoredChunk, UnknownArtifact
 from tests.fakes import CLEAR, NEED, TRAIN_A, TRAIN_B, investigator
 
@@ -222,3 +225,16 @@ def test_fast_gives_the_answer_without_a_turn_of_the_agent(stored):
     client = investigator()
     ask(client, fast=True)
     assert client.prompts_of("take_turn") == [] and client.prompts_of("")
+
+
+@pytest.mark.parametrize("chat", [{}, {"thread_id": "a chat"}])
+def test_the_whole_question_runs_on_one_clock(stored, chat):
+    """Every model call of a question sees the same end, also in another thread, in a
+    saved chat and without one."""
+    client, left = investigator(), []
+    generate = client.generate
+    client.generate = lambda *a, **k: left.append(seconds_left()) or generate(*a, **k)
+    ask(client, **chat)
+    assert len(left) > 3
+    assert all(0 < one <= QUESTION_SECONDS for one in left)
+    assert seconds_left() == math.inf

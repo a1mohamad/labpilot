@@ -18,9 +18,24 @@ from labpilot.agent.graph import MAX_STEPS
 from labpilot.agent.guess import SUPPORTED, Guess
 from labpilot.agent.need import BUGS, CHECK, DIFFER, EXPLAIN
 from labpilot.agent.start import Copied
-from labpilot.agent.stop_rules import MAX_TURNS, MODEL_FAILED, TURN_LIMIT
+from labpilot.agent.stop_rules import (
+    ACTIONS_SECONDS,
+    DONE,
+    MAX_TURNS,
+    MODEL_FAILED,
+    TIME_LIMIT,
+    TURN_LIMIT,
+    TURN_SECONDS,
+)
 from labpilot.agent.tools import Look
 from labpilot.agent.turn_schema import Turn
+from labpilot.clock import (
+    ANSWER_SECONDS,
+    EVERYTHING_SECONDS,
+    QUESTION_SECONDS,
+    question_clock,
+    seconds_left,
+)
 from labpilot.ingest import Chunk
 from tests.fakes import FakeTool, Graph, work
 
@@ -272,13 +287,46 @@ def test_a_model_that_fails_in_the_middle_ends_the_loop_and_not_the_answer():
     assert final["notes"].findings == (RATE,) and final["result"] == "answer to why?"
 
 
-def test_a_slow_question_starts_no_new_turn(monkeypatch):
-    from labpilot.agent import stop_rules
+def with_time_for_checks(seconds: float):
+    return question_clock(ANSWER_SECONDS + seconds)
 
+
+def test_a_turn_whose_result_could_not_be_used_is_not_begun():
+    """Three of 22 questions paid for a turn and then threw its actions away (M101)."""
+    graph = Graph()
+    graph.compare = FakeTool("compare", Look("compared", findings=(RATE,)))
+    graph.turns = [look_again("RATE")]
+    with with_time_for_checks(TURN_SECONDS - 1):
+        final = run(graph)
+    assert "turn" not in steps(graph) and steps(graph)[-1] == "answer"
+    assert final["notes"].stopped == TIME_LIMIT
+    assert final["notes"].findings == (RATE,)
+
+
+def test_actions_that_could_not_end_in_time_are_not_started():
     graph = Graph()
     graph.turns = [look_again("RATE")]
-    monkeypatch.setattr(stop_rules, "LOOP_SECONDS", 0.0)
-    assert run(graph)["notes"].stopped == "the time limit"
+    with with_time_for_checks((TURN_SECONDS + ACTIONS_SECONDS) / 2):
+        final = run(graph)
+    assert steps(graph).count("turn") == 1
+    assert final["notes"].stopped == TIME_LIMIT
+    assert not any("text_search" in key for key in final["notes"].done)
+
+
+def test_an_agent_that_is_done_is_not_told_as_out_of_time():
+    graph = Graph()
+    with with_time_for_checks((TURN_SECONDS + ACTIONS_SECONDS) / 2):
+        assert run(graph)["notes"].stopped == DONE
+
+
+def test_everything_asked_for_gets_a_longer_clock():
+    graph, left = Graph(), []
+    graph.need = Need(True, ("B",), BUGS, everything=True)
+    answer = graph._answer
+    graph._answer = lambda state: left.append(seconds_left()) or answer(state)
+    with question_clock():
+        run(graph, a="")
+    assert QUESTION_SECONDS < left[0] <= EVERYTHING_SECONDS
 
 
 # ---- the honest cases (D199): "nothing found" is a full result everywhere

@@ -5,6 +5,7 @@ import time
 
 import pytest
 
+from labpilot.clock import question_clock
 from labpilot.llm import _health, _pacing
 from labpilot.llm._failures import (
     model_is_unavailable,
@@ -449,3 +450,35 @@ def test_a_client_can_be_told_not_to_retry_at_all(no_sleep):
 
     assert first.calls == 1
     assert no_sleep == []
+
+
+# ---- the clock of the question (clock.py) ------------------------------------
+
+
+def test_a_check_leaves_the_time_of_the_answer_alone():
+    first = ok("First", 1)
+    with question_clock(50.0), pytest.raises(AllFreeTiersExhausted) as caught:
+        LLMClient(chain=(first,), leaves=60.0).generate("hello")
+    assert first.calls == 0
+    assert "time budget spent" in caught.value.attempts[0].error
+
+
+def test_the_answer_is_written_also_when_the_time_is_over():
+    with question_clock(0.0):
+        result = LLMClient(chain=(ok("First", 1),), at_least=60.0).generate("hello")
+    assert result.text == "answer"
+
+
+@pytest.mark.parametrize(
+    ("left", "given", "seconds"),
+    [
+        (100.0, {}, 40.0),  # its own limit is shorter
+        (100.0, {"leaves": 70.0}, 30.0),
+        (10.0, {"at_least": 25.0}, 25.0),
+        (1000.0, {"at_least": 90.0}, 40.0),  # never more than its own limit
+    ],
+)
+def test_a_call_gets_the_shorter_of_its_own_limit_and_the_clock(left, given, seconds):
+    with question_clock(left):
+        client = LLMClient(chain=(), total_budget=40.0, **given)
+        assert client._budget() == pytest.approx(seconds, abs=0.5)
