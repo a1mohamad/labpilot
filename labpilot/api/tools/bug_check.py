@@ -26,6 +26,7 @@ from labpilot.agent import (
     without_repeats,
 )
 from labpilot.api.tool_calls import ask_tool, at_once
+from labpilot.api.tools.screen_suspects import misread
 from labpilot.api.tools.showing import not_read, part_of, within
 from labpilot.llm import LLMClient, Tool
 from labpilot.prompts import (
@@ -104,6 +105,9 @@ class BugCheckTool:
             return Look(f"bug check of {names}: no model answered", failed=True)
         if not suspects:
             return Look(f"checked {names} for bugs: nothing wrong was found")
+        suspects = self._screened(case, work, places, suspects)
+        if not suspects:
+            return Look(f"checked {names} for bugs: no suspect was right")
         kept, lost = self._judged(case, work, places, suspects)
         if lost == len(suspects):
             # Never show a suspect as a bug (D199).
@@ -154,13 +158,38 @@ class BugCheckTool:
                     kept.append(one)
         return kept, lost
 
-    def _judge_prompt(
+    def _screened(
         self,
         case: Case,
         work: Work,
         places: Sequence[Place],
         suspects: Sequence[Finding],
-    ) -> str:
+    ) -> list[Finding]:
+        """The suspects without the ones that surely misread the code. A suspect whose
+        code had no room is kept: nobody can say "no" about lines that are not shown."""
+        read = self._read_by_judges(case, work, places, suspects)
+        seen = [
+            suspect
+            for suspect in suspects
+            if all(any(r.covers(p) for r in read) for p in suspect.places)
+        ]
+        if not seen:
+            return list(suspects)
+        out = misread(
+            case.question,
+            [part_of(work, place) for place in read],
+            [_suspect_line(suspect) for suspect in seen],
+        )
+        wrong = [seen[n] for n in out]
+        return [suspect for suspect in suspects if suspect not in wrong]
+
+    def _read_by_judges(
+        self,
+        case: Case,
+        work: Work,
+        places: Sequence[Place],
+        suspects: Sequence[Finding],
+    ) -> tuple[Place, ...]:
         """The judge reads more than the finder did: also the functions that the
         suspicious code uses. "This placeholder is never filled" was judged as real
         three times, because the function that fills it was only a name (2026-12-25).
@@ -169,9 +198,21 @@ class BugCheckTool:
         fits = sum(work.cost(place) for place in places) <= JUDGE_TOKENS
         wanted = (*(places if fits else around), *work.behind(around))
         read, _ = within(case.works, without_repeats(wanted), JUDGE_TOKENS)
+        return read
+
+    def _judge_prompt(
+        self,
+        case: Case,
+        work: Work,
+        places: Sequence[Place],
+        suspects: Sequence[Finding],
+    ) -> str:
         return build_judge_bugs_prompt(
             case.question,
-            [part_of(work, place) for place in read],
+            [
+                part_of(work, place)
+                for place in self._read_by_judges(case, work, places, suspects)
+            ],
             [_suspect_line(suspect) for suspect in suspects],
             summary=case.summaries.get("B", ""),
         )
