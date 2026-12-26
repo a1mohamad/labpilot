@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 
 from labpilot.agent import CHECK, EXPLAIN, Case, Load, Notes, Place, State, case_of
 from labpilot.api.chains import for_task
+from labpilot.api.chat_situation import chat_situations
 from labpilot.api.errors import GenerationUnavailable
 from labpilot.api.finding_lines import notes_text
 from labpilot.api.start_facts import StartFacts
@@ -66,8 +67,15 @@ def make_answerer(
     def answer(state: State) -> LLMResult:
         need, last_answer = state["need"], state.get("last_answer", "")
         if not need.files:
+            history = state.get("history", ())
+            found = chat_situations(
+                state["question"],
+                history,
+                last_answer,
+                files_open=bool(state.get("a") or state.get("b")),
+            )
             shown.prompt = build_chat_prompt(
-                state["question"], last_answer, state.get("history", ())
+                state["question"], last_answer, history, found
             )
         else:
             shown.prompt = _with_files(state, last_answer)

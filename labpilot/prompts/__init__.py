@@ -13,6 +13,16 @@ from labpilot.prompts.bug_check import (
     build_bug_check_prompt,
     build_judge_bugs_prompt,
 )
+from labpilot.prompts.chat_situation import (
+    FALSE_CLAIM,
+    MAY_HAVE_CHANGED,
+    MISSING_FILE,
+    NOBODY_KNOWS,
+    SITUATIONS,
+    TASTE,
+    UNCLEAR,
+    situation_text,
+)
 from labpilot.prompts.citations import find_citations, repaired, resolve
 from labpilot.prompts.claims import (
     CLAIMS,
@@ -87,6 +97,12 @@ from labpilot.prompts.match import MATCH_VERSION, match_table, one_side_lists
 from labpilot.prompts.parts import Part, parts_text
 from labpilot.prompts.pieces import cut, work_pieces
 from labpilot.prompts.results import RESULTS_MAX_TOKENS, build_results_prompt
+from labpilot.prompts.search_order import (
+    HAS_THE_ANSWER,
+    HAS_THE_ANSWER_NO,
+    HAS_THE_ANSWER_YES,
+    search_order_text,
+)
 from labpilot.prompts.summary import (
     SUMMARY_FINAL_TOKENS,
     SUMMARY_MAX_TOKENS,
@@ -124,15 +140,22 @@ __all__ = [
     "EVERYTHING",
     "EVERYTHING_NO",
     "EVERYTHING_YES",
+    "FALSE_CLAIM",
     "GATE",
     "GATE_MAX_TOKENS",
     "GATE_VERSION",
+    "HAS_THE_ANSWER",
+    "HAS_THE_ANSWER_NO",
+    "HAS_THE_ANSWER_YES",
     "JUDGE_BUGS_MAX_TOKENS",
     "JUDGE_BUGS_VERSION",
     "MATCH_VERSION",
+    "MAY_HAVE_CHANGED",
+    "MISSING_FILE",
     "NEEDS_FILES",
     "NEEDS_FILES_NO",
     "NEEDS_FILES_YES",
+    "NOBODY_KNOWS",
     "Part",
     "PlacedClaim",
     "REFERENCE_NOTE",
@@ -148,12 +171,15 @@ __all__ = [
     "SAVED_NO",
     "SAVED_YES",
     "SIDES",
+    "SITUATIONS",
     "SUMMARY_FINAL_TOKENS",
     "SUMMARY_MAX_TOKENS",
     "SUMMARY_PART_MAX_TOKENS",
     "SUMMARY_PART_TOKENS",
     "SUMMARY_VERSION",
+    "TASTE",
     "TURN_MAX_TOKENS",
+    "UNCLEAR",
     "WANT",
     "WANTS",
     "build_answer_prompt",
@@ -190,6 +216,8 @@ __all__ = [
     "repaired",
     "resolve",
     "saved_text",
+    "search_order_text",
+    "situation_text",
     "summary_groups",
     "work_pieces",
 ]

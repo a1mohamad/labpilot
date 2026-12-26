@@ -11,6 +11,7 @@ from collections.abc import Sequence
 
 from labpilot.ingest import SIDES, Chunk
 from labpilot.prompts._ids import assign_ids
+from labpilot.prompts.chat_situation import SITUATIONS
 from labpilot.prompts.followups import KEPT_ANSWER_CHARS, last_answer_block
 
 # The wording below is FIXED. Change it only together with this number.
@@ -164,11 +165,15 @@ def instructions_for(sides: Sequence[str], wants: str, *, everything: bool) -> s
 
 
 def build_chat_prompt(
-    question: str, last_answer: str = "", history: Sequence[str] = ()
+    question: str,
+    last_answer: str = "",
+    history: Sequence[str] = (),
+    situations: Sequence[str] = (),
 ) -> str:
+    """`situations`: the names of chat_situation.py that fit this question."""
     if not question.strip():
         raise ValueError("question must not be empty")
-    blocks = [CHAT]
+    blocks = [CHAT, *(SITUATIONS[name].write for name in situations)]
     if history:
         earlier = "\n".join(f"- {text}" for text in history[-EARLIER_QUESTIONS:])
         blocks.append(f"The earlier questions of this chat:\n{earlier}")
