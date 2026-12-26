@@ -46,6 +46,7 @@ from dataclasses import dataclass, replace
 
 from labpilot.clock import ANSWER_SECONDS
 from labpilot.llm.accuracy import ACCURACY
+from labpilot.llm.defaults import TURN_WAIT_MAX
 from labpilot.llm.ratings import RATINGS, Rating
 from labpilot.llm.registry import CHAIN, KNOWN_DEAD, NOT_TRUSTED
 
@@ -387,6 +388,12 @@ RESCUE_SECONDS = {
 }
 
 
+# The report is the step where a strong model counts most. Its account often rests for 2
+# to 7 seconds after the check before it, and 5 of 14 answers went to a weak model at
+# once because of that (2026-12-26). So the report waits for such a pause.
+REPORT_TURN_WAIT = 8.5
+
+
 @dataclass(frozen=True, slots=True)
 class Route:
     tiers: tuple[str, ...]
@@ -397,6 +404,7 @@ class Route:
     # after it, and what the answer gets in any case.
     leaves: float
     at_least: float
+    turn_wait: float
 
 
 def _route(name: str, task: Task) -> Route:
@@ -408,6 +416,7 @@ def _route(name: str, task: Task) -> Route:
         budget=BUDGET_REPORT if report else BUDGET[task.kind],
         leaves=0.0 if task.kind == "answer" else ANSWER_SECONDS + task.then,
         at_least=ANSWER_SECONDS if task.kind == "answer" else 0.0,
+        turn_wait=REPORT_TURN_WAIT if report else TURN_WAIT_MAX,
     )
 
 

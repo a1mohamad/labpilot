@@ -58,6 +58,8 @@ class RaceRules:
     # The quick models of this task, and how long before the deadline one starts.
     rescue: tuple[Provider, ...] = ()
     rescue_seconds: float = 0.0
+    # The longest pause between two calls of an account that is waited for.
+    turn_wait: float = TURN_WAIT_MAX
 
 
 @dataclass(slots=True)
@@ -282,7 +284,7 @@ class Race:
             provider.api_key_env,
             concurrent=getattr(provider, "max_concurrent", None),
             gap=getattr(provider, "seconds_between_calls", 0.0),
-            max_wait=TURN_WAIT_MAX,
+            max_wait=self.rules.turn_wait,
         )
 
     def _launch(self, provider: Provider, rest: float) -> None:

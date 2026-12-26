@@ -256,3 +256,20 @@ def test_a_rescue_that_fails_leaves_the_error_of_the_call():
     with pytest.raises(AllFreeTiersExhausted) as caught:
         rescued(strong, by=(broken,))
     assert {a.model for a in caught.value.attempts} == {"strong", "quick"}
+
+
+# ---- a short pause of a strong model
+
+
+@pytest.mark.parametrize(("turn_wait", "who"), [(0.0, "weak"), (1.0, "strong")])
+def test_a_short_pause_of_an_account_is_waited_for_only_when_the_task_wants_it(
+    turn_wait, who
+):
+    """5 of 14 reports went to a weak model, because the account of the strong ones had
+    to rest for 2 to 7 seconds after the check before it."""
+    first, strong = Tier("first"), Tier("strong")
+    for tier in (first, strong):
+        tier.api_key_env, tier.seconds_between_calls = "ONE_ACCOUNT", 0.4
+    assert ask(first, hedge_after=None).text == "first"
+    found = ask(strong, Tier("weak"), hedge_after=None, turn_wait=turn_wait)
+    assert found.text == who

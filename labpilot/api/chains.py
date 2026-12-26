@@ -20,6 +20,7 @@ def for_task(client: Any, task: str) -> Any:
         total_budget=found.budget,
         leaves=found.leaves,
         at_least=found.at_least,
+        turn_wait=found.turn_wait,
         rescue=routes.rescue(task, chain),
         rescue_seconds=routes.RESCUE_SECONDS[routes.TASKS[task].kind],
     )
