@@ -111,7 +111,7 @@ def make_answerer(
             sides=need.sides,
             wants=need.wants,
             everything=need.everything,
-            notes=notes_text(notes),
+            notes=notes_text(notes, lists=True),
             facts=facts.for_answer(case, notes),
             chunks=shown.chunks,
             whole=whole,

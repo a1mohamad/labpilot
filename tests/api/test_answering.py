@@ -1,5 +1,7 @@
 """The answer (D180) and the turns of the agent: which route, code and tools."""
 
+from dataclasses import replace
+
 import pytest
 
 from labpilot.agent import (
@@ -12,7 +14,9 @@ from labpilot.agent import (
     DIFFER,
     EXPLAIN,
     NOTHING,
+    PROBABLE,
     PROVEN,
+    RESULT,
     Case,
     Finding,
     Notes,
@@ -22,7 +26,16 @@ from labpilot.agent import (
 )
 from labpilot.agent.action import TOOLS
 from labpilot.api.answering import ANSWER_CODE_TOKENS, answer_places, answer_task
-from labpilot.api.finding_lines import LINE_CHARS, finding_line, notes_text
+from labpilot.api.finding_lines import (
+    LINE_CHARS,
+    NOTHING_PROVEN,
+    NUMBERS_LIST,
+    PROBABLE_LIST,
+    PROVEN_LIST,
+    SMALL_LIST,
+    finding_line,
+    notes_text,
+)
 from labpilot.api.investigating import allowed_tools, make_turn_taker, open_places
 from labpilot.api.start_facts import StartFacts
 from tests.fakes import LAST_TURN, FakeModel, work
@@ -90,6 +103,54 @@ def test_one_finding_is_one_short_line_with_its_proof():
     place = Place("B", "b.py", 1, 1)
     long = Finding(BUG, "w " * 900, CHANGES, "h", b=Proof(place, "q"))
     assert len(finding_line(long)) == LINE_CHARS
+
+
+# ---- the lists that the answer reads (M108)
+
+
+def in_which_list(notes: Notes) -> dict[str, list[str]]:
+    """The lines under each head, from the text itself."""
+    blocks = [
+        block.split("\n") for block in notes_text(notes, lists=True).split("\n\n")
+    ]
+    return {head: lines for head, *lines in blocks}
+
+
+def test_each_finding_stands_in_the_list_that_says_how_to_tell_it():
+    sure, small, maybe = (
+        bug("f0"),
+        bug("f1", NOTHING),
+        replace(bug("f2"), sure=PROBABLE),
+    )
+    number = Finding(RESULT, "accuracy 0.72", "", "")
+    found = in_which_list(Notes().with_findings([number, maybe, small, sure]))
+    assert list(found) == [PROVEN_LIST, PROBABLE_LIST, SMALL_LIST, NUMBERS_LIST]
+    lines = [line for (line,) in found.values()]
+    assert ["f0" in lines[0], "f2" in lines[1], "f1" in lines[2]] == [True] * 3
+    assert "accuracy" in lines[3]
+
+
+def test_a_small_finding_that_is_not_proven_is_only_probable():
+    unsure = replace(bug("f1", NOTHING), sure=PROBABLE)
+    assert SMALL_LIST not in in_which_list(Notes().with_findings([unsure]))
+
+
+def test_the_answer_reads_that_nothing_is_proven_when_all_is_only_probable():
+    """Silence here became "3 real problems. The code shows it" about right code."""
+    found = in_which_list(Notes().with_findings([replace(bug("f2"), sure=PROBABLE)]))
+    assert found[PROVEN_LIST] == [NOTHING_PROVEN]
+
+
+def test_a_finding_keeps_its_number_in_the_lists_because_a_guess_names_it():
+    notes = Notes().with_findings([bug("f1", NOTHING), bug("f0")])
+    found = in_which_list(notes)
+    assert found[PROVEN_LIST][0].startswith("2. ")
+    assert found[SMALL_LIST][0].startswith("1. ")
+
+
+def test_the_turns_of_the_agent_read_one_list():
+    text = notes_text(Notes(checked=True).with_findings([bug("f0")]))
+    assert text.startswith("FINDINGS\n1. ") and PROVEN_LIST not in text.split("\n")
 
 
 # ---- a turn

@@ -15,7 +15,8 @@ from labpilot.prompts.chat_situation import SITUATIONS
 from labpilot.prompts.followups import KEPT_ANSWER_CHARS, last_answer_block
 
 # The wording below is FIXED. Change it only together with this number.
-ANSWER_VERSION = 1
+# 2: the findings come in lists, and only the PROVEN list may be told as sure (M108).
+ANSWER_VERSION = 2
 
 _LAST_ANSWER_RULE = (
     "The last answer the tool gave may be shown below. Use it only when the "
@@ -58,8 +59,14 @@ THE RULES
 - Every claim about the work rests on a line in the parts. Read the line again before
   you use a note: where a note and a part disagree, the part is right. Leave out a note
   that you cannot see in the parts, or say that it is not proven.
-- Say how sure you are, in words: "the code shows it", "probable", "I do not know".
-  LabPilot does not run the code, so never say that a run proved something.
+- The notes hold their findings in lists, and the list says how you may tell a point.
+  PROVEN: you may call it a real problem, a bug or a cause, after you have read its
+  lines. ONLY PROBABLE: write "may" or "probably", put it in its own part, say what
+  would prove it, and never count it as a problem. SMALL: one short line or nothing.
+- A point that you see yourself in the parts and that is in no list: tell it as a fact
+  only when the quoted lines alone show it, for example two different values. A bug that
+  only you see is "probable".
+- LabPilot does not run the code, so never say that a run proved something.
 - What matters most comes first. Small things get one short line, marked as small, or
   nothing.
 - Cite each claim as [B-17 "one line copied exactly from that part"]. The id, one space,
@@ -73,10 +80,11 @@ _SHAPES: dict[str, str] = {
 WRITE
 **Answer** - the cause or the causes, first and in plain words: the line of A, the line
 of B, what happens because of it, and how that gives the result that the person sees.
-The strongest first; say which ones are proven and which are only probable. If the two
-works do the same thing, say that, and stop there with what was compared. If no cause
-was found, say so: what was checked, what was rejected and why, and what is still open.
-Never offer a probable-sounding reason as a fact.
+The strongest first. If the two works do the same thing, say that, and stop there with
+what was compared. If nothing is proven, say so in the first sentence: what was checked,
+what was rejected and why, and what is still open.
+**Probable** - one line for each point that may be a cause and is not proven: what it
+is, its line, and what would prove it. Leave it out when there is none.
 **Other differences** - only real ones that can move the result: a small table (what, A,
 B, what it changes). Leave this section out when there are none.
 **What I could not check** - one to three short lines, only when something matters: a
@@ -86,12 +94,16 @@ cause, and what each outcome would mean. Leave it out when there is no cause to
 test.""",
     "bugs": """\
 WRITE
-**Answer** - is the work correct? Say it in the first sentence: "I found no real bug" or
-how many real problems there are. Then each real problem, the most important first: what
-the code does, the line, what it breaks and when, and the corrected line. A problem of
-the idea or of the measuring (data used twice, a wrong metric, information lost) comes
-before a problem of the code. If the results look fine although something is wrong, say
-both, and why the results do not show it.
+**Answer** - is the work correct? Say it in the first sentence: "I found no real bug"
+when the PROVEN list holds none, or how many proven problems there are. Then each proven
+problem, the most important first: what the code does, the line, what it breaks and
+when, and the corrected line. What only goes wrong in a way that normal use never
+reaches is a small thing, unless the question is about it. A problem of the idea or of
+the measuring (data used twice, a wrong metric, information lost) comes before a
+problem of the code. If the results look fine although something is wrong, say both, and
+why the results do not show it.
+**Probable** - one line for each point that may be wrong and is not proven: what it is,
+its line, and what would prove it. Leave it out when there is none.
 **Small things** - one line each, only when they are true. Leave it out when there are
 none.
 **What was checked** - one or two lines: what was read and with which question, and what
