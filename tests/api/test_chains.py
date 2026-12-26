@@ -90,3 +90,11 @@ def test_a_task_brings_its_share_of_the_clock_to_the_client():
     check, answer = (for_task(LLMClient(), name) for name in ("compare", "respond_two"))
     assert check.leaves == routes.ROUTES["compare"].leaves > 0
     assert answer.at_least == routes.ROUTES["respond_two"].at_least > 0
+
+
+def test_the_second_voice_is_never_rescued_by_the_model_of_the_first():
+    """Two votes of one model are one vote, and only two may prove a bug (D202)."""
+    first, second = two_voices(for_task(LLMClient(), "judge"))
+    lead = routes.family_of(first.chain[0])
+    assert first.rescue
+    assert lead not in {routes.family_of(tier) for tier in second.rescue}

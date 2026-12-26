@@ -206,3 +206,53 @@ def test_a_bug_in_a_provider_does_not_hang_the_call():
     broken, good = Tier("broken", error=ValueError("bug")), Tier("good")
 
     assert ask(broken, good, hedge_after=None, call_stop=None).text == "good"
+
+
+# ---- the rescue: a quick model when a call is nearly out of time
+
+
+def rescued(*tiers, by, budget=0.5, before=0.3, **kw):
+    kw.setdefault("hedge_after", None)
+    return ask(*tiers, rescue=by, rescue_seconds=before, total_budget=budget, **kw)
+
+
+def test_a_quick_model_answers_when_the_strong_one_runs_out_of_time():
+    strong, quick = Tier("strong", seconds=5), Tier("quick")
+    assert rescued(strong, by=(quick,)).text == "quick"
+    assert strong.cancelled.wait(2)
+
+
+def test_a_strong_model_that_is_in_time_needs_no_rescue():
+    strong, quick = Tier("strong", seconds=0.05), Tier("quick")
+    assert rescued(strong, by=(quick,)).text == "strong"
+    assert quick.calls == 0
+
+
+def test_the_rescue_comes_also_when_three_calls_are_open():
+    slow = [Tier(str(n), seconds=5) for n in range(3)]
+    quick = Tier("quick")
+    found = rescued(*slow, by=(quick,), hedge_after=0.02, budget=0.8)
+    assert found.text == "quick" and [t.calls for t in slow] == [1, 1, 1]
+
+
+def test_a_quick_model_that_writes_already_is_not_started_twice():
+    first = Tier("first", seconds=0.35, model="quick")
+    twin = Tier("twin", model="quick")
+    assert rescued(first, by=(twin,)).text == "first"
+    assert twin.calls == 0
+
+
+def test_a_spent_key_of_the_quick_model_is_followed_by_its_next_key():
+    strong = Tier("strong", seconds=5)
+    spent, other = Tier("spent", model="quick"), Tier("other", model="quick")
+    _health.rest(spent.pool, (60.0, 60.0))
+    assert rescued(strong, by=(spent, other)).text == "other"
+    assert spent.calls == 0
+
+
+def test_a_rescue_that_fails_leaves_the_error_of_the_call():
+    strong = Tier("strong", seconds=5)
+    broken = Tier("quick", error=LLMError("x", status=404))
+    with pytest.raises(AllFreeTiersExhausted) as caught:
+        rescued(strong, by=(broken,))
+    assert {a.model for a in caught.value.attempts} == {"strong", "quick"}
