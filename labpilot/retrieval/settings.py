@@ -15,11 +15,8 @@ import re
 
 from labpilot.ingest import CELL_MARK, without_outputs
 
-# (owner, name, value, line). The owner also says how sure the value is a setting:
-# "def f" for a default argument, "call f" and "run f" for a value inside running code;
-# anything else is declared as a setting (an option, a constant, a field, a config).
+# (owner, name, value, line)
 Setting = tuple[str, str, str, int]
-DEFAULT, CALLED, RUNNING = "def ", "call ", "run "
 
 CONFIG_SUFFIXES = (".yaml", ".yml", ".toml", ".ini", ".cfg", ".json")
 
@@ -85,7 +82,7 @@ def _python_settings(code: str, shift: int = 0) -> list[Setting]:
             assigns(node.body, node.name)
             for member in node.body:
                 if isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    defaults(member, f"{DEFAULT}{node.name}.{member.name}")
+                    defaults(member, f"{node.name}.{member.name}")
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
             if node.func.attr != "add_argument":
                 continue
@@ -104,7 +101,7 @@ def _python_settings(code: str, shift: int = 0) -> list[Setting]:
                 out += [("argparse", n.lstrip("-"), value, line) for n in long]
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            defaults(node, f"{DEFAULT}{node.name}")
+            defaults(node, node.name)
     assigns(tree.body, "module")
     return out
 
@@ -141,17 +138,14 @@ def _python_values(code: str, shift: int = 0) -> list[Setting]:
             if isinstance(child, ast.Assign) and len(child.targets) == 1:
                 target = child.targets[0]
                 if isinstance(target, ast.Attribute):
-                    # `config.lr = 1e-3` declares a setting, `self.step = 0` does not.
-                    mine = ast.unparse(target.value) == "self"
-                    kind = f"{RUNNING}{owner}" if mine else owner
-                    add(kind, target.attr, child.value)
+                    add(owner, target.attr, child.value)
                 elif isinstance(target, ast.Name) and inside:
-                    add(f"{RUNNING}{owner}", target.id, child.value)
+                    add(owner, target.id, child.value)
             elif isinstance(child, ast.Call):
                 called = ast.unparse(child.func).rsplit(".", 1)[-1]
                 if called != "add_argument":
                     for given in child.keywords:
-                        add(f"{CALLED}{called}", given.arg or "", given.value)
+                        add(called, given.arg or "", given.value)
             elif isinstance(child, ast.Dict):
                 for key, value in zip(child.keys, child.values, strict=True):
                     if isinstance(key, ast.Constant) and isinstance(key.value, str):

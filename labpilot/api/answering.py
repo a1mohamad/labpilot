@@ -7,11 +7,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 
 from labpilot.agent import (
-    BUGS,
     CHECK,
-    DIFFER,
     EXPLAIN,
-    IMPROVE,
     Case,
     Load,
     Notes,
@@ -23,7 +20,6 @@ from labpilot.api.chains import for_task
 from labpilot.api.chat_situation import chat_situations
 from labpilot.api.errors import GenerationUnavailable
 from labpilot.api.finding_lines import notes_text
-from labpilot.api.left_out import left_out, with_left_out
 from labpilot.api.start_facts import StartFacts
 from labpilot.api.tools.showing import within
 from labpilot.ingest import Chunk
@@ -98,11 +94,7 @@ def make_answerer(
             shown.prompt,
             max_tokens=routes.TASKS[task].max_tokens,
         )
-        text = repaired(result.text, shown.chunks)
-        if need.files and need.wants in (DIFFER, BUGS, IMPROVE):
-            missing = left_out(state["question"], text, state.get("notes") or Notes())
-            text = with_left_out(text, missing, shown.chunks)
-        return replace(result, text=text)
+        return replace(result, text=repaired(result.text, shown.chunks))
 
     def _with_files(state: State, last_answer: str) -> str:
         case, need = case_of(state, load), state["need"]

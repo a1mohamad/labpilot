@@ -72,7 +72,6 @@ from labpilot.prompts.decide import (
     SIDES,
     WANT,
     WANTS,
-    WORK_WORDS,
     build_decide_prompt,
     decide_text,
     saved_text,
@@ -95,21 +94,10 @@ from labpilot.prompts.investigate import (
     build_choose_prompt,
     build_turn_prompt,
 )
-from labpilot.prompts.left_out import (
-    BELONGS,
-    BELONGS_NO,
-    BELONGS_YES,
-    NAMED,
-    NAMED_NO,
-    NAMED_YES,
-    left_out_text,
-)
 from labpilot.prompts.match import (
     MATCH_VERSION,
-    SettingPair,
     match_table,
     one_side_lists,
-    setting_pairs,
 )
 from labpilot.prompts.parts import Part, parts_text
 from labpilot.prompts.pieces import cut, work_pieces
@@ -119,17 +107,6 @@ from labpilot.prompts.search_order import (
     HAS_THE_ANSWER_NO,
     HAS_THE_ANSWER_YES,
     search_order_text,
-)
-from labpilot.prompts.setting_kinds import (
-    SETTING_KIND,
-    SETTING_KINDS,
-    SETTING_MATTERS,
-    SETTING_MATTERS_NO,
-    SETTING_MATTERS_YES,
-    SETTING_NAMED,
-    SETTING_NAMED_NO,
-    SETTING_NAMED_YES,
-    settings_text,
 )
 from labpilot.prompts.summary import (
     SUMMARY_FINAL_TOKENS,
@@ -147,9 +124,6 @@ from labpilot.prompts.united import PlacedClaim, build_united
 
 __all__ = [
     "ABOUT",
-    "BELONGS",
-    "BELONGS_NO",
-    "BELONGS_YES",
     "BUG_CHECK_MAX_TOKENS",
     "BUG_CHECK_VERSION",
     "CHOOSE_MAX_TOKENS",
@@ -183,9 +157,6 @@ __all__ = [
     "MATCH_VERSION",
     "MAY_HAVE_CHANGED",
     "MISSING_FILE",
-    "NAMED",
-    "NAMED_NO",
-    "NAMED_YES",
     "NEEDS_FILES",
     "NEEDS_FILES_NO",
     "NEEDS_FILES_YES",
@@ -204,14 +175,6 @@ __all__ = [
     "SAVED",
     "SAVED_NO",
     "SAVED_YES",
-    "SETTING_KIND",
-    "SETTING_KINDS",
-    "SETTING_MATTERS",
-    "SETTING_MATTERS_NO",
-    "SETTING_MATTERS_YES",
-    "SETTING_NAMED",
-    "SETTING_NAMED_NO",
-    "SETTING_NAMED_YES",
     "SIDES",
     "SITUATIONS",
     "SUMMARY_FINAL_TOKENS",
@@ -219,13 +182,11 @@ __all__ = [
     "SUMMARY_PART_MAX_TOKENS",
     "SUMMARY_PART_TOKENS",
     "SUMMARY_VERSION",
-    "SettingPair",
     "TASTE",
     "TURN_MAX_TOKENS",
     "UNCLEAR",
     "WANT",
     "WANTS",
-    "WORK_WORDS",
     "assign_ids",
     "build_answer_prompt",
     "build_bug_check_prompt",
@@ -254,7 +215,6 @@ __all__ = [
     "groups_of",
     "instructions_for",
     "kept_answer",
-    "left_out_text",
     "match_table",
     "one_side_lists",
     "parts_text",
@@ -263,8 +223,6 @@ __all__ = [
     "resolve",
     "saved_text",
     "search_order_text",
-    "setting_pairs",
-    "settings_text",
     "situation_text",
     "summary_groups",
     "work_pieces",
