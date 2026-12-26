@@ -73,7 +73,12 @@ class Notes:
     def with_open(self, places: Sequence[Place]) -> Notes:
         return replace(self, open=without_repeats((*self.open, *places)))
 
-    def with_look(self, key: str, line: str) -> Notes:
+    def with_look(self, key: str, line: str, *, failed: bool = False) -> Notes:
+        """A check that did not work may start ONCE more: its models were busy, and the
+        question is still open. A second failure ends it."""
+        again = f"{key} (failed once)"
+        if failed and again not in self.done:
+            key = again
         return replace(self, done=(*self.done, key), looked=(*self.looked, line))
 
     @property

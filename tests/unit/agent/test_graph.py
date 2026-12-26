@@ -15,7 +15,7 @@ from labpilot.agent import (
     Proof,
     build_graph,
 )
-from labpilot.agent.action import READ, TEXT_SEARCH, Action
+from labpilot.agent.action import BUG_CHECK, READ, TEXT_SEARCH, Action
 from labpilot.agent.choose import SIDE_TOKENS
 from labpilot.agent.clear_schema import ClearQuestion
 from labpilot.agent.errors import (
@@ -357,6 +357,17 @@ def test_the_same_action_never_runs_twice():
     final = run(graph)
     assert graph.calls.count("turn") == 2
     assert sum('"RATE"' in line for line in final["notes"].looked) == 1
+
+
+@pytest.mark.parametrize(("failures", "runs"), [(0, 1), (1, 2), (9, 2)])
+def test_a_check_that_did_not_work_may_start_once_more(failures, runs):
+    graph = unsettled()
+    silent = Look("bug check: no model answered", failed=True)
+    graph.bug_check = FakeTool("bug_check", *[silent] * failures, Look("checked"))
+    check = Action(BUG_CHECK, b=("big.py::f3",))
+    graph.turns = [Turn((), (), (check,), False)] * 4 + [graph.turns[0]]
+    run(graph)
+    assert len(graph.bug_check.actions) == runs
 
 
 def test_a_loop_that_never_says_done_ends_at_the_turn_limit():
