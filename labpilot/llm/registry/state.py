@@ -84,8 +84,14 @@ DEAD: dict[str, str] = {
     "Kimi K3.1 Pro cheap (LiteRouter)": "2026-12-26: not listed, a call was refused",
     "Kimi K3 cheap (LiteRouter)": "2026-12-26: not listed, a call was refused",
     "Qwen3.8 Max (LiteRouter)": "2026-12-26: not listed, a call was refused",
-    "Kimi K3.2 Flash (LiteRouter)": "2026-12-26: not listed, a call was refused",
     "Nemotron 3.5 Lightning (Cline)": "2026-12-26: not listed, a call was refused",
+    "GLM-5.4 (LiteRouter)": "2026-12-26: not listed, a call was refused",
+    "GLM-5.4 cheap (LiteRouter)": "2026-12-26: not listed, a call was refused",
+    "Mistral 5 Flash (LiteRouter)": "2026-12-26: not listed, a call was refused",
+    "GLM-5.3 cheap (LiteRouter)": "2026-12-26: not listed, a call was refused",
+    "DeepSeek V4 Pro 0813 (LiteRouter)": "2026-12-26: not listed, a call was refused",
+    "Kimi K2.6 cheap (LiteRouter)": "2026-12-26: not listed, a call was refused",
+    "Kimi K2.7 Code cheap (LiteRouter)": "2026-12-26: not listed, a call was refused",
 }
 
 

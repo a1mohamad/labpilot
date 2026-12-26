@@ -82,13 +82,13 @@ ALL: dict[str, Rating] = {
         "Qwen3.8 27B", "cloudflare", 4, "high", 6.8, 5.7, 1.0, 20, False, 0.15
     ),
     "Gemini 3.1 Flash-Lite": Rating(
-        "Gemini 3.1 Flash-Lite", "google", 2, "medium", 5.4, 5.4, 1.0, 500, False, 0.0
+        "Gemini 3.1 Flash-Lite", "google", 2, "medium", 2.0, 2.5, 0.67, 500, False, 0.33
     ),
     "Gemini 3.5 Flash-Lite": Rating(
         "Gemini 3.5 Flash-Lite", "google", 3, "high", 2.9, 3.2, 1.0, 500, False, 0.0
     ),
     "Gemini 3.6 Flash": Rating(
-        "Gemini 3.6 Flash", "google", 4, "medium", 18.4, 18.4, 0.5, 20, True, 0.5
+        "Gemini 3.6 Flash", "google", 4, "medium", 18.4, 18.4, 0.9, 20, True, 0.1
     ),
     "Gemini 3.8 Flash": Rating(
         "Gemini 3.8 Flash", "google", 5, "high", 257.0, 367.0, 0.2, 20, True, 0.8
@@ -199,10 +199,10 @@ ALL: dict[str, Rating] = {
         "DeepSeek V4 Pro", "literouter", 4, "medium", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
     "DeepSeek V4 Pro 0813 (LiteRouter)": Rating(
-        "DeepSeek V4 Pro", "literouter", 4, "medium", 7.6, 16.6, 1.0, 100, False, 0.1
+        "DeepSeek V4 Pro", "literouter", 4, "medium", 12.6, 16.6, 0.67, 100, False, 0.43
     ),
     "DeepSeek V4 Pro cheap (LiteRouter)": Rating(
-        "DeepSeek V4 Pro", "literouter", 4, "medium", 27.0, 38.9, 1.0, 3000, False, 0.1
+        "DeepSeek V4 Pro", "literouter", 4, "medium", 27.0, 38.9, 1.0, 100, False, 0.1
     ),
     "DeepSeek V4 Pro stable (LiteRouter)": Rating(
         "DeepSeek V4 Pro", "literouter", 4, "medium", 30.0, 30.0, 0.3, 100, False, 0.8
@@ -247,7 +247,7 @@ ALL: dict[str, Rating] = {
         "GLM-5.2", "literouter", 4, "low", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
     "GLM-5.2 cheap (LiteRouter)": Rating(
-        "GLM-5.2", "literouter", 4, "low", 6.5, 17.6, 1.0, 3000, False, 0.1
+        "GLM-5.2", "literouter", 4, "low", 9.9, 17.6, 1.0, 100, False, 0.1
     ),
     "GLM-5.3 Flash (LiteRouter)": Rating(
         "GLM-5.3 Flash", "literouter", 4, "high", 4.0, 3.4, 1.0, 3000, False, 0.1
@@ -313,7 +313,7 @@ ALL: dict[str, Rating] = {
         "Mistral Large 3", "literouter", 1, "low", 3.0, 3.5, 1.0, 100, False, 0.1
     ),
     "Qwen3 Coder (LiteRouter)": Rating(
-        "Qwen3 Coder", "literouter", 1, "low", 4.3, 4.3, 1.0, 100, False, 0.1
+        "Qwen3 Coder", "literouter", 1, "low", 2.7, 4.3, 1.0, 100, False, 0.1
     ),
     "Qwen3 Coder Next (LiteRouter)": Rating(
         "Qwen3 Coder Next", "literouter", 1, "low", 2.6, 2.7, 1.0, 3000, False, 0.1
@@ -334,7 +334,7 @@ ALL: dict[str, Rating] = {
         "Qwen3.8 Max", "literouter", 4, "low", 6.5, 6.5, 1.0, 100, False, 0.1
     ),
     "Qwen4 35B A3B (LiteRouter)": Rating(
-        "Qwen4 35B A3B", "literouter", 4, "high", 3.0, 3.5, 1.0, 3000, False, 0.1
+        "Qwen4 35B A3B", "literouter", 4, "high", 3.0, 3.5, 0.71, 3000, False, 0.39
     ),
     "deepseek-flash-cheap:free (LiteRouter)": Rating(
         "DeepSeek V4.1 Flash", "literouter", 5, "high", 3.9, 5.2, 1.0, 3000, False, 0.1
@@ -342,8 +342,14 @@ ALL: dict[str, Rating] = {
     "deepseek-flash:free (LiteRouter)": Rating(
         "DeepSeek V4.1 Flash", "literouter", 5, "high", 3.9, 5.2, 1.0, 3000, False, 0.1
     ),
+    "hy4.1-flash:free (LiteRouter)": Rating(
+        "hy4.1-flash", "literouter", 4, "low", 18.6, 14.3, 1.0, 3000, False, 0.1
+    ),
+    "kimi-k3.2-flash-cheap:free (LiteRouter)": Rating(
+        "Kimi K3.2 Flash", "literouter", 5, "medium", 4.4, 5.9, 1.0, 100, False, 0.1
+    ),
     "minimax-m2.5:free (LiteRouter)": Rating(
-        "MiniMax M2.5", "literouter", 3, "low", 14.2, 10.4, 1.0, 3000, False, 0.1
+        "MiniMax M2.5", "literouter", 3, "low", 14.2, 10.4, 0.6, 3000, False, 0.5
     ),
     "Codestral": Rating(
         "Codestral", "mistral", 1, "low", 1.8, 2.8, 1.0, 1000, False, 0.3
