@@ -1,7 +1,7 @@
-{"provider": "GOOGLE", "model": "gemini-decision-2", "state": "trusted", "seconds": 0.9, "why": "2026-12-24: 3 of 3 tests right"}
-{"provider": "GOOGLE", "model": "gemini-decision-1", "state": "trusted", "seconds": 0.9, "why": "2026-12-24: 3 of 3 tests right"}
-{"provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-2", "state": "trusted", "seconds": 0.8, "why": "2026-12-24: 3 of 3 tests right"}
-{"provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef", "state": "trusted", "seconds": 0.8, "why": "2026-12-24: 3 of 3 tests right"}
-{"provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-flash", "state": "trusted", "seconds": 0.8, "why": "2026-12-24: 3 of 3 tests right"}
-{"provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-omni", "state": "trusted", "seconds": 0.7, "why": "2026-12-24: 3 of 3 tests right"}
+{"provider": "GOOGLE", "model": "gemini-decision-2", "state": "trusted", "seconds": 0.1, "why": "2026-12-24: 3 of 3 tests right"}
+{"provider": "GOOGLE", "model": "gemini-decision-1", "state": "trusted", "seconds": 0.2, "why": "2026-12-24: 3 of 3 tests right"}
+{"provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-2", "state": "trusted", "seconds": 0.5, "why": "2026-12-24: 3 of 3 tests right"}
+{"provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef", "state": "trusted", "seconds": 0.1, "why": "2026-12-24: 3 of 3 tests right"}
+{"provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-flash", "state": "trusted", "seconds": 0.2, "why": "2026-12-24: 3 of 3 tests right"}
+{"provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-omni", "state": "trusted", "seconds": 0.1, "why": "2026-12-24: 3 of 3 tests right"}
 {"provider": "NETLIFY", "model": "jev-1.13.0", "state": "trusted", "seconds": 1.3, "why": "2026-12-24: 3 of 3 tests right"}

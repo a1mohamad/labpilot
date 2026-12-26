@@ -88,13 +88,13 @@ ALL: dict[str, Rating] = {
         "Gemini 3.5 Flash-Lite", "google", 3, "high", 2.9, 3.2, 1.0, 500, False, 0.0
     ),
     "Gemini 3.6 Flash": Rating(
-        "Gemini 3.6 Flash", "google", 4, "medium", 18.4, 18.4, 1.0, 20, True, 0.0
+        "Gemini 3.6 Flash", "google", 4, "medium", 18.4, 18.4, 0.5, 20, True, 0.5
     ),
     "Gemini 3.8 Flash": Rating(
         "Gemini 3.8 Flash", "google", 5, "high", 257.0, 367.0, 0.2, 20, True, 0.8
     ),
     "Gemini 4 Hydrogen": Rating(
-        "Gemini 4 Hydrogen", "google", 5, "high", 4.7, 5.8, 0.6, 20, True, 0.4
+        "Gemini 4 Hydrogen", "google", 5, "high", 4.7, 5.8, 0.3, 20, True, 0.7
     ),
     "Gemini Helium": Rating(
         "Gemini Helium", "google", 5, "high", 4.2, 9.8, 0.71, 20, True, 0.49
@@ -103,55 +103,58 @@ ALL: dict[str, Rating] = {
         "Gemma 4 26B", "google", 2, "medium", 2.5, 3.1, 0.5, 14400, False, 0.5
     ),
     "Gemma 4 31B": Rating(
-        "Gemma 4 31B", "google", 1, "medium", 43.8, 43.8, 0.5, 14400, False, 0.5
+        "Gemma 4 31B", "google", 1, "medium", 43.8, 43.8, 0.0, 14400, False, 1.0
     ),
     "GPT-OSS 120B (Groq)": Rating(
         "GPT-OSS 120B", "groq", 1, "high", 1.7, 26.7, 1.0, 333, False, 0.0
     ),
     "GPT-OSS 20B (Groq)": Rating(
-        "GPT-OSS 20B", "groq", 1, "low", 1.9, 1.9, 1.0, 333, False, 0.0
+        "GPT-OSS 20B", "groq", 1, "low", 1.9, 1.9, 0.67, 333, False, 0.33
     ),
     "Qwen3.8 27B (Groq)": Rating(
         "Qwen3.8 27B Groq", "groq", 4, "high", 2.0, 2.0, 1.0, 33, False, 0.0
     ),
     "DeepSeek V4 Flash (Kilo)": Rating(
-        "DeepSeek V4 Flash", "kilo", 4, "medium", 30.0, 30.0, 0.3, 250, False, 0.8
+        "DeepSeek V4 Flash", "kilo", 4, "medium", 30.0, 30.0, 0.3, 200, False, 0.8
     ),
     "ERNIE 5.5 Flash Preview (Kilo)": Rating(
-        "ERNIE 5.5 Flash Preview", "kilo", 2, "low", 3.8, 4.0, 1.0, 250, False, 0.1
+        "ERNIE 5.5 Flash Preview", "kilo", 2, "low", 3.8, 4.0, 1.0, 200, False, 0.1
     ),
     "GLM-5.2 (Kilo)": Rating(
-        "GLM-5.2", "kilo", 4, "low", 30.0, 30.0, 0.3, 250, False, 0.8
+        "GLM-5.2", "kilo", 4, "low", 30.0, 30.0, 0.3, 200, False, 0.8
     ),
     "Inkling Small (Kilo)": Rating(
-        "Inkling Small", "kilo", 2, "low", 30.0, 30.0, 0.3, 250, False, 0.8
+        "Inkling Small", "kilo", 2, "low", 30.0, 30.0, 0.3, 200, False, 0.8
     ),
     "Laguna S 2.1 (Kilo)": Rating(
-        "Laguna S 2.1", "kilo", 3, "low", 30.0, 30.0, 0.3, 250, False, 0.8
+        "Laguna S 2.1", "kilo", 3, "low", 30.0, 30.0, 0.3, 200, False, 0.8
     ),
     "Ling 3.1 Flash (Kilo)": Rating(
-        "Ling 3.1 Flash", "kilo", 5, "high", 30.0, 30.0, 0.3, 250, False, 0.8
+        "Ling 3.1 Flash", "kilo", 5, "high", 30.0, 30.0, 0.3, 200, False, 0.8
     ),
     "Nemotron 3 Super (Kilo)": Rating(
-        "Nemotron 3 Super", "kilo", 2, "low", 30.0, 30.0, 0.3, 250, False, 0.8
+        "Nemotron 3 Super", "kilo", 2, "low", 30.0, 30.0, 0.3, 200, False, 0.8
     ),
     "Nemotron 3 Ultra (Kilo)": Rating(
-        "Nemotron 3 Ultra", "kilo", 3, "high", 5.7, 4.9, 1.0, 333, False, 0.1
+        "Nemotron 3 Ultra", "kilo", 3, "high", 5.7, 4.9, 0.0, 250, False, 1.0
     ),
     "Nemotron 3.5 Lightning (Kilo)": Rating(
-        "Nemotron 3.5 Lightning", "kilo", 2, "medium", 5.4, 5.5, 1.0, 333, False, 0.1
+        "Nemotron 3.5 Lightning", "kilo", 2, "medium", 5.4, 5.5, 1.0, 250, False, 0.1
     ),
     "Nemotron 3.5 Super VL (Kilo)": Rating(
-        "Nemotron 3.5 Super VL", "kilo", 2, "low", 8.1, 11.9, 1.0, 333, False, 0.1
+        "Nemotron 3.5 Super VL", "kilo", 3, "medium", 8.1, 11.9, 1.0, 250, False, 0.1
     ),
     "North Mini Code (Kilo)": Rating(
-        "North Mini Code", "kilo", 1, "medium", 2.6, 9.2, 1.0, 250, False, 0.1
+        "North Mini Code", "kilo", 1, "medium", 2.6, 9.2, 1.0, 200, False, 0.1
     ),
     "Qwen3.8 27B (Kilo)": Rating(
-        "Qwen3.8 27B", "kilo", 4, "high", 30.0, 30.0, 0.3, 250, False, 0.8
+        "Qwen3.8 27B", "kilo", 4, "high", 30.0, 30.0, 0.3, 200, False, 0.8
     ),
     "Step 3.7 Flash (Kilo)": Rating(
-        "Step 3.7 Flash", "kilo", 2, "low", 30.0, 30.0, 0.3, 250, False, 0.8
+        "Step 3.7 Flash", "kilo", 2, "low", 30.0, 30.0, 0.3, 200, False, 0.8
+    ),
+    "upstage/solar-mini-4-5-free (Kilo)": Rating(
+        "solar-mini-4.5", "kilo", 4, "medium", 2.7, 3.3, 1.0, 250, False, 0.1
     ),
     "DeepSeek V3.1 (LiteRouter)": Rating(
         "DeepSeek V3.1", "literouter", 1, "low", 2.9, 2.8, 1.0, 100, False, 0.1
@@ -196,7 +199,7 @@ ALL: dict[str, Rating] = {
         "DeepSeek V4 Pro", "literouter", 4, "medium", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
     "DeepSeek V4 Pro 0813 (LiteRouter)": Rating(
-        "DeepSeek V4 Pro", "literouter", 4, "medium", 4.2, 5.2, 1.0, 100, False, 0.1
+        "DeepSeek V4 Pro", "literouter", 4, "medium", 7.6, 16.6, 1.0, 100, False, 0.1
     ),
     "DeepSeek V4 Pro cheap (LiteRouter)": Rating(
         "DeepSeek V4 Pro", "literouter", 4, "medium", 27.0, 38.9, 1.0, 100, False, 0.1
@@ -211,7 +214,7 @@ ALL: dict[str, Rating] = {
         "DeepSeek V4.1 Flash", "literouter", 5, "high", 3.0, 2.9, 1.0, 100, False, 0.1
     ),
     "DeepSeek V4.1 Flash 1214 (LiteRouter)": Rating(
-        "DeepSeek V4.1 Flash", "literouter", 5, "high", 16.4, 16.6, 0.8, 100, False, 0.3
+        "DeepSeek V4.1 Flash", "literouter", 5, "high", 10.1, 16.6, 0.8, 100, False, 0.3
     ),
     "DeepSeek V4.1 Flash cheap (LiteRouter)": Rating(
         "DeepSeek V4.1 Flash", "literouter", 5, "high", 4.7, 7.0, 1.0, 100, False, 0.1
@@ -235,7 +238,7 @@ ALL: dict[str, Rating] = {
         "GLM-5.2", "literouter", 4, "low", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
     "GLM-5.2 cheap (LiteRouter)": Rating(
-        "GLM-5.2", "literouter", 4, "low", 10.0, 17.6, 1.0, 100, False, 0.1
+        "GLM-5.2", "literouter", 4, "low", 6.5, 17.6, 1.0, 100, False, 0.1
     ),
     "GLM-5.3 Flash (LiteRouter)": Rating(
         "GLM-5.3 Flash", "literouter", 4, "high", 4.0, 3.4, 1.0, 100, False, 0.1
@@ -274,7 +277,7 @@ ALL: dict[str, Rating] = {
         "Kimi K3.1 Pro", "literouter", 5, "medium", 4.7, 4.7, 0.8, 100, False, 0.3
     ),
     "Kimi K3.2 Flash (LiteRouter)": Rating(
-        "Kimi K3.2 Flash", "literouter", 4, "low", 4.1, 4.3, 1.0, 100, False, 0.1
+        "Kimi K3.2 Flash", "literouter", 5, "medium", 4.1, 4.3, 1.0, 100, False, 0.1
     ),
     "MiMo V2.6 Flash (LiteRouter)": Rating(
         "MiMo V2.6 Flash", "literouter", 4, "high", 30.0, 30.0, 0.3, 100, False, 0.8
@@ -324,6 +327,15 @@ ALL: dict[str, Rating] = {
     "Qwen4 35B A3B (LiteRouter)": Rating(
         "Qwen4 35B A3B", "literouter", 4, "high", 3.0, 3.5, 1.0, 100, False, 0.1
     ),
+    "deepseek-flash-cheap:free (LiteRouter)": Rating(
+        "DeepSeek V4.1 Flash", "literouter", 5, "high", 2.2, 2.6, 1.0, 100, False, 0.1
+    ),
+    "deepseek-flash:free (LiteRouter)": Rating(
+        "DeepSeek V4.1 Flash", "literouter", 5, "high", 2.6, 2.8, 1.0, 100, False, 0.1
+    ),
+    "minimax-m2.5:free (LiteRouter)": Rating(
+        "MiniMax M2.5", "literouter", 3, "low", 14.2, 10.4, 1.0, 100, False, 0.1
+    ),
     "Codestral": Rating(
         "Codestral", "mistral", 1, "low", 1.8, 2.8, 1.0, 1000, False, 0.3
     ),
@@ -358,7 +370,7 @@ ALL: dict[str, Rating] = {
         "Nemotron 3 Super", "openrouter", 2, "low", 30.0, 30.0, 0.3, 25, False, 0.8
     ),
     "Nemotron 3 Ultra": Rating(
-        "Nemotron 3 Ultra", "openrouter", 3, "high", 6.6, 6.9, 1.0, 50, False, 0.1
+        "Nemotron 3 Ultra", "openrouter", 3, "high", 6.6, 6.9, 0.0, 50, False, 1.0
     ),
     "North Mini Code": Rating(
         "North Mini Code", "openrouter", 1, "medium", 2.2, 3.2, 1.0, 25, False, 0.1
@@ -373,7 +385,7 @@ ALL: dict[str, Rating] = {
         "DeepSeek V4.1 Flash", "orcarouter", 5, "high", 3.8, 4.5, 1.0, 25, False, 0.05
     ),
     "GLM-5.3 Flash (OrcaRouter)": Rating(
-        "GLM-5.3 Flash", "orcarouter", 4, "high", 14.0, 20.6, 1.0, 25, False, 0.05
+        "GLM-5.3 Flash", "orcarouter", 4, "high", 8.1, 20.6, 1.0, 25, False, 0.05
     ),
     "Hy3 (OrcaRouter)": Rating(
         "Hy3", "orcarouter", 3, "low", 30.0, 30.0, 0.3, 17, False, 0.75
@@ -391,7 +403,7 @@ ALL: dict[str, Rating] = {
         "Muse Glimmer 30B", "requesty", 2, "medium", 99.0, 138.2, 0.8, 67, False, 0.3
     ),
     "Nemotron 3 Ultra (Requesty)": Rating(
-        "Nemotron 3 Ultra", "requesty", 3, "high", 8.2, 9.6, 0.8, 100, False, 0.3
+        "Nemotron 3 Ultra", "requesty", 3, "high", 8.2, 9.6, 0.0, 100, False, 1.0
     ),
     "DeepSeek V4 Flash (Routeway)": Rating(
         "DeepSeek V4 Flash", "routeway", 4, "medium", 30.0, 30.0, 0.3, 29, False, 0.9
@@ -400,7 +412,7 @@ ALL: dict[str, Rating] = {
         "Gemma 26B Chimerax", "routeway", 2, "low", 4.5, 4.6, 1.0, 33, False, 0.2
     ),
     "Gemma 4 26B A4B Darksoul (Routeway)": Rating(
-        "Gemma 26B Darksoul", "routeway", 2, "low", 4.0, 5.7, 1.0, 33, False, 0.2
+        "Gemma 26B Darksoul", "routeway", 2, "low", 4.0, 5.7, 0.67, 33, False, 0.53
     ),
     "Gemma 4 26B A4B Luminous (Routeway)": Rating(
         "Gemma 26B Luminous", "routeway", 2, "low", 5.1, 4.8, 1.0, 33, False, 0.2
@@ -409,10 +421,10 @@ ALL: dict[str, Rating] = {
         "Gemma 26B MeroMero", "routeway", 2, "low", 6.4, 8.0, 1.0, 33, False, 0.2
     ),
     "Gemma 4 26B A4B Moonlight (Routeway)": Rating(
-        "Gemma 26B Moonlight", "routeway", 2, "low", 12.4, 2.7, 0.75, 33, False, 0.45
+        "Gemma 26B Moonlight", "routeway", 2, "low", 7.8, 2.7, 0.75, 33, False, 0.45
     ),
     "Gemma 4 26B A4B Musica (Routeway)": Rating(
-        "Gemma 26B Musica", "routeway", 2, "low", 3.6, 26.6, 1.0, 33, False, 0.2
+        "Gemma 26B Musica", "routeway", 2, "low", 3.6, 26.6, 0.67, 33, False, 0.53
     ),
     "MiniMax M3.1 Flash (Routeway)": Rating(
         "MiniMax M3.1 Flash", "routeway", 5, "high", 9.7, 10.7, 1.0, 29, False, 0.2
