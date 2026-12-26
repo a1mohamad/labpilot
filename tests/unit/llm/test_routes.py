@@ -450,6 +450,19 @@ def test_the_two_checks_think_harder_and_only_where_a_tier_takes_a_level():
     }
 
 
+def test_the_strong_models_think_less_in_a_comparison_and_in_an_answer():
+    """At "high" they found nothing more, took three times as long, and 3 of 16 readings
+    never came (M134)."""
+
+    def efforts(task):
+        bodies = (getattr(t, "extra_body", None) or {} for t in routes.resolve(task))
+        return {body["reasoning"]["effort"] for body in bodies if "reasoning" in body}
+
+    for task in ("compare", "respond_one", "respond_two", "respond_chat"):
+        assert efforts(task) == {routes.LOW_EFFORT}
+    assert "high" in efforts("bug_check")
+
+
 def test_every_step_before_the_answer_leaves_it_its_time():
     for name, task in routes.TASKS.items():
         route = routes.ROUTES[name]
