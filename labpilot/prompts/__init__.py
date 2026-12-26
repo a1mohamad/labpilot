@@ -6,7 +6,12 @@ from labpilot.prompts.answer import (
     build_chat_prompt,
     instructions_for,
 )
-from labpilot.prompts.best_places import MUST_READ, best_places_text
+from labpilot.prompts.best_places import (
+    MUST_READ,
+    MUST_READ_FILE,
+    best_files_text,
+    best_places_text,
+)
 from labpilot.prompts.bug_check import (
     BUG_CHECK_MAX_TOKENS,
     BUG_CHECK_VERSION,
@@ -151,6 +156,8 @@ __all__ = [
     "OPTIMIZE_MAX_TOKENS",
     "build_optimize_prompt",
     "MUST_READ",
+    "MUST_READ_FILE",
+    "best_files_text",
     "best_places_text",
     "ALONE_NO",
     "ALONE_YES",

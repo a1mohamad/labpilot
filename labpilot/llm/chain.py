@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from labpilot.clock import seconds_left
+from labpilot.llm._key_turns import share_keys
 from labpilot.llm._race import Provider, Race, RaceRules
 from labpilot.llm.contracts import LLMResult, Tool
 from labpilot.llm.defaults import (
@@ -64,7 +65,7 @@ class LLMClient:
 
         started = time.monotonic()
         race = Race(
-            self.chain,
+            share_keys(self.chain),
             prompt,
             max_tokens=max_tokens,
             tool=tool,
@@ -73,7 +74,7 @@ class LLMClient:
                 call_stop=self.call_stop,
                 hedge_after=self.hedge_after,
                 retry_delays=self.retry_delays,
-                rescue=self.rescue,
+                rescue=share_keys(self.rescue),
                 rescue_seconds=self.rescue_seconds,
                 turn_wait=self.turn_wait,
             ),

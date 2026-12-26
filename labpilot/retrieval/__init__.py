@@ -6,6 +6,7 @@ from labpilot.retrieval.copies import (
     check_copies,
     only_in_a,
 )
+from labpilot.retrieval.defaults_in_use import DefaultsInUse
 from labpilot.retrieval.fusion import SCORE_ALPHA, score_fusion
 from labpilot.retrieval.links import PARENT, USES, Link, SideLinks, link_line
 from labpilot.retrieval.reported import reported_numbers, tells_nothing
@@ -28,6 +29,7 @@ from labpilot.retrieval.units import (
 
 __all__ = [
     "CHANGED",
+    "DefaultsInUse",
     "FileCopy",
     "IDENTICAL",
     "Link",

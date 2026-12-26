@@ -122,6 +122,10 @@ def one_difference(
             sure = PROBABLE  # nobody could check the whole side
         elif there:
             sure, how = PROBABLE, f"{how} (but {missing} has it in {there})".strip()
+    for side, proof in proofs.items():
+        if proof is not None and (other := works[side].replaced(proof)):
+            # The line is real, but it is not the value in use everywhere.
+            sure, how = PROBABLE, f"{how} (but in {side}, {other})".strip()
     effect = item.get("effect") if item.get("effect") in EFFECTS else MAY_CHANGE
     return Finding(
         kind=DIFFERENCE,

@@ -112,3 +112,29 @@ def test_a_side_with_missing_lines_is_never_proven_to_lack_a_thing():
     assert works["B"].lines_missing
     (found,) = read(lacks(look_for="clip"), works=works)
     assert found.sure == PROBABLE
+
+
+def test_a_default_that_a_class_below_replaces_is_not_proven():
+    """The line is real, but the class of the question does not use this value."""
+    parent = "class Base:\n    def __init__(self, batch=256):\n        pass\n"
+    child = "class Mine(Base):\n    def __init__(self, batch=32):\n        pass\n"
+    works = {**WORKS, "B": work("B", {"b.py": parent, "c.py": child})}
+    line = "def __init__(self, batch=256):"
+    (found,) = read(item(b_line=line), works=works)
+    assert found.sure == PROBABLE
+    assert found.how == "faster (but in B, Mine sets batch = 32)"
+    (right,) = read(item(b_line="def __init__(self, batch=32):"), works=works)
+    assert (right.sure, right.how) == (PROVEN, "faster")
+
+
+def test_only_the_quoted_line_counts_and_not_its_neighbour():
+    head = (
+        "    def __init__(\n        self,\n        batch=256,\n        seed=1,\n    ):"
+    )
+    parent = f"class Base:\n{head}\n        pass\n"
+    child = "class Mine(Base):\n    def __init__(self, batch=32):\n        pass\n"
+    works = {**WORKS, "B": work("B", {"b.py": parent, "c.py": child})}
+    (seed,) = read(item(b_line="seed=1,"), works=works)
+    assert (seed.sure, seed.how) == (PROVEN, "faster")
+    (batch,) = read(item(b_line="batch=256,"), works=works)
+    assert batch.sure == PROBABLE
