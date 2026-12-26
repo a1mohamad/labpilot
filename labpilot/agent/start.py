@@ -3,7 +3,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from labpilot.agent.cases import Load, case_of
-from labpilot.agent.first_round import fits_whole
+from labpilot.agent.first_round import fits_whole, reads_all
 from labpilot.agent.need import DIFFER
 from labpilot.agent.notes import Notes
 from labpilot.agent.place import Place
@@ -68,7 +68,7 @@ def make_start_node(
             # Written where the notes are made, so they never pass for the notes of a
             # file that came later (D210).
             "notes_of": works_of(state),
-            "fits": fits_whole(case.works),
+            "fits": fits_whole(case.works) or reads_all(need, case.works),
             "copied": bool(copies.places),
             "read_all": False,
             "turn": 0,
