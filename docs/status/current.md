@@ -14,7 +14,7 @@ on `main` since 2026-12-25 ([pull request 5](https://github.com/a1mohamad/labpil
    The old slice 14 (decision models on more jobs, with Jev) is part of this work ([D219](../step2/41-the-redesign.md#the-jobs-of-the-decision-models-d182)).
 2. Slice 13: the big measurement of every model on every new task.
 
-Next free numbers: **D243, M125, V56**.
+Next free numbers: **D245, M127, V56**.
 
 **The list of models** was renewed by the weekly job on 2026-12-26 (pull request 11): 4 models came, 5 left. A guessed size shut one of them (`deepseek-flash`) out of 8 routes; repaired the same day ([D240](../step3/daily-chain-update.md)).
 
