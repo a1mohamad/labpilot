@@ -143,6 +143,29 @@ def test_bytes_that_are_not_utf8_are_refused_by_the_one_decoder():
         chunk_bytes(b"# caf\xe9\nx = 1\n", source="a.py", side="B", artifact_id="t")
 
 
+NUL = "loss\x00 = 0.1"
+HALF_A_CHARACTER = "loss\ud83d = 0.1"
+
+
+@pytest.mark.parametrize("suffix", [".pdf", ".ipynb", ".docx", ".py"])
+@pytest.mark.parametrize("loaded", [NUL, HALF_A_CHARACTER])
+def test_the_text_of_every_kind_of_file_can_be_stored(monkeypatch, suffix, loaded):
+    """Postgres refuses a NUL and half of a character pair. A real paper held 67 NULs,
+    and its upload failed (2026-12-26). The pieces and the whole text must be equal, or
+    a quoted line is not found."""
+    monkeypatch.setitem(LOADERS, suffix, lambda raw: f"x = 1\n{loaded}\ny = 2\n")
+    given = {"source": f"a{suffix}", "side": "B", "artifact_id": "t"}
+    chunks = chunk_bytes(b"", **given)
+    whole = read_text(b"", given["source"])
+
+    for text in (whole, *(chunk.text for chunk in chunks)):
+        assert "\x00" not in text
+        text.encode("utf-8")  # it fails on half of a pair
+    assert "loss" in whole and "y = 2" in whole
+    assert whole.count("\n") == 3, "a line went away, so every place after it is wrong"
+    assert all(chunk.text.strip() in whole for chunk in chunks)
+
+
 @pytest.mark.parametrize("suffix", sorted(LOADERS))
 def test_a_loader_refuses_what_it_cannot_read_with_our_own_error(suffix):
     with pytest.raises(LoaderError):
