@@ -32,7 +32,8 @@ How the program uses these numbers → [routing](../step2/33-slice-11-routing.md
 | Codestral Embed (Mistral) | 50,000 tokens a minute |
 | Cohere (embed and rerank) | 1,000 calls a **month** for everything together; rerank 10 a minute |
 | Voyage (rerank) | 3 calls and 10,000 tokens a minute; 200 million tokens once, only series 3 |
-| Gemini Decision 1 and 2 | 200 calls and 50,000 tokens a minute, 10,000 calls a day, for each project (D182) |
+| Gemini Decision 1 and 2 | 200 calls and 50,000 tokens a minute, 10,000 calls a day, for each project (D182). Many small calls that look almost the same are refused with a 429 ("near-identical request payloads", 2026-12-26): about 0.35 s between them helps. One call reads up to 262,144 tokens |
+| clef-2, clef, clef-flash | the 10,000 neurons a day of the Cloudflare account; calculated from the prices: about 458,000 tokens a day for clef-2, 2.9 million for clef-flash. A text is at most 65,536 tokens, for clef-flash 24,576, and clef cuts a longer one without an error |
 | Jev | OpenRouter: paid, $0.042 for a million tokens; Netlify: 300 credits a month ([jev](jev.md)) |
 
 ### Rules that follow

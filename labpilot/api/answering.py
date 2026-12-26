@@ -15,6 +15,7 @@ from labpilot.agent import (
     Place,
     State,
     case_of,
+    fits_whole,
 )
 from labpilot.api.chains import for_task
 from labpilot.api.chat_situation import chat_situations
@@ -28,8 +29,10 @@ from labpilot.prompts import build_answer_prompt, build_chat_prompt, repaired
 
 logger = logging.getLogger(__name__)
 
-# The code that the answer reads, when the works are not read whole.
-ANSWER_CODE_TOKENS = 14_000
+# The code that the answer reads of a big work; works that fit in one call are read
+# whole. On the same notes, 30,000 tokens gave 41 of 68 facts and 14,000 gave 35, in the
+# same time; 60,000 gave no more (M116).
+ANSWER_CODE_TOKENS = 30_000
 
 
 @dataclass(slots=True)
@@ -99,7 +102,7 @@ def make_answerer(
     def _with_files(state: State, last_answer: str) -> str:
         case, need = case_of(state, load), state["need"]
         notes = state.get("notes") or Notes()
-        whole = bool(state.get("read_all"))
+        whole = bool(state.get("read_all")) or fits_whole(case.works)
         works = case.works.values()
         places = [p for work in works for p in work.whole()]
         if not whole:
