@@ -24,12 +24,12 @@ One line for each slice. The story of a slice stands on its page. The older, lon
 | 12 | big repositories; it became THE REDESIGN: a real agent | built and merged 2026-12-25 (pull request 5) | [41](../step2/41-the-redesign.md), [42](../step2/42-the-redesign-measured.md) |
 | - | make the redesign more accurate and faster | prepared 2026-12-25 (ideas, saved runs, test cases); next: the start number | [43](../step2/43-the-optimization-plan.md), [the test cases](../development/test-cases.md) |
 | 13 | measure everything on many pairs, and set every number that is still a guess | not started | [27](../step2/27-slice-7-decisions-and-slice-13.md), [33.5](../step2/33-slice-11-routing.md) |
-| 14 | Jev, a decision model, on more jobs | not started. The Gemini decision models are already in use (D182) | [jev](../llm/jev.md) |
+| 14 | decision models on more jobs, with Jev | no slice of its own any more: part of "more accurate and faster" since 2026-12-26 (D219) | [43](../step2/43-the-optimization-plan.md#code-and-decision-models-before-a-normal-model), [jev](../llm/jev.md) |
 
 **What slice 13 owes**, besides the rules on page 27: the accuracy of every model on the NEW tasks (D185), at least 5 cases for every cell that
 can lead a route (33.5), and the final answer with the longer summaries (D154).
 
-**The rule for slice 14** (the user, 2026-10-28): every measurement of Jev and every code change for it is kept in that slice. The pilot M15 found
+**The old rule for slice 14** (the user, 2026-10-28: all work on Jev stays there) ended with D219. The pilot M15 of Jev found
 27 to 29 of 32 claims, 10 to 30 times faster than a normal model; that is not a proof ([25.5](../step2/25-slice-7-measurements.md)).
 
 **Generation time is still the hard limit of the whole step.** Read [the numbers](../step2/42-the-redesign-measured.md) before you add a step.

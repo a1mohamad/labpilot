@@ -25,7 +25,7 @@ the code ([41](41-the-redesign.md)). The step that checked every claim alone is 
 | **D70** | (BUILT in slice 11, [31e](../archive/step2/31e-spreader.md)) "Rooms": the free minute limit of Google counts for each pair of key and model, so calls are spread over the pairs |
 | **D71** | (CHANGED by D152 and D192) Three Google keys. There are six now |
 | **D72** | (REPLACED by the computed routes, [33](33-slice-11-routing.md)) Which model writes the claims |
-| **D73** | **In force, changed by D182.** Jev, the decision model, is tried on every job whose answer is a choice, and all work on Jev stays in slice 14. The decision models of Gemini are already in use. The list of jobs and the limits of Jev → [the first wording](../archive/step2/23-slice-7-design.md#232-decisions) |
+| **D73** | **In force, changed by D182 and D219.** Jev, the decision model, is tried on every job whose answer is a choice (until D219 all work on Jev waited for slice 14). The decision models of Gemini are already in use. The list of jobs and the limits of Jev → [the first wording](../archive/step2/23-slice-7-design.md#232-decisions) |
 | **D74** | (REPLACED by [how the redesign is measured](43-the-optimization-plan.md#how-it-is-measured)) One full run after every slice, scored by hand |
 | **D75** | (BUILT in slice 9; its form today is D202 and D209) A suspected bug is judged by a second call that sees only its lines |
 | **D76** | (REPLACED by D170) "No agent until a measurement asks for one." The investigation is an agent loop now; its tools are still small functions with one job |

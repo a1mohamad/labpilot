@@ -27,7 +27,7 @@ The first words only: open the page for the whole text. A number that was change
 | M17 | are the proposed fixes right? Right, partly, wrong or none; and does a fix break the code?  owed, slice 13. The answer keys need a column "right fix" first | [step2/00-plan.md](../step2/00-plan.md) |
 | M18 | the instructions of the answer, on more pairs and more models  owed, slice 13, for the answer shapes of D180 | [step2/00-plan.md](../step2/00-plan.md) |
 | M24 | a reranker for each claim  done: not worth it (25.4) | [step2/00-plan.md](../step2/00-plan.md) |
-| M25 | Jev on the jobs of slice 14  owed, slice 14 | [step2/00-plan.md](../step2/00-plan.md) |
+| M25 | Jev on the jobs of a decision model  owed, now part of the optimization (D219; it was slice 14) | [step2/00-plan.md](../step2/00-plan.md) |
 | M27 | the size of a group on real papers: 2,000, 4,000, 6,000 and 8,000 tokens, papers of 28,000 to 96,000 tokens, at least 5 runs each. An idea of the user: group... | [step2/23-claims.md](../step2/23-claims.md) |
 | M31 | (DONE, below) At the end of slice 9, after lesson 4 and before the closing review. MEASURED 2026-11-10 (29.20): no gain, the code was taken out. The same pai... | [step2/29b-slice-9-followups.md](../step2/29b-slice-9-followups.md) |
 | M32 | (CLOSED: the finding lines are gone; the notes keep at most 40 findings) In slice 12, on the big test pair. Today's rule order against the Flash-Lite rank, t... | [step2/29b-slice-9-followups.md](../step2/29b-slice-9-followups.md) |

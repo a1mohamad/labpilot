@@ -47,6 +47,69 @@ support this cause?" (the open jobs on [41](41-the-redesign.md#the-jobs-of-the-d
 [asking for a repair makes models blame good code](https://arxiv.org/abs/2603.00539) (26% to 73% for one model). **Left out:** hiding old results from the agent and more searches at once
 (we have one or two turns, others have forty); a debate between agents (agreement is no proof); graphs of the code.
 
+## Code and decision models before a normal model
+
+*The user, 2026-12-26 ([D219](41-the-redesign.md#the-jobs-of-the-decision-models-d182)). The jobs to try, (a) to (h), are listed there. Nothing new is built.*
+
+A normal model writes text and needs many seconds. A decision model only gives a probability for each answer of a fixed list, in about a second. So for every small job: **can code do it? If not, can a decision model
+do it as well as the normal model? Only if not, a normal model does it.**
+
+**First: look at every step, without prejudice** (the user, 2026-12-26). The jobs (a) to (h) came from talks, not from a full look. So before anything is built, go through EVERY step below and cut each one into its
+small decisions. A step that writes a text can still hold parts that only choose. For each part write one line: what goes in, which fixed answers it could have, and what we do: test it, or not, **with a reason that can be
+checked**. "It looks too hard" is no reason; then a small test decides.
+
+| today's model task (`llm/routes.py`) | what it does | a first question to ask about it (only a start) |
+|---|---|---|
+| `summary` | the summary at the upload | is one step only choosing: which parts are worth reading, is the summary true to its parts? |
+| `claims`, `claims_rank` | the claims of a paper, and their order | is this sentence a claim? how important is it, on a scale? |
+| `rewrite` | a clear question for the search | is it clear (built)? is the new question true to the old one? which part is meant? |
+| `decide` | what does the question need (built) | are the other decision models better for one of its answers? |
+| `gate` | do A and B belong together? | one choice, or several small yes / no questions? |
+| `investigate` | which files first, the agent's turn, reading the results | which files, which action, may it stop, were two results measured in the same way? |
+| `compare` | the differences between A and B | code finds the changed places: does this one matter for the question? |
+| `bug_check` | looks for bugs | is this place worth a careful look? are two finds the same? |
+| `judge` | is a found bug real? | does this line prove it? a second voice beside the normal model? |
+| `respond_chat`, `respond_one`, `respond_two` | the answer | before: which form, which findings go in? after: is each sentence supported by the shown code? is the citation right? |
+
+Also look at the steps that have no model of their own today, or have a special one: the search and its order (the rerankers), asking the user back, what a chat should remember, what may be taken from saved results, and the
+prompt optimizer ("is it good already?", "did the meaning change?"). And the other way round: a decision that code makes today with a fixed number.
+
+**Guides to read first:** [Google](https://aistudio.google.com/docs/decisions); [Cloudflare, clef-2](https://developers.cloudflare.com/workers-ai/models/clef-2/); and the about 40 worked examples of [the makers of
+Jev](https://docs.typesafe.ai/llms.txt). Only their list was read until now. Near to our jobs: checking a citation, checking an answer against its source, function calling, choosing one skill out of 194, sorting the found
+pieces, searching line by line, choosing among 5,000 things, and a cheap model whose fields are checked before a strong one is called. These are the providers' own examples, so their numbers are no proof for us.
+
+**Choosing a tool:** they can choose the tool and also an input that stands in a fixed list, but they cannot write a new input such as a search text. So code makes the list of possible actions, with "other" for the normal model.
+
+**A trap:** clef takes at most 64 questions in one call and **cuts a long text without an error**. So count the tokens before a call; the limit itself must still be measured.
+
+**How a job is tested**
+
+1. Collect the same saved inputs for all, from several kinds of cases, with the right answers written by hand before the run.
+2. Ask Gemini Decision 1 and 2, clef-2, clef and Jev, and beside them code and today's normal model. Jev has few free credits, so it gets fewer questions; say how many. The two small clef models (flash, omni) only when a bigger one is good.
+3. Look at the two mistakes apart: a wrong yes and a wrong no do not cost the same. Choose the cutoff of each model on one part of the questions and test it on another part.
+4. A model gets the job only when it is as good as the normal model there, not only faster.
+
+**The questions must be written well** (a decision model needs another way of asking than a chat model). From [Google's guide](https://aistudio.google.com/docs/decisions), read on 2026-12-26:
+
+- one narrow question for one decision; a hard decision becomes several small questions, and code joins the answers;
+- the whole question in the instruction, and a short meaning for every possible answer;
+- positive words: "Is an open guess left?" and not "Is no open guess left?";
+- only the text that the question needs: other text makes the answer worse;
+- numbers and times are compared by code before, and the model gets the result;
+- a way out for a case that fits no answer; text of the user may try to push the answer, so write clear rules;
+- they are not made for thinking in several steps.
+
+Each wording gets a number, and a cutoff belongs to one wording and one model. When a job fails, repair the question first (at most a few versions), and test on questions that were not used for it.
+
+**May the loop stop?** (h) Today the normal model says "done" in its turn, and code checks the limits (`agent/stop_rules.py`). In M101, 14 of 22 questions that reached a turn were "done" at once: a long call only to hear yes.
+The idea, in this order: (1) code stops when nothing is open (idea 3 of the table above); (2) else a decision model answers small questions, for example "Is a guess left that no check has answered?" and
+"Does a found cause explain what the user sees?"; (3) only when they do not clearly say stop, the normal model takes its turn. **The two mistakes are not equal:** one turn too many costs about 17 s, a stop too early can lose the
+real cause. So stop only when the model is very sure, and compare the lost causes: 5 of those 14 turns still added something. "Are we done?" as one big question is a bad question, because it needs several steps of thinking.
+The replay of saved turns (see (g)) tests this without running the agent again.
+
+**The routing comes last.** Today each job has a fixed list in the code (`api/deciding.py`, `api/clearing.py`); one model is asked after the other, at most 12 s. Then: one place with the order for each job, the cutoff beside the model,
+no question to a model that the weekly job has marked as dead (`decision_models.jsonl` is written every week, but the app does not read it), and a second model at the same time only if a measurement shows that waiting costs much.
+
 ## Questions without files
 
 How such questions are MADE and counted stands on [the test cases](../development/test-cases.md#questions-without-files). Here is how to ANSWER them well.
