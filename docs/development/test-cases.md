@@ -51,23 +51,23 @@ A small example: "Why does Adam **not** need a learning rate?" (it must correct 
 | a question that says something false | a correction | an answer |
 | a file that is missing | asking for the file | an answer, because no file is needed |
 | files that are open but not needed | an answer without a report | the open files |
-| nobody knows the answer (only development) | saying so, with what is known | an answer |
-| a matter of taste (only development) | both sides, not one winner | an answer |
-| the answer may have changed (only development) | an answer with a warning about its date | an answer |
-| a second question that points back to the first one (only development) | an answer | the right meaning, taken from the chat |
+| nobody knows the answer (new on 2026-12-26) | saying so, with what is known | an answer |
+| a matter of taste (new on 2026-12-26) | both sides, not one winner | an answer |
+| the answer may have changed (new on 2026-12-26) | an answer with a warning about its date | an answer |
+| a second question that points back to the first one (new on 2026-12-26) | an answer | the right meaning, taken from the chat |
 
 **What we took from whom** (read on 2026-12-25; we took the methods and not their questions, because those are about animals, films or medicine):
 
 | published work | its rule | with us |
 |---|---|---|
 | [FalseQA](https://arxiv.org/abs/2307.02394) (ACL 2023) | each question with a false premise has a twin with a true one, made with the smallest change, so that nobody can guess from the style | every case is such a pair |
-| [AbstentionBench](https://arxiv.org/abs/2506.09038) (NeurIPS 2025) | six situations in which a model should not simply answer; it also counts when a model holds back without a reason | development tests all six since 2026-12-26: false premise, missing context, unclear wish, nobody knows the answer, a matter of taste, the answer changed since the training. The closed groups test only the first three until now |
+| [AbstentionBench](https://arxiv.org/abs/2506.09038) (NeurIPS 2025) | six situations in which a model should not simply answer; it also counts when a model holds back without a reason | development tests all six since 2026-12-26: false premise, missing context, unclear wish, nobody knows the answer, a matter of taste, the answer changed since the training. Each closed group holds five different kinds of pairs since the same day |
 | [CREPE](https://arxiv.org/abs/2211.17257), [WildBench](https://arxiv.org/abs/2406.04770) | questions of real people; short lists of rules that are easy to check | every pair rests on a post of Stack Exchange (one on a paper; one post is only similar); the link, the author and the licence are in `case.json`. The other question of the pair is a small change of it, or ours. The answers with the most votes gave the facts |
 | [HealthBench](https://arxiv.org/abs/2505.08775) (OpenAI, 2025) | each rule asks one thing, stands alone, gets yes or no from a judge, and can cost points; the sum is divided by the most that can be reached | `rules()` and `question_points()` in [score.py](../../scripts/cases/score.py), **for all cases**: +1 for what must be there, 0 for a true extra, -1 for a claim that must not be there |
 
 **What is still weak:** these published sets have about 1,000 to 8,400 questions each, and several people who check them. We have 74, and nobody has checked them but Claude. A closed group has five pairs,
 so one wrong answer changes its chat score much: it shows a big problem, never a small gain. That every rule weighs the same is our guess.
-**Next:** new pairs for the closed groups. They must come from another session, so that the one who repairs the app has not seen them (V54). How to answer such questions well → [the plan](../step2/43-the-optimization-plan.md#questions-without-files).
+**Who wrote the new pairs of the closed groups** (the user's idea, 2026-12-26): GPT wrote 16 pairs from real questions and the methods above, and a separate Claude session checked every link and every fact and kept 12. The session that repairs the app has not seen them (V54). How to answer such questions well → [the plan](../step2/43-the-optimization-plan.md#questions-without-files).
 
 ## Why closed groups
 
