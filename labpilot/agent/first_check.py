@@ -7,6 +7,7 @@ from labpilot.agent.cases import Load, case_of
 from labpilot.agent.first_round import first_actions, main_checks, reads_all
 from labpilot.agent.run_actions import Tools, noted, run_actions
 from labpilot.agent.state import State
+from labpilot.agent.stop_rules import SETTLED, settled
 
 
 def make_first_check_node(
@@ -38,6 +39,9 @@ def make_first_check_node(
         # The code around the findings stays open; with no finding, the code that was
         # checked: "nothing is wrong" must be seen in the code too.
         around = tuple(p for finding in notes.findings for p in finding.places)
-        return {"notes": replace(notes.with_open(around or places), checked=True)}
+        whole_read = state["fits"] or copied
+        enough = settled([look for _, look in done], notes, whole=whole_read)
+        notes = replace(notes, checked=True, stopped=SETTLED if enough else "")
+        return {"notes": notes.with_open(around or places)}
 
     return first_check_node

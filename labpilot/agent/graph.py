@@ -21,7 +21,12 @@ from labpilot.agent import route
 from labpilot.agent.act import make_act_node
 from labpilot.agent.ask_user import make_ask_user_node
 from labpilot.agent.cases import Load
-from labpilot.agent.choose import Choose, SearchInside, make_choose_node
+from labpilot.agent.choose import (
+    BestPlaces,
+    Choose,
+    SearchInside,
+    make_choose_node,
+)
 from labpilot.agent.claim import Claim
 from labpilot.agent.clear import Clear, make_clear_node
 from labpilot.agent.correspondence import Correspondence
@@ -59,6 +64,7 @@ class Parts:
     gate: Callable[[str, str, str, str], Correspondence]
     halt_answer: Callable[[str, str, str], Any]
     check_copies: CheckCopies
+    best_places: BestPlaces
     choose: Choose
     search: SearchInside
     tools: Tools
@@ -82,7 +88,7 @@ def build_graph(
         "gate": make_gate_node(parts.gate),
         "halt": make_halt_node(parts.halt_answer),
         "start": make_start_node(load, parts.check_copies, parts.known),
-        "choose": make_choose_node(load, parts.choose, parts.search),
+        "choose": make_choose_node(load, parts.best_places, parts.choose, parts.search),
         "first_check": make_first_check_node(load, tools),
         "full_check": make_full_check_node(load, tools),
         "think": make_think_node(load, parts.take_turn),

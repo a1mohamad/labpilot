@@ -21,6 +21,7 @@ from labpilot.retrieval.units import (
     blocks_of,
     find_unit,
     lines_of,
+    pieces_of,
     unit_at,
     units_of,
 )
@@ -42,6 +43,7 @@ __all__ = [
     "find_unit",
     "is_config",
     "lines_of",
+    "pieces_of",
     "link_line",
     "names_of",
     "only_in_a",

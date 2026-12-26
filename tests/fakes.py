@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from labpilot.agent import Notes, Parts, Work, need
+from labpilot.agent import Notes, Parts, TurnError, Work, need
 from labpilot.agent.clear_schema import ClearQuestion
 from labpilot.agent.correspondence import Correspondence
 from labpilot.agent.start import Copied
@@ -57,6 +57,8 @@ class Graph:
         self.verdict: Any = Correspondence("FULL", "the same work")
         self.clear: Any = None
         self.copied = Copied()
+        # The best places of each side; without them a normal model chooses.
+        self.best: Any = TurnError("no decision model")
         self.choice: Any = Choice(("a.py",), ("b.py",), (), ())
         self.turns: list[Any] = [DONE]
         self.found = ()
@@ -94,6 +96,7 @@ class Graph:
             "gate": lambda a, b, sa, sb: self._say("gate", self.verdict),
             "halt_answer": lambda sa, sb, why: self._say("halt", f"halt: {why}"),
             "check_copies": lambda works: self._say("copies", self.copied),
+            "best_places": lambda case: self._say("best", self.best),
             "choose": lambda state, case: self._say("choose", self.choice),
             "search": lambda work, queries, files: tuple(
                 chunk
@@ -194,3 +197,9 @@ def investigator(**given: Any) -> FakeModel:
         "take_turn": LAST_TURN,
     }
     return FakeModel(**{**answers, **given})
+
+
+def one_reading_fails(difference: dict = RATE) -> list[dict | None]:
+    """For `list_differences`: one of the two readings gets no answer. So the first
+    check leaves something open, and the agent takes a turn."""
+    return [{"differences": [difference]}, None]

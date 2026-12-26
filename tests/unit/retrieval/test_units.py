@@ -1,7 +1,8 @@
 import pytest
 
 from labpilot.retrieval import find_unit, lines_of, unit_at, units_of
-from labpilot.retrieval.units import blocks_of
+from labpilot.retrieval.units import LONG_PIECE_TOKENS, blocks_of, pieces_of
+from labpilot.tokens import estimate_tokens
 
 PY = """\
 import os
@@ -151,3 +152,94 @@ def test_a_text_without_any_unit_has_none_and_still_gives_a_place(source, text):
     assert units_of(source, text) == ()
     place = unit_at((), text, 1, 1)
     assert place.start == 1 and lines_of(text, place.start, place.end) == text
+
+
+# ---- pieces: no line in two of them
+
+
+def pieces(source, text):
+    return pieces_of(units_of(source, text), text)
+
+
+def test_a_class_is_only_the_lines_around_its_methods():
+    found = [(p.name, lines_of(PY, p.start, p.end).strip()) for p in pieces("a.py", PY)]
+    names, code = zip(*found, strict=True)
+    assert names == ("Trainer", "Trainer.__init__", "Trainer.rate", "helper")
+    assert "size = 3" in code[0] and "self.n" not in code[0]
+
+
+GO = """\
+type Box struct {
+	Size int
+}
+
+func (b *Box) Open() int {
+	return b.Size
+}
+"""
+BOX = """\
+impl Box {
+    const SIZE: u8 = 3;
+    fn open(&self) -> u8 {
+        1
+    }
+}
+fn f() -> u8 {
+    2
+}
+"""
+CELL = """\
+# %% cell 1 [code]
+def net(x):
+    return x
+
+
+model = net(3)
+history = model.fit(data)
+"""
+
+
+@pytest.mark.parametrize(
+    ("source", "text"),
+    [
+        ("a.py", PY),
+        ("run.py", SCRIPT),
+        ("n.ipynb", CELL),
+        ("a.go", GO),
+        ("a.rs", BOX),
+        ("b.py", ""),
+    ],
+)
+def test_the_pieces_hold_every_written_line_of_the_units_exactly_once(source, text):
+    found = pieces(source, text)
+    held = [n for piece in found for n in range(piece.start, piece.end + 1)]
+    assert len(held) == len(set(held))
+    lines = text.split("\n")
+    wanted = {
+        n
+        for unit in units_of(source, text)
+        for n in range(unit.start, unit.end + 1)
+        if lines[n - 1].strip()
+    }
+    assert wanted <= set(held)
+
+
+def test_code_after_the_function_of_a_cell_is_a_piece_of_its_own():
+    # The training call of a notebook often stands under a function in the same cell.
+    last = pieces("n.ipynb", CELL)[-1]
+    assert "model.fit" in lines_of(CELL, last.start, last.end)
+
+
+def test_long_code_is_cut_so_that_it_can_be_read_in_part():
+    body = "\n".join(f"    value_{n} = compute({n}, 'some words')" for n in range(400))
+    code = f"def main():\n{body}\n"
+    found = pieces("a.py", code)
+    assert len(found) > 5 and {piece.name for piece in found} == {"main"}
+    sizes = [estimate_tokens(lines_of(code, p.start, p.end)) for p in found]
+    assert max(sizes) <= LONG_PIECE_TOKENS
+    assert [p.start for p in found[1:]] == [p.end + 1 for p in found[:-1]]
+
+
+def test_a_function_of_one_line_is_a_piece_with_its_own_name():
+    code = "def a(): return 1\ndef b(): return 2\n"
+    assert [piece.name for piece in pieces("a.py", code)] == ["a", "b"]

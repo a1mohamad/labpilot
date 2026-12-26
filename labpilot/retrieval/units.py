@@ -20,6 +20,10 @@ from labpilot.tokens import estimate_tokens
 
 # A unit bigger than this is not sent whole: its smaller parts are used.
 UNIT_TOKENS = 2_500
+# A PIECE is judged alone ("must this be read?"). Longer code is cut into blocks, so a
+# main block of 12,000 tokens can be read in part.
+LONG_PIECE_TOKENS = 1_200
+PIECE_TOKENS = 700
 # Lines around a place that lies in no unit.
 AROUND_LINES = 20
 # Code that stands in no function: the main block of a script often IS the training
@@ -236,6 +240,39 @@ def blocks_of(units: Sequence[Unit], text: str, *, limit: int) -> tuple[Unit, ..
         used += cost
     blocks.append(_block(units, first, len(lines)))
     return tuple(blocks)
+
+
+def pieces_of(units: Sequence[Unit], text: str) -> tuple[Unit, ...]:
+    """The units cut so that no line is in two of them: a method is a piece, its class
+    is only the lines around its methods, and long code is cut into blocks."""
+    lines = text.split("\n")
+    owner: list[Unit | None] = [None] * len(lines)
+    for unit in sorted(units, key=lambda unit: (unit.start, -unit.end)):
+        for line in range(unit.start - 1, min(unit.end, len(lines))):
+            owner[line] = unit  # an inner unit comes after the outer one, so it wins
+    pieces: list[Unit] = []
+    first = 0
+    for line in range(1, len(lines) + 1):
+        if line < len(lines) and owner[line] is owner[first]:
+            continue
+        unit = owner[first]
+        if unit is not None and any(map(str.strip, lines[first:line])):
+            pieces.append(Unit(unit.name, first + 1, line))
+        first = line
+    return tuple(block for piece in pieces for block in _cut(piece, lines))
+
+
+def _cut(piece: Unit, lines: Sequence[str]) -> list[Unit]:
+    costs = [estimate_tokens(f"{ln}\n") for ln in lines[piece.start - 1 : piece.end]]
+    if sum(costs) <= LONG_PIECE_TOKENS:
+        return [piece]
+    blocks, first, used = [], piece.start, 0
+    for line, cost in enumerate(costs, start=piece.start):
+        if used + cost > PIECE_TOKENS and line > first:
+            blocks.append(Unit(piece.name, first, line - 1))
+            first, used = line, 0
+        used += cost
+    return [*blocks, Unit(piece.name, first, piece.end)]
 
 
 def _block(units: Sequence[Unit], first: int, last: int) -> Unit:

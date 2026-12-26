@@ -23,7 +23,7 @@ from labpilot.api.contracts import Comparison, Question
 from labpilot.api.errors import ArtifactChanged, NothingToAnswer, UnknownArtifactId
 from labpilot.embed import EmbeddingBatch, EmbeddingError
 from labpilot.ingest import chunk_bytes
-from labpilot.llm import LLMResult
+from labpilot.llm import Answer, Decided, LLMResult
 from labpilot.store import (
     ArtifactRecord,
     ChunkRecord,
@@ -31,7 +31,14 @@ from labpilot.store import (
     make_pool,
     write_artifact,
 )
-from tests.fakes import CLEAR, NEED, TRAIN_A, TRAIN_B, investigator
+from tests.fakes import (
+    CLEAR,
+    NEED,
+    TRAIN_A,
+    TRAIN_B,
+    investigator,
+    one_reading_fails,
+)
 
 pytestmark = pytest.mark.database
 
@@ -149,6 +156,7 @@ def big_pair(db, embedder, monkeypatch) -> tuple[str, str]:
     pair would cost hundreds of rows over the network."""
     monkeypatch.setattr(first_round, "WHOLE_TOKENS", 1_000)
     monkeypatch.setattr("labpilot.agent.choose.SMALL_FILE_TOKENS", 500)
+    monkeypatch.setattr("labpilot.api.best_places.SIDE_TOKENS", 1_000)
 
     def files(rate: float, word: str) -> dict[str, str]:
         body = "".join(f"    {word}_{n} = {word}({n}) * offset\n" for n in range(30))
@@ -168,6 +176,24 @@ PLACES = {
 }
 CLIP = {"a_line": "CLIP_NORM = 0.5", "b_line": "CLIP_NORM = 5.0", "what": "the clip"}
 CLIP |= {"how": "it clips less", "effect": "changes", "a_piece": 1, "b_piece": 1}
+
+
+def test_the_best_functions_of_a_big_pair_are_read_without_any_search(
+    db, embedder, big_pair, monkeypatch
+):
+    def the_clip_is_best(models, text, questions, *, total_seconds):
+        pieces = text.split("=== PIECE ")[1:]
+        chances = {p.split(" ===")[0]: 0.1 + 0.8 * ("CLIP_NORM" in p) for p in pieces}
+        answers = {n: Answer("noul", chance) for n, chance in chances.items()}
+        return Decided(models[0], answers)
+
+    monkeypatch.setattr("labpilot.api.best_places.decide_with", the_clip_is_best)
+    monkeypatch.setattr("labpilot.agent.choose.SIDE_TOKENS", 500)
+    client = investigator(list_differences={"differences": [CLIP]})
+    ask(db, big_pair, client)
+    compared = client.prompts_of("list_differences")[0]
+    assert "CLIP_NORM = 0.5" in compared and "CLIP_NORM = 5.0" in compared
+    assert client.prompts_of("choose_places") == [] and embedder.calls == []
 
 
 def test_a_big_pair_is_searched_inside_the_chosen_files(db, embedder, big_pair):
@@ -225,7 +251,7 @@ def test_another_question_starts_with_what_was_found_before(db, pair):
     other = {**CLEAR, "clear_question": "Which settings differ?"}
     client = investigator(write_question=other)
     ask(db, pair, client, "which settings?")
-    assert "findings of earlier questions" in client.prompts_of("take_turn")[0]
+    assert "findings of earlier questions" in client.prompts_of("")[-1]
 
 
 def test_a_saved_check_goes_when_one_of_its_works_is_stored_again(db, pair):
@@ -252,8 +278,9 @@ def values(db, thread_id: str) -> dict:
 def test_a_chat_comes_back_as_real_objects_and_holds_no_code(
     db, chat_tables, pair, caplog
 ):
-    ask(db, pair, investigator(), thread_id="memory")
-    ask(db, pair, investigator(), "and the second?", thread_id="memory")
+    for question in ("why worse?", "and the second?"):
+        client = investigator(list_differences=one_reading_fails())
+        ask(db, pair, client, question, thread_id="memory")
     held = values(db, "memory")
     assert held["history"] == ["Why is B worse?", "Why is B worse?"]
     assert isinstance(held["result"], LLMResult) and isinstance(held["need"], Need)

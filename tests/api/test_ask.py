@@ -19,7 +19,14 @@ from labpilot.api.finding_lines import PROVEN_LIST
 from labpilot.clock import QUESTION_SECONDS, seconds_left
 from labpilot.prompts import SITUATIONS, TASTE
 from labpilot.store import StoredChunk, UnknownArtifact
-from tests.fakes import CLEAR, NEED, TRAIN_A, TRAIN_B, investigator
+from tests.fakes import (
+    CLEAR,
+    NEED,
+    TRAIN_A,
+    TRAIN_B,
+    investigator,
+    one_reading_fails,
+)
 
 
 @pytest.fixture
@@ -68,7 +75,7 @@ def ask(client, question="why worse?", a="A-1", b="B-1", **given):
 
 
 def test_a_small_pair_is_compared_and_the_answer_reads_the_code_of_the_finding(stored):
-    client = investigator()
+    client = investigator(list_differences=one_reading_fails())
     out = ask(client)
     prompt = client.prompts_of("")[-1]
     assert out.result.text.startswith("The rate is higher") and out.prompt == prompt
@@ -259,8 +266,15 @@ def test_a_chat_answer_is_told_the_situation_of_its_question(stored, monkeypatch
 
 def test_the_answer_reads_the_findings_in_lists_and_the_agent_reads_one(stored):
     """The agent needs the numbers of all findings; the answer, how to tell each."""
-    client = investigator()
+    client = investigator(list_differences=one_reading_fails())
     ask(client)
     answer, turn = client.prompts_of("")[-1], client.prompts_of("take_turn")[0]
     assert f"\n{PROVEN_LIST}\n" in answer and "\nFINDINGS\n" not in answer
     assert "\nFINDINGS\n" in turn and f"\n{PROVEN_LIST}\n" not in turn
+
+
+def test_a_check_that_left_nothing_open_is_answered_without_a_turn(stored):
+    client = investigator()
+    ask(client)
+    assert client.prompts_of("take_turn") == []
+    assert "RATE = 0.5" in client.prompts_of("")[-1]

@@ -17,6 +17,7 @@ from labpilot.agent import (
     case_of,
 )
 from labpilot.api.answering import Shown, make_answerer
+from labpilot.api.best_places import make_best_places
 from labpilot.api.chains import for_task, two_voices
 from labpilot.api.checkpoints import open_saver, prune
 from labpilot.api.claims import make_claims_extractor
@@ -204,6 +205,7 @@ def _parts(
         gate=saved_gate(saved, make_gate(for_task(client, "gate"))),
         halt_answer=halt_answer,
         check_copies=partial(copied, pieces),
+        best_places=make_best_places(),
         choose=make_chooser(for_task(client, "investigate"), pieces),
         search=lambda work, queries, files: search_or_nothing(
             conn, work, queries, sources=files, limit=FIRST_CHUNKS, rank=rank
