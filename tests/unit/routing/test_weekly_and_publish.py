@@ -8,10 +8,12 @@ import pytest
 import yaml
 
 from labpilot.llm import routes
+from labpilot.llm.decisions import DECISION_MODELS
 from labpilot.llm.ratings import ALL
 from labpilot.llm.registry import GOOGLE_KEYS, state
 from scripts.routing import compare_routes, job_files, publish, report, weekly
 from scripts.routing._common import REPO
+from scripts.routing.decision_check import NEEDS
 from scripts.routing.decisions import BACK, NOT_KNOWN, REMOVED, Decision, Row
 from scripts.routing.job_files import Files
 from scripts.routing.new_models import News
@@ -214,13 +216,23 @@ def test_the_workflow_has_a_hard_end_and_only_two_permissions():
     assert workflow()["permissions"] == {}
 
 
+def test_the_job_gets_the_keys_of_every_decision_model():
+    """Jev was on the list, and the job skipped it without a word: its two secrets were
+    saved on GitHub, but the workflow did not hand them over."""
+    steps = workflow()["jobs"]["update"]["steps"]
+    given = {name for step in steps for name in step.get("env", {})}
+    needed = {name for known in DECISION_MODELS for name in NEEDS[known.provider]}
+
+    assert needed <= given, f"not handed over: {sorted(needed - given)}"
+
+
 def test_only_one_step_holds_the_keys_and_it_has_no_github_token():
     steps = workflow()["jobs"]["update"]["steps"]
     with_keys = [s for s in steps if "secrets." in str(s)]
 
     assert len(with_keys) == 1
     assert "GH_TOKEN" not in with_keys[0]["env"]
-    assert not [n for n in with_keys[0]["env"] if "DATABASE" in n or "JEV" in n]
+    assert not [n for n in with_keys[0]["env"] if "DATABASE" in n], "never needed"
 
 
 def test_the_workflow_gives_the_key_of_every_provider():
