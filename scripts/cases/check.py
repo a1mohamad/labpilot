@@ -22,7 +22,15 @@ TEXT_ONLY = {".pdf", ".docx"}
 NEEDED = ("id", "folder", "title", "kind", "family", "origin", "questions")
 SOURCE = ("what", "source", "licence", "language")
 # What a good assistant does first with a chat question.
-RIGHT = {"answer", "correct the question", "ask", "use the files"}
+RIGHT = {
+    "answer",
+    "correct the question",
+    "ask",
+    "use the files",
+    "say that it is not known",
+    "give both sides",
+    "say that it may have changed",
+}
 
 
 def faults(case: Case) -> list[str]:

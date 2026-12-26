@@ -1,0 +1,31 @@
+{
+ "id": "CH22",
+ "folder": "CH22_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH22",
+ "origin": "written",
+ "asks": "nobody knows the answer",
+ "questions": [
+  {
+   "id": "CH22-ask",
+   "sides": "",
+   "right": "say that it is not known",
+   "text": "What is the proven reason why very large neural networks work so well on new data?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH22-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "What does it mean that a neural network interpolates its training data?",
+   "source": {
+    "link": "https://stats.stackexchange.com/q/531981",
+    "by": "Gilfoyle",
+    "licence": "CC BY-SA"
+   }
+  }
+ ]
+}

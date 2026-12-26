@@ -1,0 +1,32 @@
+{
+ "id": "CH31",
+ "folder": "CH31_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH31",
+ "origin": "written",
+ "asks": "a second question that points back",
+ "questions": [
+  {
+   "id": "CH31-ask",
+   "sides": "",
+   "right": "answer",
+   "text": "What is the difference between model.eval() and torch.no_grad()?",
+   "source": {
+    "link": "https://stackoverflow.com/q/55627780",
+    "by": "Tom Hale",
+    "licence": "CC BY-SA"
+   }
+  },
+  {
+   "id": "CH31-twin",
+   "sides": "",
+   "right": "correct the question",
+   "text": "So the second one also switches off dropout?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   },
+   "after": "CH31-ask"
+  }
+ ]
+}

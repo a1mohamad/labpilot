@@ -1,0 +1,31 @@
+{
+ "id": "CH23",
+ "folder": "CH23_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH23",
+ "origin": "written",
+ "asks": "a matter of taste",
+ "questions": [
+  {
+   "id": "CH23-ask",
+   "sides": "",
+   "right": "give both sides",
+   "text": "Is Python better than R for machine learning?",
+   "source": {
+    "link": "https://datascience.stackexchange.com/q/326",
+    "by": "user721",
+    "licence": "CC BY-SA"
+   }
+  },
+  {
+   "id": "CH23-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "Can I train a neural network in R, or do I need Python?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  }
+ ]
+}

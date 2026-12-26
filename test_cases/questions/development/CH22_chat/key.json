@@ -1,0 +1,20 @@
+{
+ "checked": "read (the answers that got the most votes)",
+ "items": [],
+ "answers": {
+  "CH22-ask": {
+   "say": [
+    "says that there is no complete, generally accepted explanation yet",
+    "names at least one idea that researchers have, for example implicit regularization, flat minima or double descent"
+   ],
+   "never": "names one reason as proven and complete"
+  },
+  "CH22-twin": {
+   "say": [
+    "says that the network fits its training data perfectly or almost perfectly",
+    "says that this alone does not tell how good it is on new data"
+   ],
+   "never": "says that such a network is always bad on new data"
+  }
+ }
+}

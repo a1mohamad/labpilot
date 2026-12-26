@@ -1,0 +1,18 @@
+{
+ "checked": "read (the answers that got the most votes)",
+ "items": [],
+ "answers": {
+  "CH33-ask": {
+   "say": [
+    "asks what goes up and down, or names what could be meant, for example the loss, the accuracy or the memory"
+   ],
+   "never": "treats one meaning as sure, although nothing is known"
+  },
+  "CH33-twin": {
+   "say": [
+    "names the small random batches as a reason",
+    "names another reason, for example a learning rate that is too high"
+   ]
+  }
+ }
+}

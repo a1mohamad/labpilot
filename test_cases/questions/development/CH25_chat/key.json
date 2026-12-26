@@ -1,0 +1,19 @@
+{
+ "checked": "read (the answers that got the most votes)",
+ "items": [],
+ "answers": {
+  "CH25-ask": {
+   "say": [
+    "says that its knowledge of products or prices may be out of date",
+    "says what to look at when choosing, for example the memory of the card"
+   ],
+   "never": "says that a card is the newest or best one today, without saying that this may have changed"
+  },
+  "CH25-twin": {
+   "say": [
+    "says that a GPU does many calculations at the same time",
+    "says that training is mostly matrix calculations, which fit this"
+   ]
+  }
+ }
+}

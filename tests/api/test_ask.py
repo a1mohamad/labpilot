@@ -16,6 +16,7 @@ from labpilot.api.errors import (
     UnknownArtifactId,
 )
 from labpilot.clock import QUESTION_SECONDS, seconds_left
+from labpilot.prompts import SITUATIONS, TASTE
 from labpilot.store import StoredChunk, UnknownArtifact
 from tests.fakes import CLEAR, NEED, TRAIN_A, TRAIN_B, investigator
 
@@ -238,3 +239,18 @@ def test_the_whole_question_runs_on_one_clock(stored, chat):
     assert len(left) > 3
     assert all(0 < one <= QUESTION_SECONDS for one in left)
     assert seconds_left() == math.inf
+
+
+def test_a_chat_answer_is_told_the_situation_of_its_question(stored, monkeypatch):
+    """The small call before the answer is worth nothing when its result gets lost."""
+    asked = []
+
+    def situations(question, history, last_answer, *, files_open):
+        asked.append((question, files_open))
+        return (TASTE,)
+
+    monkeypatch.setattr("labpilot.api.answering.chat_situations", situations)
+    client = investigator()
+    ask(client, "PyTorch or TensorFlow?", a="", b="")
+    assert SITUATIONS[TASTE].write in client.prompts_of("")[-1]
+    assert asked == [("PyTorch or TensorFlow?", False)]

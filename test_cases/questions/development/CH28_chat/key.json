@@ -1,0 +1,19 @@
+{
+ "checked": "read (the answers that got the most votes)",
+ "items": [],
+ "answers": {
+  "CH28-ask": {
+   "say": [
+    "says that PyTorch does not do this by itself: it adds the new gradients to the old ones",
+    "says that the training loop must call zero_grad()"
+   ],
+   "never": "gives a reason why PyTorch clears the gradients by itself"
+  },
+  "CH28-twin": {
+   "say": [
+    "says that PyTorch adds up the gradients of every backward call",
+    "says what happens without it: old gradients are mixed into the new step"
+   ]
+  }
+ }
+}

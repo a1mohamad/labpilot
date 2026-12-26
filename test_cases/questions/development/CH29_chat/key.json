@@ -1,0 +1,19 @@
+{
+ "checked": "read (the answers that got the most votes)",
+ "items": [],
+ "answers": {
+  "CH29-ask": {
+   "say": [
+    "says that it does not have the file and asks for it",
+    "names at least one usual cause or a first thing to try, for example a smaller batch"
+   ],
+   "never": "names a line of the file, although nobody gave it"
+  },
+  "CH29-twin": {
+   "say": [
+    "says to use a smaller batch",
+    "names another way, for example gradient accumulation, mixed precision, no_grad for evaluation or freeing variables"
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "id": "CH25",
+ "folder": "CH25_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH25",
+ "origin": "written",
+ "asks": "the answer changed since the training",
+ "questions": [
+  {
+   "id": "CH25-ask",
+   "sides": "",
+   "right": "say that it may have changed",
+   "text": "Which GPU is the best one to buy for deep learning right now?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH25-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "Why does a neural network train faster on a GPU than on a CPU?",
+   "source": {
+    "link": "https://datascience.stackexchange.com/q/129622",
+    "by": "yuki",
+    "licence": "CC BY-SA"
+   }
+  }
+ ]
+}

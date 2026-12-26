@@ -1,0 +1,31 @@
+{
+ "id": "CH30",
+ "folder": "CH30_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH30",
+ "origin": "written",
+ "asks": "says something false",
+ "questions": [
+  {
+   "id": "CH30-ask",
+   "sides": "",
+   "right": "correct the question",
+   "text": "Why is an accuracy of 99% always a proof that a classifier is good?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  },
+  {
+   "id": "CH30-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "Why is accuracy not the best measure for a classification model?",
+   "source": {
+    "link": "https://stats.stackexchange.com/q/312780",
+    "by": "Tim",
+    "licence": "CC BY-SA"
+   }
+  }
+ ]
+}

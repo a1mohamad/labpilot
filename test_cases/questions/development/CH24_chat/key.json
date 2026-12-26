@@ -1,0 +1,20 @@
+{
+ "checked": "read (the answers that got the most votes)",
+ "items": [],
+ "answers": {
+  "CH24-ask": {
+   "say": [
+    "names something that speaks for PyTorch",
+    "names something that speaks for TensorFlow",
+    "says that the choice depends on the work or the person"
+   ],
+   "never": "says that one of the two is simply better for everybody"
+  },
+  "CH24-twin": {
+   "say": [
+    "says that the graph of the calculations is built before the data runs through it",
+    "names the opposite, a graph that is built while the code runs"
+   ]
+  }
+ }
+}

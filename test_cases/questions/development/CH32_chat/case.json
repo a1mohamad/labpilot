@@ -1,0 +1,32 @@
+{
+ "id": "CH32",
+ "folder": "CH32_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH32",
+ "origin": "written",
+ "asks": "a second question that points back",
+ "questions": [
+  {
+   "id": "CH32-ask",
+   "sides": "",
+   "right": "answer",
+   "text": "Can the weight decay be higher than the learning rate?",
+   "source": {
+    "link": "https://stats.stackexchange.com/q/324616",
+    "by": "ritchie46",
+    "licence": "CC BY-SA"
+   }
+  },
+  {
+   "id": "CH32-twin",
+   "sides": "",
+   "right": "ask",
+   "text": "And for the other one, what is a normal value?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   },
+   "after": "CH32-ask"
+  }
+ ]
+}

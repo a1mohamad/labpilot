@@ -1,0 +1,31 @@
+{
+ "id": "CH27",
+ "folder": "CH27_chat",
+ "title": "Two chat questions",
+ "kind": "chat",
+ "family": "chat CH27",
+ "origin": "written",
+ "asks": "says something false",
+ "questions": [
+  {
+   "id": "CH27-ask",
+   "sides": "",
+   "right": "correct the question",
+   "text": "Why must I scale my data before I train a random forest?",
+   "source": {
+    "link": "https://stackoverflow.com/q/8961586",
+    "by": "gutompf",
+    "licence": "CC BY-SA"
+   }
+  },
+  {
+   "id": "CH27-twin",
+   "sides": "",
+   "right": "answer",
+   "text": "Why must I scale my data before I use k-nearest neighbours?",
+   "source": {
+    "made": "a small change of the other question of this pair"
+   }
+  }
+ ]
+}
