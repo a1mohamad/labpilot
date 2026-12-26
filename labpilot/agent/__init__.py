@@ -9,7 +9,7 @@ from labpilot.agent.bug_check_schema import (
     verdicts_schema,
 )
 from labpilot.agent.cases import Load, case_of
-from labpilot.agent.choose import SIDE_TOKENS, BestPlaces, Choose
+from labpilot.agent.choose import BEST_TOKENS, SIDE_TOKENS, BestPlaces, Choose
 from labpilot.agent.claim import METHOD, RESULT, Claim
 from labpilot.agent.claims_order import RANK_TOOL_NAME, rank_schema, read_order
 from labpilot.agent.claims_schema import (
@@ -114,6 +114,7 @@ from labpilot.agent.turn_schema import (
 from labpilot.agent.work import Work, Works
 
 __all__ = [
+    "BEST_TOKENS",
     "ACTIONS_A_TURN",
     "ANALYZE",
     "Action",

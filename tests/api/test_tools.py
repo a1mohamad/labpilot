@@ -3,7 +3,15 @@
 import psycopg
 import pytest
 
-from labpilot.agent import ANALYZE, BUG_CHECK, COMPARE, PROVEN, Action, Case
+from labpilot.agent import (
+    ANALYZE,
+    BEST_TOKENS,
+    BUG_CHECK,
+    COMPARE,
+    PROVEN,
+    Action,
+    Case,
+)
 from labpilot.agent.finding import PROBABLE
 from labpilot.api.tools import BugCheckTool, CompareTool, ResultsTool, SearchTool
 from labpilot.api.tools import search as search_module
@@ -71,6 +79,87 @@ def test_one_reading_that_fails_keeps_the_other_and_is_named():
     answers = [{"differences": [RATE]}, None]
     look = compare(FakeModel(list_differences=lambda prompt: answers.pop(0)))
     assert len(look.findings) == 1 and look.failed and "did not work" in look.line
+
+
+BEHAVIOUR = "only BEHAVIOUR"
+LINES = {"a_line": "return x * RATE", "b_line": "def train(x):"}
+SECOND = {**RATE, **LINES, "what": "the order"}
+
+
+def with_strong(quick, strong, *, copy=False):
+    tool = CompareTool(
+        quick,
+        lambda works, places: "",
+        strong=strong,
+        changed_copy=lambda works: copy,
+    )
+    return tool.run(WHOLE, CASE)
+
+
+def test_a_strong_model_reads_the_behaviour_too_and_the_lists_are_joined():
+    """In a race the quick model was always first, and the better list was lost."""
+    quick = FakeModel(list_differences={"differences": [RATE]})
+    strong = FakeModel(list_differences={"differences": [SECOND]})
+    look = with_strong(quick, strong)
+    assert {f.what for f in look.findings} == {"the rate", "the order"}
+    assert look.findings[0].what == "the order"
+    assert strong.prompts_of("list_differences") == [
+        prompt for prompt in quick.prompts_of("list_differences") if BEHAVIOUR in prompt
+    ]
+
+
+def test_a_strong_model_that_says_nothing_does_not_make_the_check_fail():
+    quick = FakeModel(list_differences={"differences": [RATE]})
+    look = with_strong(quick, FakeModel())
+    assert len(look.findings) == 2 and not look.failed
+
+
+def test_a_reading_that_only_the_strong_model_did_has_worked():
+    def only_settings(prompt):
+        return None if BEHAVIOUR in prompt else {"differences": [RATE]}
+
+    strong = FakeModel(list_differences={"differences": [SECOND]})
+    look = with_strong(FakeModel(list_differences=only_settings), strong)
+    assert len(look.findings) == 2 and not look.failed
+
+
+def test_a_changed_copy_needs_no_strong_reader():
+    """Code shows its changed lines, and up to four groups would wait for one model."""
+    strong = FakeModel(list_differences={"differences": []})
+    quick = FakeModel(list_differences={"differences": [RATE]})
+    look = with_strong(quick, strong, copy=True)
+    assert strong.prompts == [] and len(look.findings) == 2
+
+
+def test_the_strong_model_reads_only_the_best_places_of_a_big_pair():
+    """More code makes it slower, and the best 12,000 tokens were enough (M131)."""
+    body = "x" * 4_000
+    files = {"big.py": "\n".join(f"def f{n}():\n    '{body}'" for n in range(30))}
+    works = {"A": A, "B": work("B", files)}
+    best_first = works["B"].units_in("big.py")[::-1]
+    quick, strong = (FakeModel(list_differences={"differences": []}) for _ in range(2))
+    tool = CompareTool(quick, lambda works, places: "", strong=strong)
+    action = Action(COMPARE, places=(*A.whole(), *best_first))
+    look = tool.run(action, Case("why?", works))
+    ((_, few),), (_, many) = strong.prompts, quick.prompts[0]
+    assert "def f29()" in few and "def f15()" not in few
+    assert "def f29()" in many and "def f15()" in many
+    assert estimate_tokens(few) < BEST_TOKENS + 4_000 < estimate_tokens(many)
+    assert "RATE = 0.1" in few and not look.failed
+
+
+def test_the_strong_model_never_reads_a_pair_with_an_empty_side():
+    """A long script without functions is over its limit, and nothing in it can be
+    opened alone. With no code of B it would write that B never does a thing."""
+    script = "\n".join(f"step_{n} = {n}  # {'x' * 60}" for n in range(700))
+    works = {"A": work("A", {"a.py": A_CODE * 1_500}), "B": work("B", {"b.py": script})}
+    assert BEST_TOKENS < works["B"].tokens < SIDE_TOKENS
+    quick, strong = (FakeModel(list_differences={"differences": []}) for _ in range(2))
+    tool = CompareTool(quick, lambda works, places: "", strong=strong)
+    places = (works["A"].units_in("a.py")[0], *works["B"].whole())
+    tool.run(Action(COMPARE, places=places), Case("why?", works))
+    ((_, prompt),) = strong.prompts
+    assert "step_699 = 699" in prompt and "def train(x):" in prompt
 
 
 def test_a_small_pair_is_said_to_be_shown_whole():

@@ -63,8 +63,9 @@ class Task:
     simple: bool = False  # strength-1 tiers may serve it, at the end
     alone: bool = False  # no other model step runs at the same time
     then: float = 0.0  # seconds that the step right after it needs (before the answer)
-    # It sends several calls at the same moment, so a tier that takes one at a time
-    # stands behind the others of its group (D241).
+    # A tier that takes one call at a time stands behind the others of its group: the
+    # task sends several calls at the same moment (D241), or it is a small step right
+    # before a check that needs this account, and the account rests after each call.
     crowded: bool = False
 
 
@@ -77,12 +78,12 @@ TASKS: dict[str, Task] = {
     "claims": Task("many", 2, 3_000, 6_000, 11, 45),
     "claims_rank": Task("small", 3, 30_000, 12_000, 1, 40),  # D167, M55
     # the fixed steps before the investigation
-    "rewrite": Task("small", 2, 24_000, 3_000, 1, 30, alone=True),
+    "rewrite": Task("small", 2, 24_000, 3_000, 1, 30, alone=True, crowded=True),
     "decide": Task("small", 2, 2_000, 2_000, 1, 20, simple=True, alone=True),
     "gate": Task("small", 2, 3_000, 3_000, 1, 30, simple=True, alone=True),
     # the agent: its choice of places and its turns, then its tools
     "investigate": Task("turn", 3, 26_000, 6_000, 4, 45, reads_files=True, alone=True),
-    "compare": Task("hidden", 3, 36_000, 14_000, 2, 100, reads_files=True),
+    "compare": Task("hidden", 3, 90_000, 14_000, 2, 100, reads_files=True),
     "bug_check": Task(
         "hidden", 4, 24_000, 14_000, 1, 100, reads_files=True, then=JUDGE_SECONDS
     ),
@@ -449,17 +450,20 @@ def left_out() -> dict[str, str]:
     }
 
 
-# How hard a tier thinks before the answer a person waits for. Measured 2026-11-24
-# on one real two-file prompt: DeepSeek V4.1 Flash wrote 9,934 thinking tokens at
-# "low" (77 s) and 15,764 at "medium" (121 s) for a report of 3,000 to 5,000.
-ANSWER_EFFORT = "low"
+# The tasks whose strong tiers think less, beside every answer. An answer: DeepSeek V4.1
+# Flash wrote 9,934 thinking tokens at "low" (77 s) and 15,764 at "medium" (121 s) for
+# one report (2026-11-24). A comparison: MiniMax M3.1 Flash named 45 facts at "low" and
+# 44 at "high" in the 13 questions that both finished, in 21 and 57 seconds; at "high"
+# it did not finish 3 of 16 (M134).
+THINK_LESS = frozenset({"compare"})
+LOW_EFFORT = "low"
 
 
 def _thinking_less(tier):
     body = getattr(tier, "extra_body", None) or {}
     if "reasoning" not in body:
         return tier
-    return replace(tier, extra_body={**body, "reasoning": {"effort": ANSWER_EFFORT}})
+    return replace(tier, extra_body={**body, "reasoning": {"effort": LOW_EFFORT}})
 
 
 # The tasks whose Gemini tiers think at the highest level. Two focused comparison
@@ -500,8 +504,9 @@ def resolve(task_name: str, chain=CHAIN) -> tuple:
     """The tiers of `chain` that the route of this task names, in route order."""
     by_name = {getattr(t, "name", None): t for t in chain}
     found = tuple(by_name[n] for n in ROUTES[task_name].tiers if n in by_name)
+    # Two different settings: a Gemini tier takes a level, the others an effort.
     if task_name in THINK_HARD:
-        return tuple(_thinking_more(t) for t in found)
-    if TASKS[task_name].kind == "answer":
-        return tuple(_thinking_less(t) for t in found)
+        found = tuple(_thinking_more(t) for t in found)
+    if task_name in THINK_LESS or TASKS[task_name].kind == "answer":
+        found = tuple(_thinking_less(t) for t in found)
     return found

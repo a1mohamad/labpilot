@@ -46,6 +46,12 @@ def two_voices(client: Any) -> tuple[Any, Any]:
 # In 35 saved bug checks the strong reader answered 20 times: in 35 to 96 seconds, 18 of
 # them within 85. When it says nothing, the quick reader has been done for a minute.
 STRONG_READER_SECONDS = 85.0
+# The same for a comparison, whose strong model thinks less: it finished all of 16
+# readings in 10 to 44 seconds (M134).
+STRONG_COMPARE_SECONDS = 55.0
+# The account of the strongest free models rests for 8 to 10 seconds after each call. A
+# bug check that did not wait for 2 of them had no strong reader at all (2026-12-26).
+STRONG_READER_WAIT = 10.5
 
 
 def two_readers(client: Any) -> tuple[Any, ...]:
@@ -63,5 +69,26 @@ def two_readers(client: Any) -> tuple[Any, ...]:
     if not quick:
         return (client,)
     seconds = min(client.total_budget, STRONG_READER_SECONDS)
-    strong = replace(client, rescue=(), total_budget=seconds)
+    wait = STRONG_READER_WAIT
+    strong = replace(client, rescue=(), total_budget=seconds, turn_wait=wait)
     return strong, replace(client, chain=quick, rescue=())
+
+
+def compare_readers(client: Any) -> tuple[Any, Any | None]:
+    """(who does both readings, a STRONG model of another family for one more or None).
+
+    A strong model names far more of what the same code shows: 17 of 18 facts where the
+    quick one named 10 (M131). But it needs about 10 seconds more, and in a race the
+    quick one is always first. So nobody races here: the lists are joined.
+    """
+    readers = two_readers(client)
+    if len(readers) < 2:
+        return client, None
+    strong, quick = readers
+    families = {routes.family_of(tier) for tier in quick.chain}
+    others = tuple(t for t in client.chain if routes.family_of(t) not in families)
+    return (
+        # Behind the quick model stand the others, for a day when it is used up.
+        replace(quick, chain=(*quick.chain, *others)),
+        replace(strong, chain=others, total_budget=STRONG_COMPARE_SECONDS),
+    )

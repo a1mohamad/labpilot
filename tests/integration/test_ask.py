@@ -157,7 +157,7 @@ def big_pair(db, embedder, monkeypatch) -> tuple[str, str]:
     monkeypatch.setattr(first_round, "WHOLE_TOKENS", 1_000)
     monkeypatch.setattr(first_round, "READ_WHOLE_TOKENS", 1_000)
     monkeypatch.setattr("labpilot.agent.choose.SMALL_FILE_TOKENS", 500)
-    monkeypatch.setattr("labpilot.api.best_places.SIDE_TOKENS", 1_000)
+    monkeypatch.setattr("labpilot.api.best_places.BEST_TOKENS", 1_000)
 
     def files(rate: float, word: str) -> dict[str, str]:
         body = "".join(f"    {word}_{n} = {word}({n}) * offset\n" for n in range(30))

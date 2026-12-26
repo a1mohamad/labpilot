@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from labpilot.agent import SIDE_TOKENS, Case, TurnError
+from labpilot.agent import BEST_TOKENS, Case, TurnError
 from labpilot.api import best_places as module
 from labpilot.api.best_places import (
     ASKED_A_CALL,
@@ -69,7 +69,7 @@ def test_the_places_come_with_the_best_chance_first_over_all_calls(scored):
 
 def test_a_side_that_is_read_whole_is_not_asked_about(scored):
     best = make_best_places()(Case("why?", {"A": SMALL, "B": big(200)}))
-    assert SMALL.tokens <= SIDE_TOKENS and best["A"] == SMALL.whole()
+    assert SMALL.tokens <= BEST_TOKENS and best["A"] == SMALL.whole()
     assert all("RATE" not in text for text, _ in scored[0])
 
 

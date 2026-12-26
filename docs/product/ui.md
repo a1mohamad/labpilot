@@ -38,9 +38,23 @@ Two slots with NAMES, because the names show the direction of the comparison:
 The page shows the steps as they run, and the thinking of the model while the answer is made. The thinking is never saved: not in the chat, not in the database, not in a later prompt. It is the text of a model and not a fact. Say it honestly: "asking DeepSeek" is true, "DeepSeek is
 thinking" may not be. It needs a channel from the server to the page (SSE), and `llm/_stream.py`, which throws the thinking away today, must hand it on. Open: what to show when several calls run together, and when a provider hides its thinking.
 
-#### Two controls: Effort and Strength (D32)
+#### Two controls: Effort and Strength (D32, D252)
 
-Effort (Low, Medium, High) is how much the model thinks and writes. Strength (Fast, Medium, Strong) is which models may answer. Both start at Medium. Strength is a wish, not a promise, because models fail, so the page always shows which one answered. Today there is one switch, "Fast answer", which leaves out the turns of the agent.
+**Effort** is how much the agent checks. **Strength** (Fast, Medium, Strong) is which models may answer, and it starts at Medium. Strength is a wish, not a promise, because models fail, so the page always shows which one answered. Today there is one switch, "Fast answer".
+
+| # | decision |
+|---|---|
+| **D252** | **Effort has three levels, and all three will exist** (the user, 2026-12-27; it changes the meaning of Effort in D32). A level changes the whole agent, not only the thinking of the last model, so its name is true: who waits longer gets more checking. **The three are designed together, as one balance between accuracy and time.** Normal, or even Quick, may already do the job so well that nothing is left for Deep. Then the levels are moved against each other, or Deep gets another design. No level is dropped. The levels behind the button are designed and measured in a session of their own, after the agent; the button comes with the page of Step 3 |
+
+| level | the first design (nothing is built or measured) |
+|---|---|
+| Quick | the first check, then the answer: today's "Fast answer" |
+| Normal | the agent as it is; the start value |
+| Deep | more checking for more time: for example a second strong reading, more turns, and a longer final answer |
+
+**What is known already.** "Every model thinks more" does not make a Deep: in a comparison "high" found no more than "low" and took almost three times as long ([M134](../step2/44-the-optimization-measured.md)). Another reader does find more: a strong model beside the quick one named 17 of 18 facts, the quick one alone 10 (M131). And some free models think long even when we ask for less.
+
+**Measured for each level:** facts in the notes and in the answer, wrong findings, seconds. The final answer at low, medium and high is part of it (today it is "low").
 
 #### The button "Optimize prompt" (an idea of the user, 2026-10-22)
 

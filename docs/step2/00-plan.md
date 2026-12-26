@@ -28,7 +28,7 @@ still owed. How the agent works today → [the redesign](41-the-redesign.md). Th
 | **D29** | **In force. A fixed form when code reads the answer, plain text when a person reads it** |
 | **D30** | (REPLACED by D172) The planner is a model call and not a list of key words. The questions it answered are asked by DECIDE now, with a decision model |
 | **D31** | **In force. One last node, `respond`, writes every answer**, for 0, 1 and 2 files |
-| **D32** | **Planned for Step 3.** The page gets two controls: Effort (how much the model thinks and writes) and Strength (which models). A request, not a promise, because models fail → [UI](../product/ui.md). Its reasons → [19.8](../archive/step2/19-design-decisions.md#198-two-controls-in-the-ui-effort-and-strength-d32-step-3) |
+| **D32** | **Planned for Step 3.** The page gets two controls: Effort (how much the agent checks, in three levels: D252) and Strength (which models). A request, not a promise, because models fail → [UI](../product/ui.md). Its reasons → [19.8](../archive/step2/19-design-decisions.md#198-two-controls-in-the-ui-effort-and-strength-d32-step-3) |
 | **D33** | **Planned for Step 2.5.** Two kinds of web search: a quick one (one call, only the short texts) and a deep one (read the pages) → [web search](../product/web-search-and-mcp.md) |
 | **D34** | (DONE) A small lesson about function calling |
 

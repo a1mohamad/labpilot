@@ -4,7 +4,7 @@ import pytest
 
 from labpilot.api import asking
 from labpilot.api.answering import Shown
-from labpilot.api.chains import for_task, two_readers, two_voices
+from labpilot.api.chains import compare_readers, for_task, two_readers, two_voices
 from labpilot.api.saved import SavedResults
 from labpilot.llm import CHAIN, LLMClient, LLMError, routes
 from labpilot.llm.routes import ROUTES
@@ -111,12 +111,47 @@ def test_the_second_reader_is_a_quick_model_of_another_family():
     assert set(names(quick.chain)) <= set(names(measured))
     assert strong.rescue == quick.rescue == ()
     assert strong.total_budget < ROUTES["bug_check"].budget
+    # It waits for the account that rests 8 to 10 seconds after a call.
+    assert strong.turn_wait > 10 > quick.turn_wait
 
 
 def test_without_a_quick_model_there_is_one_reader():
     fake = SimpleNamespace(name="fake", model="m")
     assert len(two_readers(LLMClient(chain=(fake,)))) == 1
     assert two_readers("a stand-in") == ("a stand-in",)
+
+
+def test_the_strong_reader_of_a_comparison_never_becomes_the_quick_one():
+    """Else the quick model starts beside a late strong one and always wins."""
+    quick, strong = compare_readers(for_task(LLMClient(), "compare"))
+    fast = {routes.family_of(tier) for tier in quick.rescue or quick.chain[:1]}
+    assert fast.isdisjoint({routes.family_of(tier) for tier in strong.chain})
+    # The slowest of 16 readings took 44 seconds (M134).
+    assert strong.rescue == () and 44 < strong.total_budget <= 60
+    # It waits for the account that rests 8 to 10 seconds after a call.
+    assert strong.turn_wait > 10 > quick.turn_wait
+
+
+def test_the_quick_reader_has_the_others_behind_it_for_a_day_without_quota():
+    whole = for_task(LLMClient(), "compare")
+    quick, strong = compare_readers(whole)
+    assert set(names(quick.chain)) == set(names(whole.chain))
+    assert names(quick.chain)[-len(strong.chain) :] == names(strong.chain)
+
+
+def test_without_a_quick_model_a_comparison_has_one_reader():
+    fake = LLMClient(chain=(SimpleNamespace(name="fake", model="m"),))
+    assert compare_readers(fake) == (fake, None)
+    assert compare_readers("a stand-in") == ("a stand-in", None)
+
+
+def test_the_app_gives_a_comparison_its_strong_reader():
+    client = LLMClient()
+    parts = asking._parts(object(), client, saved=SavedResults(object()), shown=Shown())
+    compare = parts.tools["compare"]._tool
+    assert names(compare._strong.chain) == names(
+        compare_readers(for_task(client, "compare"))[1].chain
+    )
 
 
 def test_the_app_gives_the_bug_check_two_readers_and_two_judges():

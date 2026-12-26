@@ -165,11 +165,34 @@ def test_a_busy_tier_is_asked_after_all_when_nothing_else_answers():
     assert ask(busy, broken, hedge_after=None).text == "busy"
 
 
-def test_after_a_silent_model_its_other_keys_are_asked_last():
-    silent = Tier("silent", model="m", error=LLMError("x", retryable=False, slow=True))
-    twin, other = Tier("twin", model="m"), Tier("other")
+def silent_tier(name, **kw):
+    error = LLMError("no piece", retryable=False, slow=True)
+    return Tier(name, model="m", error=error, **kw)
 
-    assert ask(silent, twin, other).text == "other"
+
+def test_after_a_silent_key_the_next_account_of_the_model_gets_one_chance():
+    """Five healthy keys were passed over for one silent one, and slow models took 100
+    seconds (M133)."""
+    silent, twin, other = silent_tier("silent"), Tier("twin", model="m"), Tier("other")
+
+    assert ask(silent, twin, other).text == "twin"
+    assert other.calls == 0
+
+
+def test_after_two_silent_keys_every_other_model_is_asked_first():
+    first, second = silent_tier("first"), silent_tier("second")
+    third, other = Tier("third", model="m"), Tier("other")
+
+    assert ask(first, second, third, other).text == "other"
+    assert (second.calls, third.calls) == (1, 0)
+
+
+def test_the_same_account_gets_no_chance_after_a_silence():
+    silent = silent_tier("silent", key="ONE")
+    sister, other = Tier("sister", model="m", key="ONE"), Tier("other")
+
+    assert ask(silent, sister, other).text == "other"
+    assert sister.calls == 0
 
 
 def test_a_cut_call_rests_its_tier_and_the_walk_goes_on():

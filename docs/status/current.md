@@ -10,11 +10,13 @@ on `main` since 2026-12-25 ([pull request 5](https://github.com/a1mohamad/labpil
 1. **Running since 2026-12-26:** make it better in accuracy and speed ([issue 16](https://github.com/a1mohamad/labpilot/issues/16)), on the branch `feat/optimize-redesign`, one small pull request for each part.
    What each part gave, the start number and what did not work → **[44, the optimization measured](../step2/44-the-optimization-measured.md)**; the reasons → [43, the plan](../step2/43-the-optimization-plan.md).
    **The most important finding:** the agent of 2026-12-25 named 95 of 117 facts in 119 s (middle), and one single call that reads all the code named 103 in 31 s. So the answer reads much more code now, together with the checked findings.
-   **Still to do:** the start version and the new one side by side (runs 2 and 3), the closed groups, the final test.
+   **Since 2026-12-27:** on large projects the notes of the agent hold 153 of 188 facts, before 138, in about the same time (M136). A strong model reads beside the quick one now (D247).
+   **Still to do:** the bug check (slow and weak), papers, the final answer from the notes, the closed groups, the final test.
    The old slice 14 (decision models on more jobs, with Jev) is part of this work ([D219](../step2/41-the-redesign.md#the-jobs-of-the-decision-models-d182)).
-2. Slice 13: the big measurement of every model on every new task.
+2. **The three levels of Effort: Quick, Normal, Deep** ([D252](../product/ui.md#two-controls-effort-and-strength-d32-d252)), in a session of its own. The numbers of the agent on large projects (M127 to M136) are its start.
+3. Slice 13: the big measurement of every model on every new task.
 
-Next free numbers: **D245, M127, V56**.
+Next free numbers: **D253, M137, V56**.
 
 **The list of models** was renewed by the weekly job on 2026-12-26 (pull request 11): 4 models came, 5 left. A guessed size shut one of them (`deepseek-flash`) out of 8 routes; repaired the same day ([D240](../step3/daily-chain-update.md)).
 

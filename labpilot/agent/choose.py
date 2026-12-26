@@ -18,10 +18,12 @@ from labpilot.timing import in_this_context
 
 logger = logging.getLogger(__name__)
 
-# What one call may read of each side when the work does not fit whole. Both sides stay
-# under 25,000 tokens: answers were fullest with prompts of 15,000 to 30,000 (M88); the
-# old way sent about 31,000 of whole files (M87).
-SIDE_TOKENS = 12_000
+# What the quick model reads of each side when the work does not fit whole: 44 and 43 of
+# 68 facts, where 12,000 gave 38 and 36, for 2 seconds more (M132).
+SIDE_TOKENS = 30_000
+# What a strong model reads of each side: it named 17 of 18 facts with it, and more code
+# makes it slower. The functions of a bigger side are put in order, the best one first.
+BEST_TOKENS = 12_000
 # A chosen file of at most this size is read as it is: about 400 lines. With 2,000 the
 # comparison of two scripts of 4,500 and 3,200 tokens read nine fragments, more tokens
 # than both files, and not the function with the loss (2026-12-25). SIDE_TOKENS still

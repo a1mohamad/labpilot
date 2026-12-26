@@ -13,7 +13,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping, Sequence
 
-from labpilot.agent import SIDE_TOKENS, BestPlaces, Case, Place, TurnError, Work
+from labpilot.agent import BEST_TOKENS, BestPlaces, Case, Place, TurnError, Work
 from labpilot.api.tool_calls import at_once
 from labpilot.ingest import Side
 from labpilot.llm import AllFreeTiersExhausted, decide_with, models_for, yes_no
@@ -41,8 +41,8 @@ MOST_IN_ONE_FILE = 1_500
 
 def make_best_places() -> BestPlaces:
     def best_places(case: Case) -> Mapping[Side, tuple[Place, ...]]:
-        # A side that is read whole needs no choice.
-        big = {s: w for s, w in case.works.items() if w.tokens > SIDE_TOKENS}
+        # A side that every reader reads whole needs no order.
+        big = {s: w for s, w in case.works.items() if w.tokens > BEST_TOKENS}
         held = at_once(lambda work: _within_reach(case.question, work), [*big.values()])
         pieces = dict(zip(big, held, strict=True))
         jobs = [

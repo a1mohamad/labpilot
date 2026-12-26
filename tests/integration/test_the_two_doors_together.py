@@ -234,7 +234,7 @@ def test_a_second_question_searches_the_stored_work_and_never_embeds_it_again(
     """
     monkeypatch.setattr(first_round, "WHOLE_TOKENS", 1_000)
     monkeypatch.setattr(first_round, "READ_WHOLE_TOKENS", 1_000)
-    monkeypatch.setattr("labpilot.api.best_places.SIDE_TOKENS", 1_000)
+    monkeypatch.setattr("labpilot.api.best_places.BEST_TOKENS", 1_000)
     a_id = ingest(api, "paper.md", PAPER, "A")
     b_id = ingest(api, "train.py", a_long_file(20), "B")
     ingested = embedder.documents

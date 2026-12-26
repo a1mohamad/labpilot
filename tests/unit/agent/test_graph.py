@@ -204,7 +204,8 @@ def test_the_best_places_of_a_big_pair_need_no_normal_model_and_no_search():
     run(graph)
     assert "choose" not in graph.calls and "search" not in graph.calls
     (action,) = graph.compare.actions
-    assert {place.name for place in action.on("B")} == {"f3", "f1"}
+    # The best one first: a strong model reads only the first places.
+    assert [place.name for place in action.on("B")] == ["f3", "f1"]
 
 
 def test_the_best_place_is_the_newest_one_so_the_next_steps_read_it_first():

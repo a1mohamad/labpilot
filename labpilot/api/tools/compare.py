@@ -1,6 +1,7 @@
 """COMPARE: some pieces of A with some pieces of B, always both ways (D173).
 
-Two readings with different jobs run at the same time (M84). Every line that a model
+Two readings with different jobs run at the same time (M84), and beside them a strong
+model does the second one again (D247). Every line that a model
 quotes is looked up in the code, and "the other side does not do it" is searched in the
 whole side, so a finding that reaches the notes has a real proof.
 """
@@ -13,6 +14,7 @@ from dataclasses import replace
 from functools import partial
 
 from labpilot.agent import (
+    BEST_TOKENS,
     COMPARE,
     COMPARE_TOOL_NAME,
     SIDE_TOKENS,
@@ -54,8 +56,15 @@ class CompareTool:
         self,
         client: LLMClient,
         found_by_code: Callable[[Works, tuple[Place, ...]], str],
+        *,
+        strong: LLMClient | None = None,
+        changed_copy: Callable[[Works], bool] = lambda works: False,
     ) -> None:
+        """`strong` reads for the second job too. Not in a `changed_copy`: there code
+        shows the changed lines, and the quick model named every fact."""
         self._client = client
+        self._strong = strong
+        self._changed_copy = changed_copy
         # (works, the places) -> the candidates that code found in those files.
         self._found_by_code = found_by_code
 
@@ -87,14 +96,20 @@ class CompareTool:
             line = "compare: the pieces of one side are too big to show"
             return Look(line, failed=True)
         readings = readings_for(case.works["A"].is_text)
-        ask = partial(self._read, case, places, whole)
-        answers = at_once(ask, readings)
+        jobs = [(self._client, reading, places, whole) for reading in readings]
+        if self._strong is not None and not self._changed_copy(case.works):
+            best = places if whole else self._best(case, places)
+            # First, because of two findings with the same lines the first one stays.
+            jobs.insert(0, (self._strong, readings[-1], best, whole))
+        answers = at_once(partial(self._read, case), jobs)
         found = [one for answer in answers if answer is not None for one in answer]
-        failed = [
-            r.name
-            for r, answer in zip(readings, answers, strict=True)
-            if answer is None
-        ]
+        # A reading that one of its models did has worked.
+        done = {
+            reading.name
+            for (_, reading, *_), answer in zip(jobs, answers, strict=True)
+            if answer is not None
+        }
+        failed = [reading.name for reading in readings if reading.name not in done]
         names = f"{_names(a)} with {_names(b)}"
         if len(failed) == len(readings):
             return Look(f"compare {names}: no model answered", failed=True)
@@ -104,13 +119,23 @@ class CompareTool:
         logger.info("compare v%d: %s", COMPARE_VERSION, line)
         return Look(line, findings=tuple(found), failed=bool(failed))
 
+    def _best(
+        self, case: Case, places: dict[str, tuple[Place, ...]]
+    ) -> dict[str, tuple[Place, ...]]:
+        """The first places of each side, the best ones, that a strong model reads. A
+        side in one big piece is shown as it is: with none of its code a model would
+        write that this side never does a thing."""
+        return {
+            side: within(case.works, named, BEST_TOKENS)[0] or named
+            for side, named in places.items()
+        }
+
     def _read(
         self,
         case: Case,
-        places: dict[str, tuple[Place, ...]],
-        whole: bool,
-        reading: Reading,
+        job: tuple[LLMClient, Reading, dict[str, tuple[Place, ...]], bool],
     ) -> tuple[Finding, ...] | None:
+        client, reading, places, whole = job
         # A whole small work needs no links: everything they point to is there.
         parts = {
             side: [part_of(case.works[side], p, links=not whole) for p in shown]
@@ -125,7 +150,7 @@ class CompareTool:
             found_by_code=self._found_by_code(case.works, (*places["A"], *places["B"])),
         )
         return ask_tool(
-            self._client,
+            client,
             prompt,
             tool=LIST_DIFFERENCES,
             max_tokens=COMPARE_MAX_TOKENS,

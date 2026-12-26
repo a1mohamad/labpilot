@@ -23,8 +23,11 @@ def make_first_check_node(
     def first_check_node(state: State) -> dict[str, Any]:
         case, need, notes = case_of(state, load), state["need"], state["notes"]
         whole = tuple(p for work in case.works.values() for p in work.whole())
-        # For a copy with changes, the changed functions are all there is to compare.
-        places = notes.open if state["copied"] or not state["fits"] else whole
+        if state["copied"]:
+            places = notes.open  # the changed functions are all there is to compare
+        else:
+            # The best one stands last in the notes, and a check reads it first.
+            places = whole if state["fits"] else notes.open[::-1]
         if main_checks(need) == (READ,):
             # Nothing to compute: the code is opened, and the answer or the next turn
             # reads it.
