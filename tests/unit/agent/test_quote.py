@@ -99,3 +99,17 @@ def test_a_number_that_is_cut_in_the_middle_is_not_a_quote(line, quote):
 )
 def test_a_whole_number_is_a_quote_whatever_stands_behind_it(line, quote):
     assert has_quote(line, quote) is True
+
+
+TWO_SIGNS, ONE_SIGN = "y\u0302", "\u0177"  # both are read as "y with a hat"
+
+
+@pytest.mark.parametrize(
+    ("held", "written"), [(TWO_SIGNS, ONE_SIGN), (ONE_SIGN, TWO_SIGNS)]
+)
+def test_a_letter_with_a_hat_is_one_letter_however_it_is_stored(held, written):
+    """12 of 19 suspects about a Julia file were lost as "no such line"."""
+    lines = ["function f(x)", f"  sum({held} .- x)", "end"]
+    assert has_quote("\n".join(lines), f"sum({written} .- x)")
+    assert quoted_lines(lines, f"sum({written} .- x)") == (1, 1)
+    assert not has_quote("\n".join(lines), "sum(y .- x)")

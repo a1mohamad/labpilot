@@ -2,6 +2,8 @@ import re
 from bisect import bisect_left
 from collections.abc import Sequence
 
+from labpilot._text import one_form
+
 _SPACES = re.compile(r"\s+")
 _MARKS = re.compile(r"[\\$*]")
 
@@ -11,6 +13,7 @@ def _plain(text: str) -> str:
     # escaped table pipe, the dollar signs of a formula or the stars of bold text,
     # and it writes one space where the source has a line break. None of these is
     # a wrong quote, so both sides are cleaned in the same way before they meet.
+    text = one_form(text)
     return _SPACES.sub(" ", _MARKS.sub("", text)).strip().casefold()
 
 
