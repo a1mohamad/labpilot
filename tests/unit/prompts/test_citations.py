@@ -194,3 +194,10 @@ def test_two_citations_in_one_bracket_are_two(word):
     # One answer wrote six of them with "vs", and none could be opened.
     answer = f'[B-8 "x = \\"a\\"" {word} A-6 "y = 2"]'
     assert [chunk_id for chunk_id, _ in find_citations(answer)] == ["B-8", "A-6"]
+
+
+def test_a_letter_that_the_file_stores_in_two_signs_still_resolves():
+    """The page shows the line of the file, letter by letter as it stands there."""
+    chunks = _chunks("a = 1\nloss = y\u0302 - y")
+    found = resolve("B-0", "loss = \u0177 - y", chunks)
+    assert found.line == 101 and found.text == "loss = y\u0302 - y"
