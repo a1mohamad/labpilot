@@ -8,7 +8,8 @@ from its strength, and a result on few cases is pulled toward that guess (routes
 - the seven tasks of the redesign: scripts/routing/bench_tasks.py on 2026-12-25, one
   run, each model alone, five to seven real prompts of the development pairs and the
   clean cases; "judge" counts every verdict on suspects with a proven truth (M95 and
-  M97 on docs page 42). The big test of all models is slice 13."""
+  M97 on docs page 42). Solar Mini was measured on 2026-12-27 at the effort "low", as it
+  is used (M137). The big test of all models is slice 13."""
 
 ACCURACY: dict[str, dict[str, tuple[float, float, int]]] = {
     "claims": {
@@ -145,6 +146,7 @@ ACCURACY: dict[str, dict[str, tuple[float, float, int]]] = {
         "MiniMax M3.1 Flash": (0.80, 10.9, 5),
     },
     "compare": {
+        "solar-mini-4.5": (1.00, 15.8, 6),
         "MiniMax M3.1 Flash": (0.98, 22.5, 7),
         "DeepSeek V4.1 Flash": (0.86, 41.2, 7),
         "Gemini 3.5 Flash-Lite": (0.77, 5.2, 7),

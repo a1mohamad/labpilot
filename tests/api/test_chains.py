@@ -132,6 +132,17 @@ def test_the_strong_reader_of_a_comparison_never_becomes_the_quick_one():
     assert strong.turn_wait > 10 > quick.turn_wait
 
 
+def test_a_late_strong_reader_gets_help_from_another_account():
+    """One silent account held a comparison for up to 40 seconds (M137)."""
+    _, strong = compare_readers(for_task(LLMClient(), "compare"))
+    first = strong.chain[0]
+    # The slowest of 16 readings took 21 seconds, so help is rare.
+    assert 15 <= strong.hedge_after < strong.total_budget / 2
+    assert routes.family_of(first) == "solar-mini-4.5"
+    helper = next(t for t in strong.chain if t.api_key_env != first.api_key_env)
+    assert routes.family_of(helper) == "MiniMax M3.1 Flash"
+
+
 def test_the_quick_reader_has_the_others_behind_it_for_a_day_without_quota():
     whole = for_task(LLMClient(), "compare")
     quick, strong = compare_readers(whole)

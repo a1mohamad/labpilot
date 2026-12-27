@@ -1,8 +1,12 @@
 import pytest
 
-from labpilot.agent.compare_schema import read_differences
+from labpilot.agent.compare_schema import (
+    MOST_KEPT,
+    compare_schema,
+    read_differences,
+)
 from labpilot.agent.errors import DifferencesError
-from labpilot.agent.finding import MAY_CHANGE, PROBABLE, PROVEN
+from labpilot.agent.finding import CHANGES, MAY_CHANGE, NOTHING, PROBABLE, PROVEN
 from labpilot.agent.work import Work
 from labpilot.ingest import Chunk
 from tests.fakes import work
@@ -138,3 +142,44 @@ def test_only_the_quoted_line_counts_and_not_its_neighbour():
     assert (seed.sure, seed.how) == (PROVEN, "faster")
     (batch,) = read(item(b_line="batch=256,"), works=works)
     assert batch.sure == PROBABLE
+
+
+def long_list(count, **given):
+    """A work with `count` settings, and one difference for each of them."""
+    code = {s: "".join(f"V{n} = {n}{s}\n" for n in range(count)) for s in ("1", "2")}
+    works = {"A": work("A", {"a.py": code["1"]}), "B": work("B", {"b.py": code["2"]})}
+    rows = [
+        item(a_line=f"V{n} = {n}1", b_line=f"V{n} = {n}2", what=f"setting {n}", **given)
+        for n in range(count)
+    ]
+    return works, rows
+
+
+def test_of_a_list_that_is_too_long_the_ones_that_matter_most_stay():
+    """One of 16 lists had 66 rows, and most of them changed nothing (M137)."""
+    works, rows = long_list(MOST_KEPT + 5, effect=NOTHING)
+    rows[-1]["effect"] = CHANGES
+    rows[-2]["effect"] = MAY_CHANGE
+    found = read(*rows, works=works)
+    assert len(found) == MOST_KEPT
+    assert [f.effect for f in found[:3]] == [CHANGES, MAY_CHANGE, NOTHING]
+
+
+def test_repeats_do_not_use_up_the_room_of_a_long_list():
+    works, rows = long_list(MOST_KEPT)
+    found = read(*[rows[0]] * 9, *rows, works=works)
+    assert len({f.what for f in found}) == MOST_KEPT
+
+
+def test_a_list_that_is_not_too_long_stays_as_the_model_wrote_it():
+    works, rows = long_list(MOST_KEPT)
+    rows[0]["effect"] = NOTHING
+    whats = [f.what for f in read(*rows, works=works)]
+    assert whats == [row["what"] for row in rows]
+
+
+def test_the_form_asks_for_the_two_lines():
+    """A finding without a line is thrown away. A model that thinks little left them all
+    out, because the form did not ask for them (M137)."""
+    form = compare_schema()["properties"]["differences"]["items"]
+    assert {"a_line", "b_line"} <= set(form["required"])
