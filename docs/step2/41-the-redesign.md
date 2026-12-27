@@ -65,7 +65,7 @@ that need a model or the database are handed in by `api/asking.py` (`Parts`).
 | A and B, the question is about one side | only the tools for that side |
 | A is a paper, B is code | compare works on the claims and the code |
 | small pair (both works together at most 30,000 tokens, D205) | nothing to choose: compare reads all the code, and the answer too; a turn only when a check did not work (D232) |
-| big pair | the best functions of each side (D231, D245): up to 30,000 tokens a side for the quick reader, the best 12,000 for the strong one (D247, D249) |
+| big pair | the best functions of each side (D231, D245): up to 30,000 tokens a side for the quick reader, the best 12,000 for a strong one; two strong models on two accounts stand ready (D247, D249, D253) |
 | one small file | read whole |
 | files of B that are copies of A | code already gives the changed places |
 | "find ALL bugs", "list EVERY difference" | the full check: code goes over all the files (D178) |
