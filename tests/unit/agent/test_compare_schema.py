@@ -157,12 +157,22 @@ def long_list(count, **given):
 
 def test_of_a_list_that_is_too_long_the_ones_that_matter_most_stay():
     """One of 16 lists had 66 rows, and most of them changed nothing (M137)."""
-    works, rows = long_list(MOST_KEPT + 5, effect=NOTHING)
+    works, rows = long_list(MOST_KEPT + 5, effect=MAY_CHANGE)
     rows[-1]["effect"] = CHANGES
-    rows[-2]["effect"] = MAY_CHANGE
     found = read(*rows, works=works)
     assert len(found) == MOST_KEPT
-    assert [f.effect for f in found[:3]] == [CHANGES, MAY_CHANGE, NOTHING]
+    assert [f.effect for f in found[:2]] == [CHANGES, MAY_CHANGE]
+
+
+def test_a_difference_that_changes_nothing_by_its_own_words_is_left_out():
+    """ "B's alphabet matches A's, this changes nothing": 7 of 15 findings about a
+    faithful copy were like that, and in 282 facts none of them held one (M140)."""
+    real = item(b_line="RATE = 0.5")
+    assert [f.effect for f in read({**real, "effect": NOTHING}, real)] == [CHANGES]
+
+
+def test_a_list_of_things_that_change_nothing_is_a_good_answer():
+    assert read(item(b_line="RATE = 0.5", effect=NOTHING)) == ()
 
 
 def test_repeats_do_not_use_up_the_room_of_a_long_list():
@@ -173,7 +183,7 @@ def test_repeats_do_not_use_up_the_room_of_a_long_list():
 
 def test_a_list_that_is_not_too_long_stays_as_the_model_wrote_it():
     works, rows = long_list(MOST_KEPT)
-    rows[0]["effect"] = NOTHING
+    rows[0]["effect"] = MAY_CHANGE
     whats = [f.what for f in read(*rows, works=works)]
     assert whats == [row["what"] for row in rows]
 

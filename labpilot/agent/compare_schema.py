@@ -11,6 +11,7 @@ from labpilot.agent.finding import (
     DIFFERENCE,
     EFFECTS,
     MAY_CHANGE,
+    NOTHING,
     PROBABLE,
     PROVEN,
     Finding,
@@ -85,8 +86,8 @@ def read_differences(
     found_by: str,
 ) -> tuple[Finding, ...]:
     """The differences whose lines really stand in the works. An empty list is a good
-    answer. A list in which EVERY line is made up is not: the next model is asked. Of a
-    list that is too long the first ones that matter most stay."""
+    answer. A list in which EVERY line is made up is not: the next model is asked. What
+    changes nothing is left out, and of a long list the ones that matter most stay."""
     items = arguments.get("differences")
     if not isinstance(items, list):
         raise DifferencesError("there is no list of differences")
@@ -104,6 +105,8 @@ def read_differences(
             len(items) - len(found),
             len(items),
         )
+    # By the word of the model itself these are no answer to "why is it different?".
+    found = [one for one in found if one.effect != NOTHING]
     if len(found) > MOST_KEPT:
         logger.info("%d differences from one call: %d stay", len(found), MOST_KEPT)
         found = sorted(without_same(found), key=weight)[:MOST_KEPT]
