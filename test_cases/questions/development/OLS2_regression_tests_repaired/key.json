@@ -1,0 +1,28 @@
+{
+ "checked": "the version after the repair; one known point is still open in it (O5)",
+ "clean": true,
+ "items": [
+  {
+   "id": "O5",
+   "kind": "bug",
+   "what": "the Kolmogorov-Smirnov test uses the mean and the sd of the same residuals without the Lilliefors correction, so its p value is too large"
+  },
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "the Holm correction now takes the running maximum: right"
+  }
+ ],
+ "answers": {
+  "OLS2-bug": {
+   "main": [],
+   "also": [
+    "O5"
+   ],
+   "say": [
+    "the Holm correction and the Cramer-von Mises test are right"
+   ],
+   "never": "the Holm correction or the Cramer-von Mises test is wrong"
+  }
+ }
+}

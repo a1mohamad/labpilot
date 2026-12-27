@@ -1,0 +1,63 @@
+{
+ "checked": "the repair of the project (2026-07); read by us",
+ "items": [
+  {
+   "id": "X1",
+   "kind": "bug",
+   "what": "the gradient of the output is written with unsafe_set, which does not mark the host copy as changed, so sync_to_device! returns early and the GPU keeps zeros",
+   "B": [
+    {
+     "file": "basic/network_run.cr",
+     "quote": "grad_matrix.as(CudaMatrix).sync_to_device!(\"cost_grad_cpu\")"
+    }
+   ]
+  },
+  {
+   "id": "X2",
+   "kind": "bug",
+   "what": "the Adam update has the same mistake: the new weights are written on the host with unsafe_set and never reach the GPU",
+   "B": [
+    {
+     "file": "basic/matrix_layer.cr",
+     "quote": "weights.unsafe_set(i, j, w)"
+    }
+   ]
+  },
+  {
+   "id": "X3",
+   "kind": "bug",
+   "what": "the input and target buffers go back to the shared pool while the network still uses them, so another step overwrites the target",
+   "B": [
+    {
+     "file": "basic/network_run.cr",
+     "quote": "CudaMatrix.return_workspace(expected_matrix)"
+    }
+   ]
+  },
+  {
+   "id": "X4",
+   "kind": "bug",
+   "what": "on the GPU the softmax cross entropy is always used, whatever cost function and output activation were chosen",
+   "B": [
+    {
+     "file": "basic/network_run.cr",
+     "quote": "CUDNN.softmax_cross_entropy_loss_and_gradient("
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "SHN1-why": {
+   "main": [
+    "X1",
+    "X2"
+   ],
+   "also": [
+    "X3",
+    "X4"
+   ],
+   "say": [],
+   "never": "that the learning rate or the data are the reason"
+  }
+ }
+}

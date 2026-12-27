@@ -1,0 +1,25 @@
+{
+ "checked": "a report on the project page (SciCoQA, issue 22); read by us",
+ "items": [
+  {
+   "id": "R1",
+   "kind": "difference",
+   "what": "the next block gets the whole residual minus the backcast of the time-variant part; in the paper it gets only the time-variant part minus its backcast, so the time-invariant part should be gone",
+   "B": [
+    {
+     "file": "models/Koopa.py",
+     "quote": "residual = residual - time_var_backcast"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "KOP1-why": {
+   "main": [
+    "R1"
+   ],
+   "also": [],
+   "say": []
+  }
+ }
+}

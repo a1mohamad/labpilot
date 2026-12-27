@@ -1,0 +1,25 @@
+{
+ "checked": "the repair of the project (2026-10); read by us",
+ "items": [
+  {
+   "id": "L1",
+   "kind": "concept",
+   "what": "the text features are made from ALL columns, and the first one is the label itself, so the model sees the answer in training and in its own test",
+   "B": [
+    {
+     "file": "Trainer/Trainer.cs",
+     "quote": "columns.Select(c => c.Name).ToArray()))"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "LBL1-why": {
+   "main": [
+    "L1"
+   ],
+   "also": [],
+   "say": []
+  }
+ }
+}

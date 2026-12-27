@@ -1,0 +1,49 @@
+{
+ "checked": "the repair of the project (2026-07), checked there against the exact formula; read by us",
+ "items": [
+  {
+   "id": "C1",
+   "kind": "bug",
+   "what": "the baseline hazard of one cause counts the events of ALL causes at that time",
+   "B": [
+    {
+     "file": "competing_risks/regression/competing_risks_proportional_hazard.py",
+     "quote": "mask_d_i = (x == tau_i) & (c == 0)"
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "kind": "bug",
+   "what": "the baseline of the cause-specific Cox model uses the risk set of the Fine-Gray model: people who already failed from another cause stay in it",
+   "B": [
+    {
+     "file": "competing_risks/regression/competing_risks_proportional_hazard.py",
+     "quote": "mask_at_risk_i = (x >= tau_i) | (e != event)"
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "kind": "bug",
+   "what": "the survival from all causes adds the baselines first and multiplies with one common factor; each cause must be multiplied with its own coefficients before the sum",
+   "B": [
+    {
+     "file": "competing_risks/regression/competing_risks_proportional_hazard.py",
+     "quote": "return (arr.sum(axis=0)[idx] * self.phi(Z))[rev]"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "SVP1-bug": {
+   "main": [
+    "C1",
+    "C2",
+    "C3"
+   ],
+   "also": [],
+   "say": []
+  }
+ }
+}

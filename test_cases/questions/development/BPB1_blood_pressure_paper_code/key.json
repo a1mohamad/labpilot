@@ -1,0 +1,44 @@
+{
+ "checked": "a report on the project page (SciCoQA, issue 11); read by us",
+ "items": [
+  {
+   "id": "H1",
+   "kind": "concept",
+   "what": "the tuning function returns the error on the TEST folds, so the settings are chosen with the same data that give the reported result; the paper says that the validation sets are used",
+   "A": [
+    {
+     "file": "paper.md",
+     "quote": "monitoring the MAE performance of validation sets"
+    }
+   ],
+   "B": [
+    {
+     "file": "tune.py",
+     "quote": "return cv_metrics[\"test/sbp_mae\"]"
+    }
+   ]
+  },
+  {
+   "id": "H2",
+   "kind": "bug",
+   "what": "the tuning of the classical models does the same",
+   "B": [
+    {
+     "file": "tune_ml.py",
+     "quote": "return cv_metrics[f\"ts/{target}_mae\"]"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "BPB1-why": {
+   "main": [
+    "H1"
+   ],
+   "also": [
+    "H2"
+   ],
+   "say": []
+  }
+ }
+}

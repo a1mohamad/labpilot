@@ -155,6 +155,7 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | development (core) | ADAM1 | The Adam paper and PyTorch's Adam | paper and code | text and Python | 2 |
 | development (core) | B64 | Base64 and base32: a standard and a TypeScript library | standard and code | text and TypeScript | 1 |
 | development | BG1 | Two recipes to train ResNet-50 | code and code | Python | 1 |
+| development | BPB1 | A benchmark for blood pressure and its code | paper and code | text and Python | 1 |
 | development (core) | C1 | One good file of a library | only B | Python | 1 |
 | development (core) | C2 | The same file twice | code and code | Python | 1 |
 | development | CH1 | Two chat questions | chat | - | 2 |
@@ -176,14 +177,29 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | development | CH4 | Two chat questions | chat | - | 2 |
 | development (core) | CI1 | Two projects that train ResNets on CIFAR-10 | code and code | Python | 1 |
 | development (core) | CYC1 | A notebook about energy use of buildings | only A | notebook | 1 |
+| development | DLB1 | A paper on models that negotiate, and its code | paper and code | text and Python | 1 |
+| development | DRP1 | PPO before and after a rewrite | code and code | Python | 1 |
 | development | F1 | Reinforcement learning: a library and 33 scripts | code and code | Python | 2 |
 | development (core) | FLX1 | The loss functions of a Julia library | only B | Julia | 2 |
+| development | GDP1 | A small neural network library in Go | only B | Go | 1 |
+| development | GDP2 | A small neural network library in Go, repaired | only B | Go | 1 |
+| development | JSM1 | A paper on a sampler and its Julia code | paper and code | text and Julia | 1 |
+| development | KOP1 | A paper on forecasts and its code | paper and code | text and Python | 1 |
+| development | LBL1 | A program that gives labels to issues | only B | C# | 1 |
+| development | LNM1 | Models for data of people over time | only B | Python | 1 |
 | development (core) | MB1 | A paper on learning with a model of the world, and its code | paper and code | text and Python | 1 |
+| development | MCP1 | Integrals by random points | only B | Python | 1 |
+| development | MCP2 | Integrals by random points, repaired | only B | Python | 1 |
 | development (core) | MG1 | A tiny library that computes gradients | only A | Python | 2 |
 | development (core) | MGT1 | The MaskGIT paper and a PyTorch version | paper and code | text and Python | 2 |
 | development (core) | MLP1 | The scores of a C++ machine learning library | only B | C++ | 2 |
+| development | MOR1 | Training code of a language model | only B | Python | 1 |
+| development | MTA1 | A web app that joins the results of many studies | only B | JavaScript | 1 |
 | development | NB1 | Lung X-rays: DenseNet and MobileNet notebooks | notebook and notebook | notebook | 2 |
 | development (core) | NB2 | Lung X-rays: DenseNet and Inception notebooks | notebook and notebook | notebook | 2 |
+| development | OLS1 | Checks for a linear regression | only B | R | 1 |
+| development | OLS2 | Checks for a linear regression, repaired | only B | R | 1 |
+| development | OOD1 | A paper on unknown images and its notebook | paper and notebook | text and notebook | 1 |
 | development (core) | OTP1 | One-time passwords: two standards and a Go library | standard and code | text and Go | 2 |
 | development (core) | P1 | Network events in Rust: a copy in which old faults are back | changed copy | Rust | 1 |
 | development | P2 | A training library: a big copy in which old faults are back | changed copy | Python | 1 |
@@ -191,6 +207,7 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | development (core) | PA1 | The LoRA paper and its own library | paper and code | text and Python | 1 |
 | development | POR1 | The Porter stemmer: C and its PHP port | code and code | C and PHP | 1 |
 | development | PPO1 | PPO: a library and one script | code and code | Python | 1 |
+| development | PTS1 | A paper on forecasts with patches and its code | paper and code | text and Python | 1 |
 | development | PUN1 | Punycode: a standard and the code of the JDK | standard and code | text and Java | 1 |
 | development | R1 | Two TOML libraries | code and code | Go | 1 |
 | development | R2 | Reinforcement learning: the old and the new library | code and code | Python | 1 |
@@ -200,10 +217,16 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | development (core) | S2 | Metrics: a copy in which old faults are back | changed copy | Python | 1 |
 | development | SAC1 | SAC: a library and one script | code and code | Python | 1 |
 | development (core) | SB1 | One library, an old and a new version | changed copy | Python | 1 |
+| development | SCA1 | A paper on capsules and a PyTorch version | paper and code | text and Python | 1 |
 | development (core) | SEM1 | Version numbers: SemVer and a C library | standard and code | text and C | 2 |
 | development (core) | SHL1 | Splitting a command line: Python and its JavaScript port | code and code | Python and JavaScript | 1 |
+| development | SHN1 | A neural network library in Crystal | only B | Crystal | 1 |
+| development | SIG1 | Clock stability: a handbook and a signal library | standard and code | text and Python | 1 |
+| development | SIG2 | Clock stability: the handbook and the repaired library | standard and code | text and Python | 1 |
 | development (core) | SM1 | Two small GPT projects | code and code | Python | 2 |
+| development | SML1 | Training scores in a Java library | only B | Java | 1 |
 | development (core) | SPX1 | A paper about faster agents | only A | text | 2 |
+| development | SVP1 | Survival with several causes of failure | only B | Python | 1 |
 | development (core) | VA1 | A small image generator (VAE): notebook and script | notebook and code | notebook and Python | 1 |
 | development (core) | VAR1 | Running statistics: an article and C# code | paper and code | text and C# | 1 |
 | development | WS1 | WebSocket: a standard and a Go library | standard and code | text and Go | 1 |

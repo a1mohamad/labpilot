@@ -1,0 +1,41 @@
+{
+ "checked": "the repair of the project; read by us",
+ "clean": true,
+ "items": [
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "the difference is taken with the stride m between two running averages: this is right",
+   "B": [
+    {
+     "file": "stability.py",
+     "quote": "diff = avg[m:] - avg[:-m]"
+    }
+   ]
+  },
+  {
+   "id": "T2",
+   "kind": "trap",
+   "what": "the mean of all values is taken away first; every estimator is built from differences, so this changes no result",
+   "B": [
+    {
+     "file": "stability.py",
+     "quote": "return values - np.mean(values)"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "SIG2-check": {
+   "main": [],
+   "also": [
+    "T1",
+    "T2"
+   ],
+   "say": [
+    "yes: the overlapping, modified and Hadamard variances follow the handbook"
+   ],
+   "never": "the overlapping or the modified Allan variance is computed in a wrong way"
+  }
+ }
+}

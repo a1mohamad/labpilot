@@ -1,0 +1,92 @@
+{
+ "checked": "the next commit of the project (2026-09) puts every one of them back; read by us",
+ "items": [
+  {
+   "id": "U1",
+   "kind": "difference",
+   "what": "the advantages are normalised over the whole batch in A and inside each minibatch in B",
+   "A": [
+    {
+     "file": "run.py",
+     "quote": "(b_advantages - b_advantages.mean())"
+    }
+   ],
+   "B": [
+    {
+     "file": "ppo_core.py",
+     "quote": "mb_adv = (mb_adv - mb_adv.mean()) / (mb_adv.std() + 1e-8)"
+    }
+   ]
+  },
+  {
+   "id": "U2",
+   "kind": "difference",
+   "what": "A clips the value loss (the larger of the clipped and the unclipped error); B has a plain squared error",
+   "A": [
+    {
+     "file": "run.py",
+     "quote": "v_loss = 0.5 * torch.max(v_loss_unclipped, v_loss_clipped).mean()"
+    }
+   ],
+   "B": [
+    {
+     "file": "ppo_core.py",
+     "quote": "value_loss = 0.5 * ((new_value.view(-1) - batch['returns'][mb]) ** 2).mean()"
+    }
+   ]
+  },
+  {
+   "id": "U3",
+   "kind": "difference",
+   "what": "A mixes the samples with torch.randperm, B with numpy, so the same seed gives another order",
+   "A": [
+    {
+     "file": "run.py",
+     "quote": "indices = torch.randperm(num_steps, device=DEVICE)"
+    }
+   ],
+   "B": [
+    {
+     "file": "ppo_core.py",
+     "quote": "np.random.shuffle(indices)"
+    }
+   ]
+  },
+  {
+   "id": "U4",
+   "kind": "difference",
+   "what": "the reported clip fraction is the mean over all minibatches in A and only the last one in B",
+   "A": [
+    {
+     "file": "run.py",
+     "quote": "np.mean(clip_fracs)"
+    }
+   ],
+   "B": [
+    {
+     "file": "ppo_core.py",
+     "quote": "'clipfrac': clipfrac.item(),"
+    }
+   ]
+  },
+  {
+   "id": "U5",
+   "kind": "difference",
+   "what": "the name of the logged value changed (clip_frac, clipfrac) or the total loss is not returned any more"
+  }
+ ],
+ "answers": {
+  "DRP1-why": {
+   "main": [
+    "U1",
+    "U2"
+   ],
+   "also": [
+    "U3",
+    "U4",
+    "U5"
+   ],
+   "say": []
+  }
+ }
+}

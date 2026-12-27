@@ -1,0 +1,50 @@
+{
+ "checked": "the repair of the project (2026-08); read by us",
+ "items": [
+  {
+   "id": "Y1",
+   "kind": "bug",
+   "what": "the token perplexity is computed for each batch as exp(loss) and then averaged; it must be exp of the averaged loss, and the mean of exp is always larger",
+   "B": [
+    {
+     "file": "training/train.py",
+     "quote": "acc.setdefault(\"val/ppl_tokens\", []).append(math.exp(min(ce_tok, 20.0)))"
+    }
+   ]
+  },
+  {
+   "id": "Y2",
+   "kind": "bug",
+   "what": "the perplexity of the halting evaluation has the same mistake",
+   "B": [
+    {
+     "file": "training/train.py",
+     "quote": "acc.setdefault(\"val/halt_ppl_tokens\", []).append(math.exp(min(_ceh, 20.0)))"
+    }
+   ]
+  },
+  {
+   "id": "Y3",
+   "kind": "fact",
+   "what": "the normal perplexity is exp of the mean loss, so the two numbers cannot be compared",
+   "B": [
+    {
+     "file": "training/train.py",
+     "quote": "return avg, math.exp(min(avg, 20.0))"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "MOR1-why": {
+   "main": [
+    "Y1"
+   ],
+   "also": [
+    "Y2",
+    "Y3"
+   ],
+   "say": []
+  }
+ }
+}

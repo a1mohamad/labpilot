@@ -1,0 +1,42 @@
+{
+ "id": "JSM1",
+ "folder": "JSM1_smc2_paper_julia",
+ "title": "A paper on a sampler and its Julia code",
+ "kind": "paper and code",
+ "family": "smc sampler",
+ "origin": "real",
+ "core": false,
+ "A": {
+  "source": "https://arxiv.org/pdf/1101.1528",
+  "url": "https://arxiv.org/pdf/1101.1528",
+  "as": "paper.pdf",
+  "what": "SMC^2 (Chopin, Jacob, Papaspiliopoulos)",
+  "licence": "arXiv, only on this computer",
+  "language": "text"
+ },
+ "B": {
+  "source": "https://github.com/FriedmanJP/MacroEconometricModels.jl",
+  "commit": "37c320a2dafbfd5331cbd8936e032c340d7ef274",
+  "licence": "GPL-3.0",
+  "language": "Julia",
+  "what": "the Bayesian estimation of MacroEconometricModels.jl",
+  "strip": "src/dsge/",
+  "files": [
+   "src/dsge/bayes_estimation.jl",
+   "src/dsge/bayes_types.jl",
+   "src/dsge/estimation.jl",
+   "src/dsge/kalman_dsge.jl",
+   "src/dsge/particle_filter.jl",
+   "src/dsge/simulation.jl",
+   "src/dsge/smc.jl",
+   "src/dsge/smoother.jl"
+  ]
+ },
+ "questions": [
+  {
+   "id": "JSM1-why",
+   "sides": "AB",
+   "text": "My sampler makes the number of inner particles bigger again and again, although the model is simple. Do I follow the paper here?"
+  }
+ ]
+}

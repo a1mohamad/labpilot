@@ -1,0 +1,32 @@
+{
+ "id": "LNM1",
+ "folder": "LNM1_panel_models_python",
+ "title": "Models for data of people over time",
+ "kind": "only B",
+ "family": "panel models",
+ "origin": "real",
+ "core": false,
+ "B": {
+  "source": "https://github.com/bashtage/linearmodels",
+  "commit": "1782b62dac33a726dfbc62749f9641d346bf2420",
+  "licence": "NCSA",
+  "language": "Python",
+  "what": "linearmodels.panel",
+  "strip": "linearmodels/",
+  "files": [
+   "linearmodels/panel/__init__.py",
+   "linearmodels/panel/covariance.py",
+   "linearmodels/panel/data.py",
+   "linearmodels/panel/model.py",
+   "linearmodels/panel/results.py",
+   "linearmodels/panel/utility.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "LNM1-why",
+   "sides": "B",
+   "text": "My random effects model gives a slightly other variance and other coefficients than plm in R, but only when some columns never change over time for a person. Why?"
+  }
+ ]
+}

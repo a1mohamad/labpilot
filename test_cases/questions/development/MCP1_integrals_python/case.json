@@ -1,0 +1,47 @@
+{
+ "id": "MCP1",
+ "folder": "MCP1_integrals_python",
+ "title": "Integrals by random points",
+ "kind": "only B",
+ "family": "monte carlo integrals",
+ "origin": "real",
+ "core": false,
+ "B": {
+  "source": "https://github.com/zzhang0123/mcpost",
+  "commit": "a03b536ddf4549915276c8ee0304baa3f7bae23d",
+  "licence": "MIT",
+  "language": "Python",
+  "what": "mcpost",
+  "strip": "mcpost/",
+  "files": [
+   "mcpost/__init__.py",
+   "mcpost/_version.py",
+   "mcpost/gsa/__init__.py",
+   "mcpost/gsa/base.py",
+   "mcpost/gsa/chunked_pipeline.py",
+   "mcpost/gsa/kernels.py",
+   "mcpost/gsa/metrics.py",
+   "mcpost/gsa/pipeline.py",
+   "mcpost/gsa/plotting.py",
+   "mcpost/integration/__init__.py",
+   "mcpost/integration/base.py",
+   "mcpost/integration/chunked_integration.py",
+   "mcpost/integration/importance.py",
+   "mcpost/integration/monte_carlo.py",
+   "mcpost/integration/quasi_monte_carlo.py",
+   "mcpost/utils/__init__.py",
+   "mcpost/utils/chunked.py",
+   "mcpost/utils/config.py",
+   "mcpost/utils/data.py",
+   "mcpost/utils/profiling.py",
+   "mcpost/utils/validation.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "MCP1-bug",
+   "sides": "B",
+   "text": "I tested my integration library on a box where I know the answer. One function gives the right number, another one is more than a hundred times too big. Why, and can I trust the rest?"
+  }
+ ]
+}

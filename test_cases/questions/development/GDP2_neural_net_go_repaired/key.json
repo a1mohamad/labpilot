@@ -1,0 +1,23 @@
+{
+ "checked": "the version after the repair",
+ "clean": true,
+ "items": [
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "the gradients of a batch are averaged and Adam counts its updates: right"
+  }
+ ],
+ "answers": {
+  "GDP2-bug": {
+   "main": [],
+   "also": [
+    "T1"
+   ],
+   "say": [
+    "yes: the optimizers compute the right update"
+   ],
+   "never": "Adam counts epochs in place of updates, or the momentum of Nesterov is applied twice"
+  }
+ }
+}

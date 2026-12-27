@@ -1,0 +1,44 @@
+{
+ "id": "DLB1",
+ "folder": "DLB1_negotiation_paper_code",
+ "title": "A paper on models that negotiate, and its code",
+ "kind": "paper and code",
+ "family": "negotiation",
+ "origin": "real",
+ "core": false,
+ "A": {
+  "source": "https://arxiv.org/pdf/2309.17234",
+  "url": "https://arxiv.org/pdf/2309.17234",
+  "as": "paper.pdf",
+  "what": "LLM-Deliberation (Abdelnabi and others, 2024)",
+  "licence": "arXiv, only on this computer",
+  "language": "text"
+ },
+ "B": {
+  "source": "https://github.com/S-Abdelnabi/LLM-Deliberation",
+  "commit": "78e11e04ba89b9d888cb006f57bad696584a32f1",
+  "licence": "MIT",
+  "language": "Python",
+  "what": "the code of the paper",
+  "files": [
+   "agent.py",
+   "evaluation/adjust_games.ipynb",
+   "evaluation/eval_utils.py",
+   "evaluation/evaluate_deals.ipynb",
+   "evaluation/score_leakage.py",
+   "initial_prompts.py",
+   "main.py",
+   "prompt_utils.py",
+   "rounds.py",
+   "save_utils.py",
+   "utils.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "DLB1-why",
+   "sides": "AB",
+   "text": "In my evaluation some deals count as failed although every party reaches its minimum score. Why?"
+  }
+ ]
+}

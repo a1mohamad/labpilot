@@ -1,0 +1,51 @@
+{
+ "id": "SHN1",
+ "folder": "SHN1_neural_net_crystal",
+ "title": "A neural network library in Crystal",
+ "kind": "only B",
+ "family": "neural net in crystal",
+ "origin": "real",
+ "core": false,
+ "B": {
+  "source": "https://github.com/BrightSec/shainet",
+  "commit": "e6a41287d3b846b65c7ef893118b0e668edac1cf",
+  "licence": "MIT",
+  "language": "Crystal",
+  "what": "SHAInet",
+  "strip": "src/shainet/",
+  "files": [
+   "src/shainet/autograd/grad_matrix.cr",
+   "src/shainet/autograd/tensor.cr",
+   "src/shainet/basic/exceptions.cr",
+   "src/shainet/basic/matrix_layer.cr",
+   "src/shainet/basic/network_run.cr",
+   "src/shainet/basic/network_setup.cr",
+   "src/shainet/cuda.cr",
+   "src/shainet/cuda_stub.cr",
+   "src/shainet/data/data.cr",
+   "src/shainet/data/json_data.cr",
+   "src/shainet/data/streaming_data.cr",
+   "src/shainet/data/test_data.cr",
+   "src/shainet/data/training_data.cr",
+   "src/shainet/math/batch_processor.cr",
+   "src/shainet/math/cuda_matrix.cr",
+   "src/shainet/math/cuda_matrix_ext.cr",
+   "src/shainet/math/cuda_tensor_matrix.cr",
+   "src/shainet/math/functions.cr",
+   "src/shainet/math/gpu_memory.cr",
+   "src/shainet/math/q4_cuda_matrix.cr",
+   "src/shainet/math/q4_host_matrix.cr",
+   "src/shainet/math/quantized_cuda_matrix.cr",
+   "src/shainet/math/random_normal.cr",
+   "src/shainet/math/simple_matrix.cr",
+   "src/shainet/math/tensor_matrix.cr"
+  ]
+ },
+ "questions": [
+  {
+   "id": "SHN1-why",
+   "sides": "B",
+   "text": "On the GPU my network does not learn at all, the error is the same in every epoch. The same code learns on the CPU. Why?"
+  }
+ ]
+}

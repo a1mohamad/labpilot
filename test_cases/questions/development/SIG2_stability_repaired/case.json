@@ -1,0 +1,46 @@
+{
+ "id": "SIG2",
+ "folder": "SIG2_stability_repaired",
+ "title": "Clock stability: the handbook and the repaired library",
+ "kind": "standard and code",
+ "family": "clock stability",
+ "origin": "real",
+ "core": false,
+ "A": {
+  "source": "https://tf.nist.gov/general/pdf/2220.pdf",
+  "url": "https://tf.nist.gov/general/pdf/2220.pdf",
+  "as": "handbook.pdf",
+  "what": "NIST SP 1065, Handbook of Frequency Stability Analysis",
+  "licence": "public domain (US government)",
+  "language": "text"
+ },
+ "B": {
+  "source": "https://github.com/DataLab-Platform/Sigima",
+  "commit": "de1085d44d6ef2de58c652123f96c4dd75aa3da3",
+  "licence": "BSD-3-Clause",
+  "language": "Python",
+  "what": "the signal tools of Sigima, after a repair",
+  "strip": "sigima/tools/signal/",
+  "files": [
+   "sigima/tools/signal/__init__.py",
+   "sigima/tools/signal/dynamic.py",
+   "sigima/tools/signal/features.py",
+   "sigima/tools/signal/filtering.py",
+   "sigima/tools/signal/fitting.py",
+   "sigima/tools/signal/fourier.py",
+   "sigima/tools/signal/interpolation.py",
+   "sigima/tools/signal/peakdetection.py",
+   "sigima/tools/signal/pulse.py",
+   "sigima/tools/signal/scaling.py",
+   "sigima/tools/signal/stability.py",
+   "sigima/tools/signal/windowing.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "SIG2-check",
+   "sides": "AB",
+   "text": "Do my functions for clock stability compute what the handbook says?"
+  }
+ ]
+}

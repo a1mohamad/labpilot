@@ -1,0 +1,44 @@
+{
+ "id": "GDP2",
+ "folder": "GDP2_neural_net_go_repaired",
+ "title": "A small neural network library in Go, repaired",
+ "kind": "only B",
+ "family": "neural net in go",
+ "origin": "real",
+ "core": false,
+ "B": {
+  "source": "https://github.com/patrikeh/go-deep",
+  "commit": "96368e17a98241d009d70e0608f9401d78b92cf6",
+  "licence": "MIT",
+  "language": "Go",
+  "what": "go-deep, after a repair",
+  "files": [
+   "activation.go",
+   "config.go",
+   "examples/internal/dataset/dataset.go",
+   "examples/mnist/mnist.go",
+   "examples/wines/wines.go",
+   "layer.go",
+   "loss.go",
+   "neural.go",
+   "neuron.go",
+   "persist.go",
+   "training/batchTrainer.go",
+   "training/check.go",
+   "training/gradient.go",
+   "training/model.go",
+   "training/printer.go",
+   "training/solver.go",
+   "training/trainer.go",
+   "util.go",
+   "weights.go"
+  ]
+ },
+ "questions": [
+  {
+   "id": "GDP2-bug",
+   "sides": "B",
+   "text": "Do my optimizers compute the right update?"
+  }
+ ]
+}

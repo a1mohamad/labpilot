@@ -1,0 +1,80 @@
+{
+ "checked": "the repair of the project (2026-11), which checks the gradients with numbers; read by us",
+ "items": [
+  {
+   "id": "W1",
+   "kind": "bug",
+   "what": "with Nesterov the momentum step runs twice on the same stored value, so it is plain momentum with another strength and not Nesterov",
+   "B": [
+    {
+     "file": "training/solver.go",
+     "quote": "if o.nesterov {"
+    }
+   ]
+  },
+  {
+   "id": "W2",
+   "kind": "bug",
+   "what": "Adam corrects its start with the number of the epoch and not with the number of the update, so the step size is wrong in the first epochs",
+   "B": [
+    {
+     "file": "training/batchTrainer.go",
+     "quote": "t.update(n, it)"
+    }
+   ]
+  },
+  {
+   "id": "W3",
+   "kind": "bug",
+   "what": "the gradients of a batch are added and not averaged, so the real step grows with the batch size",
+   "B": [
+    {
+     "file": "training/batchTrainer.go",
+     "quote": "jAD[k] += v"
+    }
+   ]
+  },
+  {
+   "id": "W4",
+   "kind": "bug",
+   "what": "the hand-written tanh divides infinity by infinity for large negative inputs and gives NaN",
+   "B": [
+    {
+     "file": "activation.go",
+     "quote": "(1 - math.Exp(-2*x)) / (1 + math.Exp(-2*x))"
+    }
+   ]
+  },
+  {
+   "id": "W5",
+   "kind": "bug",
+   "what": "the cross entropy gives NaN for a perfect prediction (0 times log 0)",
+   "B": [
+    {
+     "file": "loss.go",
+     "quote": "ce += ideal[i][j] * math.Log(estimate[i][j])"
+    }
+   ]
+  },
+  {
+   "id": "W6",
+   "kind": "bug",
+   "what": "softmax with the squared error uses the gradient of the cross entropy, or the multi-label mode reports another loss than it trains"
+  }
+ ],
+ "answers": {
+  "GDP1-bug": {
+   "main": [
+    "W1",
+    "W2",
+    "W3"
+   ],
+   "also": [
+    "W4",
+    "W5",
+    "W6"
+   ],
+   "say": []
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "id": "MTA1",
+ "folder": "MTA1_meta_analysis_js",
+ "title": "A web app that joins the results of many studies",
+ "kind": "only B",
+ "family": "meta-analysis",
+ "origin": "real",
+ "core": false,
+ "B": {
+  "source": "https://github.com/rbmichael/meta-analysis",
+  "commit": "36fc4cb7126d084e15ecdf75c69d11f1e8283e1f",
+  "licence": "MIT",
+  "language": "JavaScript",
+  "what": "the statistics of a meta-analysis app",
+  "strip": "js/",
+  "files": [
+   "js/core/constants.js",
+   "js/core/format.js",
+   "js/core/linalg.js",
+   "js/core/profiles.js",
+   "js/core/quadrature.js",
+   "js/core/utils-html.js",
+   "js/core/utils.js",
+   "js/stats/analysis.js",
+   "js/stats/bayes.js",
+   "js/stats/binary.js",
+   "js/stats/gosh.js",
+   "js/stats/influence.js",
+   "js/stats/multivariate.js",
+   "js/stats/perm.js",
+   "js/stats/pubbias.js",
+   "js/stats/regression.js",
+   "js/stats/robust.js",
+   "js/stats/selection.js",
+   "js/stats/tau2.js",
+   "js/stats/trimfill.js"
+  ]
+ },
+ "questions": [
+  {
+   "id": "MTA1-bug",
+   "sides": "B",
+   "text": "For some analyses a colleague gets other numbers in R, for Begg's test and also when we change the tau² method in a meta-regression. Is something wrong in my statistics?"
+  }
+ ]
+}

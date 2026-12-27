@@ -1,0 +1,44 @@
+{
+ "checked": "a report on the project page (SciCoQA, issue 5); read by us",
+ "items": [
+  {
+   "id": "G1",
+   "kind": "difference",
+   "what": "the shared covariance is the plain mean of the covariances of the classes (each one divided by its own count minus 1); the paper sums over all samples and divides by their number N, so big classes count more",
+   "B": [
+    {
+     "file": "ViT_for_strong_near_OOD_detection.ipynb",
+     "quote": "np.mean(np.stack(class_covs,axis=0),axis=0)"
+    }
+   ]
+  },
+  {
+   "id": "G2",
+   "kind": "difference",
+   "what": "the notebook takes the mean away and scales every embedding to length 1 before the distance",
+   "B": [
+    {
+     "file": "ViT_for_strong_near_OOD_detection.ipynb",
+     "quote": "normalize_to_unity = True,"
+    }
+   ]
+  },
+  {
+   "id": "G3",
+   "kind": "fact",
+   "what": "with equally many pictures in each class the difference is only a constant factor, so the order of the scores does not change"
+  }
+ ],
+ "answers": {
+  "OOD1-why": {
+   "main": [
+    "G1"
+   ],
+   "also": [
+    "G2",
+    "G3"
+   ],
+   "say": []
+  }
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "checked": "the repair of the project (2026-09), which follows the code of the authors; read by us",
+ "items": [
+  {
+   "id": "A1",
+   "kind": "bug",
+   "what": "the pose of a part is used directly as the sampling grid; grid sampling needs the INVERSE of the pose, so the templates get bigger where they should get smaller",
+   "B": [
+    {
+     "file": "torch_scae/part_decoder.py",
+     "quote": "affine_grids = F.affine_grid(affine_matrices, target_size)"
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "kind": "bug",
+   "what": "the posterior class probability is made with the classifier of the prior",
+   "B": [
+    {
+     "file": "torch_scae/stacked_capsule_auto_encoder.py",
+     "quote": "res.posterior_cls_prob = self.prior_classifier("
+    }
+   ]
+  },
+  {
+   "id": "A3",
+   "kind": "bug",
+   "what": "softmax is applied twice: in the classifier and again inside the cross entropy",
+   "B": [
+    {
+     "file": "torch_scae/stacked_capsule_auto_encoder.py",
+     "quote": "prior_cls_xe = F.cross_entropy(res.prior_cls_prob, target=label)"
+    }
+   ]
+  },
+  {
+   "id": "A4",
+   "kind": "bug",
+   "what": "the MLPs end with a ReLU, so the parameters of a capsule or the colours of a template can not be negative",
+   "B": [
+    {
+     "file": "torch_scae/nn_ext.py",
+     "quote": "def MLP(sizes, activation=nn.ReLU, activate_final=True, bias=True):"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "SCA1-why": {
+   "main": [
+    "A1",
+    "A2",
+    "A3"
+   ],
+   "also": [
+    "A4"
+   ],
+   "say": []
+  }
+ }
+}

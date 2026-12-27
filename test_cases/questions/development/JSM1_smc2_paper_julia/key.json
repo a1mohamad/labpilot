@@ -1,0 +1,50 @@
+{
+ "checked": "the repair of the project (2026-07), with the paper; read by us",
+ "items": [
+  {
+   "id": "J1",
+   "kind": "difference",
+   "what": "the number of inner particles grows when the log-likelihoods of DIFFERENT parameter points are spread out; this spread is large for any wide posterior and does not measure the noise of the estimate for one point",
+   "B": [
+    {
+     "file": "smc.jl",
+     "quote": "var_ll = var(finite_lls)"
+    }
+   ]
+  },
+  {
+   "id": "J2",
+   "kind": "difference",
+   "what": "after the number of inner particles changed, the exchange step of the paper is missing: the old likelihoods, made with the old number, are not computed again",
+   "B": [
+    {
+     "file": "smc.jl",
+     "quote": "_resize_pf_workspace!(ws, N_x)"
+    }
+   ]
+  },
+  {
+   "id": "J3",
+   "kind": "difference",
+   "what": "the limit is a fixed number (10), where the paper looks at the acceptance rate of the moves",
+   "B": [
+    {
+     "file": "smc.jl",
+     "quote": "N_x_new = _adapt_n_particles(N_x, var_ll, T(10))"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "JSM1-why": {
+   "main": [
+    "J1",
+    "J2"
+   ],
+   "also": [
+    "J3"
+   ],
+   "say": []
+  }
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "checked": "the repair of the project (2026-12), which compared the app with the R package metafor on random data",
+ "items": [
+  {
+   "id": "M1",
+   "kind": "bug",
+   "what": "Begg's test ranks the raw effects; it must rank the standardised ones (the effect minus the common mean, divided by its own standard error)",
+   "B": [
+    {
+     "file": "stats/pubbias.js",
+     "quote": "const adj = valid.map(s => s.yi);"
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "kind": "bug",
+   "what": "meta-regression silently uses the DerSimonian-Laird estimate for every tau2 method that it does not know (EB, PMM, GENQM, HSk, DLIT, SQGENQ, EBLUP)",
+   "B": [
+    {
+     "file": "stats/regression.js",
+     "quote": "return { tau2: tau2Core_DL(vi, feFitFn, df), converged: true, iters: 0, maxIters: 0 };"
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "kind": "bug",
+   "what": "the Sidik-Jonkman estimate of tau2 is not the published one: it repeats a sum with the weights v/(v + tau2) and divides by k",
+   "B": [
+    {
+     "file": "stats/tau2.js",
+     "quote": "const newTau2 = s / k;"
+    }
+   ]
+  },
+  {
+   "id": "M4",
+   "kind": "bug",
+   "what": "the permutation test falls back to DerSimonian-Laird for the other methods too",
+   "B": [
+    {
+     "file": "stats/perm.js",
+     "quote": "return tau2Core_DL(vi, feFit0, df);  // DL and all others"
+    }
+   ]
+  },
+  {
+   "id": "M5",
+   "kind": "bug",
+   "what": "the prediction interval uses the normal standard error also when Knapp-Hartung is chosen",
+   "B": [
+    {
+     "file": "stats/analysis.js",
+     "quote": "const predVar  = seRE_base * seRE_base + tau2;"
+    }
+   ]
+  },
+  {
+   "id": "M6",
+   "kind": "bug",
+   "what": "the Hunter-Schmidt (HS, HSk) or DLIT estimate differs from the published one"
+  },
+  {
+   "id": "M7",
+   "kind": "bug",
+   "what": "studies with 0% or 100% events get a variance of nearly zero and so almost all the weight, or the variance of the tetrachoric correlation is too large"
+  }
+ ],
+ "answers": {
+  "MTA1-bug": {
+   "main": [
+    "M1",
+    "M2",
+    "M3"
+   ],
+   "also": [
+    "M4",
+    "M5",
+    "M6",
+    "M7"
+   ],
+   "say": []
+  }
+ }
+}

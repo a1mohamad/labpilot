@@ -1,0 +1,40 @@
+{
+ "id": "GDP1",
+ "folder": "GDP1_neural_net_go",
+ "title": "A small neural network library in Go",
+ "kind": "only B",
+ "family": "neural net in go",
+ "origin": "real",
+ "core": false,
+ "B": {
+  "source": "https://github.com/patrikeh/go-deep",
+  "commit": "a2775168ab3dd45487c31cc05fb733d55d21853e",
+  "licence": "MIT",
+  "language": "Go",
+  "what": "go-deep",
+  "files": [
+   "activation.go",
+   "examples/mnist/mnist.go",
+   "examples/wines/wines.go",
+   "layer.go",
+   "loss.go",
+   "neural.go",
+   "neuron.go",
+   "persist.go",
+   "training/batchTrainer.go",
+   "training/model.go",
+   "training/printer.go",
+   "training/solver.go",
+   "training/trainer.go",
+   "util.go",
+   "weights.go"
+  ]
+ },
+ "questions": [
+  {
+   "id": "GDP1-bug",
+   "sides": "B",
+   "text": "My small network learns, but worse than the same network in PyTorch with the same optimizer settings. What is wrong with my optimizers?"
+  }
+ ]
+}
