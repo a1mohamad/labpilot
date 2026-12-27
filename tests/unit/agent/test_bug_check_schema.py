@@ -77,6 +77,14 @@ def test_a_true_thing_that_moves_no_result_stays_as_a_small_one():
     assert found.effect == NOTHING and found.small
 
 
+@pytest.mark.parametrize("votes", [("real", "minor"), ("minor", "real")])
+def test_when_one_judge_says_that_no_result_moves_it_is_a_small_thing(votes):
+    """Both say that the code does it. Told as a probable bug, 3 of 7 such suspects
+    were wrong, two of them about well-known good code (M143)."""
+    found = judged(ONE, [vote(verdict) for verdict in votes])
+    assert (found.effect, found.sure) == (NOTHING, PROVEN)
+
+
 def test_the_judge_may_say_better_how_the_result_changes():
     assert judged(ONE, [vote("real", "it divides by zero")]).how == "it divides by zero"
 

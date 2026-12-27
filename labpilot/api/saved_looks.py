@@ -39,10 +39,10 @@ LOOK = "look"
 # The findings of earlier questions that a new one starts with.
 KNOWN_FINDINGS = 15
 # The rules by which CODE accepts a finding: a real quote, "never does it", the votes,
-# since 3 two readers of a bug check, since 4 a default that is not in use, and since 5
-# also one that the same file sets again.
+# since 3 two readers of a bug check, since 4 a default that is not in use, since 5 also
+# one that the same file sets again, and since 6 "real" and "minor" together are small.
 # Change it when they change: a saved "proven" of an older rule may be wrong.
-RULES_VERSION = 5
+RULES_VERSION = 6
 # The wording and the rules of each check that is saved. A better prompt makes a new
 # result, and what an older one found is not read any more: the reason for the change
 # was a mistake.

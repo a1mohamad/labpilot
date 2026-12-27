@@ -150,14 +150,15 @@ def read_verdicts(arguments: dict[str, object], count: int) -> dict[int, Vote]:
 def judged(suspect: Finding, votes: Sequence[Vote | None]) -> Finding | None:
     """The suspect after its votes, or None: a suspect is never shown as a bug (D199).
 
-    Every judge says real: proven. Some say real and none says false: probable. Minor
-    everywhere: it stays, as a thing that changes nothing. Everything else is dropped,
-    also a suspect that no judge looked at.
+    Every judge says real: proven. Some say real and none says false: probable. One says
+    minor, and the others minor or real: a small thing, because the code does it and
+    only its weight is in doubt. Everything else is dropped, also a suspect that no
+    judge looked at.
     """
     given = [vote for vote in votes if vote is not None]
     all_voted = len(given) == len(votes)
     said = {verdict for verdict, _, _ in given}
-    if REAL in said and not said & {FALSE, INTENDED}:
+    if REAL in said and not said & {FALSE, INTENDED, MINOR}:
         how = next((h for v, _, h in given if v == REAL and h), suspect.how)
         effect = MAY_CHANGE if suspect.effect == NOTHING else suspect.effect
         everybody = said == {REAL} and all_voted
@@ -165,6 +166,6 @@ def judged(suspect: Finding, votes: Sequence[Vote | None]) -> Finding | None:
             effect = MAY_CHANGE
         sure = PROVEN if everybody else PROBABLE
         return replace(suspect, how=how, effect=effect, sure=sure)
-    if said == {MINOR}:
+    if MINOR in said and said <= {MINOR, REAL}:
         return replace(suspect, effect=NOTHING, sure=PROVEN if all_voted else PROBABLE)
     return None
