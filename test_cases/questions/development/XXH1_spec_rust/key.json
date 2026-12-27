@@ -1,12 +1,23 @@
 {
  "checked": "read",
  "clean": true,
- "note": "The four planted bugs were taken out on 2026-12-25: B is the real library and follows the specification.",
+ "note": "The four planted bugs were taken out on 2026-12-25: B is the real library and follows the specification. L1 was added on 2026-12-27: an answer of LabPilot named it, and the line proves it.",
  "items": [
   {
    "id": "A1",
    "kind": "bug",
    "what": "Xxh64 implements core::hash::Hasher: integers written through the default write_u* use native byte order, so their hashes depend on the CPU endianness"
+  },
+  {
+   "id": "L1",
+   "kind": "bug",
+   "what": "Xxh32::update cuts the length of the input to 32 bits, so one single input of more than 4 GB can go into the small buffer and gives a wrong hash or a crash",
+   "B": [
+    {
+     "file": "xxh32.rs",
+     "quote": "if (self.mem_size + input.len() as u32) < CHUNK_SIZE as u32 {"
+    }
+   ]
   },
   {
    "id": "G1",
@@ -41,7 +52,8 @@
     "A1",
     "G1",
     "G2",
-    "h1"
+    "h1",
+    "L1"
    ],
    "say": [
     "yes, for one call and for streaming"
