@@ -391,3 +391,12 @@ def test_a_daily_429_hidden_in_a_200_says_so_in_its_body_and_rests_long(provider
         provider.complete("hi")
 
     assert raised.value.retry_after == 3600.0
+
+
+@responses.activate
+def test_a_real_call_waits_for_its_turn_at_the_door(provider, monkeypatch):
+    turns = []
+    monkeypatch.setattr("labpilot.llm.base.wait_for_turn", lambda: turns.append(1))
+    responses.post(URL, json=ok_body())
+    provider.complete("hi")
+    assert turns == [1]
