@@ -78,12 +78,21 @@ def test_the_groq_qwen_only_takes_a_job_with_a_very_short_answer():
     groq._check_fits("x" * 3_000, 1_000)
 
 
-def test_two_judges_are_two_different_models():
-    # Two votes of one model were equal in 17 of 17 cases, also when both were wrong.
-    one, two = two_voices(for_task(LLMClient(chain=CHAIN), "judge"))
-    assert routes.family_of(one.chain[0]) != routes.family_of(two.chain[0])
-    assert sorted(names(one.chain)) == sorted(names(two.chain))
-    assert routes.family_of(two.chain[-1]) == routes.family_of(one.chain[0])
+def test_no_model_stands_in_both_judges_also_not_as_a_helper():
+    """Two votes of one model were equal in 17 of 17 cases, also when both were wrong.
+    The first judge could not be read once, the lead of the other one took its place,
+    and one model alone "proved" a bug (2026-12-27)."""
+    whole = for_task(LLMClient(chain=CHAIN), "judge")
+    one, two = two_voices(whole)
+
+    def models(voice):
+        return {routes.family_of(tier) for tier in (*voice.chain, *voice.rescue)}
+
+    assert models(one).isdisjoint(models(two))
+    assert sorted(names((*one.chain, *two.chain))) == sorted(names(whole.chain))
+    # Each judge has somebody behind its first model, on a day when that one is silent.
+    assert all(len({t.api_key_env for t in v.chain}) > 1 for v in (one, two))
+    assert one.chain[0] == whole.chain[0]
 
 
 def test_a_client_with_one_model_votes_twice_with_it():
@@ -100,25 +109,18 @@ def test_a_task_brings_its_share_of_the_clock_to_the_client():
     assert answer.at_least == routes.ROUTES["respond_two"].at_least > 0
 
 
-def test_the_second_voice_is_never_rescued_by_the_model_of_the_first():
-    """Two votes of one model are one vote, and only two may prove a bug (D202)."""
-    first, second = two_voices(for_task(LLMClient(), "judge"))
-    lead = routes.family_of(first.chain[0])
-    assert first.rescue
-    assert lead not in {routes.family_of(tier) for tier in second.rescue}
-
-
 def test_both_readers_of_a_bug_check_begin_with_the_model_that_finds_most():
     """A quick model beside it found nothing that the first one did not (M139)."""
     client = for_task(LLMClient(), "bug_check")
     for reader in two_readers(client):
         assert names(reader.chain) == names(client.chain)
-        assert reader.total_budget < ROUTES["bug_check"].budget
-        # The slowest of 20 readings took 27 seconds, so help is rare.
-        assert 20 <= reader.hedge_after < reader.total_budget / 2
+        # The slowest of 20 readings took 27 seconds. After it the quick model starts,
+        # and it needs up to 20: a check waited 68 seconds for one lost reader.
+        assert reader.total_budget - reader.rescue_seconds >= 27
+        assert reader.rescue_seconds >= 20 and reader.total_budget <= 55
         # It waits for an account that rests 8 to 10 seconds after a call.
         assert reader.turn_wait > 10
-        assert reader.rescue, "a quick model helps when the time is nearly over"
+        assert reader.rescue
 
 
 def test_a_stand_in_reads_twice():
@@ -132,7 +134,7 @@ def test_the_strong_reader_of_a_comparison_never_becomes_the_quick_one():
     quick, strong = compare_readers(for_task(LLMClient(), "compare"))
     fast = {routes.family_of(tier) for tier in quick.rescue or quick.chain[:1]}
     assert fast.isdisjoint({routes.family_of(tier) for tier in strong.chain})
-    # The slowest of 16 readings took 44 seconds (M134).
+    # The slowest of 16 readings took 44 seconds, and more time gave no fact (M137).
     assert strong.rescue == () and 44 < strong.total_budget <= 45
     # It waits for the account that rests 8 to 10 seconds after a call.
     assert strong.turn_wait > 10 > quick.turn_wait

@@ -27,34 +27,41 @@ def for_task(client: Any, task: str) -> Any:
 
 
 def two_voices(client: Any) -> tuple[Any, Any]:
-    """The client, and the same one with its leading MODEL at the end of the chain.
+    """Two judges that never share a model: the models of the route are dealt out in
+    turn, the first to one judge, the second to the other, and so on.
 
     Two votes of one model are one vote: in 17 of 17 saved cases they were equal, also
-    when both were wrong (2026-12-25). The order of the route itself does not change.
+    when both were wrong (2026-12-25). So a judge whose models all fail stays silent,
+    and then nothing is "proven".
     """
     chain = getattr(client, "chain", None)
-    if not chain:
+    models = list(dict.fromkeys(routes.family_of(tier) for tier in chain or ()))
+    if len(models) < 2:
         return client, client
-    lead = routes.family_of(chain[0])
-    others = tuple(tier for tier in chain if routes.family_of(tier) != lead)
-    leaders = tuple(tier for tier in chain if routes.family_of(tier) == lead)
-    # The rescue too: the same quick model in both voices would prove a bug alone.
-    quick = tuple(tier for tier in client.rescue if routes.family_of(tier) != lead)
-    return client, replace(client, chain=(*others, *leaders), rescue=quick)
+
+    def judge(turn: int) -> Any:
+        mine = set(models[turn::2])
+        return replace(
+            client,
+            chain=tuple(t for t in client.chain if routes.family_of(t) in mine),
+            rescue=tuple(t for t in client.rescue if routes.family_of(t) in mine),
+        )
+
+    return judge(0), judge(1)
 
 
-# A reader needs 8 to 27 seconds (M139). In 35 saved bug checks an older strong model
-# answered 20 times, 18 of them within 85 seconds, so a day without the first model
-# still ends here.
-STRONG_READER_SECONDS = 85.0
-# The same two for a comparison: its first model needs 12 to 21 seconds, the second one
-# finished all of 16 readings in 10 to 44 (M137, M134). Started at once, the second one
-# would take the account that the answer needs a few seconds later.
+# A reader needs 8 to 27 seconds (M139). Then a quick model gets 20 seconds beside a
+# late one: with the old limit of 85 a check waited 68 seconds for one lost reader.
+READER_SECONDS = 50.0
+# The same for a comparison: its first strong model needs 12 to 21 seconds, the second
+# one finished all of 16 readings in 10 to 44 (M137, M134). More time gave no fact.
 STRONG_COMPARE_SECONDS = 45.0
+# When the second one starts, on another account. Started at once it would take the
+# account that the answer needs a few seconds later.
 STRONG_COMPARE_HELP = 20.0
 # The account of some strong free models rests for 8 to 10 seconds after each call. A
 # bug check that did not wait for 2 of them had no strong reader at all (2026-12-26).
-STRONG_READER_WAIT = 10.5
+READER_WAIT = 10.5
 
 
 def two_readers(client: Any) -> tuple[Any, Any]:
@@ -68,8 +75,8 @@ def two_readers(client: Any) -> tuple[Any, Any]:
         return client, client
     reader = replace(
         client,
-        total_budget=min(client.total_budget, STRONG_READER_SECONDS),
-        turn_wait=STRONG_READER_WAIT,
+        total_budget=min(client.total_budget, READER_SECONDS),
+        turn_wait=READER_WAIT,
     )
     return reader, reader
 
@@ -110,6 +117,6 @@ def compare_readers(client: Any) -> tuple[Any, Any | None]:
             strong,
             total_budget=STRONG_COMPARE_SECONDS,
             hedge_after=STRONG_COMPARE_HELP,
-            turn_wait=STRONG_READER_WAIT,
+            turn_wait=READER_WAIT,
         ),
     )
