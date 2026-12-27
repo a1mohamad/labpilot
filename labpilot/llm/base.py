@@ -12,7 +12,7 @@ import requests
 from labpilot._text import truncate
 from labpilot.llm._allowance import note_allowance
 from labpilot.llm._calls import json_fallback, read_object
-from labpilot.llm._doorway import wait_for_turn
+from labpilot.llm._doorway import connection_broke, wait_for_turn
 from labpilot.llm._http import error_from_response
 from labpilot.llm._rooms import with_margin
 from labpilot.llm._stream import (
@@ -143,6 +143,8 @@ class HTTPProvider(ABC):
         try:
             response = open_stream(post, self.name) if self.stream else post()
         except requests.exceptions.RequestException as exc:
+            if isinstance(exc, requests.exceptions.ConnectionError):
+                connection_broke()
             raise LLMError(f"{self.name}: request failed: {exc}") from exc
 
         # On a refusal too: a 429 also says how much is used.
