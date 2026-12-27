@@ -4,7 +4,13 @@ from typing import Any
 
 from labpilot.agent.action import READ
 from labpilot.agent.cases import Load, case_of
-from labpilot.agent.first_round import first_actions, main_checks, reads_all
+from labpilot.agent.first_round import (
+    first_actions,
+    main_checks,
+    no_numbers,
+    reads_all,
+)
+from labpilot.agent.need import DIFFER
 from labpilot.agent.run_actions import Tools, noted, run_actions
 from labpilot.agent.state import State
 from labpilot.agent.stop_rules import SETTLED, settled
@@ -38,6 +44,10 @@ def make_first_check_node(
         copied = state["copied"]
         actions = first_actions(need, places, case.works, copied=copied)
         done = run_actions(actions, case, tools)
+        if no_numbers(need, [look for _, look in done]):
+            why = replace(need, wants=DIFFER)
+            actions = first_actions(why, places, case.works, copied=copied)
+            done += run_actions(actions, case, tools)
         notes = noted(notes, done)
         # The code around the findings stays open; with no finding, the code that was
         # checked: "nothing is wrong" must be seen in the code too.

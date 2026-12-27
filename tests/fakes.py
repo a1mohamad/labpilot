@@ -65,6 +65,7 @@ class Graph:
         self.known: Notes | None = None
         self.compare = FakeTool("compare")
         self.bug_check = FakeTool("bug_check")
+        self.analyze = FakeTool("analyze_results")
         self.states: list[dict] = []
 
     def _say(self, name: str, value: Any) -> Any:
@@ -103,7 +104,9 @@ class Graph:
                 for chunk in self._say("search", self.found)
                 if chunk.side == work.side
             ),
-            "tools": {t.name: t for t in (*tools, self.compare, self.bug_check)},
+            "tools": {
+                t.name: t for t in (*tools, self.compare, self.bug_check, self.analyze)
+            },
             "take_turn": self._turn,
             "answer": self._answer,
             "answer_text": str,

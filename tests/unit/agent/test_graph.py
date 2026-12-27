@@ -24,11 +24,11 @@ from labpilot.agent.errors import (
     GateError,
     TurnError,
 )
-from labpilot.agent.finding import CHANGES, DIFFERENCE, NOTHING, PROVEN
+from labpilot.agent.finding import CHANGES, DIFFERENCE, NOTHING, PROVEN, RESULT
 from labpilot.agent.first_round import READ_WHOLE_TOKENS, WHOLE_TOKENS
 from labpilot.agent.graph import MAX_STEPS
 from labpilot.agent.guess import SUPPORTED, Guess
-from labpilot.agent.need import BUGS, CHECK, DIFFER, EXPLAIN
+from labpilot.agent.need import BUGS, CHECK, DIFFER, EXPLAIN, RESULTS
 from labpilot.agent.start import Copied
 from labpilot.agent.stop_rules import (
     ACTIONS_SECONDS,
@@ -252,6 +252,35 @@ def test_the_first_round_still_runs_when_the_search_finds_nothing():
     graph.choice = graph.choice.__class__(("a.py",), ("big.py",), (), ())
     run(graph)
     assert [place.source for place in graph.compare.actions[0].on("B")] == ["big.py"]
+
+
+NUMBER = Finding(RESULT, "accuracy 0.9", NOTHING, b=Proof(B_PLACE, "acc 0.9"))
+
+
+@pytest.mark.parametrize(
+    ("numbers", "compared"), [((), 1), ((NUMBER,), 0)], ids=["none", "some"]
+)
+def test_a_question_about_results_without_a_number_is_answered_from_the_code(
+    numbers, compared
+):
+    """Numbers say what happened. With none reported, one of six saved runs ended with
+    nothing at all, because the comparison was left to a weak model (M142)."""
+    graph = Graph()
+    graph.need = Need(True, ("A", "B"), RESULTS)
+    graph.analyze = FakeTool("analyze_results", Look("numbers", findings=numbers))
+    graph.compare = FakeTool("compare", Look("compared", findings=(RATE,)))
+    final = run(graph)
+    assert len(graph.analyze.actions) == 1
+    assert len(graph.compare.actions) == compared
+    assert len(final["notes"].findings) == 1
+
+
+def test_a_question_about_the_results_of_one_work_starts_no_other_check():
+    graph = Graph()
+    graph.need = Need(True, ("B",), RESULTS)
+    graph.analyze = FakeTool("analyze_results", Look("no numbers"))
+    run(graph, a="")
+    assert not graph.compare.actions and not graph.bug_check.actions
 
 
 def test_everything_asked_for_goes_over_all_files_without_the_agent():
