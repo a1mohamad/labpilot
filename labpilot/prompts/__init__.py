@@ -15,6 +15,7 @@ from labpilot.prompts.best_places import (
 from labpilot.prompts.bug_check import (
     BUG_CHECK_MAX_TOKENS,
     BUG_CHECK_VERSION,
+    BUG_READINGS,
     DOES_IT,
     DOES_IT_NO,
     DOES_IT_YES,
@@ -142,6 +143,7 @@ __all__ = [
     "ABOUT",
     "BUG_CHECK_MAX_TOKENS",
     "BUG_CHECK_VERSION",
+    "BUG_READINGS",
     "CHOOSE_MAX_TOKENS",
     "CHOOSE_PIECES_TOKENS",
     "CLAIMS",

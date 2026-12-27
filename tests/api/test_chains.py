@@ -8,7 +8,12 @@ from labpilot.api.chains import compare_readers, for_task, two_readers, two_voic
 from labpilot.api.saved import SavedResults
 from labpilot.llm import CHAIN, LLMClient, LLMError, routes
 from labpilot.llm.routes import ROUTES
-from labpilot.prompts import GATE_MAX_TOKENS, SUMMARY_FINAL_TOKENS, SUMMARY_MAX_TOKENS
+from labpilot.prompts import (
+    BUG_READINGS,
+    GATE_MAX_TOKENS,
+    SUMMARY_FINAL_TOKENS,
+    SUMMARY_MAX_TOKENS,
+)
 
 
 def names(chain):
@@ -103,22 +108,23 @@ def test_the_second_voice_is_never_rescued_by_the_model_of_the_first():
     assert lead not in {routes.family_of(tier) for tier in second.rescue}
 
 
-def test_the_second_reader_is_a_quick_model_of_another_family():
-    strong, quick = two_readers(for_task(LLMClient(), "bug_check"))
-    lead = routes.family_of(strong.chain[0])
-    assert {routes.family_of(tier) for tier in quick.chain}.isdisjoint({lead})
-    measured = routes.rescue("bug_check")
-    assert set(names(quick.chain)) <= set(names(measured))
-    assert strong.rescue == quick.rescue == ()
-    assert strong.total_budget < ROUTES["bug_check"].budget
-    # It waits for the account that rests 8 to 10 seconds after a call.
-    assert strong.turn_wait > 10 > quick.turn_wait
+def test_both_readers_of_a_bug_check_begin_with_the_model_that_finds_most():
+    """A quick model beside it found nothing that the first one did not (M139)."""
+    client = for_task(LLMClient(), "bug_check")
+    for reader in two_readers(client):
+        assert names(reader.chain) == names(client.chain)
+        assert reader.total_budget < ROUTES["bug_check"].budget
+        # The slowest of 20 readings took 27 seconds, so help is rare.
+        assert 20 <= reader.hedge_after < reader.total_budget / 2
+        # It waits for an account that rests 8 to 10 seconds after a call.
+        assert reader.turn_wait > 10
+        assert reader.rescue, "a quick model helps when the time is nearly over"
 
 
-def test_without_a_quick_model_there_is_one_reader():
-    fake = SimpleNamespace(name="fake", model="m")
-    assert len(two_readers(LLMClient(chain=(fake,)))) == 1
-    assert two_readers("a stand-in") == ("a stand-in",)
+def test_a_stand_in_reads_twice():
+    fake = LLMClient(chain=(SimpleNamespace(name="fake", model="m"),))
+    assert [names(reader.chain) for reader in two_readers(fake)] == [["fake"]] * 2
+    assert two_readers("a stand-in") == ("a stand-in", "a stand-in")
 
 
 def test_the_strong_reader_of_a_comparison_never_becomes_the_quick_one():
@@ -169,8 +175,7 @@ def test_the_app_gives_the_bug_check_two_readers_and_two_judges():
     client = LLMClient()
     parts = asking._parts(object(), client, saved=SavedResults(object()), shown=Shown())
     check = parts.tools["bug_check"]._tool
-    leads = [routes.family_of(reader.chain[0]) for reader in check._readers]
-    assert len(set(leads)) == 2
+    assert len(check._readers) == len(BUG_READINGS) == 2
     assert len({routes.family_of(judge.chain[0]) for judge in check._judges}) == 2
 
 

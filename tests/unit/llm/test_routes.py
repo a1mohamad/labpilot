@@ -421,6 +421,8 @@ def test_a_step_with_several_calls_at_once_begins_with_a_tier_that_takes_them():
     ]
     assert lite and not takes_one(routes.route("judge")[0])
     with pytest.MonkeyPatch.context() as patch:
+        # Without the row of the leader LiteRouter has the best score.
+        patch.delitem(routes.ACCURACY["judge"], "solar-mini-4.5")
         for n in lite:
             patch.setitem(routes.RATINGS, n, replace(RATINGS[n], per_day=3_000))
         assert not takes_one(routes.route("judge")[0])
@@ -463,6 +465,17 @@ def test_the_strong_models_think_less_in_a_comparison_and_in_an_answer():
     for task in ("compare", "respond_one", "respond_two", "respond_chat"):
         assert efforts(task) == {routes.LOW_EFFORT}
     assert "high" in efforts("bug_check")
+
+
+def test_a_model_that_thinks_too_long_thinks_less_on_every_task():
+    """At the middle level Solar Mini sent nothing in 16 of 16 comparisons (M137)."""
+    seen = 0
+    for task in routes.TASKS:
+        for tier in routes.resolve(task):
+            if routes.family_of(tier) in routes.THINKS_TOO_LONG:
+                seen += 1
+                assert tier.extra_body["reasoning"] == {"effort": routes.LOW_EFFORT}
+    assert seen > 5
 
 
 def test_every_step_before_the_answer_leaves_it_its_time():

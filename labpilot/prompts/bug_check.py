@@ -1,8 +1,9 @@
-"""The words of the BUG CHECK tool (D173, D199): one wide reading, one strict judge.
+"""The words of the BUG CHECK tool (D173, D199): two wide readings, one strict judge.
 
-The reading asks the three questions of the old hunt in one call (the idea, the
+Both readings ask the three questions of the old hunt in one call (the idea, the
 experiments, the code), in that order, because the hidden causes stand in the first two
-and no error message shows them. It may collect suspects that are not sure. The judge
+and no error message shows them. One goes through everything, the other gives only the
+few suspects that matter most. It may collect suspects that are not sure. The judge
 sees the code again and decides; only what the judge confirms is shown as a bug.
 The three questions are the measured wording of page 29 (29.7).
 """
@@ -10,21 +11,20 @@ The three questions are the measured wording of page 29 (29.7).
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 from labpilot.prompts.parts import Part, parts_text
 
 # The wording below is FIXED: change it only together with this number. It is in the
 # key of the saved findings.
-BUG_CHECK_VERSION = 4
+BUG_CHECK_VERSION = 5
 JUDGE_BUGS_VERSION = 4
 
 BUG_CHECK_MAX_TOKENS = 14_000
 JUDGE_BUGS_MAX_TOKENS = 8_000
 
-BUG_CHECK = """\
-You are three independent expert reviewers of the work below. Do the three reviews one
-after another, each one fresh: what one review finds does not end or replace another
-review.
+_BUG_CHECK = """\
+{reviewer}
 {purpose}
 The person asks: {question}
 
@@ -33,6 +33,29 @@ The person asks: {question}
 First think about the work as a whole: what is it for, what data does it handle, what
 should its method compute, and what does it report?
 
+{job}
+
+FOR EACH SUSPECT: first copy ONE line that shows it, letter by letter. Then say what is
+wrong, and then what it changes in the result.
+- "changes": the result is wrong because of it; "may change": only with some inputs;
+  "changes nothing": wrong, but no result moves.
+- You may give a suspect that you are not sure about: a judge checks each one.
+- Leave out style, names, comments, types, logging, missing tests, speed, and a choice
+  that the code makes on purpose and explains.
+
+A good work has no suspects. Then return an empty list: that is a complete and good
+answer.
+
+=== THE WORK ===
+{parts}
+
+Call list_suspects once, the one that matters most first."""
+
+_THREE_REVIEWERS = """\
+You are three independent expert reviewers of the work below. Do the three reviews one
+after another, each one fresh: what one review finds does not end or replace another
+review."""
+_THREE_REVIEWS = """\
 REVIEW 1 - THE IDEA (kind "concept")
 Code can run without any error and still be built on a wrong idea. Look for a choice
 that defeats the purpose of the work (it removes or hides information that the task
@@ -52,23 +75,41 @@ Go through every function: what should it compute (its name, its comments, the k
 formula), and does it? Compare a known formula term by term: constants, signs,
 exponents, indexes, the order of the steps. Run it in your head on the first call and on
 edge inputs (zero, empty, one element, the last index). Does every setting really take
-effect? Do two parts that must agree really agree?
+effect? Do two parts that must agree really agree?"""
+_THE_FEW = """\
+WHAT TO LOOK FOR
+- the idea (kind "concept"): a choice that defeats the purpose of the work, or that an
+  expert of the field knows is wrong;
+- the experiment (kind "method" or "numbers"): data used twice, something learned from
+  test data, a metric or a reported number that does not say what is claimed;
+- the code (kind "code" or "logic"): a formula, an index, an edge input or a setting
+  that gives a wrong result.
+Think only as long as you need. Give the few suspects that matter most, at most 8."""
 
-FOR EACH SUSPECT: first copy ONE line that shows it, letter by letter. Then say what is
-wrong, and then what it changes in the result.
-- "changes": the result is wrong because of it; "may change": only with some inputs;
-  "changes nothing": wrong, but no result moves.
-- You may give a suspect that you are not sure about: a judge checks each one.
-- Leave out style, names, comments, types, logging, missing tests, speed, and a choice
-  that the code makes on purpose and explains.
 
-A good work has no suspects. Then return an empty list: that is a complete and good
-answer.
+@dataclass(frozen=True, slots=True)
+class BugReading:
+    """One way to ask for the bugs. The code below it is the same."""
 
-=== THE WORK ===
-{parts}
+    name: str
+    reviewer: str
+    job: str
 
-Call list_suspects once, the one that matters most first."""
+
+# Two ways of asking name more than one: 23 and 24 of 35 facts in two runs, each way
+# alone 18 to 20. The same way asked twice with another model gave nothing new (M139).
+BUG_READINGS = (
+    BugReading(
+        "three reviews",
+        _THREE_REVIEWERS,
+        _THREE_REVIEWS,
+    ),
+    BugReading(
+        "the few that matter",
+        "You are an expert reviewer of the work below.",
+        _THE_FEW,
+    ),
+)
 
 JUDGE_BUGS = """\
 You are the judge. Reviewers suspect defects in a work. They were told to give
@@ -128,11 +169,18 @@ def _purpose(summary: str) -> str:
 
 
 def build_bug_check_prompt(
-    question: str, parts: Sequence[Part], *, whole: bool, summary: str = ""
+    question: str,
+    parts: Sequence[Part],
+    reading: BugReading = BUG_READINGS[0],
+    *,
+    whole: bool,
+    summary: str = "",
 ) -> str:
     if not parts:
         raise ValueError("a bug check needs at least one piece")
-    return BUG_CHECK.format(
+    return _BUG_CHECK.format(
+        reviewer=reading.reviewer,
+        job=reading.job,
         question=question.strip(),
         purpose=_purpose(summary),
         shown=WHOLE_WORK if whole else PART_OF_WORK,

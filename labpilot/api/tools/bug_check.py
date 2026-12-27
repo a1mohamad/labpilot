@@ -6,6 +6,7 @@ import logging
 from collections.abc import Sequence
 from dataclasses import replace
 from functools import partial
+from itertools import cycle
 
 from labpilot.agent import (
     BUG_CHECK,
@@ -33,6 +34,7 @@ from labpilot.llm import LLMClient, Tool
 from labpilot.prompts import (
     BUG_CHECK_MAX_TOKENS,
     BUG_CHECK_VERSION,
+    BUG_READINGS,
     JUDGE_BUGS_MAX_TOKENS,
     build_bug_check_prompt,
     build_judge_bugs_prompt,
@@ -72,7 +74,8 @@ class BugCheckTool:
     def __init__(
         self, readers: Sequence[LLMClient], judges: Sequence[LLMClient]
     ) -> None:
-        """`readers` read the same code at the same time, and their lists are joined.
+        """`readers` read the same code at the same time, each one with an instruction
+        of its own (BUG_READINGS, in turn), and their lists are joined.
         `judges`: each of them judges every suspect once, at the same time (D92)."""
         self._readers = tuple(readers)
         self._judges = tuple(judges)
@@ -102,17 +105,22 @@ class BugCheckTool:
         summary = case.summaries.get("B", "")
         names = ", ".join(place.label for place in places[:5])
         parts = [part_of(work, place, links=not whole) for place in places]
+        prompts = [
+            build_bug_check_prompt(
+                case.question, parts, reading, whole=whole, summary=summary
+            )
+            for reading in BUG_READINGS
+        ]
+        jobs = list(zip(self._readers, cycle(prompts), strict=False))
         read = partial(
             ask_tool,
-            prompt=build_bug_check_prompt(
-                case.question, parts, whole=whole, summary=summary
-            ),
             tool=LIST_SUSPECTS,
             max_tokens=BUG_CHECK_MAX_TOKENS,
             read=partial(read_suspects, work=work, pieces=places, found_by="bug check"),
             errors=(BugsError,),
         )
-        lists = [found for found in at_once(read, self._readers) if found is not None]
+        answers = at_once(lambda job: read(*job), jobs)
+        lists = [found for found in answers if found is not None]
         if not lists:
             return Look(f"bug check of {names}: no model answered", failed=True)
         suspects = joined(lists)
