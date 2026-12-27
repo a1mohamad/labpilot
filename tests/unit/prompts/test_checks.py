@@ -197,12 +197,10 @@ def test_a_text_that_fits_is_not_cut():
 
 
 def test_the_judge_knows_what_is_no_real_bug():
-    """On good code both judges called 8 of 79 suspects real, and 1 of 52 with these two
-    sentences: another accepted definition is no mistake, and one step more in a long
-    run moves no result (M143)."""
+    """A thing with several accepted definitions is no mistake when the code computes
+    one of them. Only general kinds stand here, no sentence made from one case."""
     text = flat(build_judge_bugs_prompt("ok?", B, ["a suspect"]))
     assert "several accepted definitions" in text
-    assert "one step more or less in a long run" in text
 
 
 def test_our_own_summary_is_no_promise_of_the_work():

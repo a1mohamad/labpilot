@@ -118,8 +118,8 @@ suspect and decide:
 - "real": the code really does this, AND it is wrong for what the work is meant to do.
   You can name an input or a situation, and the wrong result that comes out;
 - "minor": the code really does this, but no result that matters moves: a message, a log
-  line, a value that is only stored or printed, one step more or less in a long run, a
-  case that normal use never reaches, a resource, a small speed cost;
+  line, a value that is only stored or printed, a case that normal use never reaches, a
+  resource, a small speed cost;
 - "intended": the code does this on purpose, or it is an accepted way to do it. When a
   thing has several accepted definitions (a mean of all or a mean of each part, a sum or
   a mean, a sample or a population) and the code computes one of them, that is

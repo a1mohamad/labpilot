@@ -18,7 +18,7 @@ from labpilot.prompts.parts import Part, parts_text
 
 # The wording below is FIXED: change it only together with this number. It is in the
 # key of the saved findings.
-COMPARE_VERSION = 6
+COMPARE_VERSION = 5
 
 # A thinking model spends tokens before it writes its list.
 COMPARE_MAX_TOKENS = 14_000
@@ -54,8 +54,7 @@ WHAT IS A DIFFERENCE
 
 THE EFFECT, for the question of the person
 - "changes": the result is different because of it, and you can say how;
-- "may change": it can matter, but it depends on something you do not see, or it only
-  happens with an option that is off by default (name the option in "how");
+- "may change": it can matter, but it depends on something you do not see;
 - "changes nothing": true, but no result moves.
 
 If the two sides do the same thing here, return an empty list. That is a complete and
