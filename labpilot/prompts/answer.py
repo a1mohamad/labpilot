@@ -86,9 +86,10 @@ _SHAPES: dict[str, str] = {
 WRITE
 **Answer** - the cause or the causes, first and in plain words: the line of A, the line
 of B, what happens because of it, and how that gives the result that the person sees.
-The strongest first. If the two works do the same thing, say that, and stop there with
-what was compared. If nothing is proven, say so in the first sentence: what was checked,
-what was rejected and why, and what is still open.
+The strongest first. A step that only runs with an option that is off by default is no
+cause, unless the person says that it is on. If the two works do the same thing, say
+that, and stop there with what was compared. If nothing is proven, say so in the first
+sentence: what was checked, what was rejected and why, and what is still open.
 **Probable** - one line for each point that may be a cause and is not proven: what it
 is, its line, and what would prove it. Leave it out when there is none.
 **Other differences** - only real ones that can move the result: a small table (what, A,
@@ -105,10 +106,12 @@ when nothing is proven wrong, or how many proven problems there are. Several poi
 one cause are one problem. When there is an A, say in one sentence what B does as A
 says. Then each proven problem, the most important first: what the code does, the line,
 what it breaks and when, and the corrected line. What only goes wrong in a way that
-normal use never reaches is a small thing, unless the question is about it. A problem of
-the idea or of the measuring (data used twice, a wrong metric, information lost) comes
-before a problem of the code. If the results look fine although something is wrong, say
-both, and why the results do not show it.
+normal use never reaches is a small thing, unless the question is about it. So is a
+point that moves the result less than chance does with the settings of the work, for
+example one step more in a run of a hundred thousand: never count such a point. A
+problem of the idea or of the measuring (data used twice, a wrong metric, information
+lost) comes before a problem of the code. If the results look fine although something is
+wrong, say both, and why the results do not show it.
 **Different from A, and not wrong** - one short line each, for the ones that a user
 should know. Leave it out when there are none.
 **Probable** - one line for each point that may be wrong and is not proven: what it is,
