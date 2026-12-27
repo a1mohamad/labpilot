@@ -50,9 +50,11 @@ def two_voices(client: Any) -> tuple[Any, Any]:
     return judge(0), judge(1)
 
 
-# A reader needs 8 to 27 seconds (M139). Then a quick model gets 20 seconds beside a
-# late one: with the old limit of 85 a check waited 68 seconds for one lost reader.
-READER_SECONDS = 50.0
+# 19 of 20 readings took 8 to 23 seconds (M139). Then the quick model starts beside a
+# late one, also on a day when the account of the first model is used up. It needs 23 to
+# 33. With the old limit of 85 a check waited 68 seconds for one lost reader.
+READER_SECONDS = 60.0
+READER_HELP = 35.0  # how long before the end the quick model starts
 # The same for a comparison: its first strong model needs 12 to 21 seconds, the second
 # one finished all of 16 readings in 10 to 44 (M137, M134). More time gave no fact.
 STRONG_COMPARE_SECONDS = 45.0
@@ -76,6 +78,7 @@ def two_readers(client: Any) -> tuple[Any, Any]:
     reader = replace(
         client,
         total_budget=min(client.total_budget, READER_SECONDS),
+        rescue_seconds=READER_HELP,
         turn_wait=READER_WAIT,
     )
     return reader, reader

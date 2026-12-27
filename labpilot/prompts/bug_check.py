@@ -18,7 +18,7 @@ from labpilot.prompts.parts import Part, parts_text
 # The wording below is FIXED: change it only together with this number. It is in the
 # key of the saved findings.
 BUG_CHECK_VERSION = 5
-JUDGE_BUGS_VERSION = 4
+JUDGE_BUGS_VERSION = 5
 
 BUG_CHECK_MAX_TOKENS = 14_000
 JUDGE_BUGS_MAX_TOKENS = 8_000
@@ -118,8 +118,13 @@ suspect and decide:
 - "real": the code really does this, AND it is wrong for what the work is meant to do.
   You can name an input or a situation, and the wrong result that comes out;
 - "minor": the code really does this, but no result that matters moves: a message, a log
-  line, a case that normal use never reaches, a resource, a small speed cost;
-- "intended": the code does this on purpose, or it is an accepted way to do it;
+  line, a value that is only stored or printed, one step more or less in a long run, a
+  case that normal use never reaches, a resource, a small speed cost;
+- "intended": the code does this on purpose, or it is an accepted way to do it. When a
+  thing has several accepted definitions (a mean of all or a mean of each part, a sum or
+  a mean, a sample or a population) and the code computes one of them, that is
+  "intended", also when its name or its comment could mean the other one, unless a line
+  of the work promises exactly the other one;
 - "false": the code does not do what the suspect says (a misreading), or the reason is
   wrong;
 - "unclear": the code that you see is not enough to decide. Also when the suspect rests

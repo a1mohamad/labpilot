@@ -114,10 +114,10 @@ def test_both_readers_of_a_bug_check_begin_with_the_model_that_finds_most():
     client = for_task(LLMClient(), "bug_check")
     for reader in two_readers(client):
         assert names(reader.chain) == names(client.chain)
-        # The slowest of 20 readings took 27 seconds. After it the quick model starts,
-        # and it needs up to 20: a check waited 68 seconds for one lost reader.
-        assert reader.total_budget - reader.rescue_seconds >= 27
-        assert reader.rescue_seconds >= 20 and reader.total_budget <= 55
+        # 19 of 20 readings took at most 23 seconds. Then the quick model starts beside
+        # a late one, and it needs 23 to 33 (M139). A check once waited 68 seconds.
+        assert reader.total_budget - reader.rescue_seconds >= 23
+        assert reader.rescue_seconds > 33 and reader.total_budget <= 60
         # It waits for an account that rests 8 to 10 seconds after a call.
         assert reader.turn_wait > 10
         assert reader.rescue
