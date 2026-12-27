@@ -127,7 +127,7 @@ def test_the_strong_reader_of_a_comparison_never_becomes_the_quick_one():
     fast = {routes.family_of(tier) for tier in quick.rescue or quick.chain[:1]}
     assert fast.isdisjoint({routes.family_of(tier) for tier in strong.chain})
     # The slowest of 16 readings took 44 seconds (M134).
-    assert strong.rescue == () and 44 < strong.total_budget <= 60
+    assert strong.rescue == () and 44 < strong.total_budget <= 45
     # It waits for the account that rests 8 to 10 seconds after a call.
     assert strong.turn_wait > 10 > quick.turn_wait
 

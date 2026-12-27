@@ -47,8 +47,8 @@ def two_voices(client: Any) -> tuple[Any, Any]:
 # them within 85. When it says nothing, the quick reader has been done for a minute.
 STRONG_READER_SECONDS = 85.0
 # The same for a comparison, whose strong model thinks less: it finished all of 16
-# readings in 10 to 44 seconds (M134).
-STRONG_COMPARE_SECONDS = 55.0
+# readings in 10 to 44 seconds (M134), and more time gave no fact (M137).
+STRONG_COMPARE_SECONDS = 45.0
 # When the next strong model starts beside the first one, which needs 12 to 21 seconds
 # (M137). It has another account, so a silent or busy first one costs little; started at
 # once it would take the account that the answer needs a few seconds later.
