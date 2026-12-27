@@ -86,6 +86,43 @@ def test_a_place_of_a_side_that_the_question_left_out_is_not_read():
     assert open_places(only_b, notes) == {"B": (B.find("b.py::f1"),)}
 
 
+def big_file(functions: int) -> Case:
+    """One file in which every function takes about 3,000 tokens."""
+    text = "\n\n".join(f"def f{n}():\n    '{'x' * 9000}'" for n in range(functions))
+    return Case("why?", {"B": work("B", {"b.py": text})}, DIFFER)
+
+
+def test_what_the_agent_asked_for_is_shown_first_also_when_its_file_is_open():
+    # Counted on 2026-12-27: of 40 pieces that the agent opened, 24 never reached its
+    # next prompt, because their file was open already and was too big to be shown.
+    case = big_file(30)
+    b = case.works["B"]
+    (whole,), late = b.whole(), b.find("b.py::f29")
+    notes = Notes(open=(whole,)).with_open([late])
+    assert late not in open_places(case, notes)["B"]  # `open` alone loses it
+    assert open_places(case, notes.with_asked([late]))["B"][0] == late
+
+
+def test_the_newest_thing_that_the_agent_asked_for_comes_first():
+    case = big_file(30)
+    asked = [case.works["B"].find(f"b.py::f{n}") for n in (5, 29)]
+    shown = open_places(case, Notes().with_asked(asked))["B"]
+    assert shown[:2] == (asked[1], asked[0])
+
+
+def test_newer_open_code_never_pushes_out_what_the_agent_asked_for():
+    case = big_file(30)
+    *others, asked = case.works["B"].units_in("b.py")  # together far over the limit
+    notes = Notes().with_open(others).with_asked([asked])
+    assert open_places(case, notes)["B"][0] == asked
+
+
+def test_a_function_is_not_shown_twice_when_its_whole_file_fits():
+    (whole,), inner = B.whole(), B.find("b.py::f1")
+    notes = Notes(open=(whole,)).with_asked([inner])
+    assert open_places(CASE, notes)["B"] == (whole,)
+
+
 # ---- the notes as text
 
 

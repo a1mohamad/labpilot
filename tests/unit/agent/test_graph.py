@@ -387,6 +387,16 @@ def test_an_action_that_the_agent_chose_runs_and_the_next_turn_sees_its_result()
     assert any('"RATE"' in line for line in graph.states[1]["notes"].looked)
 
 
+def test_a_place_that_the_agent_opened_is_marked_as_asked_for_and_then_forgotten():
+    graph = unsettled()
+    graph.turns = [Turn((), (), (Action(READ, b=("f1300",)),), False), graph.turns[0]]
+    final = run(graph)
+    opened = BIG_WORK.find("big.py::f1300")
+    turns = [state["notes"].asked for state in graph.states[:2]]
+    assert turns == [(), (opened,)]
+    assert final["notes"].asked == ()  # the next question starts without it
+
+
 def test_an_action_that_finds_nothing_is_noted_as_nothing_and_not_as_an_error():
     graph = unsettled()
     graph.turns = [look_again("no_such_name"), graph.turns[0]]

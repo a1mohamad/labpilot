@@ -100,6 +100,14 @@ def test_a_place_inside_an_open_place_is_not_opened_again():
     assert Notes().with_open([outer]).with_open([inner]).open == (outer,)
 
 
+def test_a_place_that_the_agent_asked_for_is_kept_also_inside_an_open_file():
+    outer, inner = Place("B", "a.py", 1, 50), Place("B", "a.py", 5, 9)
+    other = Place("B", "a.py", 20, 30)
+    notes = Notes(open=(outer,)).with_asked([inner, inner]).with_asked([other])
+    assert notes.asked == (inner, other)
+    assert notes.with_asked([inner]).asked == (other, inner)  # the newest is last
+
+
 def test_the_same_check_of_the_same_code_has_one_key_whatever_the_words():
     one = Action(COMPARE, a=("x.py", "y.py"), b=("z.py",), text="loss")
     two = Action(COMPARE, a=("y.py", "x.py"), b=("z.py",), text="settings")
