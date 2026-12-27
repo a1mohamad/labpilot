@@ -23,8 +23,9 @@ GUESSES_KEPT = 8
 @dataclass(frozen=True, slots=True)
 class Notes:
     """`done` = the keys of the actions that ran; `looked` = one line for each, with
-    its result; `open` = the places whose code the next turn reads; `checked` = the
-    first round has run (D179); `failed` = checks that no model answered; `earlier` =
+    its result; `open` = the places whose code the next turn reads; `asked` = those
+    that the agent opened itself, the newest last (D263); `checked` = the first round
+    has run (D179); `failed` = checks that no model answered; `earlier` =
     how many of the first findings came from earlier questions."""
 
     guesses: tuple[Guess, ...] = ()
@@ -32,6 +33,7 @@ class Notes:
     looked: tuple[str, ...] = ()
     done: tuple[str, ...] = ()
     open: tuple[Place, ...] = ()
+    asked: tuple[Place, ...] = ()
     checked: bool = False
     failed: tuple[str, ...] = ()
     stopped: str = ""
@@ -72,6 +74,12 @@ class Notes:
 
     def with_open(self, places: Sequence[Place]) -> Notes:
         return replace(self, open=without_repeats((*self.open, *places)))
+
+    def with_asked(self, places: Sequence[Place]) -> Notes:
+        """`open` drops a function whose file is open already, and a file that is too
+        big for the prompt then hides it. Asked again, a place is the newest again."""
+        earlier = tuple(place for place in self.asked if place not in places)
+        return replace(self, asked=(*earlier, *dict.fromkeys(places)))
 
     def with_look(self, key: str, line: str, *, failed: bool = False) -> Notes:
         """A check that did not work may start ONCE more: its models were busy, and the
