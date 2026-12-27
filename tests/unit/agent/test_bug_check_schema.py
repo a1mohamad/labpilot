@@ -34,6 +34,14 @@ def test_a_suspect_whose_line_is_made_up_is_dropped():
         read(suspect(line="return 0"))
 
 
+def test_what_changes_nothing_by_the_word_of_its_finder_costs_no_judge():
+    """Of 46 such suspects the judges raised one, and it was wrong. A list with only
+    such suspects is a good work and no unreadable answer."""
+    small = suspect(effect=NOTHING)
+    assert read(small) == ()
+    assert [one.effect for one in read(small, suspect())] == [CHANGES]
+
+
 ONE = read(suspect())[0]
 
 

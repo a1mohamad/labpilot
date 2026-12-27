@@ -64,7 +64,11 @@ def _text(item: dict, key: str) -> str:
 def read_suspects(
     arguments: dict[str, object], *, work: Work, pieces: Sequence[Place], found_by: str
 ) -> tuple[Finding, ...]:
-    """The suspects whose line really stands in the work. None is a good answer."""
+    """The suspects whose line really stands in the work. None is a good answer.
+
+    What "changes nothing" by the word of its own finder goes no further: of 46 such
+    suspects the judges raised one, and that one was wrong (2026-12-27).
+    """
     items = arguments.get("suspects")
     if not isinstance(items, list):
         raise BugsError("there is no list of suspects")
@@ -97,7 +101,7 @@ def read_suspects(
         found.append(suspect)
     if items and not found:
         raise BugsError("no suspect quotes a line that is in the work")
-    return tuple(found)
+    return tuple(one for one in found if one.effect != NOTHING)
 
 
 def verdicts_schema() -> dict[str, object]:
@@ -160,7 +164,7 @@ def judged(suspect: Finding, votes: Sequence[Vote | None]) -> Finding | None:
     said = {verdict for verdict, _, _ in given}
     if REAL in said and not said & {FALSE, INTENDED, MINOR}:
         how = next((h for v, _, h in given if v == REAL and h), suspect.how)
-        effect = MAY_CHANGE if suspect.effect == NOTHING else suspect.effect
+        effect = suspect.effect
         everybody = said == {REAL} and all_voted
         if not everybody and effect == CHANGES:
             effect = MAY_CHANGE

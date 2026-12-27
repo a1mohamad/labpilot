@@ -17,8 +17,8 @@ from labpilot.prompts.parts import Part, parts_text
 
 # The wording below is FIXED: change it only together with this number. It is in the
 # key of the saved findings.
-BUG_CHECK_VERSION = 5
-JUDGE_BUGS_VERSION = 5
+BUG_CHECK_VERSION = 6
+JUDGE_BUGS_VERSION = 6
 
 BUG_CHECK_MAX_TOKENS = 14_000
 JUDGE_BUGS_MAX_TOKENS = 8_000
@@ -168,9 +168,16 @@ PART_OF_WORK = (
 PURPOSE_CHARS = 1_200
 
 
+# A judge called it a bug that a class lacks what OUR summary says it has (2026-12-27).
+_SUMMARY = (
+    "What the work is, in the words of a model that read it. It may be wrong, and it "
+    "is no promise of the work: nothing is a defect because it does not fit this text"
+)
+
+
 def _purpose(summary: str) -> str:
     text = " ".join(summary.split())[:PURPOSE_CHARS]
-    return f"What the work is (a summary that may be wrong): {text}\n" if text else ""
+    return f"{_SUMMARY}: {text}\n" if text else ""
 
 
 def build_bug_check_prompt(

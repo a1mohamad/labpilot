@@ -203,3 +203,15 @@ def test_the_judge_knows_what_is_no_real_bug():
     text = flat(build_judge_bugs_prompt("ok?", B, ["a suspect"]))
     assert "several accepted definitions" in text
     assert "one step more or less in a long run" in text
+
+
+def test_our_own_summary_is_no_promise_of_the_work():
+    """A judge called a class wrong because our summary said more than the code."""
+    part = Part("b.py · f", "x = 1")
+    asked = build_bug_check_prompt(
+        "ok?", [part], whole=True, summary="It has a Hasher."
+    )
+    judged = build_judge_bugs_prompt("ok?", [part], ["s"], summary="It has a Hasher.")
+    for text in (asked, judged):
+        assert "no promise of the work" in text.split("It has a Hasher.")[0]
+    assert "no promise" not in build_bug_check_prompt("ok?", [part], whole=True)
