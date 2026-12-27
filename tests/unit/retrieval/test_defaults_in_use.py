@@ -85,3 +85,52 @@ def test_a_file_that_python_cannot_read_is_passed_over(text):
 
 def test_another_language_is_left_alone():
     assert DefaultsInUse({"a.go": "const batch = 3\n"}).replaced("a.go", 1) == ""
+
+
+SCRIPT = """\
+import argparse
+class Args:
+    batch: int = 0
+    rate: float = 0.1
+p = argparse.ArgumentParser()
+p.add_argument("--epochs", type=int, default=3)
+args = p.parse_args()
+args.batch = int(args.envs * args.steps)
+args.epochs = 5
+args.rate = 0.1
+batch = 64
+"""
+
+
+@pytest.mark.parametrize(
+    ("quote", "said"),
+    [
+        (
+            "    batch: int = 0",
+            "the same file sets args.batch = int(args.envs * args.steps)",
+        ),
+        (
+            'p.add_argument("--epochs", type=int, default=3)',
+            "the same file sets args.epochs = 5",
+        ),
+        ("    rate: float = 0.1", ""),
+        ("args.epochs = 5", ""),
+        ("batch = 64", ""),
+    ],
+    ids=["a field", "an option", "the same value", "the value in use", "a variable"],
+)
+def test_a_default_that_the_same_file_sets_again_is_not_the_one_in_use(quote, said):
+    """`batch_size = 0` was a proven difference to 64, and B calculates 64 (M140)."""
+    assert replaced({"train.py": SCRIPT}, "train.py", quote) == said
+
+
+def test_an_object_that_sets_its_own_value_replaces_no_default():
+    """`self.batch = 5` in another class says nothing about the default of Args."""
+    own = SCRIPT.replace("args.batch =", "self.batch =")
+    assert replaced({"train.py": own}, "train.py", "    batch: int = 0") == ""
+
+
+def test_a_long_value_is_cut():
+    long = SCRIPT.replace("args.steps)", "args.steps * " + "9" * 200 + ")")
+    said = replaced({"train.py": long}, "train.py", "    batch: int = 0")
+    assert said.startswith("the same file sets args.batch = int(") and len(said) < 130
