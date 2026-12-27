@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from labpilot.agent.action import ANALYZE, BUG_CHECK, COMPARE, READ, Action
 from labpilot.agent.need import BUGS, CHECK, EXPLAIN, RESULTS, Need
 from labpilot.agent.place import Place
+from labpilot.agent.tools import Look
 from labpilot.agent.work import Works
 
 # Up to here the works of a question are read whole, in one call. It is today's prompt
@@ -73,6 +74,13 @@ def first_actions(
         else:
             actions.append(Action(tool, places=tuple(places)))
     return tuple(actions)
+
+
+def no_numbers(need: Need, looks: Sequence[Look]) -> bool:
+    """A question about the results of two works, and neither the files nor the check
+    gave a number. Numbers say what happened, never why, so the code must answer it."""
+    asked = need.wants == RESULTS and len(need.sides) == 2
+    return asked and not any(look.findings for look in looks)
 
 
 def by_file(places: Sequence[Place]) -> list[list[Place]]:
