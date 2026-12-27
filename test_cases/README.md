@@ -51,7 +51,8 @@ never only "yes". Write "for example" when several answers are good. `scripts/ca
 3. **A good mix, at random.** Each group has papers with code, code with code, and one side alone; other languages beside Python; small and big ones.
    Never a group with only Python or only code against code. `python -m scripts.cases.check` shows the mix.
    The closed groups were drawn at random (seeds 20261225 and 20261226) until each one was a good mix.
-4. **A closed group is opened once.** Run it after a round of improvement, count, and only then read its errors. From that moment it is a
+4. **Closed group 1 is only counted** since 2026-12-27: it is run after every general change, and nobody reads its answers or errors (D262).
+   **Every other closed group is opened once.** Run it after a round of improvement, count, and only then read its errors. From that moment it is a
    development group: move its folder to `development/`. The last group stays closed until the very end.
 5. **Development gets better and the closed group does not: that is overfitting.** Say it, and take the change out.
 6. **One project counts once.** Cases with the same `family` share their code or their subject. `scripts/cases/score.py` first takes the mean

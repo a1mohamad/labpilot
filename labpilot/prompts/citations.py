@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from labpilot._text import one_form
 from labpilot.ingest import Chunk
 from labpilot.prompts._ids import assign_ids
 
@@ -33,7 +34,8 @@ def resolve(chunk_id: str, quote: str, chunks: tuple[Chunk, ...]) -> Citation | 
         return None
 
     lines = chunk.text.splitlines()
-    hits = _matching_lines(lines, wanted) or _matching_lines(lines, unescape(wanted))
+    held, wanted = [one_form(line) for line in lines], one_form(wanted)
+    hits = _matching_lines(held, wanted) or _matching_lines(held, unescape(wanted))
     if not hits:
         return None
 

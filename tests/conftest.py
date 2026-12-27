@@ -53,6 +53,12 @@ def no_real_pool(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def a_good_network(monkeypatch):
+    """A connection that broke in one test must not make the next tests wait."""
+    monkeypatch.setattr("labpilot.llm._doorway._careful_until", 0.0)
+
+
+@pytest.fixture(autouse=True)
 def empty_rooms():
     """Start every test with empty rooms, and no account resting or open.
 
