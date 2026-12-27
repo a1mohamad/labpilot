@@ -69,19 +69,23 @@ READER_WAIT = 10.5
 def two_readers(client: Any) -> tuple[Any, Any]:
     """Two readers of the same code for a bug check; each one gets its own instruction.
 
-    Both walk the same route, so the model that finds most leads both. Before, a quick
-    model read beside a strong one; it found nothing that the new first model did not
-    find too (M139). It still rescues a reader that is nearly out of time.
+    The model that finds most leads both; a quick model beside it found nothing that it
+    did not find too (M139). But its account gives about 200 calls an hour, and it came
+    on a free list. So behind it the first reader has the strong models, and the second
+    one the quick model, which reads at once when the first model cannot.
     """
     if not getattr(client, "chain", None):
         return client, client
+    lead = routes.family_of(client.chain[0])
+    leaders = tuple(t for t in client.chain if routes.family_of(t) == lead)
+    others = tuple(t for t in client.chain if t not in (*leaders, *client.rescue))
     reader = replace(
         client,
         total_budget=min(client.total_budget, READER_SECONDS),
         rescue_seconds=READER_HELP,
         turn_wait=READER_WAIT,
     )
-    return reader, reader
+    return reader, replace(reader, chain=(*leaders, *client.rescue, *others))
 
 
 def _strong_and_quick(client: Any) -> tuple[Any, Any] | None:

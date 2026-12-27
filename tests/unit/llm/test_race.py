@@ -273,6 +273,25 @@ def test_a_spent_key_of_the_quick_model_is_followed_by_its_next_key():
     assert spent.calls == 0
 
 
+@pytest.mark.parametrize("strong_ends", [5, 0.21], ids=["still open", "failed too"])
+def test_a_helper_that_fails_is_followed_by_the_next_one(strong_ends):
+    """On a day without its first model a bug check asked one key of the quick model.
+    That key was silent, five more stood ready, and nobody answered (2026-12-27)."""
+    strong = Tier("strong", seconds=strong_ends, error=LLMError("s", status=500))
+    silent = Tier("silent", seconds=0.02, error=LLMError("x", slow=True), model="q")
+    other = Tier("other", model="q", key="KEY_B")
+    assert rescued(strong, by=(silent, other), budget=0.6, before=0.4).text == "other"
+    assert (silent.calls, other.calls) == (1, 1)
+
+
+def test_the_quick_model_helps_at_once_when_nobody_else_is_left():
+    """No strong model is open and none can start, so waiting for the end is useless."""
+    broken = Tier("strong", error=LLMError("x", status=404))
+    started = time.monotonic()
+    assert rescued(broken, by=(Tier("quick"),), budget=5, before=0.3).text == "quick"
+    assert time.monotonic() - started < 2
+
+
 def test_a_rescue_that_fails_leaves_the_error_of_the_call():
     strong = Tier("strong", seconds=5)
     broken = Tier("quick", error=LLMError("x", status=404))

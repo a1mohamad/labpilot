@@ -85,7 +85,8 @@ class Race:
     THE RESCUE: a strong free model may think for longer than the whole time of the call
     (12,000 hidden tokens for an answer of 300 words), and then nobody has answered: 10
     of 57 calls of the first check (M101). So a little before the deadline a QUICK model
-    starts beside the others. What it says is weaker, and better than nothing.
+    starts beside the others. What it says is weaker, and better than nothing. When it
+    fails, its next key helps; when nobody else is left, it starts at once.
     """
 
     def __init__(
@@ -121,7 +122,7 @@ class Race:
     def next_event(self) -> tuple[Provider, LLMResult] | None:
         """The next answer, or None when the whole chain is used up."""
         while True:
-            if not self.open and not self._start_one():
+            if not self.open and not self._start_one() and not self._last_help():
                 return None
             try:
                 number, outcome = self.events.get(timeout=self._patience())
@@ -136,6 +137,8 @@ class Race:
                 _health.good(call.provider.pool)
                 return call.provider, outcome
             note_failure(call.provider.name, call.provider.pool, outcome)
+            if self.rescue_at is None and call.provider in self.rules.rescue:
+                self.rescue_at = time.monotonic()  # the next helper, at once
             if outcome.slow:
                 self._siblings_last(call.provider)
             prefix = (
@@ -226,6 +229,15 @@ class Race:
                 return
         if now + LOOK_AGAIN < self.deadline:
             self.rescue_at = now + LOOK_AGAIN  # its minute may be free soon
+
+    def _last_help(self) -> bool:
+        """Nothing is open and nobody is left to ask: a helper that waits for its time
+        starts now, because nobody else can answer before it."""
+        now = time.monotonic()
+        if self.rescue_at is None or now >= self.deadline:
+            return False
+        self._start_rescue(now)
+        return bool(self.open)
 
     def _start_one(self, *, beside: bool = False) -> bool:
         """Start the next tier that can take a call now. False when none can.

@@ -113,7 +113,7 @@ def test_both_readers_of_a_bug_check_begin_with_the_model_that_finds_most():
     """A quick model beside it found nothing that the first one did not (M139)."""
     client = for_task(LLMClient(), "bug_check")
     for reader in two_readers(client):
-        assert names(reader.chain) == names(client.chain)
+        assert reader.chain[0] == client.chain[0]
         # 19 of 20 readings took at most 23 seconds. Then the quick model starts beside
         # a late one, and it needs 23 to 33 (M139). A check once waited 68 seconds.
         assert reader.total_budget - reader.rescue_seconds >= 23
@@ -121,6 +121,19 @@ def test_both_readers_of_a_bug_check_begin_with_the_model_that_finds_most():
         # It waits for an account that rests 8 to 10 seconds after a call.
         assert reader.turn_wait > 10
         assert reader.rescue
+
+
+def test_the_quick_model_reads_at_once_when_the_first_model_cannot():
+    """The account of the first model gives about 200 calls an hour, and its model came
+    on a free list. Without it both readers walked past the same strong models for 60
+    seconds, and nobody read anything (2026-12-27)."""
+    client = for_task(LLMClient(), "bug_check")
+    strong, safe = two_readers(client)
+    models = list(dict.fromkeys(routes.family_of(tier) for tier in safe.chain))
+    assert models[0] == routes.family_of(client.chain[0])
+    assert models[1] == routes.family_of(client.rescue[0])
+    assert sorted(names(strong.chain)) == sorted(names(client.chain))
+    assert set(names(client.chain)) <= set(names(safe.chain))
 
 
 def test_a_stand_in_reads_twice():
