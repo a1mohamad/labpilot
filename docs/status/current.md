@@ -11,12 +11,12 @@ on `main` since 2026-12-25 ([pull request 5](https://github.com/a1mohamad/labpil
    What each part gave, the start number and what did not work → **[44, the optimization measured](../step2/44-the-optimization-measured.md)**; the reasons → [43, the plan](../step2/43-the-optimization-plan.md).
    **The most important finding:** the agent of 2026-12-25 named 95 of 117 facts in 119 s (middle), and one single call that reads all the code named 103 in 31 s. So the answer reads much more code now, together with the checked findings.
    **Since 2026-12-27:** on large projects the notes of the agent hold 153 of 188 facts, before 138 (M136), because a strong model reads beside the quick one (D247). **The checks of a comparison take half the time now, with the same facts:** 20 seconds and not 36 (mean, M141), because two strong models stand on two accounts (D253).
-   **Still to do:** the bug check (a new version is three times as fast and names more, but it was too loud on good code, so it is not merged), facts that stand in open files and that nobody lists (M144), papers, the final answer from the notes, the closed groups, the final test.
+   **Still to do:** the loop (the agent took no turn of its own in all 78 runs of closed group 1), the bug check (a new version is quicker, but on closed group 1 it was not more accurate, so it is not merged, M148), facts that stand in open files and that nobody lists (M144), papers, the final answer from the notes, closed groups 2 to 4, the final test.
    The old slice 14 (decision models on more jobs, with Jev) is part of this work ([D219](../step2/41-the-redesign.md#the-jobs-of-the-decision-models-d182)).
 2. **The three levels of Effort: Quick, Normal, Deep** ([D252](../product/ui.md#two-controls-effort-and-strength-d32-d252)), in a session of its own. The numbers of the agent on large projects (M127 to M136) are its start.
 3. Slice 13: the big measurement of every model on every new task.
 
-Next free numbers: **D260, M147, V56** (D257, D258, M139 and M143 belong to the bug check, which is not merged yet).
+Next free numbers: **D263, M149, V56** (D257, D258, M139 and M143 belong to the bug check, which is not merged yet).
 
 **The list of models** was renewed by the weekly job on 2026-12-26 (pull request 11): 4 models came, 5 left. A guessed size shut one of them (`deepseek-flash`) out of 8 routes; repaired the same day ([D240](../step3/daily-chain-update.md)).
 
