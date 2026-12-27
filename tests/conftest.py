@@ -53,10 +53,9 @@ def no_real_pool(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def no_gap_between_calls(request, monkeypatch):
-    """A fake call opens no connection, so it does not wait for the one before it."""
-    if "smoke" not in request.keywords:
-        monkeypatch.setattr("labpilot.llm._doorway.GAP_SECONDS", 0.0)
+def a_good_network(monkeypatch):
+    """A connection that broke in one test must not make the next tests wait."""
+    monkeypatch.setattr("labpilot.llm._doorway._careful_until", 0.0)
 
 
 @pytest.fixture(autouse=True)
