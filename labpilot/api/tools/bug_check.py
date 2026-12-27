@@ -22,6 +22,7 @@ from labpilot.agent import (
     judged,
     read_suspects,
     read_verdicts,
+    same,
     suspects_schema,
     verdicts_schema,
     without_repeats,
@@ -66,6 +67,15 @@ JUDGED_AT_ONCE = 6
 def joined(lists: Sequence[Sequence[Finding]]) -> list[Finding]:
     """The suspects of all readers, each one once."""
     return without_same(one for found in lists for one in found)
+
+
+def named_twice(lists: Sequence[Sequence[Finding]]) -> list[Finding]:
+    """What more than one reader named, each in its own reading."""
+    return [
+        one
+        for one in joined(lists)
+        if sum(any(same(one, other) for other in found) for found in lists) > 1
+    ]
 
 
 class BugCheckTool:
@@ -126,7 +136,7 @@ class BugCheckTool:
         suspects = joined(lists)
         if not suspects:
             return Look(f"checked {names} for bugs: nothing wrong was found")
-        suspects = self._screened(case, work, places, suspects)
+        suspects = self._screened(case, work, places, suspects, named_twice(lists))
         if not suspects:
             return Look(f"checked {names} for bugs: no suspect was right")
         kept, lost = self._judged(case, work, places, suspects)
@@ -185,14 +195,18 @@ class BugCheckTool:
         work: Work,
         places: Sequence[Place],
         suspects: Sequence[Finding],
+        sure: Sequence[Finding] = (),
     ) -> list[Finding]:
         """The suspects without the ones that surely misread the code. A suspect whose
-        code had no room is kept: nobody can say "no" about lines that are not shown."""
+        code had no room is kept: nobody can say "no" about lines that are not shown.
+        So is one that two readers named (`sure`): one small model threw a real bug out
+        that both had put first, and no judge ever saw it (2026-12-27)."""
         read = self._read_by_judges(case, work, places, suspects)
         seen = [
             suspect
             for suspect in suspects
-            if all(any(r.covers(p) for r in read) for p in suspect.places)
+            if suspect not in sure
+            and all(any(r.covers(p) for r in read) for p in suspect.places)
         ]
         if not seen:
             return list(suspects)
@@ -202,6 +216,8 @@ class BugCheckTool:
             [_suspect_line(suspect) for suspect in seen],
         )
         wrong = [seen[n] for n in out]
+        for suspect in wrong:
+            logger.info("thrown out before the judges: %.160s", suspect.what)
         return [suspect for suspect in suspects if suspect not in wrong]
 
     def _read_by_judges(
