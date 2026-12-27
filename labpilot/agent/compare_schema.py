@@ -11,11 +11,14 @@ from labpilot.agent.finding import (
     DIFFERENCE,
     EFFECTS,
     MAY_CHANGE,
+    NOTHING,
     PROBABLE,
     PROVEN,
     Finding,
     Proof,
+    weight,
 )
+from labpilot.agent.notes import without_same
 from labpilot.agent.place import Place
 from labpilot.agent.work import Works
 from labpilot.ingest import SIDES
@@ -24,8 +27,13 @@ from labpilot.retrieval import file_with
 logger = logging.getLogger(__name__)
 
 COMPARE_TOOL_NAME = "list_differences"
-# More than this from ONE call is a runaway.
-MAX_DIFFERENCES = 60
+# Of a longer list from ONE call only the ones that matter most stay. The prompt asks
+# for at most 15; one of 16 lists still had 66 rows, most of them repeats and things
+# that change nothing, with the few real differences among them (M137).
+MOST_KEPT = 20
+
+
+COPIED = 'copied letter by letter; "" only when'
 
 
 def difference_fields() -> dict[str, object]:
@@ -40,9 +48,9 @@ def difference_fields() -> dict[str, object]:
 
     return {
         "a_piece": number("the number of the piece of A: 2 for [A2]"),
-        "a_line": text("one line of A, copied letter by letter"),
+        "a_line": text(f"one line of A, {COPIED} A never does it"),
         "b_piece": number("the number of the piece of B"),
-        "b_line": text("one line of B, copied letter by letter"),
+        "b_line": text(f"one line of B, {COPIED} B never does it"),
         "what": text("what is different, in one sentence"),
         "how": text("how it changes the result, in one sentence"),
         "effect": {"type": "string", "enum": list(EFFECTS)},
@@ -59,7 +67,9 @@ def compare_schema() -> dict[str, object]:
     item = {
         "type": "object",
         "properties": difference_fields(),
-        "required": ["what", "how", "effect"],
+        # A model that thinks little left the lines out when the form did not ask for
+        # them, and a finding without a line is thrown away (M137).
+        "required": ["a_line", "b_line", "what", "how", "effect"],
     }
     return {
         "type": "object",
@@ -76,12 +86,11 @@ def read_differences(
     found_by: str,
 ) -> tuple[Finding, ...]:
     """The differences whose lines really stand in the works. An empty list is a good
-    answer. A list in which EVERY line is made up is not: the next model is asked."""
+    answer. A list in which EVERY line is made up is not: the next model is asked. What
+    changes nothing is left out, and of a long list the ones that matter most stay."""
     items = arguments.get("differences")
     if not isinstance(items, list):
         raise DifferencesError("there is no list of differences")
-    if len(items) > MAX_DIFFERENCES:
-        raise DifferencesError(f"{len(items)} differences from one call")
     found = [
         one
         for item in items
@@ -96,6 +105,11 @@ def read_differences(
             len(items) - len(found),
             len(items),
         )
+    # By the word of the model itself these are no answer to "why is it different?".
+    found = [one for one in found if one.effect != NOTHING]
+    if len(found) > MOST_KEPT:
+        logger.info("%d differences from one call: %d stay", len(found), MOST_KEPT)
+        found = sorted(without_same(found), key=weight)[:MOST_KEPT]
     return tuple(found)
 
 

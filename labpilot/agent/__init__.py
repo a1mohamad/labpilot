@@ -80,7 +80,7 @@ from labpilot.agent.need import (
     safe_need,
     settled,
 )
-from labpilot.agent.notes import Notes, same
+from labpilot.agent.notes import Notes, same, without_same
 from labpilot.agent.place import Place, without_repeats
 from labpilot.agent.results_schema import (
     RESULTS_TOOL_NAME,
@@ -225,4 +225,5 @@ __all__ = [
     "turn_schema",
     "verdicts_schema",
     "without_repeats",
+    "without_same",
 ]

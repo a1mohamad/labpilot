@@ -466,9 +466,11 @@ def _thinking_less(tier):
     return replace(tier, extra_body={**body, "reasoning": {"effort": LOW_EFFORT}})
 
 
-# The tasks whose Gemini tiers think at the highest level. Two focused comparison
-# calls stated 101 instead of 86 of 172 items with it, for 4 s more (M84).
-THINK_HARD = frozenset({"compare", "bug_check"})
+# The tasks whose Gemini tiers think at the highest level. A comparison was one: with
+# small pieces it stated 101 instead of 86 of 172 items, for 4 s more (M84). With 30,000
+# tokens of each side Flash-Lite named 86 of 133 facts at the highest level and 83 at
+# the middle one, in 18 and 9 seconds (M138).
+THINK_HARD = frozenset({"bug_check"})
 
 
 def _thinking_more(tier):

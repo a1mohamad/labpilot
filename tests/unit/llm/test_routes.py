@@ -440,14 +440,16 @@ def test_the_small_step_before_a_check_leaves_the_strong_account_free():
     assert "LITEROUTER_API_KEY" in check, "then this rule is not needed any more"
 
 
-def test_the_two_checks_think_harder_and_only_where_a_tier_takes_a_level():
-    # M84: the two comparison calls stated 101 instead of 86 of 172 items with it.
-    for task in ("compare", "bug_check"):
-        levels = {getattr(t, "thinking", None) for t in routes.resolve(task)}
-        assert levels <= {"HIGH", None} and "HIGH" in levels
-    assert "HIGH" not in {
-        getattr(t, "thinking", None) for t in routes.resolve("investigate")
-    }
+def test_only_the_bug_check_thinks_harder_and_only_where_a_tier_takes_a_level():
+    """A comparison did too, until its windows grew: then the highest level named no
+    more facts and took twice the time (M138)."""
+
+    def levels(task):
+        return {getattr(t, "thinking", None) for t in routes.resolve(task)}
+
+    assert levels("bug_check") <= {"HIGH", None} and "HIGH" in levels("bug_check")
+    for task in ("compare", "investigate"):
+        assert "HIGH" not in levels(task)
 
 
 def test_the_strong_models_think_less_in_a_comparison_and_in_an_answer():

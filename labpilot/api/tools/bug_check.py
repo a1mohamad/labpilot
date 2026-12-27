@@ -21,10 +21,10 @@ from labpilot.agent import (
     judged,
     read_suspects,
     read_verdicts,
-    same,
     suspects_schema,
     verdicts_schema,
     without_repeats,
+    without_same,
 )
 from labpilot.api.tool_calls import ask_tool, at_once
 from labpilot.api.tools.screen_suspects import misread
@@ -63,11 +63,7 @@ JUDGED_AT_ONCE = 6
 
 def joined(lists: Sequence[Sequence[Finding]]) -> list[Finding]:
     """The suspects of all readers, each one once."""
-    kept: list[Finding] = []
-    for suspect in (one for found in lists for one in found):
-        if not any(same(suspect, other) for other in kept):
-            kept.append(suspect)
-    return kept
+    return without_same(one for found in lists for one in found)
 
 
 class BugCheckTool:

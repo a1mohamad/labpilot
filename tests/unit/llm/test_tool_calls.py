@@ -455,3 +455,33 @@ def test_every_kind_of_provider_in_the_chain_puts_the_tool_in_its_request(provid
     payload = provider._payload("choose", 100, TOOL)
 
     assert TOOL.name in json.dumps(payload)
+
+
+@pytest.mark.parametrize("read", [read_object, read_arguments])
+@pytest.mark.parametrize(
+    ("written", "meant"),
+    [
+        (r'{"line": "r = [\, u \,]"}', r"r = [\, u \,]"),
+        (r'{"line": "re.match(\d+)"}', r"re.match(\d+)"),
+        (r'{"line": "open(C:\users)"}', r"open(C:\users)"),
+        (r'{"line": "\\alpha and \,"}', r"\alpha and \,"),
+        ('{"line": "\tx = 1"}', "\tx = 1"),
+        (r'{"line": "say \"a\" \u00e9 \_"}', 'say "a" \u00e9 \\_'),
+    ],
+    ids=["LaTeX", "a regex", "a path", "only one is wrong", "a tab", "good escapes"],
+)
+def test_a_copied_line_with_a_backslash_does_not_lose_the_answer(read, written, meant):
+    """A model copies a formula of a paper into its JSON as it stands there, and the
+    whole answer was refused for one backslash (M137)."""
+    assert read(written, "a model") == {"line": meant}
+
+
+@pytest.mark.parametrize("read", [read_object, read_arguments])
+def test_json_that_is_really_broken_is_still_refused(read):
+    with pytest.raises(LLMError, match="JSON"):
+        read(r'{"line": "a \, b", "what": ', "a model")
+
+
+def test_two_calls_written_behind_each_other_are_not_read_as_the_first_one():
+    with pytest.raises(LLMError, match="JSON"):
+        read_arguments(r'{"line": "a \, b"}{"line": "c"}', "a model")

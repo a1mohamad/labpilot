@@ -18,7 +18,7 @@ from labpilot.prompts.parts import Part, parts_text
 
 # The wording below is FIXED: change it only together with this number. It is in the
 # key of the saved findings.
-COMPARE_VERSION = 4
+COMPARE_VERSION = 5
 
 # A thinking model spends tokens before it writes its list.
 COMPARE_MAX_TOKENS = 14_000
@@ -67,7 +67,8 @@ more than a missing one.
 === B: THE PERSON'S WORK ===
 {b}
 
-Call list_differences once, the difference that matters most for the question first."""
+Call list_differences once, with at most 15 differences, the one that matters most for
+the question first. Never list a thing that both sides do in the same way."""
 
 _SETTINGS = """\
 only SETTINGS. Go through every parameter, constant, default value, size and limit of

@@ -7,7 +7,7 @@ state, so a follow-up in the same chat can answer from them.
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 
 from labpilot.agent._saved_value import with_tuples
@@ -121,3 +121,12 @@ def same(one: Finding, other: Finding) -> bool:
     quotes = [tuple(_words(p.quote) for p in f.proofs) for f in (one, other)]
     sides = [tuple(p.place.side for p in f.proofs) for f in (one, other)]
     return bool(quotes[0]) and quotes[0] == quotes[1] and sides[0] == sides[1]
+
+
+def without_same(findings: Iterable[Finding]) -> list[Finding]:
+    """Each finding once: of two that say the same the first one stays."""
+    kept: list[Finding] = []
+    for finding in findings:
+        if not any(same(finding, other) for other in kept):
+            kept.append(finding)
+    return kept

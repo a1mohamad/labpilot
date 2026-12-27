@@ -47,8 +47,12 @@ def two_voices(client: Any) -> tuple[Any, Any]:
 # them within 85. When it says nothing, the quick reader has been done for a minute.
 STRONG_READER_SECONDS = 85.0
 # The same for a comparison, whose strong model thinks less: it finished all of 16
-# readings in 10 to 44 seconds (M134).
-STRONG_COMPARE_SECONDS = 55.0
+# readings in 10 to 44 seconds (M134), and more time gave no fact (M137).
+STRONG_COMPARE_SECONDS = 45.0
+# When the next strong model starts beside the first one, which needs 12 to 21 seconds
+# (M137). It has another account, so a silent or busy first one costs little; started at
+# once it would take the account that the answer needs a few seconds later.
+STRONG_COMPARE_HELP = 20.0
 # The account of the strongest free models rests for 8 to 10 seconds after each call. A
 # bug check that did not wait for 2 of them had no strong reader at all (2026-12-26).
 STRONG_READER_WAIT = 10.5
@@ -90,5 +94,10 @@ def compare_readers(client: Any) -> tuple[Any, Any | None]:
     return (
         # Behind the quick model stand the others, for a day when it is used up.
         replace(quick, chain=(*quick.chain, *others)),
-        replace(strong, chain=others, total_budget=STRONG_COMPARE_SECONDS),
+        replace(
+            strong,
+            chain=others,
+            total_budget=STRONG_COMPARE_SECONDS,
+            hedge_after=STRONG_COMPARE_HELP,
+        ),
     )
