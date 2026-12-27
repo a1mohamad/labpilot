@@ -16,7 +16,8 @@ from labpilot.prompts.followups import KEPT_ANSWER_CHARS, last_answer_block
 
 # The wording below is FIXED. Change it only together with this number.
 # 2: the findings come in lists, and only the PROVEN list may be told as sure (M108).
-ANSWER_VERSION = 2
+# 3: "is it correct?": a difference from A is not yet a problem.
+ANSWER_VERSION = 3
 
 _LAST_ANSWER_RULE = (
     "The last answer the tool gave may be shown below. Use it only when the "
@@ -61,8 +62,13 @@ THE RULES
   that you cannot see in the parts, or say that it is not proven.
 - The notes hold their findings in lists, and the list says how you may tell a point.
   PROVEN: you may call it a real problem, a bug or a cause, after you have read its
-  lines. ONLY PROBABLE: write "may" or "probably", put it in its own part, say what
-  would prove it, and never count it as a problem. SMALL: one short line or nothing.
+  lines. DIFFERENT FROM A: the two works are not the same there, and that alone is not
+  wrong. Count it as a problem only when A demands the thing (a rule, a value, a
+  formula, a step), B breaks it in its normal use, and you can name an input and the
+  wrong result that comes out. An option that a user has to switch on, an extra that A
+  does not describe, a stricter check or a limit of B is not a problem.
+  ONLY PROBABLE: write "may" or "probably", put it in its own part, say what would
+  prove it, and never count it as a problem. SMALL: one short line or nothing.
 - A point that you see yourself in the parts and that is in no list: tell it as a fact
   only when the quoted lines alone show it, for example two different values. A bug that
   only you see is "probable".
@@ -95,13 +101,16 @@ test.""",
     "bugs": """\
 WRITE
 **Answer** - is the work correct? Say it in the first sentence: "I found no real bug"
-when the PROVEN list holds none, or how many proven problems there are. Then each proven
-problem, the most important first: what the code does, the line, what it breaks and
-when, and the corrected line. What only goes wrong in a way that normal use never
-reaches is a small thing, unless the question is about it. A problem of the idea or of
-the measuring (data used twice, a wrong metric, information lost) comes before a
-problem of the code. If the results look fine although something is wrong, say both, and
-why the results do not show it.
+when nothing is proven wrong, or how many proven problems there are. Several points with
+one cause are one problem. When there is an A, say in one sentence what B does as A
+says. Then each proven problem, the most important first: what the code does, the line,
+what it breaks and when, and the corrected line. What only goes wrong in a way that
+normal use never reaches is a small thing, unless the question is about it. A problem of
+the idea or of the measuring (data used twice, a wrong metric, information lost) comes
+before a problem of the code. If the results look fine although something is wrong, say
+both, and why the results do not show it.
+**Different from A, and not wrong** - one short line each, for the ones that a user
+should know. Leave it out when there are none.
 **Probable** - one line for each point that may be wrong and is not proven: what it is,
 its line, and what would prove it. Leave it out when there is none.
 **Small things** - one line each, only when they are true. Leave it out when there are

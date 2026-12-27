@@ -7,6 +7,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 
 from labpilot.agent import (
+    BUGS,
     CHECK,
     EXPLAIN,
     READ_WHOLE_TOKENS,
@@ -117,7 +118,7 @@ def make_answerer(
             sides=need.sides,
             wants=need.wants,
             everything=need.everything,
-            notes=notes_text(notes, lists=True),
+            notes=notes_text(notes, lists=True, is_it_right=need.wants == BUGS),
             facts=facts.for_answer(case, notes),
             chunks=shown.chunks,
             whole=whole,
