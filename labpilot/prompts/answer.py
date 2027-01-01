@@ -16,7 +16,10 @@ from labpilot.prompts.followups import KEPT_ANSWER_CHARS, last_answer_block
 
 # The wording below is FIXED. Change it only together with this number.
 # 2: the findings come in lists, and only the PROVEN list may be told as sure (M108).
-ANSWER_VERSION = 2
+# 3: the notes also hold chains, steps that are right, and files that are missing.
+# 4: "is it right?" and "are they the same?" are also answered with what IS right or
+#    the same.
+ANSWER_VERSION = 4
 
 _LAST_ANSWER_RULE = (
     "The last answer the tool gave may be shown below. Use it only when the "
@@ -62,7 +65,23 @@ THE RULES
 - The notes hold their findings in lists, and the list says how you may tell a point.
   PROVEN: you may call it a real problem, a bug or a cause, after you have read its
   lines. ONLY PROBABLE: write "may" or "probably", put it in its own part, say what
-  would prove it, and never count it as a problem. SMALL: one short line or nothing.
+  would prove it, and never count it as a problem. SMALL: one short line or nothing. NOT
+  WHAT WAS ASKED: one line at the end that only names them.
+- WHAT EXPLAINS THE QUESTION holds the way from a finding to what the person sees. Read
+  its lines again. If the way is right, it is your answer, and it comes first. It is not
+  the whole answer: every other point of the PROVEN list must be told too, in one line
+  or one row of the table.
+- FOLLOWED, AND RIGHT: say in one or two lines what was checked and is fine. For an
+  explanation these steps are the answer.
+- ASKED FOR, AND NOT IN THE UPLOADED FILES: when the answer needs such a file, say this
+  FIRST, name it and ask the person to add it. Then only what helps with this question,
+  and no list of other problems. A library is no missing file.
+- STILL WITHOUT AN ANSWER: say it in one sentence, unless the parts answer it.
+- When the person asks if two things are the same, or if something is right: say first
+  what IS the same or right, and for which inputs or settings. Then the exceptions. A
+  difference that shows only with a special input or an option is told with this
+  condition, and what follows from one cause is no second difference.
+- Answer every part of the question, also what only the person's own words say.
 - A point that you see yourself in the parts and that is in no list: tell it as a fact
   only when the quoted lines alone show it, for example two different values. A bug that
   only you see is "probable".
@@ -95,19 +114,27 @@ test.""",
     "bugs": """\
 WRITE
 **Answer** - is the work correct? Say it in the first sentence: "I found no real bug"
-when the PROVEN list holds none, or how many proven problems there are. Then each proven
-problem, the most important first: what the code does, the line, what it breaks and
-when, and the corrected line. What only goes wrong in a way that normal use never
-reaches is a small thing, unless the question is about it. A problem of the idea or of
-the measuring (data used twice, a wrong metric, information lost) comes before a
-problem of the code. If the results look fine although something is wrong, say both, and
-why the results do not show it.
+when the PROVEN list holds none, or how many proven problems there are. But when the
+person describes something that goes wrong (a strange number, a failure) and only a
+PROBABLE point explains it, "no real bug" would mislead them. Then begin with: "Nothing
+is proven yet. The most likely cause is ...", and tell its lines. Count only the
+points that are marked "changes": they are wrong in normal use, with the settings of
+the work. A point marked "may change" is wrong only under a condition: it is not counted
+and never called a real bug; tell it after the others, and begin with its condition
+("only when ..."). Then each proven problem, the most important first: what the code
+does, the line, what it breaks and when, and the corrected line. What only goes wrong in
+a way that normal use never reaches is a small thing, unless the question is about it. A
+problem of the idea or of the measuring (data used twice, a wrong metric, information
+lost) comes before a problem of the code. If the results look fine although something is
+wrong, say both, and why the results do not show it.
 **Probable** - one line for each point that may be wrong and is not proven: what it is,
 its line, and what would prove it. Leave it out when there is none.
 **Small things** - one line each, only when they are true. Leave it out when there are
 none.
-**What was checked** - one or two lines: what was read and with which question, and what
-could not be checked. Never say that these are all the bugs of the work.""",
+**What was checked** - first what is right: name the functions, formulas or steps that
+were followed and are right (the list FOLLOWED, AND RIGHT), above all those that the
+person asks about. Then what could not be checked. Never say that these are all the bugs
+of the work.""",
     "explain": """\
 WRITE a direct explanation of what was asked, step by step, in the order in which it
 happens, with the lines that show it. Use a tiny example with real values when it helps.

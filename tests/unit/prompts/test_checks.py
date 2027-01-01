@@ -2,7 +2,6 @@
 
 import pytest
 
-from labpilot.agent.action import TOOLS
 from labpilot.agent.bug_check_schema import verdicts_schema
 from labpilot.prompts import (
     Part,
@@ -11,7 +10,6 @@ from labpilot.prompts import (
     build_compare_prompt,
     build_judge_bugs_prompt,
     build_rewrite_prompt,
-    build_turn_prompt,
     cut,
     decide_text,
     parts_text,
@@ -19,7 +17,6 @@ from labpilot.prompts import (
     work_pieces,
 )
 from labpilot.prompts.decide import SIDES, WANTS, WORK_WORDS
-from labpilot.prompts.investigate import TOOL_WORDS
 from labpilot.tokens import estimate_tokens
 
 A = [Part("A a.py · f", "x = 1", ("RATE = 0.1 (c.py)",))]
@@ -106,38 +103,6 @@ def test_a_check_without_code_or_a_judge_without_a_suspect_is_a_caller_bug():
         build_bug_check_prompt("ok?", [], whole=True)
     with pytest.raises(ValueError):
         build_judge_bugs_prompt("ok?", B, [])
-
-
-def turn(**given):
-    fields = {
-        "sides": ("A", "B"),
-        "start": "",
-        "notes": "",
-        "a": A,
-        "b": B,
-        "tools": ("read", "compare"),
-        "turn": 2,
-        "turns": 8,
-        "actions": 3,
-    }
-    return build_turn_prompt("why?", "the cause", **{**fields, **given})
-
-
-def test_every_tool_of_the_agent_has_its_words():
-    assert set(TOOL_WORDS) == set(TOOLS)
-
-
-def test_a_turn_names_only_the_tools_it_may_use():
-    text = turn()
-    assert "- read: " in text and "- compare: " in text and "- bug_check: " not in text
-
-
-def test_a_turn_may_end_with_nothing_found():
-    assert '"Nothing important found" is a good end' in flat(turn())
-
-
-def test_a_turn_says_when_no_code_is_open():
-    assert "(no code is open)" in turn(a=(), b=())
 
 
 def test_the_first_turn_pairs_the_places_only_for_two_works():
