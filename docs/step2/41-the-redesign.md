@@ -5,7 +5,7 @@
 *Agreed with the user on 2026-12-22 in one long talk: web research, reading of our code, and one decision at a time.
 **BUILT on 2026-12-25** (branch `refactor/redesign`). This page is the design as it stands in the code; what
 changed while it was built is in D201 to D212, and the numbers are on [42, the measurements](42-the-redesign-measured.md). **What the optimization
-changed since 2026-12-26 is in D221 to D235 on [44, the optimization measured](44-the-optimization-measured.md)**; a row here that is changed names its new row. The
+changed since 2026-12-26 is in D221 to D264 on [44, the optimization measured](44-the-optimization-measured.md), and the loop of today stands on [45, the loop and its three modes](45-the-loop-and-its-modes.md)**; a row here that is changed names its new row. The
 reasons (the judgment, V38 to V42) stay on [40, the system design](40-the-system-design.md). A number marked "a guess" is
 not measured yet.*
 
@@ -38,20 +38,20 @@ UPLOAD    summaries and part summaries; claims when A is a paper          (as to
    |        a big work: a decision model gives every function a chance, the best ones that fit are opened
    |
 5 CHECK   the first check always runs: compare, bug check or read
-   |        nothing open? -> 6
+   |        Quick, or the answer can read the whole work for an explanation or a fact? -> the last check, then 6
    |
-  LOOP    the ReAct agent: guess -> actions -> code runs them -> notes -> again, or stop
-   |
+  LOOP    think (plan jobs) -> act (readers do them) -> notes -> again; code decides the end (page 45)
+   |      then a last check of the main findings
 6 ANSWER  the shape for this situation, from the notes (proven, only probable) and the real code
    |
 7 SAVE    notes in the chat; differences and bugs for every chat with these files
 ```
 
-**ReAct** = "reason + act": the model thinks, does one or a few actions, reads the result, and thinks again. It replaces
-plan-and-execute (one plan, made before any code was seen).
+**ReAct** = "reason + act": the model thinks, does one or a few actions, reads the result, and thinks again. It replaced
+plan-and-execute (one plan, made before any code was seen). Since 2026-12-31 one model plans and several readers act (D265).
 
 **Where it is in the code:** `labpilot/agent/graph.py` connects the steps, and every step is one file beside it (`clear`,
-`decide`, `gate`, `start`, `choose`, `first_check`, `full_check`, `think`, `act`, `respond`, `remember`); `route.py` holds the
+`decide`, `gate`, `start`, `choose`, `first_check`, `full_check`, `think`, `act`, `prove`, `respond`, `remember`); `route.py` holds the
 choices between them. The tools without a model are in `agent/tools/`, those that call one in `api/tools/`. The functions
 that need a model or the database are handed in by `api/asking.py` (`Parts`).
 
@@ -64,12 +64,12 @@ that need a model or the database are handed in by `api/asking.py` (`Parts`).
 | only A | no compare and no bug check: A is trusted and explained (D106) |
 | A and B, the question is about one side | only the tools for that side |
 | A is a paper, B is code | compare works on the claims and the code |
-| small pair (both works together at most 30,000 tokens, D205) | nothing to choose: compare reads all the code, and the answer too; a turn only when a check did not work (D232) |
+| small pair (both works together at most 30,000 tokens, D205) | nothing to choose: compare reads all the code, and the answer too |
 | big pair | the best functions of each side (D231, D245): up to 30,000 tokens a side for the quick reader, the best 12,000 for a strong one; two strong models on two accounts stand ready (D247, D249, D253) |
 | one small file | read whole |
 | files of B that are copies of A | code already gives the changed places |
 | "find ALL bugs", "list EVERY difference" | the full check: code goes over all the files (D178) |
-| follow-up | the notes and saved results first; a short loop only for what is missing |
+| follow-up | the notes of the chat when they are enough; else the whole way again, with what earlier questions found |
 
 This keeps V41 (one flow for every size): "read it whole" is now one way to fill the pack, not a separate path.
 
@@ -79,30 +79,30 @@ This keeps V41 (one flow for every size): "read it whole" is now one way to fill
 |---|---|
 | **D168** | **The rewrite of an unclear question is C12** (2026-12-20). One call reads the summaries, the names in the files, the match table and the chat, and writes ONE short clear question. A clear question comes back unchanged; `ask` (a question to the person) is only an offer (V33). Its known errors H1 to H3 (M78) are accepted. In the code: `prompts/clear.py`. First wording → [39](../archive/step2/39-slice-12-what-is-left.md#decisions) |
 | **D169** | (CHANGED by D172) The router chooses the files. Its method stayed, as the first turn of the agent |
-| **D170** | **The investigation is a ReAct loop inside a small fixed workflow.** Fixed: the steps before and after. Free: what the agent opens, compares and checks, and when it says it is done. This is how V42 is met. The candidates A1, A2, A3, A4 and A7 of page 40 became this one loop; A5 (replan once) is not needed, because every turn can change direction; A6 (ask the user) stays rare (V33) |
+| **D170** | (The loop inside: changed by D265.) **The investigation is a ReAct loop inside a small fixed workflow.** Fixed: the steps before and after. Free: what the agent opens, compares and checks, and when it says it is done. This is how V42 is met. The candidates A1, A2, A3, A4 and A7 of page 40 became this one loop; A5 (replan once) is not needed, because every turn can change direction; A6 (ask the user) stays rare (V33) |
 | **D171** | **The order of the steps** is the flow above. "Is it clear?" is asked about the user's own words; everything else is asked about the CLEAR question. DECIDE is the only owner of the side and of what the user wants (the cause, all bugs or differences, an explanation, an analysis of results, one small check). When it is unsure: rewrite; both sides; all the tools that fit the files; run the agent. A safe default replaces today's default plan: the user's own words, both sides, files needed |
-| **D172** | **The planner goes away, and every job it has today gets an owner** (table below). **The router is no longer a separate call: it becomes the agent's first turn, with the router's method** (this changes D169, which stays true in one point: the planner does not choose the files). **Changed by D231:** a decision model scores the functions first, and this first turn is only the second road |
-| **D173** | **Seven tools, no more** (table below), because a small model chooses badly from many tools. The model returns one structured answer with its guesses and its next actions (as SHERLOC does), not the provider's own multi-tool calling: Gemini needs its hidden "thought signature" sent back on every turn, our routes may change model in the middle of a run, and our client sends one text |
+| **D172** | **The planner goes away, and every job it has today gets an owner** (table below). **The router is no longer a separate call: it becomes the agent's first turn, with the router's method** (this changes D169, which stays true in one point: the planner does not choose the files). **Changed by D231:** a decision model scores the functions first, and this first turn is only the second road (`api/choosing.py`) |
+| **D173** | (Who may start which tool: changed by D268.) **Seven tools, no more** (table below), because a small model chooses badly from many tools. The model returns one structured answer with its guesses and its next actions (as SHERLOC does), not the provider's own multi-tool calling: Gemini needs its hidden "thought signature" sent back on every turn, our routes may change model in the middle of a run, and our client sends one text |
 | **D174** | **One evidence pack with three parts** (below). **On a big pair, chosen files are never sent whole.** This replaces "the chosen parts whole when they fit" of page 40 (flow step 5, judgment 7). **Changed by D235:** the answer reads small works whole and up to 30,000 tokens of a big one |
 | **D175** | **Links instead of added code.** Under each chunk, code writes a short list: the VALUE of a config or setting it uses, and only the name and place of the functions, classes, parent class and callers. It starts from a chunk, not from a file, and includes configs (they were in no earlier design). A link that code cannot follow is written as "not found". This replaces +S (up to 8,000 tokens of definitions a side, V34). `ast` for Python; for other languages text search first; tree-sitter only if real pairs need it |
 | **D176** | **The copy check runs for each FILE, by code, before the loop** (changes D147): identical, changed (the list of changed places), or new. No separate path, and no "how much is a copy" threshold for the pair. Only when both sides are code |
 | **D177** | **Three memories** (below): the question, the chat, the files. Facts are shared by all chats with the same files; the cause is a conclusion and stays in its own chat. The agent does NOT run on every question |
 | **D178** | **The full check.** Only when the user asks for everything. Code, not the agent, makes small groups of files and runs the same bug check or compare on each, once; identical files are skipped; the result is saved. If the work is too big for the quota, the most important files come first and the answer says what was not checked. A normal answer never says "these are all the bugs" |
-| **D179** | **Stopping.** The agent says it is done, and code checks the hard rules: the proof is really in the pack; the first round has run, for one work as well as for two (table below; a question about both sides has at least one comparison, and a saved one of the same parts counts); the same action is never run twice. Limits: 8 turns and a time limit (guesses). At a limit, or when a model fails in the middle, it answers with what it has. **No cause found** is a valid answer: what was checked, what was rejected, what was not checked. **Changed by D221 and D232:** one clock for the whole question, and no turn when nothing is open |
+| **D179** | **Stopping.** The agent says it is done, and code checks the hard rules: the proof is really in the pack; the first round has run, for one work as well as for two (table below; a question about both sides has at least one comparison, and a saved one of the same parts counts); the same action is never run twice. Limits: 8 turns and a time limit (guesses). At a limit, or when a model fails in the middle, it answers with what it has. **No cause found** is a valid answer: what was checked, what was rejected, what was not checked. **Changed by D221 and D232:** one clock for the whole question, and no turn when nothing is open. **Since D267** code alone decides the end, with the limits of each mode |
 | **D180** | **Each situation has its own answer shape and prompt** (below). A "why" answer on A and B ends with the NEXT EXPERIMENT: one change, everything else the same. LabPilot never runs the user's code, so that experiment is the only real proof of a cause. The separate safety comparison (step 8 of page 40) is removed |
 | **D181** | **A tool "analyze results"** (below). It opens D108 again in a new form: a tool that is called when the question needs it, not a node that always runs. The lesson of D108 stays: look at several kinds of pairs before writing it |
 | **D182** | **Gemini Decision 1 and 2 are used now, in this redesign** (the user). They are the first choice for a job whose answer is a fixed list; a normal model does the job when they are unsure or fail. The jobs are listed below. Jev stayed in slice 14 until D219; its question types are the same (`noul`, `choice`, `score`), so one small client can serve all three |
 | **D183** | **Speed counts as much as accuracy.** For every job: code first, then a decision model, then a fast model, and a strong model only where a test shows it is needed. The start for each job: Flash-Lite for the rewrite, the agent's turns, compare and the answer (12 to 16 s a comparison call, M84); a strong model for the bug check, at most 1 or 2 a question, at the same time. A strong model writes the answer only if a test shows it is clearly better. Actions that do not depend on each other run at the same time, and the first turn chooses the files AND writes the searches. Saved results are used first |
 | **D184** | **The routes follow the design:** new tasks (`investigate`, `bug_check`, the decision jobs), a changed `compare`, and the tasks nobody uses any more are removed from `TASKS`. Old results in `accuracy.py` stay only for tasks that do not change. `ratings.py` needs one new fact: can this model work in a loop. The keys, limits, race and health memory do not change |
 | **D201** | **Every step reads the REAL files, not the chunks (2026-12-25).** The upload also stores the whole text of each file (table `files`, `store/files.py`). The files were put together again from the search chunks before, and two things were wrong there: a chunk loses the spaces before its first line, so about half of the Python files of a big pair did not parse (no functions, no links, no table of settings), and a piece that stands in two files is stored once, so one work missed 23% of its lines. A model reported the lost spaces as a bug. The chunks are for the search; the summary and the claims of the upload still read them too ([below](#where-the-code-is-not-as-planned)). A work that was stored before is still put together from its chunks, with the spaces repaired (146 of 147 files parse), its missing lines are counted and the answer says so; uploading it again repairs it. What was found in such a work is not saved |
-| **D202** | **Two judges from two different models, and they see the reason (2026-12-25).** Two votes of one model were equal in 17 of 17 cases, also when both were wrong. So the second vote takes the same route with the leading model at its end (`api/chains.two_voices`). The judge reads the suspicious code AND the functions it uses, works one small example by hand before its verdict, and may not call something real because of what it remembers about a library. Real for both: proven. Real for one, false for the other: dropped (M95) |
+| **D202** | (In Quick and in the full check; what is proven after a loop: D270.) **Two judges from two different models, and they see the reason (2026-12-25).** Two votes of one model were equal in 17 of 17 cases, also when both were wrong. So the second vote takes the same route with the leading model at its end (`api/chains.two_voices`). The judge reads the suspicious code AND the functions it uses, works one small example by hand before its verdict, and may not call something real because of what it remembers about a library. Real for both: proven. Real for one, false for the other: dropped (M95) |
 | **D203** | (Changed by D231: this is the second road now, when no decision model answers.) **What a big pair opens (2026-12-25; changes "chosen files are never sent whole" of D174 into a limit).** The places that the agent names, then a file or class that the PERSON names ("my PPO" opens `ppo.py`), then the 8 best pieces that the search finds inside those files, ordered by a reranker (26 instead of 23 of 39 key lines, 2 s more). A chosen file of at most 5,000 tokens is read as it is; a bigger one only says where to search; a place that is too big is opened from the inside. **One side of a comparison never costs more than 12,000 tokens (30,000 for the quick reader since D249).** The reason: nine fragments of two small scripts cost more than both files and did not hold the function with the loss (4, then 6 of 6 causes on F1-dqn, Flash-Lite, 1 run each) |
 | **D204** | **The decision models in use (2026-12-25, D182 done).** "Is it clear?": Decision 2 from 0.7 on, then Decision 1 from 0.6 on; when none answers, the rewrite runs. "What does it need?" (files, sides, the wish, everything, saved results enough): Decision 2, then clef-2 of Cloudflare, then Decision 1; when it is unsure or nobody answers, a normal model decides, and after that the safe default (read more, not less). Every call takes the next Google key; the client counts the 50,000 tokens a minute. (M93, M94). **Changed by D233:** the models, their order and their limits stand in one file, and the gate has a decision model too (D222) |
 | **D219** | **There is no slice 14 any more: its work is part of the optimization** (the user, 2026-12-26; it changes D73 and D182). Every small job is tried in this order: code, then a decision model, then a normal model. All decision models may compete for a job: Gemini Decision 1 and 2, the clef models, and Jev. When we know who is good at what, they get one routing, like the normal models. First every step of the agent and the app is looked at, without prejudice → [the plan](43-the-optimization-plan.md#code-and-decision-models-before-a-normal-model) |
-| **D205** | **The limits (2026-12-25, guesses unless a number stands beside them).** Read whole: both works together at most 30,000 tokens. The loop: 8 turns, 3 actions a turn (its 150 s became one clock for the whole question, D221). The code a turn reads: 12,000 tokens; the answer: 30,000 (14,000 until D235). A bug check: 20,000; its judges: 16,000. The full check: groups of 12,000 tokens, at most 8 of them, 4 checks at a time, tests and examples last. All in the file of their step |
+| **D205** | **The limits (2026-12-25, guesses unless a number stands beside them).** Read whole: both works together at most 30,000 tokens. The loop: 8 turns, 3 actions a turn (its 150 s became one clock for the whole question, D221; the limits of each mode today: D266). The code a turn reads: 12,000 tokens (a reader today: 60,000 for both sides); the answer: 30,000 (14,000 until D235). A bug check: 20,000; its judges: 16,000. The full check: groups of 12,000 tokens, at most 8 of them, 4 checks at a time, tests and examples last. All in the file of their step |
 | **D206** | **A changed copy is compared in small groups (2026-12-25).** A model lists 4 or 5 differences a call, however much it reads. Code knows which changed place of A belongs to which one of B, so it makes up to 4 comparisons of the same total size: 11 findings instead of 6 and 8 of 8 causes on S2 (Flash-Lite, 1 run) |
 | **D207** | **What an answer cites (2026-12-25).** The real files cut into parts of about 700 tokens, at the start of functions. Code repairs the FORM of a citation (the line in backticks, two in one bracket, a wrong part number when only one part holds the line); it never changes the line, and a line that is nowhere stays wrong and is counted |
-| **D208** | **A guess ends with an answer (2026-12-25).** In 7 of 64 turns the agent left out a guess of the turn before, and it was gone. Code keeps it open until a turn settles it (at most 8). The same rule for findings: a repeated finding brings the effect that the first one did not name |
+| **D208** | (GONE with the guesses, D265; the rule for a repeated finding stayed) **A guess ends with an answer (2026-12-25).** In 7 of 64 turns the agent left out a guess of the turn before, and it was gone. Code keeps it open until a turn settles it (at most 8). The same rule for findings: a repeated finding brings the effect that the first one did not name |
 | **D209** | **Suspects are judged in groups of at most 6 (2026-12-25).** "Find ALL bugs" gave 18 suspects to one judge call; both judges ran out of time and all were lost. The groups run at the same time. A group that no judge answered is told as not checked, and one judge alone proves nothing: such a finding is "probable" |
 | **D210** | **The notes of a chat belong to their files (2026-12-25).** When the person sends another file in the same chat, the notes about the old one never answer a question ("is it fixed now?"); code compares the ids of the works, and writes them down where the notes are made (since the review, 2026-12-25: a chat question beside a new file had given it the old notes). The same reason stands behind the version in the key of a saved check: what an older wording found is not read any more |
 | **D211** | **The settings that differ are shown with their real lines (2026-12-25).** A comparison may only report what it can quote. The values of a training script stand in a long list of options that is often not among the pieces, so code found "epochs 90 and 300" and no answer said it. Now the table carries the line of A and of B; the prompt says that these lines are true and asks for each one that can move the result, and code finds the place of the quoted line anywhere in the work |
@@ -167,14 +167,14 @@ What this means for the design:
 | **bug check** | one function or file of B | yes, a strong model | `prompts/bugs.py`, the skeptic (tested wording) |
 | **analyze results** | the REPORTED results of A and B | yes, checked by code | the "result" claims of a paper are stored and never used |
 
-Compare and bug check are focused calls: the agent decides WHAT to check, the tool does one small job (one small job a
-call beat one big job, judgment 6 of page 40).
+Compare and bug check are focused calls: one small job a call beat one big job (judgment 6 of page 40). Since D268 code starts them
+and the results check; a reader can ask for the first four tools.
 
 ### The first round always runs (D179)
 
 *Agreed with the user on 2026-12-22.* **Before the agent may stop, the main check for this question must have run at least
 once: compare, bug check or read.** Code makes sure of it. A saved result of the same check on the same parts counts. After
-this round the agent is free. The reason is M41 ([below](#a-warning-from-our-own-tests)): a free loop on a weak model looked at
+this round the loop begins. The reason is M41 ([below](#a-warning-from-our-own-tests)): a free loop on a weak model looked at
 the file names and stopped.
 
 | situation | the first round |
@@ -193,10 +193,8 @@ the file names and stopped.
 | part | what it holds | when it leaves |
 |---|---|---|
 | **start** | the clear question, short summaries, the settings that differ, the copy check, the claims when A is a paper, "already found" (kept short, also after a full check). The big file maps only in the FIRST turn (up to about 24,000 tokens, like today's planner) | never; it must be short |
-| **notes** | the guesses, each "open", "supported" or "rejected"; what was found, with its place; what was already searched | never; it is very small |
-| **open code** | the chunks and functions of the open guesses, with their links | when its guess is closed |
-
-Example of a note: "batch size: the same in both, rejected. A `train.py` line 12, B `config.py` line 8."
+| **notes** | what was found, with its place and how many readers named it; lines that are right; the jobs and their state; what is missing in the files | never; it is small |
+| **open code** | for a reader the code of its job, for the answer the places behind the findings | with its job |
 
 - **A chunk FINDS a place; compare reads the whole function or class.** False claims come mostly from code that was not
   sent (M86).
@@ -334,7 +332,7 @@ for good templates, then measure.
 |---|---|
 | a small pair: one single call against the new flow | M98 |
 | which model runs the loop, and which one writes the answer | M97, more in slice 13 |
-| does the agent ADD anything to its own first round? | M99: not measurably |
+| does the agent ADD anything to its own first round? | M99: not measurably. The loop of today: in development yes (M152), on works that nobody had seen no (M154, M155) |
 | compare as one call or as two focused calls | M84 (two); small groups for a copy: D206 |
 | the decision models: the first jobs | M93, M94; the jobs (a) to (g) above are open |
 | the sizes: turns, tokens, groups | D203 is measured on one pair; the rest of D205 are guesses |
@@ -346,17 +344,15 @@ for good templates, then measure.
 
 | row | planned | in the code |
 |---|---|---|
-| D174 | open code leaves when its guess is closed | it stays open; the newest 12,000 tokens are shown |
 | D177 | the extracted results are saved for the files | only comparisons and bug checks are saved; the results are read again for each question |
 | D177 | a question starts with "already compared" | it starts with "already found" (15 findings); a comparison that found nothing is saved, but the agent does not see it |
 | D171 | saved results can answer a question | only the notes of the same chat can; another chat uses them as a start |
 | D178 | the most important files first | tests, examples and docs last, the others in the order of their paths. With a big A, each group of B meets only the files of A with similar names |
-| D179 | the same action never runs twice | since D232 a check that did not work may start once more |
 | D179 | a paper: choose the claims, compare the claims with the code | the comparison reads the text of the paper itself; the claims stand in the file map, for the choice of places |
 | D173 | the search uses a reranker when many chunks are left | only in the first turn, not in the searches that the agent starts |
 | D180 | code makes the tables | code gives the values and their lines, the model writes the table |
 | D183 | Flash-Lite for the turns, the comparison and the answer | the routes put DeepSeek V4.1 Flash and MiniMax M3.1 Flash first (M97): better, and slower |
-| D184 | `ratings.py` says if a model can work in a loop | not there; `investigate` has its own measured rows in `accuracy.py` |
+| D184 | `ratings.py` says if a model can work in a loop | not there. The steps of the loop have routes under their own names, and borrow the order of an older task until they are measured (D276) |
 | D201 | every step reads the real files | the summary and the claims read the chunks, where a piece that stands in two files is there once |
 
 ## Facts found in the code on 2026-12-22 (the code before the redesign)

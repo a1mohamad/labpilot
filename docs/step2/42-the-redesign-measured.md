@@ -2,6 +2,8 @@
 
 [Docs home](../README.md)
 
+*The numbers of the first version, with its old loop and the switch "Fast answer". The loop of today: [45](45-the-loop-and-its-modes.md).*
+
 *The numbers behind [41, the redesign](41-the-redesign.md). All of them are from one day and one VPN exit (Hetzner, Falkenstein, Germany).
 **Almost every number is ONE run, so a difference of two or three causes is noise.** The questions, the causes that count and the
 clean cases were written down before any run. Scratch: `artifacts/redesign/bench/` (git-ignored). The cases live in `test_cases/` since the same evening; OTP1 and
