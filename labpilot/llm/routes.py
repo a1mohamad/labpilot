@@ -98,6 +98,13 @@ TASKS: dict[str, Task] = {
     ),
 }
 
+# The steps of the loop. No model was compared on them yet, so each one walks the route
+# of the task that is most like it, with its order and its times. They have names of
+# their own, so a line in ACCURACY is enough to give one a route of its own.
+LIKE = {"plan": "investigate", "read_job": "bug_check", "check_findings": "bug_check"}
+TASKS |= {name: TASKS[like] for name, like in LIKE.items()}
+
+
 MARGIN = 1.1  # the same 10% the length check of base.py adds to a prompt
 MANY_MIN_RPM = 10  # a many-call task needs at least 10 calls a minute
 # A tier whose daily calls feed fewer questions of a task is only a backup.
@@ -131,8 +138,9 @@ def why_not(rating: Rating, tier, task: Task) -> str | None:
 
 
 def bench(task_name: str) -> dict[str, tuple[float, float, int]]:
-    """The measured results of this task; empty for one that nobody measured."""
-    return ACCURACY.get(task_name, {})
+    """The measured results of this task, or those of the task that it is like; empty
+    when nobody measured either."""
+    return ACCURACY.get(task_name) or ACCURACY.get(LIKE.get(task_name, ""), {})
 
 
 # A result on few cases is pulled toward the guess, as if 3 guessed cases were added.
@@ -470,7 +478,7 @@ def _thinking_less(tier):
 # small pieces it stated 101 instead of 86 of 172 items, for 4 s more (M84). With 30,000
 # tokens of each side Flash-Lite named 86 of 133 facts at the highest level and 83 at
 # the middle one, in 18 and 9 seconds (M138).
-THINK_HARD = frozenset({"bug_check"})
+THINK_HARD = frozenset({"bug_check", "read_job", "check_findings"})
 
 
 def _thinking_more(tier):

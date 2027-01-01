@@ -360,7 +360,8 @@ def test_each_provider_has_one_vote_in_the_speed_of_its_family(monkeypatch):
 
 
 def test_no_two_tasks_walk_the_same_route():
-    walks = {name: route.tiers for name, route in routes.ROUTES.items()}
+    own = set(routes.ROUTES) - set(routes.LIKE)  # these still borrow a route
+    walks = {name: routes.ROUTES[name].tiers for name in own}
     assert len(set(walks.values())) == len(walks)
 
 
@@ -484,7 +485,7 @@ def test_a_rescue_is_a_model_that_was_measured_as_quick(task):
     """A slow or an unknown model would run out of time like the ones before it."""
     window = routes.RESCUE_SECONDS[routes.TASKS[task].kind]
     for tier in routes.rescue(task):
-        _, seconds, _ = ACCURACY[task][RATINGS[tier.name].family]
+        _, seconds, _ = routes.bench(task)[RATINGS[tier.name].family]
         assert 2 * seconds <= window, tier.name
         assert getattr(tier, "max_concurrent", None) != 1, tier.name
 
@@ -500,3 +501,29 @@ def test_only_a_report_waits_for_the_pause_between_two_calls_of_an_account():
     long = {n for n, r in routes.ROUTES.items() if r.turn_wait > TURN_WAIT_MAX}
     assert long == {"respond_one", "respond_two"}
     assert routes.REPORT_TURN_WAIT >= LITEROUTER_SECONDS_BETWEEN_CALLS
+
+
+# ---- the steps of the loop, which nobody measured yet
+
+
+@pytest.mark.parametrize(("step", "like"), sorted(routes.LIKE.items()))
+def test_a_step_that_nobody_measured_is_asked_like_the_task_it_resembles(step, like):
+    """The order, the times, the thinking and the quick helpers: all of it."""
+    assert step not in ACCURACY
+    assert routes.ROUTES[step] == routes.ROUTES[like]
+    assert routes.resolve(step) == routes.resolve(like)
+    assert routes.rescue(step) == routes.rescue(like)
+
+
+def test_a_plan_is_a_turn_and_a_reading_is_a_long_check():
+    """Their time limits come from this."""
+    kinds = {step: routes.TASKS[step].kind for step in routes.LIKE}
+    assert kinds == {"plan": "turn", "read_job": "hidden", "check_findings": "hidden"}
+
+
+def test_a_line_in_the_measurements_gives_a_step_a_route_of_its_own(monkeypatch):
+    before = routes.route("investigate")
+    last = ALL[before[-1]].family
+    monkeypatch.setitem(ACCURACY, "plan", {last: (1.0, 1.0, 500)})
+    assert ALL[routes.route("plan")[0]].family == last
+    assert routes.route("investigate") == before
