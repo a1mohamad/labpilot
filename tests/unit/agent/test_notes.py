@@ -1,13 +1,16 @@
-import pytest
+from dataclasses import replace
 
 from labpilot.agent import (
     CHANGES,
     DIFFERENCE,
+    DONE,
     MAY_CHANGE,
+    NOT_CHECKED,
     NOTHING,
     PROVEN,
+    Chain,
     Finding,
-    Guess,
+    Job,
     Notes,
     Place,
     Proof,
@@ -15,18 +18,8 @@ from labpilot.agent import (
 )
 from labpilot.agent.action import COMPARE, READ, Action
 from labpilot.agent.finding import BUG, NOT_KNOWN, PROBABLE
-from labpilot.agent.guess import SUPPORTED
-from labpilot.agent.notes import FINDINGS_KEPT, GUESSES_KEPT
+from labpilot.agent.notes import FINDINGS_KEPT
 from labpilot.agent.run_actions import noted
-from labpilot.agent.stop_rules import (
-    ACTIONS_SECONDS,
-    DONE,
-    MAX_TURNS,
-    NO_ACTIONS,
-    TIME_LIMIT,
-    TURN_LIMIT,
-    why_stop,
-)
 from labpilot.agent.tools import Look
 
 
@@ -81,31 +74,14 @@ def test_a_repeat_brings_the_effect_that_the_first_one_did_not_name():
     (kept,) = notes.findings
     assert (kept.how, kept.effect) == ("it learns faster", CHANGES)
     again = notes.with_findings([difference(how="another reason", effect=NOTHING)])
-    assert again == notes
-
-
-def test_what_supports_a_guess_comes_first_and_the_small_things_last():
-    found = [
-        difference("small", effect=NOTHING, a=proof("A"), b=proof(quote="a")),
-        difference("big", a=proof("A"), b=proof(quote="b")),
-        difference("the cause", effect=MAY_CHANGE, a=proof("A"), b=proof(quote="c")),
-    ]
-    notes = Notes(guesses=(Guess("g", SUPPORTED, findings=(2,)),)).with_findings(found)
-    assert [f.what for _, f in notes.ordered] == ["the cause", "big", "small"]
+    # Another effect changes nothing. It only was one more reader.
+    assert again == replace(notes, findings=(replace(kept, readers=3),))
 
 
 def test_a_place_inside_an_open_place_is_not_opened_again():
     outer, inner = Place("B", "a.py", 1, 50), Place("B", "a.py", 5, 9)
     assert Notes().with_open([inner, outer]).open == (outer,)
     assert Notes().with_open([outer]).with_open([inner]).open == (outer,)
-
-
-def test_a_place_that_the_agent_asked_for_is_kept_also_inside_an_open_file():
-    outer, inner = Place("B", "a.py", 1, 50), Place("B", "a.py", 5, 9)
-    other = Place("B", "a.py", 20, 30)
-    notes = Notes(open=(outer,)).with_asked([inner, inner]).with_asked([other])
-    assert notes.asked == (inner, other)
-    assert notes.with_asked([inner]).asked == (other, inner)  # the newest is last
 
 
 def test_the_same_check_of_the_same_code_has_one_key_whatever_the_words():
@@ -115,45 +91,9 @@ def test_the_same_check_of_the_same_code_has_one_key_whatever_the_words():
     assert Action(READ, a=("x.py",)).key != Action(READ, b=("x.py",)).key
 
 
-@pytest.mark.parametrize(
-    ("given", "reason"),
-    [
-        ({"turn": MAX_TURNS}, TURN_LIMIT),
-        ({"left": ACTIONS_SECONDS - 1}, TIME_LIMIT),
-        ({"done": True}, DONE),
-        ({"actions": 0}, NO_ACTIONS),
-        ({}, ""),
-    ],
-)
-def test_the_loop_stops_for_a_named_reason(given, reason):
-    state = {"turn": 1, "left": 99.0, "done": False, "actions": 1, **given}
-    assert why_stop(Notes(checked=True), **state) == reason
-
-
-def test_the_agent_may_not_be_done_before_the_first_round():
-    state = {"turn": 1, "left": 99.0, "done": True, "actions": 1}
-    assert why_stop(Notes(checked=False), **state) == ""
-
-
 def test_a_bug_needs_its_own_side_only():
     bug = Finding(BUG, "b", CHANGES, "crash", b=proof(), sure=PROVEN)
     assert honest(bug).sure == PROVEN
-
-
-def test_a_guess_that_a_turn_leaves_out_stays_open():
-    # One of the seven that got lost was a true cause.
-    old = (Guess("the exploration schedule differs"), Guess("the batch size differs"))
-    settled = Guess("The batch size of B differs from A", SUPPORTED, "seen", (0,))
-    notes = Notes(guesses=old).with_guesses((settled,))
-    assert notes.guesses == (settled, old[0])
-    assert Notes(guesses=old).with_guesses(()).guesses == old
-
-
-def test_the_list_of_guesses_stays_short_and_the_new_ones_win():
-    names = "alpha beta gamma delta kappa sigma omega theta lambda".split()
-    old = tuple(Guess(name) for name in names)
-    notes = Notes(guesses=old).with_guesses((Guess("the new one"),))
-    assert len(notes.guesses) == GUESSES_KEPT and notes.guesses[0].text == "the new one"
 
 
 def test_the_same_line_on_both_sides_does_not_prove_a_difference():
@@ -178,3 +118,27 @@ def test_findings_that_have_no_room_are_told_and_the_small_ones_go_first():
     assert len(kept) == FINDINGS_KEPT and all(f"big {n}" in kept for n in range(10))
     (line,) = notes.failed
     assert "20 more" in line and "not complete" in line
+
+
+def test_a_finding_that_explains_the_question_comes_first_and_a_small_one_last():
+    found = [
+        difference("small", effect=NOTHING, a=proof("A"), b=proof(quote="a")),
+        difference("big", a=proof("A"), b=proof(quote="b")),
+        difference("the cause", effect=MAY_CHANGE, a=proof("A"), b=proof(quote="c")),
+    ]
+    notes = Notes(chains=(Chain("so it is", (2,)),)).with_findings(found)
+    assert [f.what for _, f in notes.ordered] == ["the cause", "big", "small"]
+
+
+def test_the_end_closes_every_open_job_and_names_code_that_nobody_saw():
+    jobs = (Job("a", "a", status=DONE), Job("b", "b"))
+    left = tuple(Place("B", f"f{n}.py", 1, 2) for n in range(12))
+    notes = Notes(jobs=jobs).closed("the time", left)
+    assert [job.status for job in notes.jobs] == [DONE, NOT_CHECKED]
+    assert notes.stopped == "the time" and "and 2 more" in notes.failed[0]
+    assert Notes().closed("nothing is open").failed == ()
+
+
+def test_a_failed_check_is_not_told_as_read():
+    job = Job("a", "a").after_silence()
+    assert job.is_open and job.after_silence().status == NOT_CHECKED

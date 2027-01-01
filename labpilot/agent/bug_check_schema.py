@@ -31,6 +31,8 @@ MAX_SUSPECTS = 40
 KINDS = ("concept", "method", "numbers", "code", "logic")
 REAL, MINOR, INTENDED = "real", "minor", "intended"
 FALSE, UNCLEAR = "false", "unclear"
+# How the doubt of a judge begins, behind the effect of a finding.
+ON_PURPOSE = "One check says that this may be on purpose:"
 VERDICTS = (REAL, MINOR, INTENDED, FALSE, UNCLEAR)
 
 
@@ -150,21 +152,27 @@ def read_verdicts(arguments: dict[str, object], count: int) -> dict[int, Vote]:
 def judged(suspect: Finding, votes: Sequence[Vote | None]) -> Finding | None:
     """The suspect after its votes, or None: a suspect is never shown as a bug (D199).
 
-    Every judge says real: proven. Some say real and none says false: probable. Minor
-    everywhere: it stays, as a thing that changes nothing. Everything else is dropped,
-    also a suspect that no judge looked at.
+    Every judge says real: proven. Some say real and none says false: probable. A
+    judge that calls it "on purpose" leaves its reason as a doubt: this is an opinion
+    about the wish of the author, and the code still does it. Minor everywhere: it
+    stays, as a thing that changes nothing. Everything else is dropped, also a suspect
+    that no judge looked at.
     """
     given = [vote for vote in votes if vote is not None]
     all_voted = len(given) == len(votes)
     said = {verdict for verdict, _, _ in given}
-    if REAL in said and not said & {FALSE, INTENDED}:
+    if REAL in said and FALSE not in said:
         how = next((h for v, _, h in given if v == REAL and h), suspect.how)
         effect = MAY_CHANGE if suspect.effect == NOTHING else suspect.effect
         everybody = said == {REAL} and all_voted
         if not everybody and effect == CHANGES:
             effect = MAY_CHANGE
-        sure = PROVEN if everybody else PROBABLE
+        # One voice alone proves nothing: in the loop the second reader speaks later.
+        sure = PROVEN if everybody and len(votes) > 1 else PROBABLE
+        if doubt := next((why for v, why, _ in given if v == INTENDED), ""):
+            how = f"{how} ({ON_PURPOSE} {doubt.strip()})".strip()
         return replace(suspect, how=how, effect=effect, sure=sure)
     if said == {MINOR}:
-        return replace(suspect, effect=NOTHING, sure=PROVEN if all_voted else PROBABLE)
+        sure = PROVEN if all_voted and len(votes) > 1 else PROBABLE
+        return replace(suspect, effect=NOTHING, sure=sure)
     return None

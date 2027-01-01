@@ -20,4 +20,5 @@ def case_of(state: State, load: Load) -> Case:
         works={side: work for side, work in works.items() if side in need.sides},
         wants=need.wants,
         summaries={side: state.get(f"summary_{side.lower()}", "") for side in works},
+        asked=state.get("asked", ""),
     )

@@ -24,6 +24,10 @@ EFFECTS = (CHANGES, MAY_CHANGE, NOTHING)
 PROVEN = "proven in the code"
 PROBABLE = "probable"
 NOT_KNOWN = "not known"
+# So many readers of one model must report a mistake on their own before it may be
+# called proven. In two good works 39 claims were reported, none by three readers; in
+# five works with real mistakes 15 were (2026-12-31).
+READERS_WHO_PROVE = 3
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,7 +42,8 @@ class Proof:
 class Finding:
     """`what` is the fact, `how` is how it changes the result ("" when nobody could
     say it). `a` and `b` are the proofs; a side that does NOT do something has none,
-    and `missing` names that side ("A" or "B")."""
+    and `missing` names that side ("A" or "B"). `readers`: how many readers reported it
+    on their own."""
 
     kind: str
     what: str
@@ -49,6 +54,7 @@ class Finding:
     missing: str = ""
     sure: str = PROBABLE
     found_by: str = ""
+    readers: int = 1
 
     @property
     def proofs(self) -> tuple[Proof, ...]:

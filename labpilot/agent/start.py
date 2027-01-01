@@ -72,8 +72,10 @@ def make_start_node(
             "copied": bool(copies.places),
             "read_all": False,
             "wider": (),
+            "reach": (),
             "turn": 0,
-            "actions": (),
+            "quiet": 0,
+            "known": (0, 0),
         }
 
     return start_node

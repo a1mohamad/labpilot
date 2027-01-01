@@ -63,6 +63,7 @@ ALLOWED_TO_ESCAPE: dict[str, str] = {
     # Raised by the readers and caught by ask_tool, which asks the next model.
     "DifferencesError": "ask_tool catches it and asks the next model",
     "BugsError": "ask_tool catches it and asks the next model",
+    "StillReading": "the act node goes on and asks again after the next round",
     "ResultsError": "ask_tool catches it and asks the next model",
 }
 

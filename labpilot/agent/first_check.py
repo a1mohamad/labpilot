@@ -11,13 +11,14 @@ from labpilot.agent.first_round import (
     reads_all,
 )
 from labpilot.agent.need import DIFFER
+from labpilot.agent.place import Place
+from labpilot.agent.repeats import FindRepeats, with_repeats
 from labpilot.agent.run_actions import Tools, noted, run_actions
 from labpilot.agent.state import State
-from labpilot.agent.stop_rules import SETTLED, settled
 
 
 def make_first_check_node(
-    load: Load, tools: Tools
+    load: Load, tools: Tools, repeats: FindRepeats
 ) -> Callable[[State], dict[str, Any]]:
     """The first round (D179): code starts the main check, always.
 
@@ -40,7 +41,7 @@ def make_first_check_node(
             read_all = reads_all(need, case.works)
             opened = whole if read_all else places
             notes = replace(notes.with_open(opened), checked=True)
-            return {"notes": notes, "read_all": read_all}
+            return {"notes": notes, "read_all": read_all, **_reach(state, opened)}
         copied = state["copied"]
         actions = first_actions(need, places, case.works, copied=copied)
         done = run_actions(actions, case, tools)
@@ -48,13 +49,17 @@ def make_first_check_node(
             why = replace(need, wants=DIFFER)
             actions = first_actions(why, places, case.works, copied=copied)
             done += run_actions(actions, case, tools)
-        notes = noted(notes, done)
+        notes = with_repeats(noted(notes, done), len(notes.findings), repeats)
         # The code around the findings stays open; with no finding, the code that was
         # checked: "nothing is wrong" must be seen in the code too.
         around = tuple(p for finding in notes.findings for p in finding.places)
-        whole_read = state["fits"] or copied
-        enough = settled([look for _, look in done], notes, whole=whole_read)
-        notes = replace(notes, checked=True, stopped=SETTLED if enough else "")
-        return {"notes": notes.with_open(around or places)}
+        notes = replace(notes, checked=True).with_open(around or places)
+        return {"notes": notes, **_reach(state, places)}
 
     return first_check_node
+
+
+def _reach(state: State, checked: tuple[Place, ...]) -> dict[str, Any]:
+    """What must be read before the loop may end: the best code (choose.py), and in a
+    small work or a changed copy everything that this look was about."""
+    return {} if state["reach"] else {"reach": checked}

@@ -18,7 +18,7 @@ def now(monkeypatch):
 def test_without_a_question_there_is_no_limit():
     assert clock.seconds_left() == math.inf
     assert clock.seconds_for_checks() == math.inf
-    clock.give_more(5)  # an upload or a script: nothing to do
+    clock.last_at_least(5)  # an upload or a script: nothing to do
 
 
 def test_the_clock_runs_down_and_the_checks_end_before_the_answer(now):
@@ -31,9 +31,13 @@ def test_the_clock_runs_down_and_the_checks_end_before_the_answer(now):
     assert clock.seconds_left() == math.inf
 
 
-def test_time_that_one_step_gives_is_there_for_the_steps_after_it(now):
+def test_a_longer_clock_is_there_for_the_steps_after_the_one_that_asked(now):
     """The full check runs in a node with its own copy of the context, and the answer
     comes in another one: a plain value would be lost between them."""
     with clock.question_clock(100.0), ThreadPoolExecutor(1) as pool:
-        pool.submit(in_this_context(clock.give_more), 50).result()
-        assert pool.submit(in_this_context(clock.seconds_left)).result() == 150
+        now["now"] += 30
+        pool.submit(in_this_context(clock.last_at_least), 150).result()
+        # From the question on, not from now.
+        assert pool.submit(in_this_context(clock.seconds_left)).result() == 120
+        clock.last_at_least(90)  # a clock is never made shorter
+        assert clock.seconds_left() == 120

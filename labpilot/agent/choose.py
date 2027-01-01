@@ -1,17 +1,17 @@
 import logging
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
 from functools import partial
 from typing import Any
 
 from labpilot.agent.cases import Load, case_of
+from labpilot.agent.choose_schema import Choice
 from labpilot.agent.errors import TurnError
 from labpilot.agent.first_round import READ_WHOLE_TOKENS
+from labpilot.agent.mode import mode_named
 from labpilot.agent.place import Place
 from labpilot.agent.state import State
 from labpilot.agent.tools import Case
-from labpilot.agent.turn_schema import Choice
 from labpilot.agent.work import Work
 from labpilot.ingest import Chunk, Side
 from labpilot.timing import in_this_context
@@ -75,22 +75,28 @@ def make_choose_node(
             for side, work in case.works.items()
             for place in _that_fit(work, order[side], wide)
         )
-        return {"notes": notes, "wider": wider}
+        must = mode_named(state.get("mode")).must_read
+        reach = tuple(
+            place
+            for side, work in case.works.items()
+            for place in _that_fit(work, order[side], must)
+        )
+        return {"notes": notes, "wider": wider, "reach": reach}
 
     def by_a_normal_model(state: State, case: Case) -> dict[str, Any]:
         try:
             choice = choose(state, case)
         except TurnError as exc:
             logger.warning("nobody chose places, the search does it: %s", exc)
-            choice = Choice((), (), (), ())
+            choice = Choice((), (), ())
         sides = list(case.works)
         with ThreadPoolExecutor(max(1, len(sides))) as pool:
             look = partial(_look, case, choice, search, state.get("asked", ""))
             looks = list(pool.map(in_this_context(look), sides))
         found = [place for places in looks for place in places]
-        notes = replace(state["notes"], guesses=choice.guesses).with_open(found)
+        notes = state["notes"].with_open(found)
         logger.info("chosen: %s", [place.label for place in notes.open])
-        return {"notes": notes}
+        return {"notes": notes, "reach": notes.open}
 
     return choose_node
 

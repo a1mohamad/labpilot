@@ -5,8 +5,12 @@ nothing here calls a model.
 """
 
 from labpilot.agent.correspondence import HALT_VERDICT
+from labpilot.agent.mode import mode_named
 from labpilot.agent.need import DIFFER
+from labpilot.agent.prove import to_prove
 from labpilot.agent.state import State
+from labpilot.agent.stop_rules import no_time_for_a_reading, seconds_for_the_loop
+from labpilot.clock import seconds_for_checks
 
 RESPOND = "respond"
 
@@ -42,12 +46,23 @@ def after_start(state: State) -> str:
 
 
 def after_first_check(state: State) -> str:
-    """A small work that is read whole for a fact or an explanation needs no turn: the
-    answer reads all of it. Nor does a check that left nothing open (`stopped`). `fast`:
-    the person wants the answer after this round."""
-    enough = state["read_all"] or state["notes"].stopped or state.get("fast")
-    return RESPOND if enough else "think"
+    """Quick has no loop. And a work that the answer reads whole for a fact or an
+    explanation needs none: there is nothing to follow and nothing to open."""
+    if state["read_all"] or not mode_named(state.get("mode")).rounds:
+        return "prove" if to_prove(state["notes"]) else RESPOND
+    return "think"
 
 
 def after_think(state: State) -> str:
-    return "act" if state["actions"] else RESPOND
+    """Jobs to work on, or the end of the loop with its reason (`stopped`)."""
+    notes = state["notes"]
+    if notes.open_jobs or notes.running_job is not None:
+        return "act"
+    return "prove" if to_prove(notes) else RESPOND
+
+
+def after_act(state: State) -> str:
+    """A job whose reader asked for code goes on at once, with this code. Else the
+    investigator reads what came back."""
+    late = no_time_for_a_reading(seconds_for_the_loop(seconds_for_checks()))
+    return "act" if state["notes"].open_jobs and not late else "think"
