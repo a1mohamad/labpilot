@@ -9,7 +9,7 @@ from typing import Any
 import psycopg
 from psycopg_pool import ConnectionPool, PoolTimeout
 
-from labpilot.store.defaults import CONNECT_TIMEOUT, POOL_SIZE
+from labpilot.store.defaults import CONNECT_TIMEOUT, KEEP_ALIVE, POOL_SIZE
 from labpilot.store.errors import ConnectionFailed, NotConfigured
 
 DATABASE_URL_ENV = "DATABASE_URL"
@@ -32,6 +32,7 @@ def connect(
             url or database_url(),
             connect_timeout=CONNECT_TIMEOUT,
             autocommit=autocommit,
+            **KEEP_ALIVE,
         )
     except psycopg.Error as exc:
         raise ConnectionFailed(f"could not reach the database: {exc}") from exc
@@ -45,7 +46,7 @@ def make_pool(url: str | None = None) -> ConnectionPool:
         url or database_url(),
         min_size=POOL_SIZE,
         max_size=POOL_SIZE,
-        kwargs={"autocommit": True, "connect_timeout": CONNECT_TIMEOUT},
+        kwargs={"autocommit": True, "connect_timeout": CONNECT_TIMEOUT, **KEEP_ALIVE},
         check=ConnectionPool.check_connection,
         open=False,
     )

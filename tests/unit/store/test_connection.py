@@ -12,7 +12,7 @@ from labpilot.store import (
     make_pool,
 )
 from labpilot.store import connection as connection_module
-from labpilot.store.defaults import CONNECT_TIMEOUT
+from labpilot.store.defaults import CONNECT_TIMEOUT, KEEP_ALIVE
 
 
 def test_a_missing_database_url_is_not_configured(monkeypatch):
@@ -98,6 +98,23 @@ def test_the_autocommit_choice_reaches_the_driver(monkeypatch, asked):
     assert seen["autocommit"] is asked
 
 
+def test_a_dead_connection_is_noticed_and_never_waited_for(monkeypatch):
+    """A long question leaves the database alone for minutes, and the VPN may drop the
+    silent connection: the answer was ready and never came back (2026-12-31)."""
+    seen = {}
+
+    def opened(url, **given):
+        seen.update(given)
+        raise psycopg.OperationalError("enough")
+
+    monkeypatch.setattr(connection_module.psycopg, "connect", opened)
+    with pytest.raises(ConnectionFailed), connect("postgresql://u:p@h:5432/d"):
+        pass
+    assert {name: seen[name] for name in KEEP_ALIVE} == KEEP_ALIVE
+    waits = KEEP_ALIVE["keepalives_interval"] * KEEP_ALIVE["keepalives_count"]
+    assert seen["keepalives"] == 1 and KEEP_ALIVE["keepalives_idle"] + waits <= 60
+
+
 def test_a_connection_is_not_autocommit_unless_someone_asks(monkeypatch):
     seen = {}
 
@@ -132,7 +149,11 @@ def test_a_pool_is_built_closed_with_the_planned_size_and_a_health_check(monkeyp
     assert seen["min_size"] == POOL_SIZE
     assert seen["max_size"] == POOL_SIZE
     assert seen["open"] is False
-    assert seen["kwargs"] == {"autocommit": True, "connect_timeout": CONNECT_TIMEOUT}
+    assert seen["kwargs"] == {
+        "autocommit": True,
+        "connect_timeout": CONNECT_TIMEOUT,
+        **KEEP_ALIVE,
+    }
     assert seen["check"] is FakePool.check_connection
 
 
