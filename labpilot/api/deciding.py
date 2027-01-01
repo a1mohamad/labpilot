@@ -7,6 +7,7 @@ normal model decides; when that fails too, the node takes the safe default.
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from functools import partial
 
 from labpilot.agent import (
@@ -64,6 +65,21 @@ _WANTS = choice(WANT, WANTS)
 _EVERYTHING = yes_no(EVERYTHING, yes=EVERYTHING_YES, no=EVERYTHING_NO)
 _ABOUT = choice(ABOUT, SIDES)
 _SAVED = {"saved": yes_no(SAVED, yes=SAVED_YES, no=SAVED_NO)}
+
+
+def needs_a_file(text: str) -> bool:
+    """False only when a decision model is sure that the question needs no file. `text`
+    is that of `decide_text`."""
+    try:
+        got = decide_with(models_for("need"), text, {"files": FILES})
+    except AllFreeTiersExhausted:
+        return True
+    return got.answers["files"].value >= limits("need", got.model)["files"]
+
+
+def about_the_works(state: State, sides: Sequence[str]) -> dict[str, str]:
+    """The summary of each uploaded work."""
+    return {side: state.get(f"summary_{side.lower()}", "") for side in sides}
 
 
 def _by_decision_model(text: str, sides: tuple[str, ...]) -> Need | None:
@@ -129,8 +145,7 @@ def _saved_is_enough(state: State) -> bool:
 def make_decider(client: LLMClient) -> Decide:
     def decide(state: State) -> Need:
         sides = present_sides(state.get("a", ""), state.get("b", ""))
-        about = {side: state.get(f"summary_{side.lower()}", "") for side in sides}
-        text = decide_text(state["question"], sides, about)
+        text = decide_text(state["question"], sides, about_the_works(state, sides))
         need = _by_decision_model(text, sides) or _by_normal_model(client, text, sides)
         if need.files and not need.everything and _saved_is_enough(state):
             need = Need(True, need.sides, need.wants, saved=True)

@@ -84,6 +84,19 @@ def test_a_vague_question_or_an_unknown_one_is_written_again(decisions, answers)
     assert "The reference." in prompt and "RATE" in prompt
 
 
+def test_a_general_question_is_not_made_one_about_the_open_work(decisions):
+    decisions[0].extend([{"clear": chance(0.1)}, {"files": chance(0.02)}])
+    model = FakeModel(write_question=GIVEN)
+    assert clear(model).question == "worse?" and model.prompts == []
+    text, asked = decisions[1][-1]
+    assert asked == {"files"} and "My work." in text
+
+
+def test_a_doubt_whether_files_are_needed_means_the_rewrite(decisions):
+    decisions[0].extend([{"clear": chance(0.1)}, {"files": chance(0.5)}])
+    assert clear(FakeModel(write_question=GIVEN)).question == "Why is B worse?"
+
+
 LATER = {"history": ["Why is mine slow?"], "last_answer": "1. the rate"}
 
 
@@ -115,7 +128,7 @@ def test_a_later_question_that_stands_alone_may_still_be_vague(decisions):
 
 def test_a_first_question_is_not_asked_whether_it_points_back(decisions):
     clear(FakeModel(write_question=GIVEN))
-    assert [asked for _, asked in decisions[1]] == [{"clear"}]
+    assert [asked for _, asked in decisions[1]] == [{"clear"}, {"files"}]
 
 
 # ---- what does it need?
