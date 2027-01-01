@@ -1,0 +1,52 @@
+{
+ "id": "BBI1",
+ "folder": "BBI1_planning_paper",
+ "title": "A paper on planning with a doubtful model, and its code",
+ "kind": "paper and code",
+ "family": "bounding-box planning",
+ "origin": "real",
+ "core": false,
+ "A": {
+  "what": "the paper",
+  "source": "https://arxiv.org/abs/2406.16006",
+  "commit": "",
+  "licence": "arXiv",
+  "language": "text",
+  "strip": "",
+  "files": [
+   "bounding_box_inference.pdf"
+  ]
+ },
+ "B": {
+  "what": "the work of the user",
+  "source": "https://github.com/cruz-lucas/Bounding-Box-Inference",
+  "commit": "8473da21a021d74d7ed33f605993e25f0060a5cf",
+  "licence": "MIT",
+  "language": "Python",
+  "strip": "src/",
+  "files": [
+   "src/bbi/__init__.py",
+   "src/bbi/agents/agent.py",
+   "src/bbi/logging/jsonl_logger.py",
+   "src/bbi/models/__init__.py",
+   "src/bbi/models/expectation.py",
+   "src/bbi/models/model_base.py",
+   "src/bbi/models/perfect.py",
+   "src/bbi/models/sampling.py",
+   "src/bbi/utils/__init__.py",
+   "src/bbi/utils/mlflow_utils.py",
+   "src/bbi/utils/model_registry.py",
+   "src/bbi/utils/q_utils.py",
+   "src/bbi/utils/utils.py",
+   "src/main.py",
+   "src/train.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "BBI1-why",
+   "sides": "AB",
+   "text": "My planner with a horizon of 5 does not learn like the one in the paper, and when I change the temperature of the softmin nothing changes. Where is my code different?"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "id": "MED1",
+ "folder": "MED1_mediation_r",
+ "title": "An R package for the analysis of indirect effects",
+ "kind": "only B",
+ "family": "mediation analysis",
+ "origin": "real",
+ "core": false,
+ "B": {
+  "what": "the work of the user",
+  "source": "https://github.com/Data-Wise/medfit",
+  "commit": "0d2ed3cbcd10ed1fb9000f8672b19f43f668e491",
+  "licence": "see the project",
+  "language": "R",
+  "strip": "R/",
+  "files": [
+   "R/aaa-imports.R",
+   "R/aab-generics.R",
+   "R/classes-sensitivity-plot.R",
+   "R/classes.R",
+   "R/extract-joint.R",
+   "R/extract-lavaan.R",
+   "R/extract-lm.R",
+   "R/fit-glm.R",
+   "R/fit-regmedint.R",
+   "R/methods-aic.R",
+   "R/methods-base.R",
+   "R/reference-mean.R"
+  ]
+ },
+ "questions": [
+  {
+   "id": "MED1-bug",
+   "sides": "B",
+   "text": "When I ask for standardized results from a lavaan fit, the estimates look right but the confidence intervals do not fit to them. And when my models use only a subset of the rows, the reported sample size is that of the whole table. What is wrong?"
+  }
+ ]
+}

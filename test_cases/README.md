@@ -7,7 +7,7 @@ they stood in seven places, and some were forgotten. A test (`tests/unit/test_ca
 | folder | what is in it | used for |
 |---|---|---|
 | `questions/development/` | cases that may be read and used while we work | finding out what is wrong, and measuring a change |
-| `questions/closed/group_1` to `group_4` | 16 cases each that nobody has run yet. The answers are packed (`key.sealed`) | one group, once, after a round of improvement |
+| `questions/closed/group_1` to `group_4` | 16 to 19 cases each that nobody has run before their turn. The answers are packed (`key.sealed`) | one group, once, after a round of improvement |
 | `questions/handmade/` | small cases that we wrote ourselves, and `planted/`: the bugs that were once put into real code | a quick check, **never in a score** |
 | `questions/old_keys/` | the keys as they were first written: how they were made and scored | history |
 | `questions/user_wordings.md` | 240 ways to ask, in the words of users, for 14 of the cases and for a chat | questions in the words of users |
@@ -120,6 +120,7 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | closed/group_2 | RTL1 | Two rate limiters, Java and Go | code and code | Java and Go | 2 |
 | closed/group_2 | TD1 | A paper on percentiles and its Java code | paper and code | text and Java | 1 |
 | closed/group_2 | TY1 | Normalization of measured curves in TypeScript | only B | TypeScript | 1 |
+| closed/group_3 | BBI1 | A paper on planning with a doubtful model, and its code | paper and code | text and Python | 1 |
 | closed/group_3 | CE1 | A library that turns categories into numbers: a copy in which old faults are back | changed copy | Python | 1 |
 | closed/group_3 | CFR1 | Two notebooks about small pictures | notebook and notebook | notebook | 2 |
 | closed/group_3 | CH37 | Two chat questions | chat | - | 2 |
@@ -129,10 +130,12 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | closed/group_3 | CH9 | Two chat questions | chat | - | 2 |
 | closed/group_3 | CJ1 | A reader for settings files in C | only B | C | 1 |
 | closed/group_3 | DM1 | One library in two languages | code and code | JavaScript and Python | 1 |
+| closed/group_3 | DSU1 | A Python library of helpers for data science | only B | Python | 1 |
 | closed/group_3 | DX1 | A Word document with the method, and its code | paper and code | text and Python | 1 |
 | closed/group_3 | FSK1 | A small counter for a cache, in Java | only A | Java | 1 |
 | closed/group_3 | ISO1 | The Isolation Forest paper and a Spark library | paper and code | text and Scala | 2 |
 | closed/group_3 | KP1 | A paper on time series and its code | paper and code | text and Python | 1 |
+| closed/group_3 | MED1 | An R package for the analysis of indirect effects | only B | R | 1 |
 | closed/group_3 | NS1 | A digit classifier: notebook and script | notebook and code | notebook and Python | 1 |
 | closed/group_3 | PCT1 | A statistics library in Go | only B | Go | 2 |
 | closed/group_3 | ULD1 | Two libraries for sortable ids, Go and C# | code and code | Go and C# | 2 |
@@ -143,11 +146,13 @@ A new case: make the folder with both json files, run `fetch`, then `check --rea
 | closed/group_4 | CH6 | Two chat questions | chat | - | 2 |
 | closed/group_4 | CH8 | Two chat questions | chat | - | 2 |
 | closed/group_4 | CR1 | Two readers of cron times | code and code | Python and TypeScript | 1 |
+| closed/group_4 | EDG1 | An estimate of trading costs: Python and its C++ version | code and code | Python and C++ | 1 |
 | closed/group_4 | ENG1 | Two notebooks that forecast energy use | notebook and notebook | notebook | 2 |
 | closed/group_4 | FRD1 | An article about payment fraud, in Word | only A | text | 1 |
 | closed/group_4 | HEAP1 | A priority queue in Swift | only B | Swift | 2 |
 | closed/group_4 | HL1 | A paper on counting and its C++ code | paper and code | text and C++ | 2 |
 | closed/group_4 | MDN1 | Two Markdown parsers, TypeScript and Python | code and code | TypeScript and Python | 2 |
+| closed/group_4 | QEC1 | Python code that simulates the repair of errors | only B | Python | 1 |
 | closed/group_4 | RF1 | The standard for unique ids | only A | text | 1 |
 | closed/group_4 | RFT1 | The Raft paper and a server in Go | paper and code | text and Go | 2 |
 | closed/group_4 | VD1 | A paper on the value of training data and its code | paper and code | text and Python | 1 |
