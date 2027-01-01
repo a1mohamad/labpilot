@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 # Chunks one search of the agent brings, for a side.
 CHUNKS = 5
-# A found chunk is widened to its function; one bigger than this is not opened.
+# A found chunk is widened to its function, or to a part of a function bigger than this.
 OPEN_TOKENS = 2_500
 
 
@@ -58,8 +58,12 @@ class SearchTool:
         )
         places = [
             place
-            for place in dict.fromkeys(work.of_chunk(chunk) for chunk in chunks)
-            if work.cost(place) <= OPEN_TOKENS
+            for place in dict.fromkeys(
+                work.piece_at(chunk.source, chunk.start_line, OPEN_TOKENS)
+                if work.cost(work.of_chunk(chunk)) > OPEN_TOKENS
+                else work.of_chunk(chunk)
+                for chunk in chunks
+            )
         ]
         if not places:
             return f"nothing found in {work.side}", []

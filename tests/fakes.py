@@ -6,12 +6,13 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from labpilot.agent import Notes, Parts, TurnError, Work, need
+from labpilot.agent import Notes, Parts, Plan, Report, TurnError, Work, need
+from labpilot.agent.act import StillReading
+from labpilot.agent.choose_schema import Choice
 from labpilot.agent.clear_schema import ClearQuestion
 from labpilot.agent.correspondence import Correspondence
 from labpilot.agent.start import Copied
 from labpilot.agent.tools import FollowLinksTool, Look, ReadTool, TextSearchTool
-from labpilot.agent.turn_schema import Choice, Turn
 from labpilot.ingest import Chunk
 from labpilot.llm import AllFreeTiersExhausted, LLMResult
 
@@ -41,7 +42,7 @@ class FakeTool:
         return self.looks.pop(0) if len(self.looks) > 1 else self.looks[0]
 
 
-DONE = Turn(guesses=(), seen=(), actions=(), done=True)
+NO_JOB = Plan()
 
 
 class Graph:
@@ -59,8 +60,17 @@ class Graph:
         self.copied = Copied()
         # The best places of each side; without them a normal model chooses.
         self.best: Any = TurnError("no decision model")
-        self.choice: Any = Choice(("a.py",), ("b.py",), (), ())
-        self.turns: list[Any] = [DONE]
+        self.choice: Any = Choice(("a.py",), ("b.py",), ())
+        # What the investigator answers, one plan for each turn, and what the readers
+        # report, one report for each reading. The last one stays.
+        self.plans: list[Any] = [NO_JOB]
+        self.reports: list[Any] = [Report()]
+        self.statements: tuple = ()
+        self.turns: list[Any] = []
+        self.jobs: list[Any] = []
+        # What the judges of the loop got, and what they throw out, by its words.
+        self.judged: list[list] = []
+        self.thrown_out: set[str] = set()
         self.found = ()
         self.known: Notes | None = None
         self.compare = FakeTool("compare")
@@ -74,10 +84,30 @@ class Graph:
             raise value
         return value
 
-    def _turn(self, state, case) -> Turn:
+    def _turn(self, state, case, turn) -> Plan:
         self.states.append(dict(state))
-        turn = self.turns.pop(0) if len(self.turns) > 1 else self.turns[0]
-        return self._say("turn", turn)
+        self.turns.append(turn)
+        plan = self.plans.pop(0) if len(self.plans) > 1 else self.plans[0]
+        return self._say("think", plan)
+
+    def _read(self, state, case, job) -> Report | None:
+        self.jobs.append(job)
+        report = self.reports.pop(0) if len(self.reports) > 1 else self.reports[0]
+        return self._say("read", report)
+
+    def _judge(self, case, suspects, read) -> tuple:
+        self.judged.append(list(suspects))
+        kept = [one for one in suspects if one.what not in self.thrown_out]
+        return kept, 0
+
+    def _repeats(self, findings, since) -> set:
+        """A finding that begins with "again" repeats another one."""
+        new = range(since, len(findings))
+        return {n for n in new if findings[n].what.startswith("again")}
+
+    def _check(self, case, findings) -> list:
+        self._say("prove", None)
+        return list(findings)
 
     def _answer(self, state) -> str:
         self.states.append(dict(state))
@@ -108,11 +138,35 @@ class Graph:
                 t.name: t for t in (*tools, self.compare, self.bug_check, self.analyze)
             },
             "take_turn": self._turn,
+            "statement_jobs": lambda state, case, most: self.statements[:most],
+            "read_job": self._read,
+            "judge_suspects": self._judge,
+            "find_repeats": self._repeats,
+            "check_findings": self._check,
             "answer": self._answer,
             "answer_text": str,
             "known": (lambda state: self.known) if self.known else None,
         }
         return Parts(**{**given, **over})
+
+
+class FakeLook:
+    """A strong model in the background: ready when it was asked `after` times without
+    waiting, or when somebody waits for it."""
+
+    def __init__(self, report: Report | None, after: int = 0) -> None:
+        self.given, self.after = report, after
+        self.started, self.waited = 0, []
+
+    def start(self, state, case) -> None:
+        self.started += 1
+
+    def report(self, seconds: float) -> Report | None:
+        self.waited.append(seconds)
+        if not seconds and self.after:
+            self.after -= 1
+            raise StillReading
+        return self.given
 
 
 class FakeModel:
@@ -183,13 +237,16 @@ RATE = {
     "how": "it overshoots",
     "effect": "changes",
 }
-SUPPORTED = {"text": "the rate", "why": "w", "status": "supported", "findings": [1]}
-LAST_TURN = {"guesses": [SUPPORTED], "actions": [], "done": True}
+EXPLAINS = {"findings": [1], "chain": "a higher rate, so it overshoots"}
+NO_MORE_JOBS = {"explains": [EXPLAINS], "missing": "", "jobs": []}
+FINE = {"side": "B", "line": "return x * RATE", "step": "it multiplies by the rate"}
+REPORT = {"findings": [], "fine": [FINE], "need": []}
 
 
 def investigator(**given: Any) -> FakeModel:
-    """A model that finds the one difference of TRAIN_A and TRAIN_B, supports it in its
-    last turn and writes a short answer. A keyword replaces the answer of one tool."""
+    """A model that finds the one difference of TRAIN_A and TRAIN_B, says that it
+    explains the question, plans no more jobs and writes a short answer. A keyword
+    replaces the answer of one tool."""
     answers = {
         "text": 'The rate is higher [B-0 "RATE = 0.5"].',
         "write_question": CLEAR,
@@ -197,12 +254,7 @@ def investigator(**given: Any) -> FakeModel:
         "judge_correspondence": {"verdict": "FULL", "reason": "the same"},
         "list_differences": {"differences": [RATE]},
         "list_suspects": {"suspects": []},
-        "take_turn": LAST_TURN,
+        "plan_next": NO_MORE_JOBS,
+        "report": REPORT,
     }
     return FakeModel(**{**answers, **given})
-
-
-def one_reading_fails(difference: dict = RATE) -> list[dict | None]:
-    """For `list_differences`: one of the two readings gets no answer. So the first
-    check leaves something open, and the agent takes a turn."""
-    return [{"differences": [difference]}, None]

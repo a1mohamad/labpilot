@@ -331,7 +331,8 @@ def test_the_judge_reads_the_functions_that_the_suspicious_code_uses():
     action = Action(BUG_CHECK, places=(b.find("draft.py::required"),))
     look = check(model, action, Case("ok?", {"B": b}))
     prompts = model.prompts_of("judge_suspects")
-    assert look.findings == () and len(prompts) == 2
+    # The first judge calls it false, so the second one, a slow account, is not asked.
+    assert look.findings == () and len(prompts) == 1
     assert all("x.format(**self.d)" in p and "far_away" not in p for p in prompts)
     (found_by,) = model.prompts_of("list_suspects")
     assert "x.format(**self.d)" not in found_by
@@ -447,3 +448,19 @@ def test_when_the_strong_reader_is_silent_the_quick_one_still_counts():
     assert len(look.findings) == 1 and not look.failed
     silent = BugCheckTool([FakeModel(), FakeModel()], (judge, judge))
     assert silent.run(Action(BUG_CHECK, places=b.whole()), Case("ok?", {"B": b})).failed
+
+
+def test_a_check_says_which_places_it_read_and_a_silent_one_read_nothing():
+    """The loop may not end while chosen code was read by nobody, so it must know."""
+    work_b = CASE.works["B"]
+    assert set(check(FakeModel(list_suspects={"suspects": []})).read) <= {
+        place for source in work_b.files for place in work_b.units_in(source)
+    } | set(work_b.whole())
+    assert check(FakeModel(list_suspects={"suspects": []})).read
+    assert check(FakeModel()).read == ()
+
+
+def test_a_comparison_says_which_places_of_both_sides_it_read():
+    look = compare(FakeModel(list_differences={"differences": []}))
+    assert {place.side for place in look.read} == {"A", "B"}
+    assert compare(FakeModel()).read == ()

@@ -18,4 +18,6 @@
 {"job": "search_order", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {}, "right": 0.74, "tested": 137, "day": "2026-12-26"}
 {"job": "search_order", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {}, "right": 0.73, "tested": 140, "day": "2026-12-26"}
 {"job": "places", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {}, "right": 0.84, "tested": 75, "day": "2026-12-26"}
-{"job": "screen", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"does": 0.3}, "right": 0.91, "tested": 44, "day": "2026-12-26"}
+{"job": "belongs", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"belongs": 0.2}, "right": 0.8, "tested": 246, "day": "2026-12-31"}
+{"job": "repeats", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"repeats": 0.25}, "right": 0.95, "tested": 102, "day": "2026-12-31"}
+{"job": "same_job", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"repeats": 0.8}, "right": 0.94, "tested": 160, "day": "2026-12-31"}

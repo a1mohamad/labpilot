@@ -6,7 +6,8 @@ import math
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
-from labpilot.api import asking, saved, works
+from labpilot.agent import MODES
+from labpilot.api import asking, job_code, saved, works
 from labpilot.api.contracts import Question
 from labpilot.api.errors import (
     ArtifactSidesClash,
@@ -16,16 +17,18 @@ from labpilot.api.errors import (
     UnknownArtifactId,
 )
 from labpilot.api.finding_lines import PROVEN_LIST
-from labpilot.clock import QUESTION_SECONDS, seconds_left
+from labpilot.clock import seconds_left
 from labpilot.prompts import SITUATIONS, TASTE
 from labpilot.store import StoredChunk, UnknownArtifact
 from tests.fakes import (
     CLEAR,
+    FINE,
     NEED,
+    NO_MORE_JOBS,
+    RATE,
     TRAIN_A,
     TRAIN_B,
     investigator,
-    one_reading_fails,
 )
 
 
@@ -75,11 +78,12 @@ def ask(client, question="why worse?", a="A-1", b="B-1", **given):
 
 
 def test_a_small_pair_is_compared_and_the_answer_reads_the_code_of_the_finding(stored):
-    client = investigator(list_differences=one_reading_fails())
+    client = investigator()
     out = ask(client)
     prompt = client.prompts_of("")[-1]
     assert out.result.text.startswith("The rate is higher") and out.prompt == prompt
-    assert "SUPPORTED: the rate" in prompt and "RATE = 0.5" in prompt
+    assert "a higher rate, so it overshoots [findings 1]" in prompt
+    assert "RATE = 0.5" in prompt
     assert "Why is B worse?" in prompt
     assert {chunk.side for chunk in out.chunks} == {"A", "B"}
     assert out.totals == {"A": 1, "B": 1}
@@ -95,7 +99,7 @@ def test_the_numbers_that_both_works_report_stand_in_the_prompt(stored):
 def test_nothing_found_ends_in_an_answer_that_still_sees_the_code(stored):
     client = investigator(
         list_differences={"differences": []},
-        take_turn={"guesses": [], "actions": [], "done": True},
+        plan_next={"explains": [], "missing": "", "jobs": []},
     )
     out = ask(client)
     prompt = client.prompts_of("")[-1]
@@ -104,7 +108,7 @@ def test_nothing_found_ends_in_an_answer_that_still_sees_the_code(stored):
 
 
 def test_when_every_check_fails_the_answer_is_told_that_nothing_was_checked(stored):
-    client = investigator(list_differences=None, take_turn=None)
+    client = investigator(list_differences=None, plan_next=None, report=None)
     ask(client)
     assert "DID NOT WORK (so it is NOT checked)" in client.prompts_of("")[-1]
 
@@ -138,7 +142,7 @@ def test_a_fact_about_a_small_pair_reads_everything_and_asks_no_agent(stored):
     client = investigator(decide_need={**NEED, "wants": "check"})
     ask(client)
     names = [name for name, _ in client.prompts]
-    assert "take_turn" not in names and "list_differences" not in names
+    assert "plan_next" not in names and "list_differences" not in names
     assert "(all of it)" in client.prompts_of("")[-1]
 
 
@@ -230,10 +234,37 @@ def test_the_old_copies_of_a_chat_are_deleted_after_every_message(stored, monkey
     assert cleaned == ["c"]
 
 
-def test_fast_gives_the_answer_without_a_turn_of_the_agent(stored):
+def test_quick_gives_the_answer_without_the_loop(stored):
     client = investigator()
-    ask(client, fast=True)
-    assert client.prompts_of("take_turn") == [] and client.prompts_of("")
+    ask(client, mode="quick")
+    assert client.prompts_of("plan_next") == [] and client.prompts_of("")
+
+
+def test_code_that_a_reader_asks_for_is_opened_and_read_through_the_real_parts(
+    stored, monkeypatch
+):
+    """The whole way with the real tools: a job, a need, the file, a finding, and the
+    turn after it that sees the finding."""
+    monkeypatch.setattr(job_code, "JOB_TOKENS", 80)
+    monkeypatch.setattr(asking, "search_or_nothing", lambda *a, **k: ())
+    lost = "SEED = 7\n" + "# some words\n" * 8
+    stored["B-1"] = {"b.py": TRAIN_B, "lost.py": lost}
+    way = {"title": "the seed", "job": "follow the seed", "begin": ["b.py"]}
+    need = {"tool": "read", "side": "B", "name": "lost.py"}
+    seed = {**RATE, "a_line": "RATE = 0.1", "b_line": "SEED = 7", "what": "the seed"}
+    client = investigator(
+        plan_next=[{**NO_MORE_JOBS, "jobs": [way]}, NO_MORE_JOBS],
+        report=[
+            {"findings": [], "fine": [FINE], "need": [need]},
+            {"findings": [seed], "fine": [], "need": []},
+        ],
+    )
+    ask(client)
+    first, second = client.prompts_of("report")[:2]
+    assert "YOU ASKED FOR MORE CODE" not in first
+    assert "SEED = 7" in second and "follow the seed" in second
+    assert "the seed" in client.prompts_of("plan_next")[1].split("FINDINGS")[1]
+    assert "SEED = 7" in client.prompts_of("")[-1]
 
 
 @pytest.mark.parametrize("chat", [{}, {"thread_id": "a chat"}])
@@ -245,7 +276,7 @@ def test_the_whole_question_runs_on_one_clock(stored, chat):
     client.generate = lambda *a, **k: left.append(seconds_left()) or generate(*a, **k)
     ask(client, **chat)
     assert len(left) > 3
-    assert all(0 < one <= QUESTION_SECONDS for one in left)
+    assert all(0 < one <= MODES["normal"].seconds for one in left)
     assert seconds_left() == math.inf
 
 
@@ -266,18 +297,20 @@ def test_a_chat_answer_is_told_the_situation_of_its_question(stored, monkeypatch
 
 def test_the_answer_reads_the_findings_in_lists_and_the_agent_reads_one(stored):
     """The agent needs the numbers of all findings; the answer, how to tell each."""
-    client = investigator(list_differences=one_reading_fails())
+    client = investigator()
     ask(client)
-    answer, turn = client.prompts_of("")[-1], client.prompts_of("take_turn")[0]
+    answer, turn = client.prompts_of("")[-1], client.prompts_of("plan_next")[0]
     assert f"\n{PROVEN_LIST}\n" in answer and "\nFINDINGS\n" not in answer
     assert "\nFINDINGS\n" in turn and f"\n{PROVEN_LIST}\n" not in turn
 
 
-def test_a_check_that_left_nothing_open_is_answered_without_a_turn(stored):
-    client = investigator()
-    ask(client)
-    assert client.prompts_of("take_turn") == []
-    assert "RATE = 0.5" in client.prompts_of("")[-1]
+def test_the_own_words_of_the_person_reach_everybody_who_plans_reads_or_answers(stored):
+    """The rewrite keeps one wish. "Also: is the seed right?" may not get lost."""
+    way = {"title": "t", "job": "follow it", "begin": []}
+    client = investigator(plan_next=[{**NO_MORE_JOBS, "jobs": [way]}, NO_MORE_JOBS])
+    ask(client, "why worse? and is the seed right?")
+    for name in ("list_differences", "plan_next", "report", ""):
+        assert "is the seed right?" in client.prompts_of(name)[-1], name
 
 
 def test_the_answer_reads_all_of_works_that_fit_and_not_only_the_places_found(stored):
@@ -300,9 +333,14 @@ def test_the_answer_reads_a_part_of_a_very_big_work_and_says_so(stored, monkeypa
     big = "\n".join(f"def f{n}():\n    return '{'x' * 200}'" for n in range(1500))
     stored["B-1"] = {"b.py": TRAIN_B, "big.py": big}
     client = investigator()
-    ask(client)
+    ask(client, mode="quick")
     prompt = client.prompts_of("")[-1]
     assert "(all of it)" not in prompt.split("SIDE B")[1][:20]
     assert "def f1499()" not in prompt
     (checked, _) = client.prompts_of("list_differences")
     assert "def f500()" in prompt and "def f500()" not in checked
+
+
+def test_a_proven_finding_that_the_writer_forgets_still_reaches_the_person(stored):
+    out = ask(investigator(text="They are nearly the same."), mode="quick")
+    assert "**Also found**" in out.result.text and "RATE = 0.5" in out.result.text

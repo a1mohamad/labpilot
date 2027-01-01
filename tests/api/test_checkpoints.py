@@ -8,24 +8,30 @@ that comes back, which is the only thing that shows the difference.
 
 import logging
 
+import psycopg
 import pytest
+from langgraph.checkpoint.postgres import PostgresSaver
+from psycopg_pool import ConnectionPool
 
 from labpilot.agent import (
     BUG,
     CHANGES,
     PROVEN,
     Action,
+    Chain,
     Claim,
     Correspondence,
     Finding,
+    Fine,
     Guess,
+    Job,
     Look,
     Need,
     Notes,
     Place,
     Proof,
 )
-from labpilot.api.checkpoints import SERDE, _OneAtATime, open_saver
+from labpilot.api.checkpoints import SERDE, TRIES, _OneAtATime, open_saver
 from labpilot.ingest import Chunk
 from labpilot.llm import Attempt, LLMResult
 from labpilot.store import ArtifactRecord, StoredArtifact
@@ -62,7 +68,19 @@ FINDING = Finding(
 )
 GUESS = Guess("the step", "supported", "it is lost", (0,))
 ACTION = Action("read", b=("train.py::fit",), places=(PLACE,))
-NOTES = Notes((GUESS,), (FINDING,), ("read fit",), ("read||fit|",), (PLACE,), True)
+JOB = Job("the step", "follow it", (PLACE,), asked=(PLACE,), told=("x",), readings=1)
+NOTES = Notes(
+    findings=(FINDING,),
+    open=(PLACE,),
+    checked=True,
+    jobs=(JOB,),
+    fine=(Fine("it counts", Proof(PLACE, "t += 1")),),
+    absent=("B: x.yaml",),
+    chains=(Chain("so it is", (0,)),),
+    read=(PLACE,),
+)
+# A chat that was saved before there were jobs.
+OLD_NOTES = Notes((GUESS,), (FINDING,), ("read fit",), ("read||fit|",), (PLACE,), True)
 NEED = Need(True, ("A", "B"), "differ")
 LOOK = Look("compared", (PLACE,), (FINDING,))
 
@@ -82,6 +100,8 @@ def round_trip(value):
         CORRESPONDENCE,
         NEED,
         NOTES,
+        OLD_NOTES,
+        JOB,
         GUESS,
         FINDING,
         PLACE,
@@ -141,6 +161,50 @@ def test_the_saver_uses_our_list_of_classes():
 
 def test_the_saver_does_not_use_pipeline_mode():
     assert open_saver(object()).supports_pipeline is False
+
+
+class NoPool(ConnectionPool):
+    """A pool that is never opened."""
+
+    def __init__(self):
+        pass
+
+    def __del__(self):
+        pass
+
+
+@pytest.mark.parametrize("name", ["put", "put_writes", "get_tuple"])
+@pytest.mark.parametrize(
+    ("place", "broken", "sent"),
+    [
+        (NoPool(), 0, 1),
+        (NoPool(), TRIES - 1, TRIES),  # the last connection works
+        (NoPool(), TRIES, TRIES),  # none does: then it is an error, and not for ever
+        (object(), 1, 1),  # a single dead connection can not be replaced
+    ],
+)
+def test_a_chat_is_saved_again_when_the_connection_breaks(
+    monkeypatch, name, place, broken, sent
+):
+    """The answer is ready in this moment, and it was lost with the connection."""
+    calls = []
+
+    def flaky(self, *args, **kwargs):
+        calls.append(args)
+        if len(calls) <= broken:
+            raise psycopg.OperationalError("SSL SYSCALL error: EOF detected")
+        return "saved"
+
+    monkeypatch.setattr(PostgresSaver, name, flaky)
+    saver = open_saver(place)
+    if broken < sent:
+        assert getattr(saver, name)("chat") == (
+            None if name == "put_writes" else "saved"
+        )
+    else:
+        with pytest.raises(psycopg.OperationalError):
+            getattr(saver, name)("chat")
+    assert calls == [("chat",)] * sent
 
 
 class Recorder:

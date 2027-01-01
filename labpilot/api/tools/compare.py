@@ -86,7 +86,8 @@ class CompareTool:
                 places[side], too_big = within(works, named, SIDE_TOKENS)
                 left += too_big
         look = self._compare(case, places, whole)
-        return replace(look, line=look.line + not_read(left))
+        read = () if look.failed and not look.findings else (*places["A"], *places["B"])
+        return replace(look, line=look.line + not_read(left), read=read)
 
     def _compare(
         self, case: Case, places: dict[str, tuple[Place, ...]], whole: bool
@@ -142,7 +143,7 @@ class CompareTool:
             for side, shown in places.items()
         }
         prompt = build_compare_prompt(
-            case.question,
+            case.brief,
             parts["A"],
             parts["B"],
             reading,
