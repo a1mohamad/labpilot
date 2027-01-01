@@ -1,7 +1,6 @@
 import operator
 from typing import Annotated, Any, TypedDict
 
-from labpilot.agent.action import Action
 from labpilot.agent.claim import Claim
 from labpilot.agent.correspondence import Correspondence
 from labpilot.agent.need import Need
@@ -18,7 +17,8 @@ class State(TypedDict):
     asked: str
     ask: str
     user_reply: str
-    fast: bool
+    # quick, normal or deep (mode.py); a chat of before the modes has none.
+    mode: str
     # The files.
     a: str
     b: str
@@ -34,8 +34,12 @@ class State(TypedDict):
     read_all: bool
     # Of a very big work: the best functions that the answer reads, the best one first.
     wider: tuple[Place, ...]
+    # The loop (think.py): the code that must be read before it may end, the turns so
+    # far, how many rounds in a row brought nothing new, and how much was known then.
+    reach: tuple[Place, ...]
     turn: int
-    actions: tuple[Action, ...]
+    quiet: int
+    known: tuple[int, int]
     # The answer and the chat.
     result: Any
     history: Annotated[list[str], operator.add]

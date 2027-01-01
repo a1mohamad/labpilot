@@ -32,33 +32,32 @@ from labpilot.prompts import (
     COMPARE_VERSION,
     JUDGE_BUGS_VERSION,
     MATCH_VERSION,
-    SCREEN_VERSION,
 )
 
 LOOK = "look"
 # The findings of earlier questions that a new one starts with.
 KNOWN_FINDINGS = 15
 # The rules by which CODE accepts a finding: a real quote, "never does it", the votes,
-# since 3 two readers of a bug check, since 4 a default that is not in use, and since 5
-# also one that the same file sets again.
+# since 3 two readers of a bug check, since 4 a default that is not in use, since 5 also
+# one that the same file sets again, since 6 a look says which places it read, and
+# since 7 no small model throws a suspect out and "on purpose" alone drops none.
 # Change it when they change: a saved "proven" of an older rule may be wrong.
-RULES_VERSION = 5
+RULES_VERSION = 7
 # The wording and the rules of each check that is saved. A better prompt makes a new
 # result, and what an older one found is not read any more: the reason for the change
 # was a mistake.
 VERSIONS = {
     COMPARE: f"{COMPARE_VERSION}m{MATCH_VERSION}r{RULES_VERSION}",
-    BUG_CHECK: (
-        f"{BUG_CHECK_VERSION}.{JUDGE_BUGS_VERSION}s{SCREEN_VERSION}r{RULES_VERSION}"
-    ),
+    BUG_CHECK: f"{BUG_CHECK_VERSION}.{JUDGE_BUGS_VERSION}r{RULES_VERSION}",
 }
 
 
-def look_key(tool: str, case: Case, places: Iterable[Place]) -> str:
-    """The files, the step, the wording, the exact places and the question."""
+def look_key(tool: str, case: Case, places: Iterable[Place], who: str = "") -> str:
+    """The files, the step, the wording, the exact places, the question, the readers."""
     spots = sorted(f"{p.side}|{p.source}|{p.start}|{p.end}" for p in places)
-    focus = " ".join(case.question.lower().split())
-    digest = hashlib.sha256("\n".join([*spots, focus]).encode("utf-8")).hexdigest()
+    focus = " ".join(case.brief.lower().split())
+    parts = [*spots, focus, *([who] if who else [])]
+    digest = hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()
     return f"{_prefix(tool, case)}{digest[:20]}"
 
 
@@ -70,9 +69,12 @@ def _prefix(tool: str, case: Case) -> str:
 class SavedTool:
     """A check whose looks are saved for every chat about the same files."""
 
-    def __init__(self, tool: Tool, saved: SavedResults) -> None:
+    def __init__(self, tool: Tool, saved: SavedResults, who: str = "") -> None:
+        """`who`: which readers it has, when they are not the usual ones. A look of
+        weaker readers may not answer for the strong ones."""
         self._tool = tool
         self._saved = saved
+        self._who = who
 
     @property
     def name(self) -> str:
@@ -87,7 +89,7 @@ class SavedTool:
         ids = tuple(case.works[side].artifact_id for side in sorted(case.works))
         found = self._saved.get_or_make(
             self.name,
-            look_key(self.name, case, places),
+            look_key(self.name, case, places, self._who),
             ids,
             lambda: (self._tool.run(action, case),),
             # A look with a failed call must be made again (S12-18).

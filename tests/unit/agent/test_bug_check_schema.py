@@ -1,6 +1,11 @@
 import pytest
 
-from labpilot.agent.bug_check_schema import judged, read_suspects, read_verdicts
+from labpilot.agent.bug_check_schema import (
+    ON_PURPOSE,
+    judged,
+    read_suspects,
+    read_verdicts,
+)
 from labpilot.agent.errors import BugsError
 from labpilot.agent.finding import CHANGES, MAY_CHANGE, NOTHING, PROBABLE, PROVEN
 from tests.fakes import work
@@ -59,17 +64,35 @@ def test_a_suspect_that_the_judge_confirms_is_shown(votes, sure):
     "votes",
     [
         [vote("real"), vote("false")],
-        [vote("real"), vote("intended")],
+        [vote("intended"), vote("intended")],
+        [vote("intended"), None],
         [vote("false"), vote("false")],
         [vote("unclear"), vote("unclear")],
         [vote("minor"), vote("false")],
         [None, None],
         [],
     ],
-    ids=["split", "intended", "false", "unclear", "minor and false", "lost", "none"],
+    ids=[
+        "split",
+        "intended",
+        "one voice",
+        "false",
+        "unclear",
+        "minor and false",
+        "lost",
+        "none",
+    ],
 )
 def test_a_suspect_is_never_shown_as_a_bug(votes):
     assert judged(ONE, votes) is None
+
+
+def test_on_purpose_is_a_doubt_and_no_proof_that_the_code_does_not_do_it():
+    """Both judges read the same lines; one thinks that the author wanted it so. The
+    person asks why the numbers differ, and there the fact counts (2026-12-31)."""
+    found = judged(ONE, [vote("intended"), vote("real", "it is slower")])
+    assert (found.sure, found.effect) == (PROBABLE, MAY_CHANGE)
+    assert found.how == f"it is slower ({ON_PURPOSE} a reason)"
 
 
 def test_a_true_thing_that_moves_no_result_stays_as_a_small_one():
@@ -97,6 +120,15 @@ def test_votes_without_their_numbers_are_in_the_order_of_the_suspects():
 def test_a_judge_that_says_nothing_is_not_a_judge_that_agrees():
     with pytest.raises(BugsError):
         read_verdicts({"verdicts": []}, 2)
+
+
+@pytest.mark.parametrize("said", ["real", "minor"])
+def test_one_voice_alone_proves_nothing(said):
+    """In the loop only the quick judge speaks; the second reader comes at the end."""
+    found = judged(ONE, [vote(said)])
+    assert found.sure == PROBABLE and found.effect == (
+        CHANGES if said == "real" else NOTHING
+    )
 
 
 def test_a_small_thing_that_only_one_judge_saw_is_not_proven():

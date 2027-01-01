@@ -51,6 +51,9 @@ EVERYDAY = frozenset(
     config utils base common setup init app api core""".split()
 )
 _WORD = re.compile(r"[A-Za-z_]\w{2,}")
+# The file map shows a place with its lines ("cell 17 L386-413"), and a model copies
+# them.
+_ITS_LINES = re.compile(r"\s*\(?L\d+(?:-L?\d+)?\)?\s*$")
 # A quote with fewer letters and digits than this is no proof ("x=1" has two).
 PROOF_LETTERS = 2
 _LETTERS = re.compile(r"\w")
@@ -142,7 +145,7 @@ class Work:
 
     def find(self, named: str) -> Place | None:
         """The place a model names: "file", "file::function" or "function"."""
-        text = named.strip().replace(" · ", SEPARATOR)
+        text = _ITS_LINES.sub("", named.strip().replace(" · ", SEPARATOR))
         if text[:2] in (f"{self.side} ", f"{self.side}:"):
             text = text[2:].strip()
         path, _, unit_name = text.partition(SEPARATOR)
@@ -276,6 +279,36 @@ class Work:
         where that is possible. Every line is in exactly one of them."""
         blocks = blocks_of(self._units(source), self.files[source], limit=limit)
         return tuple(self._place(source, block) for block in blocks)
+
+    def piece_at(self, source: str, line: int, limit: int) -> Place:
+        """The function around a line, or of a function over `limit` tokens the part of
+        it that holds the line."""
+        whole = self.around(source, line, line)
+        if self.cost(whole) <= limit:
+            return whole
+        parts = self.split(source, limit)
+        return next((p for p in parts if p.start <= line <= p.end), whole)
+
+    def parts_about(
+        self, place: Place, words: str, *, limit: int, most: int
+    ) -> tuple[Place, ...]:
+        """The parts of a place that is too big to open, those in which most of these
+        words stand first. A word that stands in every part tells nothing."""
+        parts = [
+            part
+            for part in self.split(place.source, limit)
+            if part.start <= place.end and place.start <= part.end
+        ]
+        wanted = {word.lower() for word in _WORD.findall(words)}
+        held = [{w.lower() for w in _WORD.findall(self.text(p))} for p in parts]
+        rare = {
+            word: 1 / count
+            for word in wanted
+            if 0 < (count := sum(word in one for one in held)) < max(2, len(parts))
+        }
+        score = [sum(rare.get(word, 0) for word in one) for one in held]
+        order = sorted(range(len(parts)), key=lambda n: (-score[n], n))
+        return tuple(parts[n] for n in order if score[n] > 0)[:most]
 
     def inside(self, place: Place) -> tuple[Place, ...]:
         """The functions, classes, cells or sections that lie in a bigger place."""

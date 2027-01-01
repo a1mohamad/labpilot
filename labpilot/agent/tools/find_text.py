@@ -4,7 +4,7 @@ from labpilot.agent.tools.contracts import Case, Look
 from labpilot.agent.work import Work
 from labpilot.retrieval import text_search
 
-# The code around the first hits is opened, so the next turn need not ask for it.
+# The code around the first hits is opened: the function, or a part of a long one.
 OPENED_A_SIDE = 2
 OPEN_TOKENS = 1_500
 
@@ -56,6 +56,6 @@ def _on_side(work: Work, wanted: str) -> tuple[str, list[Place]]:
         for place, hit in zip(places, hits.shown, strict=True)
     )
     more = f" and {hits.not_shown} more not shown" if hits.not_shown else ""
-    small = [p for p in dict.fromkeys(places) if work.cost(p) <= OPEN_TOKENS]
+    near = [work.piece_at(hit.source, hit.line, OPEN_TOKENS) for hit in hits.shown]
     line = f"{work.side} has {hits.places} place(s) in {hits.files} file(s): {shown}"
-    return line + more, small[:OPENED_A_SIDE]
+    return line + more, list(dict.fromkeys(near))[:OPENED_A_SIDE]

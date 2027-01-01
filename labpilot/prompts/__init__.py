@@ -6,6 +6,12 @@ from labpilot.prompts.answer import (
     build_chat_prompt,
     instructions_for,
 )
+from labpilot.prompts.belongs import (
+    BELONGS,
+    BELONGS_NO,
+    BELONGS_YES,
+    belongs_text,
+)
 from labpilot.prompts.best_places import (
     MUST_READ,
     MUST_READ_FILE,
@@ -15,15 +21,10 @@ from labpilot.prompts.best_places import (
 from labpilot.prompts.bug_check import (
     BUG_CHECK_MAX_TOKENS,
     BUG_CHECK_VERSION,
-    DOES_IT,
-    DOES_IT_NO,
-    DOES_IT_YES,
     JUDGE_BUGS_MAX_TOKENS,
     JUDGE_BUGS_VERSION,
-    SCREEN_VERSION,
     build_bug_check_prompt,
     build_judge_bugs_prompt,
-    screen_text,
 )
 from labpilot.prompts.chat_situation import (
     FALSE_CLAIM,
@@ -34,6 +35,11 @@ from labpilot.prompts.chat_situation import (
     TASTE,
     UNCLEAR,
     situation_text,
+)
+from labpilot.prompts.choose import (
+    CHOOSE_MAX_TOKENS,
+    CHOOSE_PIECES_TOKENS,
+    build_choose_prompt,
 )
 from labpilot.prompts.citations import find_citations, repaired, resolve
 from labpilot.prompts.claims import (
@@ -102,13 +108,7 @@ from labpilot.prompts.gate import (
     build_gate_prompt,
     gate_text,
 )
-from labpilot.prompts.investigate import (
-    CHOOSE_MAX_TOKENS,
-    CHOOSE_PIECES_TOKENS,
-    TURN_MAX_TOKENS,
-    build_choose_prompt,
-    build_turn_prompt,
-)
+from labpilot.prompts.job import JOB_MAX_TOKENS, build_job_prompt
 from labpilot.prompts.match import (
     MATCH_VERSION,
     match_table,
@@ -117,12 +117,29 @@ from labpilot.prompts.match import (
 from labpilot.prompts.optimize import OPTIMIZE_MAX_TOKENS, build_optimize_prompt
 from labpilot.prompts.parts import Part, parts_text
 from labpilot.prompts.pieces import cut, work_pieces
+from labpilot.prompts.plan import PLAN_MAX_TOKENS, build_plan_prompt
+from labpilot.prompts.repeats import (
+    REPEATS,
+    REPEATS_NO,
+    REPEATS_YES,
+    SAME_JOB,
+    SAME_JOB_NO,
+    SAME_JOB_YES,
+    repeats_text,
+    same_job_text,
+)
 from labpilot.prompts.results import RESULTS_MAX_TOKENS, build_results_prompt
 from labpilot.prompts.search_order import (
     HAS_THE_ANSWER,
     HAS_THE_ANSWER_NO,
     HAS_THE_ANSWER_YES,
     search_order_text,
+)
+from labpilot.prompts.second_reader import CHECK_MAX_TOKENS, build_check_prompt
+from labpilot.prompts.statements import (
+    DEPENDS_ON,
+    statements_job,
+    statements_text,
 )
 from labpilot.prompts.summary import (
     SUMMARY_FINAL_TOKENS,
@@ -139,6 +156,14 @@ from labpilot.prompts.summary import (
 from labpilot.prompts.united import PlacedClaim, build_united
 
 __all__ = [
+    "SAME_JOB",
+    "SAME_JOB_NO",
+    "SAME_JOB_YES",
+    "same_job_text",
+    "BELONGS",
+    "BELONGS_NO",
+    "BELONGS_YES",
+    "belongs_text",
     "ABOUT",
     "BUG_CHECK_MAX_TOKENS",
     "BUG_CHECK_VERSION",
@@ -168,9 +193,6 @@ __all__ = [
     "COMPARE_MAX_TOKENS",
     "COMPARE_VERSION",
     "DECIDE_MAX_TOKENS",
-    "DOES_IT",
-    "DOES_IT_NO",
-    "DOES_IT_YES",
     "EVERYTHING",
     "EVERYTHING_NO",
     "EVERYTHING_YES",
@@ -204,7 +226,6 @@ __all__ = [
     "SAVED",
     "SAVED_NO",
     "SAVED_YES",
-    "SCREEN_VERSION",
     "SIDES",
     "SITUATIONS",
     "SUMMARY_FINAL_TOKENS",
@@ -213,7 +234,10 @@ __all__ = [
     "SUMMARY_PART_TOKENS",
     "SUMMARY_VERSION",
     "TASTE",
-    "TURN_MAX_TOKENS",
+    "CHECK_MAX_TOKENS",
+    "DEPENDS_ON",
+    "JOB_MAX_TOKENS",
+    "PLAN_MAX_TOKENS",
     "UNCLEAR",
     "WANT",
     "WANTS",
@@ -232,7 +256,11 @@ __all__ = [
     "build_rank_prompt",
     "build_results_prompt",
     "build_rewrite_prompt",
-    "build_turn_prompt",
+    "build_check_prompt",
+    "build_job_prompt",
+    "build_plan_prompt",
+    "statements_job",
+    "statements_text",
     "build_united",
     "build_whole_prompt",
     "claims_fit",
@@ -252,9 +280,12 @@ __all__ = [
     "repaired",
     "resolve",
     "saved_text",
-    "screen_text",
     "search_order_text",
     "situation_text",
     "summary_groups",
     "work_pieces",
+    "REPEATS",
+    "REPEATS_NO",
+    "REPEATS_YES",
+    "repeats_text",
 ]

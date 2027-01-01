@@ -162,8 +162,13 @@ Compare these and explain why the results diverge.</textarea
         <button id="compare" type="submit" disabled>
           <span class="button-label">Ask</span>
         </button>
-        <label class="hint" title="Answers after the first check: quicker, may miss a cause">
-          <input id="fast" type="checkbox" /> Fast answer
+        <label class="hint" title="Quick: one look at the code. Normal: the agent follows the code and opens what it needs. Deep: it reads more and looks longer.">
+          Mode
+          <select id="mode">
+            <option value="quick">Quick</option>
+            <option value="normal" selected>Normal</option>
+            <option value="deep">Deep</option>
+          </select>
         </label>
         <span id="ready" class="hint"></span>
       </div>

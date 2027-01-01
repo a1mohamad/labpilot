@@ -9,17 +9,26 @@ from langgraph.types import Command
 from psycopg_pool import ConnectionPool
 
 from labpilot.agent import (
+    NORMAL,
     FollowLinksTool,
     Parts,
     ReadTool,
     TextSearchTool,
     build_graph,
     case_of,
+    mode_named,
 )
 from labpilot.api.answering import Shown, make_answerer
 from labpilot.api.best_places import make_best_places
-from labpilot.api.chains import compare_readers, for_task, two_readers, two_voices
+from labpilot.api.chains import (
+    compare_readers,
+    for_task,
+    job_reader,
+    two_readers,
+    two_voices,
+)
 from labpilot.api.checkpoints import open_saver, prune
+from labpilot.api.choosing import make_chooser
 from labpilot.api.claims import make_claims_extractor
 from labpilot.api.clearing import make_clearer
 from labpilot.api.contracts import Comparison, Question
@@ -27,13 +36,17 @@ from labpilot.api.deciding import make_decider
 from labpilot.api.errors import ArtifactSidesClash, InvalidQuestion, NothingToAnswer
 from labpilot.api.followups import last_answer_text
 from labpilot.api.gate import halt_answer, make_gate
-from labpilot.api.investigating import make_chooser, make_turn_taker
 from labpilot.api.pieces import QuestionPieces
+from labpilot.api.planning import make_planner
+from labpilot.api.proving import make_finding_checker
+from labpilot.api.repeating import find_repeats
 from labpilot.api.reranking import rank
 from labpilot.api.saved import SavedResults, saved_claims, saved_gate, saved_summary
 from labpilot.api.saved_looks import SavedTool, known_findings
+from labpilot.api.second_look import SecondLook
 from labpilot.api.side_search import search_or_nothing
 from labpilot.api.start_facts import StartFacts, copied
+from labpilot.api.statements import statement_jobs
 from labpilot.api.summaries import (
     make_summarizer,
     or_no_summary,
@@ -41,6 +54,8 @@ from labpilot.api.summaries import (
     summary_chain,
 )
 from labpilot.api.tools import BugCheckTool, CompareTool, ResultsTool, SearchTool
+from labpilot.api.tools.judging import Judges
+from labpilot.api.working import make_job_reader, make_suspect_judge
 from labpilot.api.works import LoadedWorks
 from labpilot.clock import question_clock
 from labpilot.llm import LLMClient
@@ -61,25 +76,26 @@ def ask(
     thread_id: str | None = None,
     pool: ConnectionPool | None = None,
     reply: str | None = None,
-    fast: bool = False,
+    mode: str = NORMAL,
 ) -> Comparison | Question:
     """Answer a question about up to two STORED artifacts (D170, D171).
 
     An empty id means "no file in that slot": then it is a chat answer. The graph makes
-    the question clear, decides what it needs, and lets the agent investigate. With
-    `fast` the agent takes no turn of its own: the answer is made after the first round.
+    the question clear, decides what it needs, and lets the agent investigate. `mode` is
+    quick, normal or deep: how much of the graph the question may use (agent/mode.py).
     """
     if not question.strip():
         raise InvalidQuestion("question must not be empty")
 
+    seconds = mode_named(mode).seconds
     a_id, b_id = _in_their_own_slots(a_id, b_id)
     saved, shown = SavedResults(conn), Shown()
     saver = open_saver(_saving_place(conn, pool)) if thread_id else None
-    parts = _parts(conn, client, saved=saved, shown=shown)
+    parts = _parts(conn, client, saved=saved, shown=shown, mode=mode)
     graph: CompiledStateGraph = build_graph(parts, checkpointer=saver)
-    start = {"question": question, "a": a_id, "b": b_id, "fast": fast}
+    start = {"question": question, "a": a_id, "b": b_id, "mode": mode}
     if thread_id is None:
-        with question_clock():
+        with question_clock(seconds):
             final = graph.invoke(start)
     else:
         config = {"configurable": {"thread_id": thread_id}}
@@ -88,7 +104,7 @@ def ask(
         if reply is not None and not graph.get_state(config).next:
             raise NothingToAnswer("this chat is not waiting for an answer")
         given = start if reply is None else Command(resume=reply)
-        with question_clock():
+        with question_clock(seconds):
             final = graph.invoke(given, config, durability="exit")
         _forget_old_copies(_saving_place(conn, pool), thread_id)
     if "__interrupt__" in final:
@@ -156,6 +172,7 @@ def _parts(
     *,
     saved: SavedResults,
     shown: Shown,
+    mode: str = NORMAL,
 ) -> Parts:
     """The graph with the real functions in it.
 
@@ -167,6 +184,12 @@ def _parts(
     facts = StartFacts(pieces)
     summary = stored_summary(saved)
     reader, strong_reader = compare_readers(for_task(client, "compare"))
+    judge_voices = two_voices(for_task(client, "judge"))
+    hunters = two_readers(for_task(client, "bug_check"))
+    # With a loop nobody waits for a strong model: one reads in the background
+    # (second_look.py). The last check of the findings is quick too (prove.py).
+    loop = mode_named(mode).rounds > 0
+    who = "quick readers" if loop else ""
     tools = {
         tool.name: tool
         for tool in (
@@ -178,21 +201,29 @@ def _parts(
                 CompareTool(
                     reader,
                     facts.for_compare,
-                    strong=strong_reader,
+                    strong=None if loop else strong_reader,
                     changed_copy=lambda works: bool(copied(pieces, works).places),
                 ),
                 saved,
+                who,
             ),
             SavedTool(
                 BugCheckTool(
-                    two_readers(for_task(client, "bug_check")),
-                    two_voices(for_task(client, "judge")),
+                    hunters[-1:] if loop else hunters,
+                    judge_voices[:1] if loop else judge_voices,
                 ),
                 saved,
+                who,
             ),
             ResultsTool(for_task(client, "investigate")),
         )
     }
+
+    def search(work, queries, files):
+        return search_or_nothing(
+            conn, work, queries, sources=files, limit=FIRST_CHUNKS, rank=rank
+        )
+
     return Parts(
         load=works.of,
         summarize=or_no_summary(
@@ -214,11 +245,20 @@ def _parts(
         check_copies=partial(copied, pieces),
         best_places=make_best_places(),
         choose=make_chooser(for_task(client, "investigate"), pieces),
-        search=lambda work, queries, files: search_or_nothing(
-            conn, work, queries, sources=files, limit=FIRST_CHUNKS, rank=rank
-        ),
+        search=search,
         tools=tools,
-        take_turn=make_turn_taker(for_task(client, "investigate"), facts, tuple(tools)),
+        take_turn=make_planner(for_task(client, "plan"), facts),
+        statement_jobs=statement_jobs,
+        read_job=make_job_reader(job_reader(for_task(client, "read_job")), search),
+        second_look=SecondLook(strong_reader, hunters[0], facts),
+        judge_suspects=make_suspect_judge(Judges(judge_voices[:1])),
+        find_repeats=find_repeats,
+        # The readers of the loop are the quick model. The second voice of the judges
+        # leads with another one (two_voices); the first voice is the quick model again.
+        # Not a strong one: its account must be free for the answer (proving.py).
+        check_findings=make_finding_checker(
+            job_reader(for_task(client, "check_findings"))
+        ),
         answer=make_answerer(client, works.of, facts, shown),
         answer_text=last_answer_text,
         known=lambda state: known_findings(saved, state, case_of(state, works.of)),

@@ -1,0 +1,56 @@
+{
+ "id": "DSU1",
+ "folder": "DSU1_data_helpers",
+ "title": "A Python library of helpers for data science",
+ "kind": "only B",
+ "family": "data science helpers",
+ "origin": "real",
+ "core": false,
+ "B": {
+  "what": "the work of the user",
+  "source": "https://github.com/idanmoradarthas/DataScienceUtils",
+  "commit": "5656c3ce9037db27f7cd21f83fda4e8096d4d197",
+  "licence": "MIT",
+  "language": "Python",
+  "strip": "",
+  "files": [
+   "ds_utils/__init__.py",
+   "ds_utils/math_utils.py",
+   "ds_utils/metrics/__init__.py",
+   "ds_utils/metrics/confusion_matrix.py",
+   "ds_utils/metrics/curves.py",
+   "ds_utils/metrics/error_analysis.py",
+   "ds_utils/metrics/learning_curves.py",
+   "ds_utils/metrics/probability_analysis.py",
+   "ds_utils/metrics/regression.py",
+   "ds_utils/metrics/time_series.py",
+   "ds_utils/preprocess/__init__.py",
+   "ds_utils/preprocess/_plot_categorical.py",
+   "ds_utils/preprocess/_plot_datetime.py",
+   "ds_utils/preprocess/_plot_formatters.py",
+   "ds_utils/preprocess/_plot_numeric.py",
+   "ds_utils/preprocess/_plot_utils.py",
+   "ds_utils/preprocess/statistics.py",
+   "ds_utils/preprocess/visualization.py",
+   "ds_utils/strings.py",
+   "ds_utils/transformers/__init__.py",
+   "ds_utils/transformers/_common.py",
+   "ds_utils/transformers/multi_label_binarizer.py",
+   "ds_utils/transformers/sentence_embedding.py",
+   "ds_utils/unsupervised/__init__.py",
+   "ds_utils/unsupervised/_common.py",
+   "ds_utils/unsupervised/cluster_diagnostics.py",
+   "ds_utils/unsupervised/cluster_number.py",
+   "ds_utils/unsupervised/cluster_projection.py",
+   "ds_utils/unsupervised/silhouette.py",
+   "ds_utils/xai.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "DSU1-bug",
+   "sides": "B",
+   "text": "My ROC plot shows AUC = 0.00 for a model that is perfect, and in the printed rules of my decision tree a leaf with only one class has a probability of 0.5. What is wrong?"
+  }
+ ]
+}

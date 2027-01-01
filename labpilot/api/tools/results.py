@@ -44,7 +44,7 @@ class ResultsTool:
             return Look(f"results: no numbers are reported in {' or '.join(silent)}")
         numbers = ask_tool(
             self._client,
-            build_results_prompt(case.question, places),
+            build_results_prompt(case.brief, places),
             tool=Tool(
                 name=RESULTS_TOOL_NAME,
                 description="List the results that the works report.",

@@ -1,4 +1,4 @@
-"""Run the actions of one turn at the same time, and put what they gave in the notes."""
+"""Run some tools at the same time, and put what a check gave in the notes."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def noted(notes: Notes, done: Sequence[tuple[Action, Look]]) -> Notes:
     room for all of them, the small ones are the ones that stay out."""
     for action, look in done:
         notes = notes.with_look(action.key, look.line, failed=look.failed)
-        notes = notes.with_open(look.places)
+        notes = notes.with_open(look.places).with_read(look.read)
         if look.failed:
             notes = replace(notes, failed=(*notes.failed, look.line))
     found = [honest(finding) for _, look in done for finding in look.findings]

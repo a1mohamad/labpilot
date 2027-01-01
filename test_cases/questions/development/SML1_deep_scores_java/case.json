@@ -1,0 +1,41 @@
+{
+ "id": "SML1",
+ "folder": "SML1_deep_scores_java",
+ "title": "Training scores in a Java library",
+ "kind": "only B",
+ "family": "scores in java",
+ "origin": "real",
+ "core": false,
+ "B": {
+  "source": "https://github.com/haifengl/smile",
+  "commit": "f849ccd6bebe243e64ed67e1ad182e4cdaaaedd6",
+  "licence": "GPL-3.0",
+  "language": "Java",
+  "what": "smile.deep",
+  "strip": "deep/src/main/java/smile/deep/",
+  "files": [
+   "deep/src/main/java/smile/deep/CUDA.java",
+   "deep/src/main/java/smile/deep/Dataset.java",
+   "deep/src/main/java/smile/deep/DatasetImpl.java",
+   "deep/src/main/java/smile/deep/Loss.java",
+   "deep/src/main/java/smile/deep/Model.java",
+   "deep/src/main/java/smile/deep/Optimizer.java",
+   "deep/src/main/java/smile/deep/SampleBatch.java",
+   "deep/src/main/java/smile/deep/metric/Accuracy.java",
+   "deep/src/main/java/smile/deep/metric/Averaging.java",
+   "deep/src/main/java/smile/deep/metric/F1Score.java",
+   "deep/src/main/java/smile/deep/metric/Metric.java",
+   "deep/src/main/java/smile/deep/metric/Precision.java",
+   "deep/src/main/java/smile/deep/metric/Recall.java",
+   "deep/src/main/java/smile/deep/metric/package-info.java",
+   "deep/src/main/java/smile/deep/package-info.java"
+  ]
+ },
+ "questions": [
+  {
+   "id": "SML1-why",
+   "sides": "B",
+   "text": "The macro F1 in my training log is 0.774, and scikit-learn says 0.657 for the same predictions. Why?"
+  }
+ ]
+}

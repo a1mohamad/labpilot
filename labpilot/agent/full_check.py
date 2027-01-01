@@ -13,12 +13,14 @@ from typing import Any
 from labpilot.agent.action import BUG_CHECK, COMPARE, Action
 from labpilot.agent.cases import Load, case_of
 from labpilot.agent.first_round import by_file, main_checks
+from labpilot.agent.mode import mode_named
 from labpilot.agent.place import Place
+from labpilot.agent.repeats import FindRepeats, with_repeats
 from labpilot.agent.run_actions import Tools, noted, run_actions
 from labpilot.agent.state import State
 from labpilot.agent.tools import Case
 from labpilot.agent.work import Work
-from labpilot.clock import EVERYTHING_SECONDS, QUESTION_SECONDS, give_more
+from labpilot.clock import EVERYTHING_SECONDS, last_at_least
 
 # What one group holds of B, and how many groups one question may check. Both are first
 # guesses: the quota of a day and the time of a person set them, not the code.
@@ -32,9 +34,11 @@ BESIDE = frozenset(
 )
 
 
-def make_full_check_node(load: Load, tools: Tools) -> Callable[[State], dict[str, Any]]:
+def make_full_check_node(
+    load: Load, tools: Tools, repeats: FindRepeats
+) -> Callable[[State], dict[str, Any]]:
     def full_check_node(state: State) -> dict[str, Any]:
-        give_more(EVERYTHING_SECONDS - QUESTION_SECONDS)
+        last_at_least(EVERYTHING_SECONDS)
         case, notes = case_of(state, load), state["notes"]
         checks = [c for c in main_checks(state["need"]) if c in (COMPARE, BUG_CHECK)]
         work = case.works.get("B") or next(iter(case.works.values()))
@@ -50,9 +54,11 @@ def make_full_check_node(load: Load, tools: Tools) -> Callable[[State], dict[str
             for group in groups[:MAX_GROUPS]
             for check in checks
         ]
-        notes = noted(notes, run_actions(actions, case, tools))
+        looked = noted(notes, run_actions(actions, case, tools))
+        notes = with_repeats(looked, len(notes.findings), repeats)
         left = [place for group in groups[MAX_GROUPS:] for place in group]
-        if left:
+        # With a loop behind it this code is still read, or named at the end (think.py).
+        if left and not mode_named(state.get("mode")).rounds:
             line = f"NOT checked, because there was no room: {_named(left)}"
             notes = replace(notes, failed=(*notes.failed, line))
         if COMPARE in checks and not changed:
@@ -65,7 +71,8 @@ def make_full_check_node(load: Load, tools: Tools) -> Callable[[State], dict[str
         # was checked: "nothing is wrong" must be seen in the code too.
         around = tuple(p for finding in notes.findings for p in finding.places)
         checked = tuple(place for group in groups[:MAX_GROUPS] for place in group)
-        return {"notes": replace(notes.with_open(around or checked), checked=True)}
+        notes = replace(notes.with_open(around or checked), checked=True)
+        return {"notes": notes, "reach": tuple(places)}
 
     return full_check_node
 

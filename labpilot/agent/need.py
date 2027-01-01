@@ -14,6 +14,8 @@ IMPROVE = "improve"
 WANTS = (DIFFER, BUGS, EXPLAIN, CHECK, RESULTS, IMPROVE)
 # Only these have a complete list that the full check can make (D178).
 LISTED = (DIFFER, BUGS, IMPROVE)
+# The wishes behind which a difference or a mistake can stand.
+PROBLEMS = (DIFFER, BUGS, IMPROVE, RESULTS)
 
 
 @dataclass(frozen=True, slots=True)

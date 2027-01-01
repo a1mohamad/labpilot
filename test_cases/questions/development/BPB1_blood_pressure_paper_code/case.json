@@ -1,0 +1,68 @@
+{
+ "id": "BPB1",
+ "folder": "BPB1_blood_pressure_paper_code",
+ "title": "A benchmark for blood pressure and its code",
+ "kind": "paper and code",
+ "family": "blood pressure",
+ "origin": "real",
+ "core": false,
+ "A": {
+  "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10030661/fullTextXML",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10030661/fullTextXML",
+  "as": "paper.md",
+  "what": "A benchmark for ML-based non-invasive blood pressure estimation, the open text of Europe PMC written as Markdown",
+  "licence": "CC-BY-4.0",
+  "language": "text"
+ },
+ "B": {
+  "source": "https://github.com/inventec-ai-center/bp-benchmark",
+  "commit": "813e1a6a938e2698d348129f2bcc01de44450df9",
+  "licence": "MIT",
+  "language": "Python",
+  "what": "the training code of the benchmark",
+  "strip": "code/train/",
+  "files": [
+   "code/train/core/config/dl/resnet/resnet_bcg.yaml",
+   "code/train/core/config/ml/lgb/lgb_bcg_SP.yaml",
+   "code/train/core/config/tune/dl/resnet_bcg_tune.yaml",
+   "code/train/core/config/tune/dl/unet_bcg_tune.yaml",
+   "code/train/core/config/tune/ml/lgb_sensors_SP.yaml",
+   "code/train/core/loaders/__init__.py",
+   "code/train/core/loaders/feat_loader.py",
+   "code/train/core/loaders/mabp_loader.py",
+   "code/train/core/loaders/wav_loader.py",
+   "code/train/core/models/__init__.py",
+   "code/train/core/models/ada.py",
+   "code/train/core/models/base_pl.py",
+   "code/train/core/models/lgbm.py",
+   "code/train/core/models/lr.py",
+   "code/train/core/models/mlp.py",
+   "code/train/core/models/mlpbp.py",
+   "code/train/core/models/ppgiabp.py",
+   "code/train/core/models/resnet.py",
+   "code/train/core/models/resnet1d.py",
+   "code/train/core/models/rf.py",
+   "code/train/core/models/spectroresnet.py",
+   "code/train/core/models/svr.py",
+   "code/train/core/models/trainer.py",
+   "code/train/core/models/unet1d.py",
+   "code/train/core/models/utils.py",
+   "code/train/core/models/vnet1d.py",
+   "code/train/core/solver_f2l.py",
+   "code/train/core/solver_s2l.py",
+   "code/train/core/solver_s2s.py",
+   "code/train/core/utils.py",
+   "code/train/test.py",
+   "code/train/train.py",
+   "code/train/tune.py",
+   "code/train/tune_ml.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "BPB1-why",
+   "sides": "AB",
+   "text": "We chose the settings of our models with this code and then report the test error. Is this what the paper does, and is our number honest?"
+  }
+ ]
+}

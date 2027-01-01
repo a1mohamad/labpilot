@@ -4,6 +4,17 @@ from __future__ import annotations
 # idle_in_transaction_session_timeout is 0 (no limit). So one transaction may
 # stay open across embedder calls, which is what lets ingest stream.
 CONNECT_TIMEOUT = 15
+# A question works for minutes without the database, and a VPN or a router may drop the
+# silent connection without a word. The next query then waits for ever: two of 13 long
+# runs had their answer ready and never gave it back (2026-12-31). With these the system
+# asks the other end after 20 silent seconds, and a dead connection is an error about
+# half a minute later. PooledConnection sends the query again on a new one.
+KEEP_ALIVE = {
+    "keepalives": 1,
+    "keepalives_idle": 20,
+    "keepalives_interval": 5,
+    "keepalives_count": 4,
+}
 # Rows held in memory at once while writing: 96 x 1536 floats x 32 bytes is
 # about 4.7MB, against the 512MB the API and ingest share. The number comes
 # from that budget, NOT from the embedder's MAX_BATCH_SIZE -- store/ may not

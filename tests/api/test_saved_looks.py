@@ -131,6 +131,15 @@ def test_a_new_wording_makes_a_new_result_and_the_old_findings_are_not_known(
     assert run(tool)[0].line == "nothing" and len(tool.actions) == 2
 
 
+def test_a_look_of_the_quick_readers_does_not_answer_for_the_strong_ones(store):
+    """Normal first, then Quick: Quick must read with its strong reader."""
+    tool, saved = FakeTool(COMPARE), SavedResults("conn")
+    SavedTool(tool, saved, "quick readers").run(WHOLE, CASE)
+    SavedTool(tool, saved).run(WHOLE, CASE)
+    SavedTool(tool, saved, "quick readers").run(WHOLE, CASE)
+    assert len(tool.actions) == 2
+
+
 def test_the_version_of_the_judge_is_a_part_of_the_wording_of_the_bug_check():
     assert str(JUDGE_BUGS_VERSION) in saved_looks.VERSIONS[BUG_CHECK].split(".")[1]
 

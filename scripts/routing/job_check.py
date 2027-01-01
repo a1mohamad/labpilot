@@ -3,7 +3,7 @@
     python -m scripts.routing.job_check      ask them now, change nothing
 
 decision_check.py says whether a decision model works at all. This asks each working one
-the real questions of five jobs, on 171 examples that were written or labelled by hand
+the real questions of eight jobs, on 243 examples that were written or labelled by hand
 (job_examples.jsonl, none of them from a closed test case). Then:
 
 - a dead model loses its seats;
@@ -12,8 +12,8 @@ the real questions of five jobs, on 171 examples that were written or labelled b
 - a working model without a seat gets the last one, when it is as good as the first
   model and there were enough examples. Its limits are the best ones on the examples.
 
-The other jobs (the order of the search, the places of a big work, the screen) read long
-texts, so they are only measured by hand. A dead model loses its seat there too.
+The other two jobs (the order of the search, the places of a big work) read long texts,
+so they are only measured by hand. A dead model loses its seat there too.
 """
 
 from __future__ import annotations
@@ -26,11 +26,22 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from labpilot.api import chat_situation, clearing, deciding, gate
-from labpilot.llm.decisions import Answer, DecisionModel, decide, on_key
+from labpilot.llm.decisions import Answer, DecisionModel, decide, on_key, yes_no
 from labpilot.llm.decisions.jobs import SEATS, Seat
 from labpilot.llm.decisions.models import DEAD, Known
 from labpilot.llm.errors import LLMError
 from labpilot.llm.registry import GOOGLE_KEYS
+from labpilot.prompts import (
+    BELONGS,
+    BELONGS_NO,
+    BELONGS_YES,
+    REPEATS,
+    REPEATS_NO,
+    REPEATS_YES,
+    SAME_JOB,
+    SAME_JOB_NO,
+    SAME_JOB_YES,
+)
 from scripts.routing.refused import seat_key
 
 FILE = Path(__file__).with_name("job_examples.jsonl")
@@ -39,9 +50,14 @@ ENOUGH = 20  # with fewer answered examples nothing is said about a model
 TIMEOUT = (10.0, 20.0)
 # Google refuses many small calls that look almost the same (2026-12-26).
 GAP = 0.35
-ALL_JOBS = 240.0  # seconds for all models together
+ALL_JOBS = 330.0  # seconds for all models together
 # The limits that a new model may get.
 STEPS = tuple(n / 20 for n in range(1, 20))
+
+# The loop asks about every finding or job by its number. An example holds four of them
+# and asks about the last one (the text counts from 1), or about the first one of three
+# findings (that text counts from 0).
+LAST, FIRST = 4, 0
 
 # The questions of the app itself, so the check can never ask in other words.
 QUESTIONS: dict[str, Mapping[str, dict]] = {
@@ -50,6 +66,15 @@ QUESTIONS: dict[str, Mapping[str, dict]] = {
     "need": {"files": deciding.FILES},
     "gate": gate.SAME,
     "situation": chat_situation.ASKED,
+    "repeats": {
+        "repeats": yes_no(REPEATS.format(n=LAST), yes=REPEATS_YES, no=REPEATS_NO)
+    },
+    "same_job": {
+        "repeats": yes_no(SAME_JOB.format(n=LAST), yes=SAME_JOB_YES, no=SAME_JOB_NO)
+    },
+    "belongs": {
+        "belongs": yes_no(BELONGS.format(n=FIRST), yes=BELONGS_YES, no=BELONGS_NO)
+    },
 }
 
 

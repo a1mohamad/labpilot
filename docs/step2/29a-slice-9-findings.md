@@ -59,7 +59,7 @@ Three cases and 1 to 4 runs each, with labels by Claude. A gap of one or two is 
 | **D100** | **(REPLACED by D208: code joins repeated findings in the notes)** **A last cheap merge before `respond`** (one Flash-Lite call over both nodes' short texts) hides a point found by both nodes; it changes no node's own list. |
 | **D101** | **(IN FORCE, `prompts/claims.py`)** **Claims write one fact for each row of a table in A** (improvement 2; the base64url row was lost). `CLAIMS_VERSION` goes up. |
 | **D102** | **(REPLACED by D132)** **Time limits for every call**: a whole-file call reads at most 120 s within a 300 s budget; a small call 40 s within 150 s, with no retry on the same tier. |
-| **D103** | **(REPLACED by the switch "Fast answer", which leaves out the turns of the agent)** **Effort**: v3 is the normal mode now. The v2 short hunt is the planned FAST mode; its backend switch belongs to slice 11 and the user control to Step 3 (D32). Not built now. |
+| **D103** | **(REPLACED by the mode Quick, D266)** **Effort**: v3 is the normal mode now. The v2 short hunt is the planned FAST mode; its backend switch belongs to slice 11 and the user control to Step 3 (D32). Not built now. |
 
 ## What others do
 

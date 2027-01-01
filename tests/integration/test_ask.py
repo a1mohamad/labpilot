@@ -16,7 +16,7 @@ from langgraph.graph import START, StateGraph
 from langgraph.types import interrupt
 from typing_extensions import TypedDict
 
-from labpilot.agent import Finding, Guess, Need, Notes, Place, first_round
+from labpilot.agent import Chain, Finding, Need, Notes, Place, first_round
 from labpilot.api import asking, deciding, side_search
 from labpilot.api.checkpoints import open_saver
 from labpilot.api.contracts import Comparison, Question
@@ -37,7 +37,6 @@ from tests.fakes import (
     TRAIN_A,
     TRAIN_B,
     investigator,
-    one_reading_fails,
 )
 
 pytestmark = pytest.mark.database
@@ -280,17 +279,18 @@ def test_a_chat_comes_back_as_real_objects_and_holds_no_code(
     db, chat_tables, pair, caplog
 ):
     for question in ("why worse?", "and the second?"):
-        client = investigator(list_differences=one_reading_fails())
+        client = investigator()
         ask(db, pair, client, question, thread_id="memory")
     held = values(db, "memory")
     assert held["history"] == ["Why is B worse?", "Why is B worse?"]
     assert isinstance(held["result"], LLMResult) and isinstance(held["need"], Need)
     notes = held["notes"]
     assert isinstance(notes, Notes) and isinstance(notes.findings[0], Finding)
-    assert isinstance(notes.guesses[0], Guess)
+    assert isinstance(notes.chains[0], Chain)
     assert isinstance(notes.findings[0].a.place, Place)
-    # The code is read again for every question: a chat keeps only the places (D174).
-    assert "return x * RATE" not in repr(held)
+    # The code is read again for every question: a chat keeps the places and the single
+    # lines that a finding or a checked step quotes (D174).
+    assert "return x * RATE" in repr(held) and "def train(x):" not in repr(held)
     assert "Blocked" not in caplog.text
 
 

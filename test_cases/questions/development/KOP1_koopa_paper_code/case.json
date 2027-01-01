@@ -1,0 +1,47 @@
+{
+ "id": "KOP1",
+ "folder": "KOP1_koopa_paper_code",
+ "title": "A paper on forecasts and its code",
+ "kind": "paper and code",
+ "family": "koopa",
+ "origin": "real",
+ "core": false,
+ "A": {
+  "source": "https://arxiv.org/pdf/2305.18803",
+  "url": "https://arxiv.org/pdf/2305.18803",
+  "as": "paper.pdf",
+  "what": "Koopa (Liu and others, 2023)",
+  "licence": "arXiv, only on this computer",
+  "language": "text"
+ },
+ "B": {
+  "source": "https://github.com/thuml/Koopa",
+  "commit": "a2e0bb77ec7c1a25e8e0579ba517ffb41358b844",
+  "licence": "MIT",
+  "language": "Python",
+  "what": "the official code of Koopa",
+  "files": [
+   "data_provider/__init__.py",
+   "data_provider/data_factory.py",
+   "data_provider/data_loader.py",
+   "exp/__init__.py",
+   "exp/exp_basic.py",
+   "exp/exp_main.py",
+   "models/Koopa.py",
+   "models/__init__.py",
+   "run.py",
+   "utils/__init__.py",
+   "utils/masking.py",
+   "utils/metrics.py",
+   "utils/timefeatures.py",
+   "utils/tools.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "KOP1-why",
+   "sides": "AB",
+   "text": "Does the forward pass of my model (B) do what the paper says, block by block?"
+  }
+ ]
+}

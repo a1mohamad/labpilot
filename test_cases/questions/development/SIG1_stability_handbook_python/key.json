@@ -1,0 +1,86 @@
+{
+ "checked": "the repair of the project (2026-07), and the lines read by us",
+ "items": [
+  {
+   "id": "S1",
+   "kind": "bug",
+   "what": "the overlapping Allan variance compares two averages that start ONE sample apart (np.diff of the running averages) and not one averaging interval m apart",
+   "B": [
+    {
+     "file": "stability.py",
+     "quote": "overlapping_var.append(0.5 * np.mean(np.array(diff) ** 2))"
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "bug",
+   "what": "the modified Allan variance is not the modified one: it is the normal Allan variance of blocks divided by the square of the number of samples; the extra average over the phase is missing",
+   "B": [
+    {
+     "file": "stability.py",
+     "quote": "mod_allan_var.append(np.mean(squared_diff) / (2 * (tau_bins**2)))"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "bug",
+   "what": "the Hadamard variance takes second differences of averages that start one sample apart and not one averaging interval apart",
+   "B": [
+    {
+     "file": "stability.py",
+     "quote": "diff = np.diff(avg_values, n=2)  # Second differences"
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "kind": "bug",
+   "what": "the total variance is only twice the normal Allan variance: the data are not extended by reflection, and the factor 1/2 is missing",
+   "B": [
+    {
+     "file": "stability.py",
+     "quote": "total_var.append(np.mean(squared_diff))"
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "kind": "bug",
+   "what": "the time deviation is computed from the normal Allan variance; the handbook uses the MODIFIED Allan deviation times tau divided by the square root of 3",
+   "B": [
+    {
+     "file": "stability.py",
+     "quote": "return np.sqrt(allan_var) * tau_values"
+    }
+   ]
+  },
+  {
+   "id": "S6",
+   "kind": "difference",
+   "what": "tau equal to one sampling interval gives NaN in these functions (tau_bins <= 1), although it is allowed",
+   "B": [
+    {
+     "file": "stability.py",
+     "quote": "if tau_bins <= 1 or tau_bins > len(y) / 2:"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "SIG1-check": {
+   "main": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5"
+   ],
+   "also": [
+    "S6"
+   ],
+   "say": []
+  }
+ }
+}

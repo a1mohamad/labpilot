@@ -17,7 +17,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 
-# From the question to the end of the answer. First guesses, to be set by measuring.
+# From the question to the end of the answer, when nothing else is said (agent/mode.py).
+# First guesses, to be set by measuring.
 QUESTION_SECONDS = 240.0
 # "Find ALL bugs" and "every difference" read all files, and the person asked for that.
 EVERYTHING_SECONDS = 360.0
@@ -30,8 +31,10 @@ _ends_at: ContextVar[list[float] | None] = ContextVar("labpilot_ends_at", defaul
 @contextmanager
 def question_clock(seconds: float = QUESTION_SECONDS) -> Iterator[None]:
     # A list, because a step in another thread works on a COPY of the context: only a
-    # shared object lets the full check give the whole question more time.
-    token = _ends_at.set([time.monotonic() + seconds])
+    # shared object lets the full check give the whole question more time. The second
+    # number is the start.
+    now = time.monotonic()
+    token = _ends_at.set([now + seconds, now])
     try:
         yield
     finally:
@@ -49,7 +52,8 @@ def seconds_for_checks() -> float:
     return seconds_left() - ANSWER_SECONDS
 
 
-def give_more(seconds: float) -> None:
+def last_at_least(seconds: float) -> None:
+    """Counted from the question on; a clock that is longer already stays as it is."""
     ends = _ends_at.get()
     if ends is not None:
-        ends[0] += seconds
+        ends[0] = max(ends[0], ends[1] + seconds)

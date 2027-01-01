@@ -1,0 +1,52 @@
+{
+ "id": "SCA1",
+ "folder": "SCA1_capsules_paper_code",
+ "title": "A paper on capsules and a PyTorch version",
+ "kind": "paper and code",
+ "family": "capsules",
+ "origin": "real",
+ "core": false,
+ "A": {
+  "source": "https://arxiv.org/pdf/1906.06818",
+  "url": "https://arxiv.org/pdf/1906.06818",
+  "as": "paper.pdf",
+  "what": "Stacked Capsule Autoencoders (Kosiorek and others, 2019)",
+  "licence": "arXiv, only on this computer",
+  "language": "text"
+ },
+ "B": {
+  "source": "https://github.com/bdsaglam/torch-scae",
+  "commit": "f271386c183bb04c1bc7c464bc2405ed4946af8e",
+  "licence": "Apache-2.0",
+  "language": "Python",
+  "what": "torch-scae",
+  "files": [
+   "torch_scae/__init__.py",
+   "torch_scae/cv_ops.py",
+   "torch_scae/distributions.py",
+   "torch_scae/factory.py",
+   "torch_scae/general_utils.py",
+   "torch_scae/math_ops.py",
+   "torch_scae/nn_ext.py",
+   "torch_scae/nn_utils.py",
+   "torch_scae/object_decoder.py",
+   "torch_scae/optimizers.py",
+   "torch_scae/part_decoder.py",
+   "torch_scae/part_encoder.py",
+   "torch_scae/set_transformer.py",
+   "torch_scae/stacked_capsule_auto_encoder.py",
+   "torch_scae_experiments/__init__.py",
+   "torch_scae_experiments/base_experiment.py",
+   "torch_scae_experiments/mnist/__init__.py",
+   "torch_scae_experiments/mnist/experiment.py",
+   "torch_scae_experiments/mnist/train.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "SCA1-why",
+   "sides": "AB",
+   "text": "My PyTorch version runs, but it learns worse than the paper reports. Which mistakes are in my code?"
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "id": "OOD1",
+ "folder": "OOD1_ood_paper_notebook",
+ "title": "A paper on unknown images and its notebook",
+ "kind": "paper and notebook",
+ "family": "unknown images",
+ "origin": "real",
+ "core": false,
+ "A": {
+  "source": "https://arxiv.org/pdf/2106.03004",
+  "url": "https://arxiv.org/pdf/2106.03004",
+  "as": "paper.pdf",
+  "what": "Exploring the Limits of Out-of-Distribution Detection (Fort and others, 2021)",
+  "licence": "arXiv, only on this computer",
+  "language": "text"
+ },
+ "B": {
+  "source": "https://github.com/stanislavfort/exploring_the_limits_of_OOD_detection",
+  "commit": "0cbe0026737b661a0de8f8d554e57d39bf1b13ae",
+  "licence": "MIT",
+  "language": "notebook",
+  "what": "the notebook of the paper",
+  "files": [
+   "ViT_for_strong_near_OOD_detection.ipynb",
+   "models.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "OOD1-why",
+   "sides": "AB",
+   "text": "Is the shared covariance in my notebook the one of the paper?"
+  }
+ ]
+}

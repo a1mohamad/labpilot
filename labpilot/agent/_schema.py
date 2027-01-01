@@ -1,5 +1,7 @@
 """What the tool schemas and their readers share."""
 
+from collections.abc import Sequence
+
 
 def list_schema(
     key: str, properties: dict[str, object], required: list[str]
@@ -51,3 +53,26 @@ def is_located(item: object) -> bool:
         and number(item.get("part")) is not None
         and isinstance(item.get("quote"), str)
     )
+
+
+def object_of(fields: dict, required: Sequence[str]) -> dict[str, object]:
+    return {"type": "object", "properties": fields, "required": list(required)}
+
+
+def list_of(fields: dict, required: Sequence[str]) -> dict[str, object]:
+    return {"type": "array", "items": object_of(fields, required)}
+
+
+def rows(value: object) -> list[dict]:
+    """The objects of a list that a model wrote; anything else is left out."""
+    items = value if isinstance(value, list) else []
+    return [item for item in items if isinstance(item, dict)]
+
+
+def one_line(value: object) -> str:
+    return " ".join(value.split()) if isinstance(value, str) else ""
+
+
+def texts(value: object, limit: int) -> tuple[str, ...]:
+    items = value if isinstance(value, list) else []
+    return tuple(dict.fromkeys(filter(None, map(one_line, items))))[:limit]

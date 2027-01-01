@@ -8,11 +8,12 @@ from labpilot.llm.decisions import jobs
 from labpilot.llm.decisions.jobs import SEATS, Seat, as_text, read, seats_of
 from labpilot.llm.decisions.models import DEAD, DECISION_MODELS, TRUSTED, Known
 from labpilot.prompts import (
+    belongs,
     best_places,
-    bug_check,
     chat_situation,
     decide,
     gate,
+    repeats,
     search_order,
 )
 
@@ -25,7 +26,9 @@ WORDINGS = {
     "situation": chat_situation.SITUATION_VERSION,
     "search_order": search_order.SEARCH_ORDER_VERSION,
     "places": best_places.BEST_PLACES_VERSION,
-    "screen": bug_check.SCREEN_VERSION,
+    "belongs": belongs.BELONGS_VERSION,
+    "repeats": repeats.REPEATS_VERSION,
+    "same_job": repeats.SAME_JOB_VERSION,
 }
 
 

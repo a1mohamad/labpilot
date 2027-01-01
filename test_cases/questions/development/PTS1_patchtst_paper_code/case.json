@@ -1,0 +1,71 @@
+{
+ "id": "PTS1",
+ "folder": "PTS1_patchtst_paper_code",
+ "title": "A paper on forecasts with patches and its code",
+ "kind": "paper and code",
+ "family": "patchtst",
+ "origin": "real",
+ "core": false,
+ "A": {
+  "source": "https://arxiv.org/pdf/2211.14730",
+  "url": "https://arxiv.org/pdf/2211.14730",
+  "as": "paper.pdf",
+  "what": "PatchTST (Nie and others, 2023)",
+  "licence": "arXiv, only on this computer",
+  "language": "text"
+ },
+ "B": {
+  "source": "https://github.com/yuqinie98/PatchTST",
+  "commit": "204c21efe0b39603ad6e2ca640ef5896646ab1a9",
+  "licence": "Apache-2.0",
+  "language": "Python",
+  "what": "the supervised part of PatchTST",
+  "strip": "PatchTST_supervised/",
+  "files": [
+   "PatchTST_supervised/data_provider/data_factory.py",
+   "PatchTST_supervised/data_provider/data_loader.py",
+   "PatchTST_supervised/exp/exp_basic.py",
+   "PatchTST_supervised/exp/exp_main.py",
+   "PatchTST_supervised/layers/AutoCorrelation.py",
+   "PatchTST_supervised/layers/Autoformer_EncDec.py",
+   "PatchTST_supervised/layers/Embed.py",
+   "PatchTST_supervised/layers/PatchTST_backbone.py",
+   "PatchTST_supervised/layers/PatchTST_layers.py",
+   "PatchTST_supervised/layers/RevIN.py",
+   "PatchTST_supervised/layers/SelfAttention_Family.py",
+   "PatchTST_supervised/layers/Transformer_EncDec.py",
+   "PatchTST_supervised/models/Autoformer.py",
+   "PatchTST_supervised/models/DLinear.py",
+   "PatchTST_supervised/models/Informer.py",
+   "PatchTST_supervised/models/Linear.py",
+   "PatchTST_supervised/models/NLinear.py",
+   "PatchTST_supervised/models/PatchTST.py",
+   "PatchTST_supervised/models/Stat_models.py",
+   "PatchTST_supervised/models/Transformer.py",
+   "PatchTST_supervised/run_longExp.py",
+   "PatchTST_supervised/scripts/PatchTST/electricity.sh",
+   "PatchTST_supervised/scripts/PatchTST/etth1.sh",
+   "PatchTST_supervised/scripts/PatchTST/etth2.sh",
+   "PatchTST_supervised/scripts/PatchTST/ettm1.sh",
+   "PatchTST_supervised/scripts/PatchTST/ettm2.sh",
+   "PatchTST_supervised/scripts/PatchTST/illness.sh",
+   "PatchTST_supervised/scripts/PatchTST/traffic.sh",
+   "PatchTST_supervised/scripts/PatchTST/univariate/etth1.sh",
+   "PatchTST_supervised/scripts/PatchTST/univariate/etth2.sh",
+   "PatchTST_supervised/scripts/PatchTST/univariate/ettm1.sh",
+   "PatchTST_supervised/scripts/PatchTST/univariate/ettm2.sh",
+   "PatchTST_supervised/scripts/PatchTST/weather.sh",
+   "PatchTST_supervised/utils/masking.py",
+   "PatchTST_supervised/utils/metrics.py",
+   "PatchTST_supervised/utils/timefeatures.py",
+   "PatchTST_supervised/utils/tools.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "PTS1-why",
+   "sides": "B",
+   "text": "I test the same trained model twice and change only the batch size. The test MSE is not the same. Why?"
+  }
+ ]
+}

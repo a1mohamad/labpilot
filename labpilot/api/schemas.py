@@ -71,10 +71,12 @@ class CompareRequest(BaseModel):
         "it with the same thread_id and question. The empty text skips the "
         "question. Leave it out on a normal message.",
     )
-    fast: bool = Field(
-        default=False,
-        description="The answer after the first check: the agent takes no turn of its "
-        "own. Quicker, and it may miss a cause.",
+    mode: Literal["quick", "normal", "deep"] = Field(
+        default="normal",
+        description="How much work the question may cost. quick: one look at the code, "
+        "about a minute. normal: the agent also follows the code step by step and "
+        "opens what it needs, about three minutes. deep: it reads more and goes on "
+        "after a round without news, up to ten minutes.",
     )
 
 

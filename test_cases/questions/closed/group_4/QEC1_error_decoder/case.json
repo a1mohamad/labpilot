@@ -1,0 +1,43 @@
+{
+ "id": "QEC1",
+ "folder": "QEC1_error_decoder",
+ "title": "Python code that simulates the repair of errors",
+ "kind": "only B",
+ "family": "error correction",
+ "origin": "real",
+ "core": false,
+ "B": {
+  "what": "the work of the user",
+  "source": "https://github.com/munich-quantum-toolkit/qecc",
+  "commit": "18ce2c36dcae8ef10385650b5ee40214ac4fcbf6",
+  "licence": "MIT",
+  "language": "Python",
+  "strip": "src/mqt/",
+  "files": [
+   "src/mqt/qecc/analog_information_decoding/code_construction/code_constructor.py",
+   "src/mqt/qecc/analog_information_decoding/code_construction/sparse_code_constructor.py",
+   "src/mqt/qecc/analog_information_decoding/simulators/analog_tannergraph_decoding.py",
+   "src/mqt/qecc/analog_information_decoding/simulators/memory_experiment_v2.py",
+   "src/mqt/qecc/analog_information_decoding/simulators/quasi_single_shot_v2.py",
+   "src/mqt/qecc/analog_information_decoding/simulators/simulation.py",
+   "src/mqt/qecc/analog_information_decoding/utils/data_utils.py",
+   "src/mqt/qecc/analog_information_decoding/utils/simulation_utils.py",
+   "src/mqt/qecc/cc_decoder/__init__.py",
+   "src/mqt/qecc/cc_decoder/cli.py",
+   "src/mqt/qecc/cc_decoder/comparison/tn_decoder.py",
+   "src/mqt/qecc/cc_decoder/decoder.py",
+   "src/mqt/qecc/cc_decoder/stim_interface/color_code_stim.py",
+   "src/mqt/qecc/cc_decoder/stim_interface/dem_to_matrices.py",
+   "src/mqt/qecc/cc_decoder/stim_interface/max_sat_sinter_decoder.py",
+   "src/mqt/qecc/cc_decoder/stim_interface/max_sat_stim_decoder.py",
+   "src/mqt/qecc/cc_decoder/utils.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "QEC1-bug",
+   "sides": "B",
+   "text": "My simulation of the decoder always reports an average construction time of about one second, also for tiny codes. And after I call solve, the list of lights that I gave it is all False. Why?"
+  }
+ ]
+}

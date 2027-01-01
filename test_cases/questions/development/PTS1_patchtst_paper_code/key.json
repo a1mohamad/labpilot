@@ -1,0 +1,33 @@
+{
+ "checked": "known in the field since 2024 (the papers SparseTSF and FITS name it); the line read by us",
+ "items": [
+  {
+   "id": "P1",
+   "kind": "bug",
+   "what": "the loader of the TEST data throws the last incomplete batch away, so the batch size decides how many test windows are counted",
+   "B": [
+    {
+     "file": "data_provider/data_factory.py",
+     "quote": "if flag == 'test':"
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "kind": "bug",
+   "what": "a large batch size leaves out more windows, which makes small data sets look better or worse"
+  }
+ ],
+ "answers": {
+  "PTS1-why": {
+   "main": [
+    "P1"
+   ],
+   "also": [
+    "P2"
+   ],
+   "say": [],
+   "never": "that the reason is chance or rounding alone"
+  }
+ }
+}

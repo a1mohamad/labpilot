@@ -1,0 +1,44 @@
+{
+ "checked": "the repair of the project (2026-10), checked there against plm in R; read by us",
+ "items": [
+  {
+   "id": "D1",
+   "kind": "bug",
+   "what": "the random effects model counts every column of the regressors in the degrees of freedom of the within regression, also the columns that do not change over time and fall out of it",
+   "B": [
+    {
+     "file": "panel/model.py",
+     "quote": "sigma2_e = float(np.squeeze(weps.T @ weps)) / (nobs - nvar - neffects + 1)"
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "kind": "bug",
+   "what": "the between regression has the same mistake: it subtracts the number of all columns and not the rank of the group means",
+   "B": [
+    {
+     "file": "panel/model.py",
+     "quote": "sigma2_u = max(0, ssr / (neffects - nvar) - sigma2_e / t_bar)"
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "kind": "bug",
+   "what": "the + 1 is only right for a model with a constant"
+  }
+ ],
+ "answers": {
+  "LNM1-why": {
+   "main": [
+    "D1"
+   ],
+   "also": [
+    "D2",
+    "D3"
+   ],
+   "say": []
+  }
+ }
+}

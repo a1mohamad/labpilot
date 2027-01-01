@@ -2,23 +2,14 @@ from dataclasses import dataclass
 
 from labpilot.agent._saved_value import with_tuples
 
-OPEN = "open"
-SUPPORTED = "supported"
-REJECTED = "rejected"
-GUESS_STATUSES = (OPEN, SUPPORTED, REJECTED)
-
 
 @dataclass(frozen=True, slots=True)
 class Guess:
-    """One possible answer to the question ("the replay buffer is too small").
-
-    `why` is the reason of its status, and `findings` are the numbers of the
-    findings that support it. A guess is never an answer by itself: only a
-    supported one, with findings, reaches the person.
-    """
+    """A guess of the agent that worked without jobs. Chats that were saved before
+    2026-12-31 hold some, and nothing else reads them."""
 
     text: str
-    status: str = OPEN
+    status: str = "open"
     why: str = ""
     findings: tuple[int, ...] = ()
 

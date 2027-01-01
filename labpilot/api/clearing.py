@@ -16,6 +16,7 @@ from labpilot.agent import (
     present_sides,
     read_clear,
 )
+from labpilot.api.deciding import about_the_works, needs_a_file
 from labpilot.api.pieces import QuestionPieces
 from labpilot.api.tool_calls import ask_tool
 from labpilot.llm import (
@@ -90,6 +91,14 @@ def is_clear(question: str, sides: tuple[str, ...]) -> bool:
     return chance >= limits("clear", got.model)["clear"]
 
 
+def _is_general(question: str, state: State, sides: tuple[str, ...]) -> bool:
+    """A question of general knowledge, asked while files are open. The rewrite takes
+    every question for one about the work, so it may not read this one: 26 and 30 of 32
+    such questions went to it, and 5 and 3 with this check. None of 32 short questions
+    about the work was held back (two works, two decision models, 2027-01-01)."""
+    return not needs_a_file(decide_text(question, sides, about_the_works(state, sides)))
+
+
 def make_clearer(client: LLMClient, pieces: QuestionPieces) -> Clear:
     def clear(state: State) -> ClearQuestion:
         asked = state["question"]
@@ -97,7 +106,9 @@ def make_clearer(client: LLMClient, pieces: QuestionPieces) -> Clear:
         history = state.get("history", [])
         # A question later in the chat may point back ("and the second one?"), and
         # only the rewrite reads the chat.
-        if stands_alone(asked, history) and is_clear(asked, sides):
+        if stands_alone(asked, history) and (
+            is_clear(asked, sides) or _is_general(asked, state, sides)
+        ):
             return ClearQuestion(asked)
         prompt = build_rewrite_prompt(
             asked,

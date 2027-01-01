@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator
+import logging
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from typing import Any
 
@@ -11,10 +12,13 @@ from psycopg_pool import ConnectionPool
 
 from labpilot.agent import (
     Action,
+    Chain,
     Claim,
     Correspondence,
     Finding,
+    Fine,
     Guess,
+    Job,
     Look,
     Need,
     Notes,
@@ -25,6 +29,8 @@ from labpilot.ingest import Chunk
 from labpilot.llm import Attempt, LLMResult
 from labpilot.store import ArtifactRecord, StoredArtifact
 
+logger = logging.getLogger(__name__)
+
 SAVED_TYPES = [
     Chunk,
     ArtifactRecord,
@@ -34,6 +40,9 @@ SAVED_TYPES = [
     Need,
     Notes,
     Guess,
+    Job,
+    Fine,
+    Chain,
     Finding,
     Proof,
     Place,
@@ -108,6 +117,10 @@ class _OneAtATime:
         return getattr(self._cursor, name)
 
 
+# How often the saving of a chat is tried, each time on a new connection.
+TRIES = 3
+
+
 class _SafeSaver(PostgresSaver):
     """The Postgres saver with no pipeline mode, for a checkpoint of a real size.
 
@@ -130,6 +143,33 @@ class _SafeSaver(PostgresSaver):
     def _cursor(self, *, pipeline: bool = False) -> Iterator[Any]:
         with super()._cursor(pipeline=pipeline) as cursor:
             yield _OneAtATime(cursor)
+
+    # A chat is saved once, after minutes of work. When the connection broke in this
+    # moment, the answer was lost with it (twice in one evening, 2026-12-31).
+    # Each of these calls is one read or one upsert, so it may be sent again.
+
+    def put(self, *args: Any, **kwargs: Any) -> Any:
+        return self._on_a_live_connection(super().put, *args, **kwargs)
+
+    def put_writes(self, *args: Any, **kwargs: Any) -> None:
+        self._on_a_live_connection(super().put_writes, *args, **kwargs)
+
+    def get_tuple(self, *args: Any, **kwargs: Any) -> Any:
+        return self._on_a_live_connection(super().get_tuple, *args, **kwargs)
+
+    def _on_a_live_connection(
+        self, call: Callable[..., Any], *args: Any, **kwargs: Any
+    ) -> Any:
+        """Only a pool can give a new connection; a single dead one stays dead."""
+        tries = TRIES if isinstance(self.conn, ConnectionPool) else 1
+        for left in reversed(range(tries)):
+            try:
+                return call(*args, **kwargs)
+            except psycopg.OperationalError as exc:
+                if not left:
+                    raise
+                logger.warning("the database connection broke, once more: %s", exc)
+        raise AssertionError("unreachable")
 
 
 def open_saver(conn: psycopg.Connection | ConnectionPool) -> PostgresSaver:

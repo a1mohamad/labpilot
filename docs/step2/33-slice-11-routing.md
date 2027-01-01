@@ -6,7 +6,7 @@
 
 *LabPilot uses only free models. Each one is slow, busy or empty at some time of the day. So every task (for example "is the question clear?" or "find bugs") has its own list of
 models, a **route**, and the call walks down that list until one gives a good answer. A model at one provider with one key is called a **tier** in the code. The page says how it
-works in the code on 2026-12-25. How it was designed and measured in November →
+works in the code on 2027-01-01. How it was designed and measured in November →
 [slice 11](../archive/step2/33-slice-11-routing.md), [the first guide](../archive/step2/31c-routing-guide.md), [the spreader](../archive/step2/31e-spreader.md).*
 
 **Example.** Task `gate` ("do A and B belong together?"). Its route starts with Gemini 3.5 Flash-Lite. Key 1 is full for this minute: it is skipped, nobody waits. Key 2 is asked.
@@ -16,7 +16,7 @@ After 6 seconds it has not answered: DeepSeek V4 Flash is started beside it. The
 
 | part | file | what it does |
 |---|---|---|
-| the tasks | `llm/routes.py`, `TASKS` | 13 tasks: how strong a model must be, how long the prompt and the answer are, how many calls, when a call is stopped |
+| the tasks | `llm/routes.py`, `TASKS` | 16 tasks: how strong a model must be, how long the prompt and the answer are, how many calls, when a call is stopped |
 | the models | `llm/registry/`, one file for each provider | address, key, limits. 163 tiers, 44 of them dead, on 2026-12-25 |
 | dead or not trusted | `llm/registry/state.py` | one line for each, with its reason (D188) |
 | how good and fast | `llm/ratings.py`, `llm/accuracy.py` | strength 1 to 5, seconds, calls a day; results on each task |
@@ -32,6 +32,8 @@ The weekly job keeps the models and their speed up to date → [the chain update
 2. **Score.** Accuracy on this task, minus a price for being slow, plus a little for a big quota, minus a little for failed calls.
 3. **Quick and nearly as good first** (D132). A tier that answers in the target time, and is at most 0.20 less accurate than the best, stands before every slower one.
    The other keys of the same Google model follow directly.
+
+**A step that nobody measured** borrows the whole route of the task that is most like it (`LIKE`, D276). Today these are `plan`, `read_job` and `check_findings`.
 
 The numbers in the formula (weights, target times) are first guesses; slice 13 sets them.
 
@@ -68,18 +70,19 @@ The numbers in the formula (weights, target times) are first guesses; slice 13 s
 
 #### The routes today
 
-*Read from the code on 2026-12-25; the weekly job may change them. To see them all: `python -m scripts.routing.compare_routes`.*
+*Read from the code on 2027-01-01; the weekly job may change them. To see them all: `python -m scripts.routing.compare_routes`.*
 
 | task | first models | second model starts after |
 |---|---|---|
 | `summary`, `claims` | Gemini 3.5 Flash-Lite; then Nemotron 3 Ultra (Kilo) or MiMo V2.5 (Token Harbor) | 12 s |
 | `rewrite`, `decide` | DeepSeek V4.1 Flash and MiniMax M3.1 Flash (LiteRouter) | 6 s |
 | `gate` | Gemini 3.5 Flash-Lite, DeepSeek V4 Flash cheap (LiteRouter) | 6 s |
-| `investigate` (a turn of the agent) | DeepSeek V4.1 Flash (LiteRouter), Gemini 3.5 Flash-Lite, MiniMax M3.1 Flash | 12 s |
+| `investigate` (the choice of places, the numbers of a result) and `plan` (the planner of the loop) | DeepSeek V4.1 Flash (LiteRouter), MiniMax M3.1 Flash (LiteRouter), Gemini 3.5 Flash-Lite | 12 s |
+| `read_job` (a reader of the loop), `check_findings` (the last check) | Gemini 3.5 Flash-Lite, all keys; then the strong models of `bug_check` (`job_reader` in `api/chains.py`) | 25 s |
 | `compare` | MiniMax M3.1 Flash, then DeepSeek V4.1 Flash (LiteRouter) | 30 s |
 | `bug_check` | DeepSeek V4.1 Flash (Token Harbor, OrcaRouter, LiteRouter) | 30 s |
 | `judge` | Gemini 3.5 Flash-Lite, DeepSeek V4.1 Flash. The second judge starts with another model (D202) | 18 s |
-| `respond_one`, `respond_two` | DeepSeek V4.1 Flash, MiniMax M3.1 Flash (LiteRouter) | 40 s (too patient: [42](42-the-redesign-measured.md#what-is-not-good-yet)) |
+| `respond_one`, `respond_two` | DeepSeek V4.1 Flash, MiniMax M3.1 Flash (LiteRouter); when all fail, Flash-Lite alone for 45 s more | 60 s (D242) |
 
 #### What we measured, and still use
 
@@ -120,6 +123,7 @@ The numbers in the formula (weights, target times) are first guesses; slice 13 s
 
 #### Still open
 
+- No strong model was compared as reader, planner or last checker. What the saved runs say: [M159](44-the-optimization-measured.md#the-step-tests).
 - A live check of streaming for Gemini 4 Hydrogen, Token Harbor and Cloudflare.
 - "Always under 5 minutes" is not proven.
 - The weights, the target times, the stops and the rests are guesses ([27.2](27-slice-7-decisions-and-slice-13.md)).

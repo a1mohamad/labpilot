@@ -101,3 +101,54 @@ def compare_readers(client: Any) -> tuple[Any, Any | None]:
             hedge_after=STRONG_COMPARE_HELP,
         ),
     )
+
+
+# A reader of the loop needs 22 seconds in the middle (96 readings, 2026-12-31). After
+# this time a second one starts beside it, and after the last one the job is tried once
+# more in the next pass.
+JOB_HELP = 25.0
+JOB_SECONDS = 60.0
+
+
+def job_reader(client: Any) -> Any:
+    """Who works on the jobs of the loop: the QUICK model, our main one, and the strong
+    ones behind it for a day when it is used up. The strong accounts are kept for the
+    judges and for the answer: a loop has up to 40 readings."""
+    readers = two_readers(client)
+    if len(readers) < 2:
+        return client
+    _, quick = readers
+    families = {routes.family_of(tier) for tier in quick.chain}
+    others = tuple(t for t in client.chain if routes.family_of(t) not in families)
+    return replace(
+        quick,
+        chain=(*quick.chain, *others),
+        total_budget=JOB_SECONDS,
+        hedge_after=JOB_HELP,
+    )
+
+
+# When every writer failed, one more gets its own time: an answer of the quick model is
+# worth far more than an error after four minutes of work (2026-12-31: two strong models
+# sent an empty text, and the time was over before a reliable one was asked).
+LAST_WRITER_SECONDS = 45.0
+
+
+def last_writer(client: Any) -> Any | None:
+    """The model with the most separate accounts, alone: they are never all busy."""
+    chain = getattr(client, "chain", None)
+    if not chain:
+        return None
+    keys: dict[str, set[str]] = {}
+    for tier in chain:
+        account = getattr(tier, "api_key_env", "")
+        keys.setdefault(routes.family_of(tier), set()).add(account)
+    best = max(keys, key=lambda family: len(keys[family]))
+    return replace(
+        client,
+        chain=tuple(tier for tier in chain if routes.family_of(tier) == best),
+        rescue=(),
+        total_budget=LAST_WRITER_SECONDS,
+        at_least=LAST_WRITER_SECONDS,
+        hedge_after=LAST_WRITER_SECONDS / 3,
+    )

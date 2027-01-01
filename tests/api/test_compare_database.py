@@ -42,15 +42,16 @@ def test_with_a_pool_no_connection_is_held_for_the_question(with_pool, monkeypat
     assert reply.status_code == 503
 
 
-def test_fast_reaches_ask_and_is_off_by_default(with_pool, monkeypatch):
+def test_the_mode_reaches_ask_and_is_normal_by_default(with_pool, monkeypatch):
     seen = []
 
-    def fake_ask(*_, fast, **__):
-        seen.append(fast)
+    def fake_ask(*_, mode, **__):
+        seen.append(mode)
         raise ConnectionFailed("stop here")
 
     monkeypatch.setattr("labpilot.api.asking.ask", fake_ask)
     with_pool.post(COMPARE, json={"question": "hi"})
-    with_pool.post(COMPARE, json={"question": "hi", "fast": True})
+    with_pool.post(COMPARE, json={"question": "hi", "mode": "deep"})
+    refused = with_pool.post(COMPARE, json={"question": "hi", "mode": "slow"})
 
-    assert seen == [False, True]
+    assert seen == ["normal", "deep"] and refused.status_code == 422

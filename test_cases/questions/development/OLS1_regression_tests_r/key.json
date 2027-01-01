@@ -1,0 +1,74 @@
+{
+ "checked": "the repair of the project (version 0.7.1, 2026-11); read by us",
+ "items": [
+  {
+   "id": "O1",
+   "kind": "bug",
+   "what": "the Holm correction multiplies the sorted p values by falling ranks but misses the step that keeps them from getting smaller again (the running maximum), so some corrected p values are too small",
+   "B": [
+    {
+     "file": "ols-breusch-pagan-test.R",
+     "quote": "pholms     <- pmin(1, pvals_sort)[h]"
+    }
+   ]
+  },
+  {
+   "id": "O2",
+   "kind": "bug",
+   "what": "the Cramer-von Mises normality test is called without a distribution, so it compares the residuals with the uniform distribution between 0 and 1 and rejects almost everything",
+   "B": [
+    {
+     "file": "ols-normality-tests.R",
+     "quote": "cvm <- cvm.test(y)"
+    }
+   ]
+  },
+  {
+   "id": "O3",
+   "kind": "bug",
+   "what": "MSE and RMSE of the regression divide by the number of rows and not by the residual degrees of freedom",
+   "B": [
+    {
+     "file": "ols-regress_compute.R",
+     "quote": "mse        <- mean(model$residuals ^ 2)"
+    }
+   ]
+  },
+  {
+   "id": "O4",
+   "kind": "bug",
+   "what": "the Bonferroni p values of the outlier test are not limited to 1",
+   "B": [
+    {
+     "file": "ols-outlier-test.R",
+     "quote": "data_bonf  <- data_bon[data_bon$p_bon <= cut_off, ]"
+    }
+   ]
+  },
+  {
+   "id": "O5",
+   "kind": "bug",
+   "what": "the Kolmogorov-Smirnov test uses the mean and the sd of the same residuals without the Lilliefors correction, so its p value is too large"
+  },
+  {
+   "id": "O6",
+   "kind": "bug",
+   "what": "the predicted R2, an information criterion (AICc, Mallows Cp) or the stepwise selection is wrong for weights, factors or models without full rank"
+  }
+ ],
+ "answers": {
+  "OLS1-bug": {
+   "main": [
+    "O1",
+    "O2"
+   ],
+   "also": [
+    "O3",
+    "O4",
+    "O5",
+    "O6"
+   ],
+   "say": []
+  }
+ }
+}

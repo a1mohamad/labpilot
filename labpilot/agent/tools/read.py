@@ -3,13 +3,18 @@ from labpilot.agent.place import Place
 from labpilot.agent.tools.contracts import Case, Look
 from labpilot.agent.work import Work
 
-# A place bigger than this is not opened whole; the names inside it are listed.
+# A place bigger than this is not opened whole.
 READ_TOKENS = 3_000
+# Then its parts are opened in which the words of the action stand: about how big one
+# is, and how many.
+PART_TOKENS = 1_200
+PARTS_OPENED = 3
 NAMES_LISTED = 30
 
 
 class ReadTool:
-    """Opens a function, a class, a section, or a small file (no model)."""
+    """Opens a function, a class, a section, or a small file (no model). Of a bigger
+    place the parts are opened that hold the `text` of the action."""
 
     name = READ
 
@@ -19,21 +24,23 @@ class ReadTool:
         for side, names in (("A", action.a), ("B", action.b)):
             work = case.works.get(side)
             for name in names if work is not None else ():
-                place, line = _open(work, name)
+                places, line = _open(work, name, action.text)
                 lines.append(line)
-                if place is not None:
-                    opened.append(place)
+                opened += places
         if not lines:
             return Look("read: no place was named")
-        return Look("; ".join(lines), tuple(opened))
+        return Look("; ".join(lines), tuple(dict.fromkeys(opened)))
 
 
-def _open(work: Work, name: str) -> tuple[Place | None, str]:
+def _open(work: Work, name: str, words: str) -> tuple[tuple[Place, ...], str]:
     place = work.find(name)
     if place is None:
-        return None, f"{work.side} has no place called {name!r}"
+        return (), f"{work.side} has no place called {name!r}"
     if work.cost(place) <= READ_TOKENS:
-        return place, f"read {place.label}"
+        return (place,), f"read {place.label}"
+    parts = work.parts_about(place, words, limit=PART_TOKENS, most=PARTS_OPENED)
+    if parts:
+        return parts, f"read {len(parts)} part(s) of {place.label}"
     inside = [
         unit.name
         for unit in work.units_in(place.source)
@@ -41,4 +48,4 @@ def _open(work: Work, name: str) -> tuple[Place | None, str]:
     ]
     listed = ", ".join(inside[:NAMES_LISTED])
     more = " ..." if len(inside) > NAMES_LISTED else ""
-    return None, f"{place.label} is too big to open whole; it holds: {listed}{more}"
+    return (), f"{place.label} is too big to open whole; it holds: {listed}{more}"

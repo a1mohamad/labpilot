@@ -11,32 +11,35 @@ a case, the rules and the commands. This page holds the decisions behind it, the
 |---|---|
 | **D213** | **One place for every test case: `test_cases/`** (the user, 2026-12-25). Pairs, answer keys, questions, the sets for the search and the sample files stood in seven places (`data/samples`, `.corpora`, a folder beside the repository, four study folders in `artifacts/`). Claude counted 21 old pairs when there were 28. A test fails when an answer key or a set of questions is committed anywhere else |
 | **D214** | **Only real cases count** (the user, 2026-12-25: "real, not artificial", and real does not mean hard). A case is a real project at an exact commit. A fault is one that the project really had. Nobody writes bugs into code. A case where nothing is wrong is a full case. What we wrote ourselves is in `handmade/` and never in a score |
-| **D215** | (Closed group 1: changed by D262.) **Closed groups, used one after another** (the user, 2026-12-25). One group is run once after a round of improvement. Then its errors may be read, and it becomes a development group; the next round is tested on the next closed group. So there are always cases that nobody has seen. The last group stays closed until the end. The answers of a closed group are packed (`key.sealed`), so that no search shows them by accident |
+| **D215** | (What happens to a used group: changed by D278.) **Closed groups, used one after another** (the user, 2026-12-25). One group is run once after a round of improvement. Then its errors may be read, and it becomes a development group; the next round is tested on the next closed group. So there are always cases that nobody has seen. The last group stays closed until the end. The answers of a closed group are packed (`key.sealed`), so that no search shows them by accident |
 | **D216** | **Every group is a good mix, chosen at random** (the user, 2026-12-25). Papers and code, code and code, one side alone, notebooks; other languages beside Python; small and big; also cases where nothing is wrong. Never a group with only Python or only code against code: a good result on such a group proves nothing. A test checks the mix of every closed group. A `family` (the same project or subject) counts once |
 | **D217** | **100 cases, and three rules for them** (the user, 2026-12-25). (a) The new ones fill what we lacked: one side alone, PDF and Word, pairs of notebooks, languages beside Python; different works are preferred to many cases of one family. (b) **When there is only an A, it is the source, so nobody looks for bugs in it.** The checker refuses a bug in the key of such a case. (c) **Questions without files** ("chat") are tested too, with their own score, never mixed into the main one |
 | **D218** | **Questions without files follow the published methods** (the user asked for it, 2026-12-25; the first 12 were written by Claude without looking at any standard). They come in pairs, their facts come from answers with many votes, each rule asks one thing, and a false claim costs points → [how](#questions-without-files) |
-| **D262** | **Closed group 1 is the validation set** (the user, 2026-12-27; it changes D215 for this one group). It works like the validation set of a training: after every general change it is run again and **only counted**. Nobody reads a question, an answer or an error of it. A group that is used often is slowly learned too, because we keep what looks good on it. So it is only a guide, and groups 2 to 4 are the proof, each one once. Its first result: M148 |
+| **D262** | (ENDED by D278.) **Closed group 1 is the validation set** (the user, 2026-12-27; it changes D215 for this one group). It works like the validation set of a training: after every general change it is run again and **only counted**. Nobody reads a question, an answer or an error of it. A group that is used often is slowly learned too, because we keep what looks good on it. So it is only a guide, and groups 2 to 4 are the proof, each one once. Its first result: M148 |
+| **D278** | **Groups 1 and 2 are used, and they stay groups: their cases change** (the user, 2026-12-31 and 2027-01-01). Group 1 was counted once (M153), then its errors were read for one round of general repairs. Group 2 was counted once with frozen code (M154) and read afterwards. We cannot download a whole new set again and again. So before the next tuning some new works come to development and to groups 1 and 2, and the old works there get other questions or other faults: real ones, moderate and leaning to hard. Who writes a key does not tune the agent with it |
+| **D279** | **Groups 3 and 4 are a little harder** (the user, 2027-01-01). Counted without opening them, only 1 and 4 of their questions were about works over 60,000 tokens. Five real works came to them (three and two), whose projects repaired a silent mistake in December 2026. Nothing was taken out. The session that wrote their keys may not use them |
 
 ## The mix of the groups
 
-125 cases with 193 questions: 83 works, 37 pairs of chat questions and 5 cases that we wrote ourselves. "Core" is the part of development that gives the score.
+153 cases with 221 questions: 111 works, 37 pairs of chat questions and 5 cases that we wrote ourselves. "Core" is the part of development that gives the score.
 The 13 newest pairs of chat questions came on 2026-12-26 and stand only in development; each closed group has 5 pairs, 3 of them since the same day.
 
 | | development | of these: core | group 1 | group 2 | group 3 | group 4 |
 |---|---|---|---|---|---|---|
-| **works** | 39 | 26 | 11 | 11 | 11 | 11 |
-| paper or standard with code | 11 | 8 | 3 | 3 | 3 | 3 |
-| code with code (with changed copies, and a notebook with a script) | 20 | 11 | 3 | 2 | 4 | 3 |
+| **works** | 62 | 26 | 11 | 11 | 14 | 13 |
+| paper or standard with code (or with a notebook) | 20 | 8 | 3 | 3 | 4 | 3 |
+| code with code (with changed copies, and a notebook with a script) | 21 | 11 | 3 | 2 | 4 | 4 |
 | notebook with notebook | 2 | 1 | 1 | 1 | 1 | 1 |
 | only A | 3 | 3 | 1 | 1 | 1 | 2 |
-| only B | 3 | 3 | 3 | 4 | 2 | 2 |
-| nothing important is wrong ("clean") | 6 | 4 | 2 | 1 | 1 | 1 |
-| small (under about 10,000 tokens of code) / middle / big (50,000 or more) | 13 / 12 / 10 | 11 / 8 / 4 | 3 / 4 / 1 | 4 / 5 / 0 | 3 / 6 / 1 | 5 / 1 / 3 |
+| only B | 16 | 3 | 3 | 4 | 4 | 3 |
+| nothing important is wrong ("clean") | 10 | 4 | 2 | 1 | 1 | 1 |
+| questions with files: tokens of both sides, in the middle | 39,000 | - | 22,000 | 19,000 | 32,000 | 31,000 |
+| of these, works over 60,000 tokens | 23 of 78 | - | 2 of 13 | 1 of 14 | 2 of 18 | 5 of 18 |
 | **pairs of chat questions** | 17 | - | 5 | 5 | 5 | 5 |
 
 **How they were chosen.** First the holes were counted (kinds, languages, sizes). Then real works were looked for that fill them, and each one was searched in all our
 folders to be sure that it is new. Each closed group got one new work of each kind; which one was drawn at random, again and again until every group was a good mix (294 draws).
-**The languages of the 83 works** (a pair can have two): Python 40, text 27, notebook 12, Go 8, Java 5, C 4, C++ 4, TypeScript 4, Rust 3, Julia 2, JavaScript 2, C# 2, Scala 1, Swift 1, R 1, PHP 1. "Text" is a paper, a standard or a Word file.
+**The languages of the 111 works** (a pair can have two; counted on 2027-01-01): Python 57, text 37, notebook 13, Go 10, Java 6, C++ 5, C 4, R 4, TypeScript 4, C# 3, JavaScript 3, Julia 3, Rust 3, Crystal, PHP, Scala and Swift 1 each. "Text" is a paper, a standard or a Word file.
 
 **What stays not balanced, honestly:** Python is still the biggest language, because most users of LabPilot work with it. Development has 15 works that share a family with
 another one, so for the score a family counts once ([score.py](../../scripts/cases/score.py)). A notebook has no size in the table, because its pictures would falsify the number.

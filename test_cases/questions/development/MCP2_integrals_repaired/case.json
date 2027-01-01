@@ -1,0 +1,48 @@
+{
+ "id": "MCP2",
+ "folder": "MCP2_integrals_repaired",
+ "title": "Integrals by random points, repaired",
+ "kind": "only B",
+ "family": "monte carlo integrals",
+ "origin": "real",
+ "core": false,
+ "B": {
+  "source": "https://github.com/zzhang0123/mcpost",
+  "commit": "9d5d36bae7630b4003adb6f2321d2b94f7c54d76",
+  "licence": "MIT",
+  "language": "Python",
+  "what": "mcpost, after a repair",
+  "strip": "mcpost/",
+  "files": [
+   "mcpost/__init__.py",
+   "mcpost/_version.py",
+   "mcpost/gsa/__init__.py",
+   "mcpost/gsa/base.py",
+   "mcpost/gsa/chunked_pipeline.py",
+   "mcpost/gsa/kernels.py",
+   "mcpost/gsa/metrics.py",
+   "mcpost/gsa/pipeline.py",
+   "mcpost/gsa/plotting.py",
+   "mcpost/integration/__init__.py",
+   "mcpost/integration/_common.py",
+   "mcpost/integration/base.py",
+   "mcpost/integration/chunked_integration.py",
+   "mcpost/integration/importance.py",
+   "mcpost/integration/monte_carlo.py",
+   "mcpost/integration/quasi_monte_carlo.py",
+   "mcpost/utils/__init__.py",
+   "mcpost/utils/chunked.py",
+   "mcpost/utils/config.py",
+   "mcpost/utils/data.py",
+   "mcpost/utils/profiling.py",
+   "mcpost/utils/validation.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "MCP2-bug",
+   "sides": "B",
+   "text": "Can I trust the numbers of my integration library?"
+  }
+ ]
+}

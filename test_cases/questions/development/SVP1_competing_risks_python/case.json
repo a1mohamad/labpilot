@@ -1,0 +1,61 @@
+{
+ "id": "SVP1",
+ "folder": "SVP1_competing_risks_python",
+ "title": "Survival with several causes of failure",
+ "kind": "only B",
+ "family": "survival",
+ "origin": "real",
+ "core": false,
+ "B": {
+  "source": "https://github.com/derrynknife/SurPyval",
+  "commit": "0c0c26b07f1a2a7740000356a237a583991e6636",
+  "licence": "MIT",
+  "language": "Python",
+  "what": "surpyval, competing risks and regression",
+  "strip": "surpyval/univariate/",
+  "files": [
+   "surpyval/univariate/competing_risks/__init__.py",
+   "surpyval/univariate/competing_risks/nonparametric/__init__.py",
+   "surpyval/univariate/competing_risks/nonparametric/competing_risks.py",
+   "surpyval/univariate/competing_risks/regression/__init__.py",
+   "surpyval/univariate/competing_risks/regression/competing_risks_proportional_hazard.py",
+   "surpyval/univariate/competing_risks/regression/fine_gray.py",
+   "surpyval/univariate/regression/__init__.py",
+   "surpyval/univariate/regression/_bounds.py",
+   "surpyval/univariate/regression/_likelihood.py",
+   "surpyval/univariate/regression/accelerated_failure_time/__init__.py",
+   "surpyval/univariate/regression/accelerated_failure_time/accelerated_failure_time.py",
+   "surpyval/univariate/regression/accelerated_failure_time/aft_fitter.py",
+   "surpyval/univariate/regression/accelerated_life/__init__.py",
+   "surpyval/univariate/regression/accelerated_life/accelerated_life.py",
+   "surpyval/univariate/regression/accelerated_life/dual_exponential.py",
+   "surpyval/univariate/regression/accelerated_life/dual_power.py",
+   "surpyval/univariate/regression/accelerated_life/exponential.py",
+   "surpyval/univariate/regression/accelerated_life/eyring.py",
+   "surpyval/univariate/regression/accelerated_life/general_log_linear.py",
+   "surpyval/univariate/regression/accelerated_life/lifemodel.py",
+   "surpyval/univariate/regression/accelerated_life/linear.py",
+   "surpyval/univariate/regression/accelerated_life/parameter_substitution.py",
+   "surpyval/univariate/regression/accelerated_life/power.py",
+   "surpyval/univariate/regression/accelerated_life/power_exponential.py",
+   "surpyval/univariate/regression/additive_hazards/__init__.py",
+   "surpyval/univariate/regression/additive_hazards/additive_hazards.py",
+   "surpyval/univariate/regression/additive_hazards/additive_hazards_fitter.py",
+   "surpyval/univariate/regression/parametric_regression_model.py",
+   "surpyval/univariate/regression/proportional_hazards/__init__.py",
+   "surpyval/univariate/regression/proportional_hazards/cox_ph.py",
+   "surpyval/univariate/regression/proportional_hazards/proportional_hazards_fitter.py",
+   "surpyval/univariate/regression/proportional_odds/__init__.py",
+   "surpyval/univariate/regression/proportional_odds/proportional_odds_fitter.py",
+   "surpyval/univariate/regression/regression_data.py",
+   "surpyval/univariate/regression/semi_parametric_regression_model.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "SVP1-bug",
+   "sides": "B",
+   "text": "I have two causes of failure and a covariate that acts differently on each of them. The cumulative incidence of my cause-specific Cox model does not fit my simulation. What is wrong?"
+  }
+ ]
+}

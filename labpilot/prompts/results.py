@@ -5,8 +5,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 # The wording below is FIXED. Change it only together with this number.
-RESULTS_VERSION = 1
-RESULTS_MAX_TOKENS = 6_000
+RESULTS_VERSION = 2
+RESULTS_MAX_TOKENS = 10_000
 
 RESULTS = """\
 Below are places of one or two works where they report numbers: scores, losses, tables,
@@ -21,7 +21,8 @@ List the reported results, one entry for each number that matters for the questi
   else "not stated";
 - way: how it was measured, only what the text says: "mean of 3 seeds", "best epoch",
   "threshold tuned on the validation set".
-Take the final or best values and the last epoch of a log, not every epoch. A setting (a
+Take the final or best values and the last epoch of a log, not every epoch, and at most
+24 entries, the ones first that answer the question. A setting (a
 learning rate, a batch size, a number of epochs) is not a result. Do not calculate and
 do not judge. When no result is reported, return an empty list.
 

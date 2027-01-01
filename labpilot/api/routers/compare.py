@@ -99,7 +99,7 @@ def compare(
                 thread_id=thread_id,
                 pool=pool,
                 reply=body.reply,
-                fast=body.fast,
+                mode=body.mode,
             )
     except (NotConfigured, ConnectionFailed) as exc:
         raise StorageUnavailable(str(exc)) from exc

@@ -3,10 +3,25 @@ from types import SimpleNamespace
 import pytest
 
 from labpilot.api import asking
-from labpilot.api.answering import Shown
-from labpilot.api.chains import compare_readers, for_task, two_readers, two_voices
+from labpilot.api.answering import Shown, generate
+from labpilot.api.chains import (
+    LAST_WRITER_SECONDS,
+    compare_readers,
+    for_task,
+    last_writer,
+    two_readers,
+    two_voices,
+)
+from labpilot.api.errors import GenerationUnavailable
 from labpilot.api.saved import SavedResults
-from labpilot.llm import CHAIN, LLMClient, LLMError, routes
+from labpilot.llm import (
+    CHAIN,
+    AllFreeTiersExhausted,
+    Attempt,
+    LLMClient,
+    LLMError,
+    routes,
+)
 from labpilot.llm.routes import ROUTES
 from labpilot.prompts import GATE_MAX_TOKENS, SUMMARY_FINAL_TOKENS, SUMMARY_MAX_TOKENS
 
@@ -156,24 +171,112 @@ def test_without_a_quick_model_a_comparison_has_one_reader():
     assert compare_readers("a stand-in") == ("a stand-in", None)
 
 
+def app_parts(client, mode="quick"):
+    """The parts of the graph as `ask` puts them together, with no database."""
+    saved = SavedResults(object())
+    return asking._parts(object(), client, saved=saved, shown=Shown(), mode=mode)
+
+
 def test_the_app_gives_a_comparison_its_strong_reader():
     client = LLMClient()
-    parts = asking._parts(object(), client, saved=SavedResults(object()), shown=Shown())
+    parts = app_parts(client)
     compare = parts.tools["compare"]._tool
     assert names(compare._strong.chain) == names(
         compare_readers(for_task(client, "compare"))[1].chain
     )
 
 
+@pytest.mark.parametrize("mode", ["normal", "deep"])
+def test_before_a_loop_the_first_look_waits_for_no_strong_model(mode):
+    """The strong readers need 70 seconds, and with a loop they read beside its jobs."""
+    parts = app_parts(LLMClient(), mode)
+    (reader,) = parts.tools["bug_check"]._tool._readers
+    assert parts.tools["compare"]._tool._strong is None
+    assert routes.family_of(reader.chain[0]) == "Gemini 3.5 Flash-Lite"
+    strong = parts.second_look._hunting
+    assert routes.family_of(strong.chain[0]) != "Gemini 3.5 Flash-Lite"
+    # One quick judge now, and a second reader of another family at the end.
+    (judge,) = parts.tools["bug_check"]._tool._judges._judges
+    assert routes.family_of(judge.chain[0]) == "Gemini 3.5 Flash-Lite"
+
+
 def test_the_app_gives_the_bug_check_two_readers_and_two_judges():
     client = LLMClient()
-    parts = asking._parts(object(), client, saved=SavedResults(object()), shown=Shown())
+    parts = app_parts(client)
     check = parts.tools["bug_check"]._tool
     leads = [routes.family_of(reader.chain[0]) for reader in check._readers]
     assert len(set(leads)) == 2
-    assert len({routes.family_of(judge.chain[0]) for judge in check._judges}) == 2
+    assert (
+        len({routes.family_of(judge.chain[0]) for judge in check._judges._judges}) == 2
+    )
+
+
+@pytest.mark.parametrize("mode", ["quick", "normal", "deep"])
+def test_the_last_check_leaves_the_strong_account_to_the_answer(mode):
+    """A strong model checked before, and after its silence the weaker model wrote 22 of
+    25 answers."""
+    parts = app_parts(LLMClient(), mode)
+    held = [cell.cell_contents for cell in parts.check_findings.__closure__]
+    (reader,) = [one for one in held if hasattr(one, "chain")]
+    assert routes.family_of(reader.chain[0]) == "Gemini 3.5 Flash-Lite"
+    accounts = {tier.api_key_env for tier in reader.chain[:3]}
+    writer = for_task(LLMClient(), "respond_two").chain[0]
+    assert writer.api_key_env not in accounts
 
 
 def test_a_report_brings_its_patience_to_the_client():
     report, check = (for_task(LLMClient(), n) for n in ("respond_two", "compare"))
     assert report.turn_wait == ROUTES["respond_two"].turn_wait > check.turn_wait
+
+
+def test_when_every_writer_failed_the_one_with_the_most_accounts_gets_its_own_time():
+    client = for_task(LLMClient(), "respond_two")
+    last = last_writer(client)
+    assert {routes.family_of(tier) for tier in last.chain} == {"Gemini 3.5 Flash-Lite"}
+    assert len({tier.api_key_env for tier in last.chain}) >= 6
+    assert last.at_least == last.total_budget == LAST_WRITER_SECONDS
+    assert last_writer("a stand-in") is None
+
+
+class Writer(LLMClient):
+    """The strong ones send nothing; the quick one answers when it is asked alone."""
+
+    def generate(self, prompt, *, max_tokens):
+        families = {routes.family_of(tier) for tier in self.chain}
+        if families != {"Gemini 3.5 Flash-Lite"}:
+            raise AllFreeTiersExhausted(())
+        return "written at last"
+
+
+def test_a_question_gets_an_answer_also_when_the_strong_writers_send_nothing():
+    client = for_task(Writer(), "respond_two")
+    assert generate(client, "p", max_tokens=9) == "written at last"
+
+
+def test_each_step_of_the_loop_asks_for_its_own_route(monkeypatch):
+    """Under a name of its own a step can be measured and get an order of its own."""
+    asked = []
+    real = asking.for_task
+    monkeypatch.setattr(
+        asking,
+        "for_task",
+        lambda client, task: asked.append(task) or real(client, task),
+    )
+    app_parts(LLMClient(), "deep")
+    assert set(routes.LIKE) <= set(asked)
+
+
+class Silent(LLMClient):
+    """Nobody answers, and the error says who was asked."""
+
+    def generate(self, prompt, *, max_tokens):
+        raise AllFreeTiersExhausted(
+            tuple(Attempt(n, tier.name, "silent") for n, tier in enumerate(self.chain))
+        )
+
+
+def test_when_the_last_writer_fails_too_the_error_names_every_model():
+    client = Silent(chain=for_task(LLMClient(), "respond_two").chain)
+    with pytest.raises(GenerationUnavailable) as failed:
+        generate(client, "the prompt", max_tokens=10)
+    assert [one.model for one in failed.value.attempts] == list(names(client.chain))

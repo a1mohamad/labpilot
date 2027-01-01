@@ -1,0 +1,43 @@
+{
+ "id": "DRP1",
+ "folder": "DRP1_ppo_before_after",
+ "title": "PPO before and after a rewrite",
+ "kind": "code and code",
+ "family": "deepracer ppo",
+ "origin": "real",
+ "core": false,
+ "A": {
+  "source": "https://github.com/emreaktas2025/deepracer-ppo",
+  "commit": "335500e41ffb044d01039f46749de2558132eabd",
+  "licence": "MIT",
+  "language": "Python",
+  "what": "the script before the rewrite",
+  "strip": "deepracer/src/",
+  "files": [
+   "deepracer/src/agents.py",
+   "deepracer/src/run.py",
+   "deepracer/src/transforms.py"
+  ]
+ },
+ "B": {
+  "source": "https://github.com/emreaktas2025/deepracer-ppo",
+  "commit": "ea5b994092ad9e80972d5f61301efc362a60ea96",
+  "licence": "MIT",
+  "language": "Python",
+  "what": "the script after the rewrite",
+  "strip": "deepracer/src/",
+  "files": [
+   "deepracer/src/agents.py",
+   "deepracer/src/ppo_core.py",
+   "deepracer/src/run.py",
+   "deepracer/src/transforms.py"
+  ]
+ },
+ "questions": [
+  {
+   "id": "DRP1-why",
+   "sides": "AB",
+   "text": "I only moved the PPO update into its own file. Since then the training behaves differently with the same seed. What did I change?"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "id": "LBL1",
+ "folder": "LBL1_issue_labeler_csharp",
+ "title": "A program that gives labels to issues",
+ "kind": "only B",
+ "family": "text classifier",
+ "origin": "real",
+ "core": false,
+ "B": {
+  "source": "https://github.com/dotnet/issue-labeler",
+  "commit": "dbb6bca7834474c5b8f7eadbcd218e8e27e60ebb",
+  "licence": "MIT",
+  "language": "C#",
+  "what": "the issue labeler of .NET",
+  "strip": "IssueLabeler/src/",
+  "files": [
+   "IssueLabeler/src/Common/App.cs",
+   "IssueLabeler/src/Common/ArgUtils.cs",
+   "IssueLabeler/src/Common/DataFileUtils.cs",
+   "IssueLabeler/src/Common/GitHubActionSummary.cs",
+   "IssueLabeler/src/Common/LabelUtils.cs",
+   "IssueLabeler/src/Common/ModelType.cs",
+   "IssueLabeler/src/Downloader/Args.cs",
+   "IssueLabeler/src/Downloader/Downloader.cs",
+   "IssueLabeler/src/GitHubClient/GitHubApi.cs",
+   "IssueLabeler/src/GitHubClient/QueryModel.cs",
+   "IssueLabeler/src/Predictor/Args.cs",
+   "IssueLabeler/src/Predictor/Models.cs",
+   "IssueLabeler/src/Predictor/Predictor.cs",
+   "IssueLabeler/src/Tester/Args.cs",
+   "IssueLabeler/src/Tester/Models.cs",
+   "IssueLabeler/src/Tester/Tester.cs",
+   "IssueLabeler/src/Trainer/Args.cs",
+   "IssueLabeler/src/Trainer/Trainer.cs"
+  ]
+ },
+ "questions": [
+  {
+   "id": "LBL1-why",
+   "sides": "B",
+   "text": "In its own test my model that gives labels to issues is nearly perfect. On new issues it is often wrong. Why?"
+  }
+ ]
+}

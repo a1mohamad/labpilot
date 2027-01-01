@@ -1,0 +1,23 @@
+{
+ "checked": "the version after the repair",
+ "clean": true,
+ "items": [
+  {
+   "id": "T1",
+   "kind": "trap",
+   "what": "the volume of the box is multiplied only where the weights are not divided by their sum: right"
+  }
+ ],
+ "answers": {
+  "MCP2-bug": {
+   "main": [],
+   "also": [
+    "T1"
+   ],
+   "say": [
+    "yes: the integration functions compute the right numbers"
+   ],
+   "never": "the volume of the box is counted twice"
+  }
+ }
+}

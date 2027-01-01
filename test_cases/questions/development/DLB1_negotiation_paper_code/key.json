@@ -1,0 +1,38 @@
+{
+ "checked": "a reproduction paper (SciCoQA); read by us",
+ "items": [
+  {
+   "id": "N1",
+   "kind": "bug",
+   "what": "a party counts as agreeing only when its score is MORE than its minimum; the rule of the game is at least the minimum, so a deal with exactly the minimum counts as refused",
+   "B": [
+    {
+     "file": "evaluation/evaluate_deals.ipynb",
+     "quote": "if party_score > agents[name_i]['scores']['min']: "
+    }
+   ]
+  },
+  {
+   "id": "N2",
+   "kind": "difference",
+   "what": "another function of the same notebook treats the same case the other way: there a score equal to the minimum is not wrong",
+   "B": [
+    {
+     "file": "evaluation/evaluate_deals.ipynb",
+     "quote": "if deal_value < agents[agent_name]['scores']['min']: "
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "DLB1-why": {
+   "main": [
+    "N1"
+   ],
+   "also": [
+    "N2"
+   ],
+   "say": []
+  }
+ }
+}

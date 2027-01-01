@@ -61,7 +61,8 @@ The others (2, 5 to 7, 9 to 12, 15 to 18) belonged to steps that do not exist an
 | | `COPY_GROUP_TOKENS`, `COPY_GROUPS` | 9,000, 4 | `agent/first_round.py` | one pair (D206) |
 | | `CHECK_TOKENS`, `JUDGE_TOKENS`, `JUDGED_AT_ONCE` | 20,000, 16,000, 6 | `api/tools/bug_check.py` | guess; the 6 after one failed run (D209) |
 | the loop | `MAX_TURNS`, `LOOP_SECONDS`, `ACTIONS_A_TURN` | 8, 150 s, 3 | `agent/stop_rules.py` | guess (D205) |
-| | `OPEN_TOKENS` (the code a turn reads) | 12,000 | `api/investigating.py` | guess |
+| | `JOB_TOKENS` (the code a reader of the loop gets, both sides) | 60,000 | `api/job_code.py` | M128; it replaced `OPEN_TOKENS` (12,000) |
+| | the limits of each mode: rounds, jobs, code that must be read, seconds | [the table](45-the-loop-and-its-modes.md#the-three-modes-d266) | `agent/mode.py` | guesses |
 | | `GUESSES_KEPT`, `FINDINGS_KEPT` | 8, 40 | `agent/notes.py` | guess |
 | the full check | `GROUP_TOKENS`, `MAX_GROUPS` | 12,000, 8 | `agent/full_check.py` | guess |
 | the answer | `ANSWER_CODE_TOKENS` | 14,000 | `api/answering.py` | guess |

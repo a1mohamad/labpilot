@@ -1,0 +1,51 @@
+{
+ "checked": "the repair of the project (2026-07), checked there against scikit-learn; read by us",
+ "items": [
+  {
+   "id": "F1",
+   "kind": "bug",
+   "what": "macro and weighted F1 are computed from the averaged precision and the averaged recall; it must be the average of the F1 of each class",
+   "B": [
+    {
+     "file": "metric/F1Score.java",
+     "quote": "return denom == 0.0 ? 0.0 : 2.0 * p * r / denom;"
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "kind": "bug",
+   "what": "micro recall divides by class sizes in which an empty class was counted as 1, so it is too small when a class has no example",
+   "B": [
+    {
+     "file": "metric/Recall.java",
+     "quote": "recall = strategy == null ? tp.div(Math.max(1L, positives)) : tp.div(safeSize.sum());"
+    }
+   ]
+  },
+  {
+   "id": "F3",
+   "kind": "bug",
+   "what": "the weighted average has no guard for an empty state and gives NaN after a reset",
+   "B": [
+    {
+     "file": "metric/Recall.java",
+     "quote": "recall = recall.mul(size).sum().div(size.sum());"
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "SML1-why": {
+   "main": [
+    "F1"
+   ],
+   "also": [
+    "F2",
+    "F3"
+   ],
+   "say": [],
+   "never": "that the predictions or the data are the reason"
+  }
+ }
+}

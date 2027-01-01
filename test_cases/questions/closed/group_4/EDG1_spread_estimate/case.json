@@ -1,0 +1,75 @@
+{
+ "id": "EDG1",
+ "folder": "EDG1_spread_estimate",
+ "title": "An estimate of trading costs: Python and its C++ version",
+ "kind": "code and code",
+ "family": "spread estimators",
+ "origin": "real",
+ "core": false,
+ "A": {
+  "what": "the reference",
+  "source": "https://github.com/eguidotti/bidask",
+  "commit": "bc04b89b828e5bc36f45ba6e40d0462462d30491",
+  "licence": "MIT",
+  "language": "Python",
+  "strip": "python/",
+  "files": [
+   "python/bidask/_common.py",
+   "python/bidask/_edge.py",
+   "python/bidask/_ohlc.py",
+   "python/bidask/edge.py",
+   "python/bidask/edge_rolling.py"
+  ]
+ },
+ "B": {
+  "what": "the work of the user",
+  "source": "https://github.com/testhound/palvalidator",
+  "commit": "ca625ac1d4d9868d07b89600525d1405099cd127",
+  "licence": "see the project",
+  "language": "C++",
+  "strip": "libs/",
+  "files": [
+   "libs/backtesting/BacktesterStrategy.cpp",
+   "libs/backtesting/BidAskSpread.h",
+   "libs/backtesting/BoostDateHelper.h",
+   "libs/backtesting/ExcursionTrajectory.h",
+   "libs/backtesting/InstrumentPositionManagerException.h",
+   "libs/backtesting/LogPalPattern.cpp",
+   "libs/backtesting/LogPalPattern.h",
+   "libs/backtesting/MarketHours.h",
+   "libs/backtesting/MCPTStrategyAttributes.h",
+   "libs/backtesting/MonthlyReturnsBuilder.h",
+   "libs/backtesting/OrderType.cpp",
+   "libs/backtesting/OrderType.h",
+   "libs/backtesting/PALPatternClassifier.h",
+   "libs/backtesting/PatternPositionRegistry.cpp",
+   "libs/backtesting/PatternPositionRegistry.h",
+   "libs/backtesting/PercentNumber.h",
+   "libs/backtesting/Portfolio.h",
+   "libs/backtesting/PortfolioFilter.h",
+   "libs/backtesting/PositionPathAnalytics.h",
+   "libs/backtesting/PriceTickPolicies.h",
+   "libs/backtesting/ProfitTarget.h",
+   "libs/backtesting/SecurityBacktestProperties.h",
+   "libs/backtesting/SecurityFactory.h",
+   "libs/backtesting/StopLoss.h",
+   "libs/backtesting/SyntheticCreatorPolicy.h",
+   "libs/backtesting/SyntheticSecurityHelpers.h",
+   "libs/backtesting/TradingOrderException.h",
+   "libs/backtesting/TradingPositionException.h",
+   "libs/backtesting/TradingVolume.h",
+   "libs/timeseries/decimal_math.h",
+   "libs/timeseries/DecimalConstants.h",
+   "libs/timeseries/TimeFrame.h",
+   "libs/timeseries/TimeSeries.h",
+   "libs/timeseries/TimeSeriesEntry.h"
+  ]
+ },
+ "questions": [
+  {
+   "id": "EDG1-why",
+   "sides": "AB",
+   "text": "On the test data of the authors the reference gives a spread of about 0.0102, but my C++ version of the EDGE estimate gives 0. I use decimal numbers with 8 places for the prices. Why?"
+  }
+ ]
+}

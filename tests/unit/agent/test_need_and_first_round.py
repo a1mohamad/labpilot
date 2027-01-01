@@ -15,6 +15,10 @@ from labpilot.agent.full_check import MAX_GROUPS, grouped, pieces
 from tests.fakes import work
 
 
+def no_repeats(findings, since):
+    return ()
+
+
 def test_a_filled_slot_is_a_side_that_is_there():
     assert present_sides("A-1", "") == ("A",) and present_sides("", "") == ()
 
@@ -112,8 +116,11 @@ def full_check(a, b, copied=(), wants="differ"):
         "need": Need(True, ("A", "B"), wants, everything=True),
         "notes": Notes(open=tuple(copied)),
         "copied": bool(copied),
+        "mode": "quick",
     }
-    return seen, make_full_check_node(lambda a, b: works, tools)(state)["notes"]
+    return seen, make_full_check_node(lambda a, b: works, tools, no_repeats)(state)[
+        "notes"
+    ]
 
 
 def test_a_reference_of_one_long_text_can_be_compared():
@@ -162,7 +169,8 @@ def test_what_the_full_check_did_not_reach_is_named():
     files = {f"m{n}.py": "x = '" + "y" * 35_000 + "'" for n in range(MAX_GROUPS + 2)}
     graph = Graph(b=work("B", files))
     graph.need = Need(True, ("B",), "bugs", everything=True)
-    final = build_graph(graph.parts()).invoke({"question": "all", "a": "", "b": "B-1"})
+    asked = {"question": "all", "a": "", "b": "B-1", "mode": "quick"}
+    final = build_graph(graph.parts()).invoke(asked)
     (line,) = final["notes"].failed
     assert "NOT checked" in line and f"m{MAX_GROUPS + 1}.py" in line
     assert len(graph.bug_check.actions) == MAX_GROUPS

@@ -1,5 +1,7 @@
 """The weekly check of who is good at which small job (D220)."""
 
+import re
+
 import pytest
 
 from labpilot.llm.decisions import Answer, DecisionModel
@@ -53,6 +55,22 @@ def test_the_examples_ask_the_words_of_the_app_and_have_both_answers():
             assert name in questions
             wanted = {e.want[name] for e in mine if name in e.want}
             assert wanted == {True, False}, name
+
+
+# The last line of an example holds what may repeat; for "belongs" every line counts.
+TEXTS = {
+    "repeats": [e.text.splitlines()[-1] for e in load() if e.job == "repeats"],
+    "same_job": [e.text.splitlines()[-1] for e in load() if e.job == "same_job"],
+    "belongs": [x for e in load() if e.job == "belongs" for x in e.text.splitlines()],
+}
+
+
+@pytest.mark.parametrize("job", sorted(TEXTS))
+def test_an_example_of_the_loop_has_the_finding_or_job_that_is_asked_about(job):
+    (question,) = QUESTIONS[job].values()
+    (number,) = re.findall(r"(?:finding|job) (\d+)", str(question))[:1]
+    numbered = [line for line in TEXTS[job] if line.startswith(f"{number}. ")]
+    assert len(numbered) == sum(example.job == job for example in load())
 
 
 def test_a_clearly_better_model_moves_before_the_other_one():

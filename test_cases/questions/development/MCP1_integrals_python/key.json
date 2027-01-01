@@ -1,0 +1,62 @@
+{
+ "checked": "the repair of the project (2026-08), checked there against exact integrals; read by us",
+ "items": [
+  {
+   "id": "V1",
+   "kind": "bug",
+   "what": "qmc_integral_auto first divides the weights by their sum (so it is already a mean) and then still multiplies by the volume of the box",
+   "B": [
+    {
+     "file": "integration/quasi_monte_carlo.py",
+     "quote": "integral *= vol"
+    }
+   ]
+  },
+  {
+   "id": "V2",
+   "kind": "bug",
+   "what": "qmc_integral_importance draws its points evenly in the box, but divides by the density q that the user gives; the points were never drawn from q",
+   "B": [
+    {
+     "file": "integration/importance.py",
+     "quote": "weights = p_vals / q_vals"
+    }
+   ]
+  },
+  {
+   "id": "V3",
+   "kind": "bug",
+   "what": "the error of monte_carlo_integral divides by the number of samples and not by the effective number that it computes two lines later, so it is too small",
+   "B": [
+    {
+     "file": "integration/monte_carlo.py",
+     "quote": "uncertainty = np.sqrt(weighted_var / N_samples)"
+    }
+   ]
+  },
+  {
+   "id": "V4",
+   "kind": "bug",
+   "what": "an integrand with one value for each point is spread into an N x N table by weights[:, None] * data and gives N numbers"
+  },
+  {
+   "id": "V5",
+   "kind": "bug",
+   "what": "a helper (chunked_qmc_integral or profile_integration) passes its arguments in the wrong order and always fails"
+  }
+ ],
+ "answers": {
+  "MCP1-bug": {
+   "main": [
+    "V1",
+    "V2"
+   ],
+   "also": [
+    "V3",
+    "V4",
+    "V5"
+   ],
+   "say": []
+  }
+ }
+}
