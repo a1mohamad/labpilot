@@ -34,14 +34,6 @@ def test_a_suspect_whose_line_is_made_up_is_dropped():
         read(suspect(line="return 0"))
 
 
-def test_what_changes_nothing_by_the_word_of_its_finder_costs_no_judge():
-    """Of 46 such suspects the judges raised one, and it was wrong. A list with only
-    such suspects is a good work and no unreadable answer."""
-    small = suspect(effect=NOTHING)
-    assert read(small) == ()
-    assert [one.effect for one in read(small, suspect())] == [CHANGES]
-
-
 ONE = read(suspect())[0]
 
 
@@ -83,14 +75,6 @@ def test_a_suspect_is_never_shown_as_a_bug(votes):
 def test_a_true_thing_that_moves_no_result_stays_as_a_small_one():
     found = judged(ONE, [vote("minor"), vote("minor")])
     assert found.effect == NOTHING and found.small
-
-
-@pytest.mark.parametrize("votes", [("real", "minor"), ("minor", "real")])
-def test_when_one_judge_says_that_no_result_moves_it_is_a_small_thing(votes):
-    """Both say that the code does it. Told as a probable bug, 3 of 7 such suspects
-    were wrong, two of them about well-known good code (M143)."""
-    found = judged(ONE, [vote(verdict) for verdict in votes])
-    assert (found.effect, found.sure) == (NOTHING, PROVEN)
 
 
 def test_the_judge_may_say_better_how_the_result_changes():

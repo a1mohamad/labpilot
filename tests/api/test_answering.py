@@ -12,7 +12,6 @@ from labpilot.agent import (
     CHECK,
     COMPARE,
     DIFFER,
-    DIFFERENCE,
     EXPLAIN,
     NOTHING,
     PROBABLE,
@@ -28,7 +27,6 @@ from labpilot.agent import (
 from labpilot.agent.action import TOOLS
 from labpilot.api.answering import ANSWER_CODE_TOKENS, answer_places, answer_task
 from labpilot.api.finding_lines import (
-    DIFFERENT_LIST,
     LINE_CHARS,
     NOTHING_PROVEN,
     NUMBERS_LIST,
@@ -110,10 +108,11 @@ def test_one_finding_is_one_short_line_with_its_proof():
 # ---- the lists that the answer reads (M108)
 
 
-def in_which_list(notes: Notes, **how) -> dict[str, list[str]]:
+def in_which_list(notes: Notes) -> dict[str, list[str]]:
     """The lines under each head, from the text itself."""
-    text = notes_text(notes, lists=True, **how)
-    blocks = [block.split("\n") for block in text.split("\n\n")]
+    blocks = [
+        block.split("\n") for block in notes_text(notes, lists=True).split("\n\n")
+    ]
     return {head: lines for head, *lines in blocks}
 
 
@@ -147,24 +146,6 @@ def test_a_finding_keeps_its_number_in_the_lists_because_a_guess_names_it():
     found = in_which_list(notes)
     assert found[PROVEN_LIST][0].startswith("2. ")
     assert found[SMALL_LIST][0].startswith("1. ")
-
-
-def test_a_difference_is_no_proven_problem_when_the_person_asks_if_it_is_right():
-    """Two lines prove that A and B differ, never that B is wrong. Four options of a
-    correct library were told as "4 proven problems" (2026-12-27)."""
-    spots = [
-        Proof(w.find(f"{f}::f0"), t) for w, f, t in ((A, "a.py", "x"), (B, "b.py", "y"))
-    ]
-    other = Finding(
-        DIFFERENCE, "loose mode", CHANGES, "more is accepted", *spots, sure=PROVEN
-    )
-    small = replace(other, what="a name", effect=NOTHING, b=Proof(spots[1].place, "z"))
-    notes = Notes().with_findings([other, small, bug("f1")])
-    right = in_which_list(notes, is_it_right=True)
-    assert "f1" in right[PROVEN_LIST][0] and len(right[PROVEN_LIST]) == 1
-    assert "loose mode" in right[DIFFERENT_LIST][0] and "a name" in right[SMALL_LIST][0]
-    # "Why do they differ?" is another question: there a proven difference is a cause.
-    assert DIFFERENT_LIST not in in_which_list(notes)
 
 
 def test_the_turns_of_the_agent_read_one_list():

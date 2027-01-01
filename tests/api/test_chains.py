@@ -8,12 +8,7 @@ from labpilot.api.chains import compare_readers, for_task, two_readers, two_voic
 from labpilot.api.saved import SavedResults
 from labpilot.llm import CHAIN, LLMClient, LLMError, routes
 from labpilot.llm.routes import ROUTES
-from labpilot.prompts import (
-    BUG_READINGS,
-    GATE_MAX_TOKENS,
-    SUMMARY_FINAL_TOKENS,
-    SUMMARY_MAX_TOKENS,
-)
+from labpilot.prompts import GATE_MAX_TOKENS, SUMMARY_FINAL_TOKENS, SUMMARY_MAX_TOKENS
 
 
 def names(chain):
@@ -78,21 +73,12 @@ def test_the_groq_qwen_only_takes_a_job_with_a_very_short_answer():
     groq._check_fits("x" * 3_000, 1_000)
 
 
-def test_no_model_stands_in_both_judges_also_not_as_a_helper():
-    """Two votes of one model were equal in 17 of 17 cases, also when both were wrong.
-    The first judge could not be read once, the lead of the other one took its place,
-    and one model alone "proved" a bug (2026-12-27)."""
-    whole = for_task(LLMClient(chain=CHAIN), "judge")
-    one, two = two_voices(whole)
-
-    def models(voice):
-        return {routes.family_of(tier) for tier in (*voice.chain, *voice.rescue)}
-
-    assert models(one).isdisjoint(models(two))
-    assert sorted(names((*one.chain, *two.chain))) == sorted(names(whole.chain))
-    # Each judge has somebody behind its first model, on a day when that one is silent.
-    assert all(len({t.api_key_env for t in v.chain}) > 1 for v in (one, two))
-    assert one.chain[0] == whole.chain[0]
+def test_two_judges_are_two_different_models():
+    # Two votes of one model were equal in 17 of 17 cases, also when both were wrong.
+    one, two = two_voices(for_task(LLMClient(chain=CHAIN), "judge"))
+    assert routes.family_of(one.chain[0]) != routes.family_of(two.chain[0])
+    assert sorted(names(one.chain)) == sorted(names(two.chain))
+    assert routes.family_of(two.chain[-1]) == routes.family_of(one.chain[0])
 
 
 def test_a_client_with_one_model_votes_twice_with_it():
@@ -109,37 +95,30 @@ def test_a_task_brings_its_share_of_the_clock_to_the_client():
     assert answer.at_least == routes.ROUTES["respond_two"].at_least > 0
 
 
-def test_both_readers_of_a_bug_check_begin_with_the_model_that_finds_most():
-    """A quick model beside it found nothing that the first one did not (M139)."""
-    client = for_task(LLMClient(), "bug_check")
-    for reader in two_readers(client):
-        assert reader.chain[0] == client.chain[0]
-        # 19 of 20 readings took at most 23 seconds. Then the quick model starts beside
-        # a late one, and it needs 23 to 33 (M139). A check once waited 68 seconds.
-        assert reader.total_budget - reader.rescue_seconds >= 23
-        assert reader.rescue_seconds > 33 and reader.total_budget <= 60
-        # It waits for an account that rests 8 to 10 seconds after a call.
-        assert reader.turn_wait > 10
-        assert reader.rescue
+def test_the_second_voice_is_never_rescued_by_the_model_of_the_first():
+    """Two votes of one model are one vote, and only two may prove a bug (D202)."""
+    first, second = two_voices(for_task(LLMClient(), "judge"))
+    lead = routes.family_of(first.chain[0])
+    assert first.rescue
+    assert lead not in {routes.family_of(tier) for tier in second.rescue}
 
 
-def test_the_quick_model_reads_at_once_when_the_first_model_cannot():
-    """The account of the first model gives about 200 calls an hour, and its model came
-    on a free list. Without it both readers walked past the same strong models for 60
-    seconds, and nobody read anything (2026-12-27)."""
-    client = for_task(LLMClient(), "bug_check")
-    strong, safe = two_readers(client)
-    models = list(dict.fromkeys(routes.family_of(tier) for tier in safe.chain))
-    assert models[0] == routes.family_of(client.chain[0])
-    assert models[1] == routes.family_of(client.rescue[0])
-    assert sorted(names(strong.chain)) == sorted(names(client.chain))
-    assert set(names(client.chain)) <= set(names(safe.chain))
+def test_the_second_reader_is_a_quick_model_of_another_family():
+    strong, quick = two_readers(for_task(LLMClient(), "bug_check"))
+    lead = routes.family_of(strong.chain[0])
+    assert {routes.family_of(tier) for tier in quick.chain}.isdisjoint({lead})
+    measured = routes.rescue("bug_check")
+    assert set(names(quick.chain)) <= set(names(measured))
+    assert strong.rescue == quick.rescue == ()
+    assert strong.total_budget < ROUTES["bug_check"].budget
+    # It waits for the account that rests 8 to 10 seconds after a call.
+    assert strong.turn_wait > 10 > quick.turn_wait
 
 
-def test_a_stand_in_reads_twice():
-    fake = LLMClient(chain=(SimpleNamespace(name="fake", model="m"),))
-    assert [names(reader.chain) for reader in two_readers(fake)] == [["fake"]] * 2
-    assert two_readers("a stand-in") == ("a stand-in", "a stand-in")
+def test_without_a_quick_model_there_is_one_reader():
+    fake = SimpleNamespace(name="fake", model="m")
+    assert len(two_readers(LLMClient(chain=(fake,)))) == 1
+    assert two_readers("a stand-in") == ("a stand-in",)
 
 
 def test_the_strong_reader_of_a_comparison_never_becomes_the_quick_one():
@@ -147,7 +126,7 @@ def test_the_strong_reader_of_a_comparison_never_becomes_the_quick_one():
     quick, strong = compare_readers(for_task(LLMClient(), "compare"))
     fast = {routes.family_of(tier) for tier in quick.rescue or quick.chain[:1]}
     assert fast.isdisjoint({routes.family_of(tier) for tier in strong.chain})
-    # The slowest of 16 readings took 44 seconds, and more time gave no fact (M137).
+    # The slowest of 16 readings took 44 seconds (M134).
     assert strong.rescue == () and 44 < strong.total_budget <= 45
     # It waits for the account that rests 8 to 10 seconds after a call.
     assert strong.turn_wait > 10 > quick.turn_wait
@@ -190,7 +169,8 @@ def test_the_app_gives_the_bug_check_two_readers_and_two_judges():
     client = LLMClient()
     parts = asking._parts(object(), client, saved=SavedResults(object()), shown=Shown())
     check = parts.tools["bug_check"]._tool
-    assert len(check._readers) == len(BUG_READINGS) == 2
+    leads = [routes.family_of(reader.chain[0]) for reader in check._readers]
+    assert len(set(leads)) == 2
     assert len({routes.family_of(judge.chain[0]) for judge in check._judges}) == 2
 
 

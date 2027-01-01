@@ -457,10 +457,6 @@ def left_out() -> dict[str, str]:
 # it did not finish 3 of 16 (M134).
 THINK_LESS = frozenset({"compare"})
 LOW_EFFORT = "low"
-# A model that must think less on every task: at "medium" Solar Mini 4.5 used up its
-# whole output for thinking and sent nothing in 16 of 16 comparisons; at "low" it
-# answered 16 of 16 (M137).
-THINKS_TOO_LONG = frozenset({"solar-mini-4.5"})
 
 
 def _thinking_less(tier):
@@ -514,7 +510,5 @@ def resolve(task_name: str, chain=CHAIN) -> tuple:
     if task_name in THINK_HARD:
         found = tuple(_thinking_more(t) for t in found)
     if task_name in THINK_LESS or TASKS[task_name].kind == "answer":
-        return tuple(_thinking_less(t) for t in found)
-    return tuple(
-        _thinking_less(t) if family_of(t) in THINKS_TOO_LONG else t for t in found
-    )
+        found = tuple(_thinking_less(t) for t in found)
+    return found

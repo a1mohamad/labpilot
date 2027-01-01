@@ -15,7 +15,7 @@ from labpilot.api.errors import (
     NothingToAnswer,
     UnknownArtifactId,
 )
-from labpilot.api.finding_lines import DIFFERENT_LIST, PROVEN_LIST
+from labpilot.api.finding_lines import PROVEN_LIST
 from labpilot.clock import QUESTION_SECONDS, seconds_left
 from labpilot.prompts import SITUATIONS, TASTE
 from labpilot.store import StoredChunk, UnknownArtifact
@@ -271,13 +271,6 @@ def test_the_answer_reads_the_findings_in_lists_and_the_agent_reads_one(stored):
     answer, turn = client.prompts_of("")[-1], client.prompts_of("take_turn")[0]
     assert f"\n{PROVEN_LIST}\n" in answer and "\nFINDINGS\n" not in answer
     assert "\nFINDINGS\n" in turn and f"\n{PROVEN_LIST}\n" not in turn
-
-
-@pytest.mark.parametrize(("wants", "told"), [("bugs", True), ("differ", False)])
-def test_only_is_it_correct_keeps_the_differences_apart(stored, wants, told):
-    client = investigator(decide_need={**NEED, "wants": wants})
-    ask(client)
-    assert (f"\n{DIFFERENT_LIST}\n" in client.prompts_of("")[-1]) is told
 
 
 def test_a_check_that_left_nothing_open_is_answered_without_a_turn(stored):

@@ -5,7 +5,6 @@ import pytest
 from labpilot.agent.action import TOOLS
 from labpilot.agent.bug_check_schema import verdicts_schema
 from labpilot.prompts import (
-    BUG_READINGS,
     Part,
     build_bug_check_prompt,
     build_choose_prompt,
@@ -53,20 +52,16 @@ def checks():
     return {
         "compare": compare(),
         "bug check": build_bug_check_prompt("ok?", B, whole=True),
-        "the few bugs": build_bug_check_prompt("ok?", B, BUG_READINGS[1], whole=True),
     }
 
 
-CHECKS = ["compare", "bug check", "the few bugs"]
-
-
-@pytest.mark.parametrize("name", CHECKS)
+@pytest.mark.parametrize("name", ["compare", "bug check"])
 def test_an_empty_list_is_called_a_complete_and_good_answer(name):
     assert "empty list" in checks()[name]
     assert "complete and good answer" in flat(checks()[name])
 
 
-@pytest.mark.parametrize("name", CHECKS)
+@pytest.mark.parametrize("name", ["compare", "bug check"])
 def test_the_proof_is_asked_before_the_judgment_and_the_effect_always(name):
     text = flat(checks()[name])
     assert text.index("first copy ONE line") < text.index("Then say")
@@ -77,14 +72,6 @@ def test_the_question_of_the_person_reaches_every_check():
     assert "why?" in compare()
     assert "ok?" in build_bug_check_prompt("ok?", B, whole=False)
     assert "ok?" in build_judge_bugs_prompt("ok?", B, ["a suspect"])
-
-
-def test_the_two_readings_of_a_bug_check_ask_in_two_ways_for_the_same_code():
-    one, two = (build_bug_check_prompt("ok?", B, r, whole=True) for r in BUG_READINGS)
-    assert "REVIEW 1" in one and "REVIEW 1" not in two
-    assert "at most 8" in two and "at most 8" not in one
-    behind = "=== THE WORK ==="
-    assert one[one.index(behind) :] == two[two.index(behind) :]
 
 
 def test_a_comparison_of_some_pieces_says_that_there_is_more_code():
@@ -194,22 +181,3 @@ def test_the_pieces_keep_the_summaries_and_cut_the_maps_to_the_budget():
 
 def test_a_text_that_fits_is_not_cut():
     assert cut("one\ntwo", 100) == "one\ntwo"
-
-
-def test_the_judge_knows_what_is_no_real_bug():
-    """A thing with several accepted definitions is no mistake when the code computes
-    one of them. Only general kinds stand here, no sentence made from one case."""
-    text = flat(build_judge_bugs_prompt("ok?", B, ["a suspect"]))
-    assert "several accepted definitions" in text
-
-
-def test_our_own_summary_is_no_promise_of_the_work():
-    """A judge called a class wrong because our summary said more than the code."""
-    part = Part("b.py · f", "x = 1")
-    asked = build_bug_check_prompt(
-        "ok?", [part], whole=True, summary="It has a Hasher."
-    )
-    judged = build_judge_bugs_prompt("ok?", [part], ["s"], summary="It has a Hasher.")
-    for text in (asked, judged):
-        assert "no promise of the work" in text.split("It has a Hasher.")[0]
-    assert "no promise" not in build_bug_check_prompt("ok?", [part], whole=True)

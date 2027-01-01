@@ -119,13 +119,8 @@ def test_what_is_only_probable_has_its_own_part_in_the_answer(wants):
 
 def test_the_rules_name_the_lists_that_the_notes_really_have():
     """Two files, one contract: a list with another name would have no rule."""
-    from labpilot.api.finding_lines import (
-        DIFFERENT_LIST,
-        PROBABLE_LIST,
-        PROVEN_LIST,
-        SMALL_LIST,
-    )
+    from labpilot.api.finding_lines import PROBABLE_LIST, PROVEN_LIST, SMALL_LIST
 
     text = instructions_for("AB", "differ", everything=False)
-    for head in (PROVEN_LIST, DIFFERENT_LIST, PROBABLE_LIST, SMALL_LIST):
+    for head in (PROVEN_LIST, PROBABLE_LIST, SMALL_LIST):
         assert f"{head.split(' (')[0]}:" in text

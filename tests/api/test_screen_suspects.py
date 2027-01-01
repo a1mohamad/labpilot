@@ -88,19 +88,3 @@ def test_without_the_small_model_the_judges_read_everything(monkeypatch):
     b, found = many(2)
     model = FakeModel(list_suspects=found, judge_suspects=says_real)
     assert len(check(model, b).findings) == 2
-
-
-def test_what_two_readers_named_goes_to_the_judges_whatever_the_small_model_says(
-    chances,
-):
-    """Both readers put a real bug first, and the small model threw it out."""
-    b, found = many(3)
-    asked = chances(0.01, 0.01)
-    both = FakeModel(list_suspects=found, judge_suspects=says_real)
-    alone = {"suspects": [found["suspects"][1]]}
-    other = FakeModel(list_suspects=alone, judge_suspects=says_real)
-    action = Action(BUG_CHECK, places=b.whole())
-    tool = BugCheckTool((both, other), (both, other))
-    look = tool.run(action, Case("ok?", {"B": b}))
-    assert [f.what for f in look.findings] == ["w1"]
-    assert asked[0][1] == 2  # and it is not even asked about that one

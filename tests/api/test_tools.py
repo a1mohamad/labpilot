@@ -438,19 +438,7 @@ def test_two_readers_find_more_and_each_suspect_is_judged_once():
     assert [f.what for f in look.findings] == ["w0", "w1", "w2"] and not look.failed
 
 
-def test_each_reader_gets_an_instruction_of_its_own():
-    """The same words twice give the same list; two ways of asking named 23 of 35 facts
-    where one named 18 (M139)."""
-    b, found = many_suspects(1)
-    readers = [FakeModel(list_suspects=found) for _ in range(3)]
-    judge = FakeModel(judge_suspects=says_real)
-    tool = BugCheckTool(readers, (judge, judge))
-    tool.run(Action(BUG_CHECK, places=b.whole()), Case("ok?", {"B": b}))
-    first, second, third = (r.prompts_of("list_suspects")[0] for r in readers)
-    assert first != second and first == third
-
-
-def test_when_one_reader_is_silent_the_other_one_still_counts():
+def test_when_the_strong_reader_is_silent_the_quick_one_still_counts():
     """In 6 of 11 saved checks nobody answered in 100 seconds, and nothing was read."""
     b, found = many_suspects(1)
     judge = FakeModel(judge_suspects=says_real)

@@ -64,11 +64,7 @@ def _text(item: dict, key: str) -> str:
 def read_suspects(
     arguments: dict[str, object], *, work: Work, pieces: Sequence[Place], found_by: str
 ) -> tuple[Finding, ...]:
-    """The suspects whose line really stands in the work. None is a good answer.
-
-    What "changes nothing" by the word of its own finder goes no further: of 46 such
-    suspects the judges raised one, and that one was wrong (2026-12-27).
-    """
+    """The suspects whose line really stands in the work. None is a good answer."""
     items = arguments.get("suspects")
     if not isinstance(items, list):
         raise BugsError("there is no list of suspects")
@@ -101,7 +97,7 @@ def read_suspects(
         found.append(suspect)
     if items and not found:
         raise BugsError("no suspect quotes a line that is in the work")
-    return tuple(one for one in found if one.effect != NOTHING)
+    return tuple(found)
 
 
 def verdicts_schema() -> dict[str, object]:
@@ -154,22 +150,21 @@ def read_verdicts(arguments: dict[str, object], count: int) -> dict[int, Vote]:
 def judged(suspect: Finding, votes: Sequence[Vote | None]) -> Finding | None:
     """The suspect after its votes, or None: a suspect is never shown as a bug (D199).
 
-    Every judge says real: proven. Some say real and none says false: probable. One says
-    minor, and the others minor or real: a small thing, because the code does it and
-    only its weight is in doubt. Everything else is dropped, also a suspect that no
-    judge looked at.
+    Every judge says real: proven. Some say real and none says false: probable. Minor
+    everywhere: it stays, as a thing that changes nothing. Everything else is dropped,
+    also a suspect that no judge looked at.
     """
     given = [vote for vote in votes if vote is not None]
     all_voted = len(given) == len(votes)
     said = {verdict for verdict, _, _ in given}
-    if REAL in said and not said & {FALSE, INTENDED, MINOR}:
+    if REAL in said and not said & {FALSE, INTENDED}:
         how = next((h for v, _, h in given if v == REAL and h), suspect.how)
-        effect = suspect.effect
+        effect = MAY_CHANGE if suspect.effect == NOTHING else suspect.effect
         everybody = said == {REAL} and all_voted
         if not everybody and effect == CHANGES:
             effect = MAY_CHANGE
         sure = PROVEN if everybody else PROBABLE
         return replace(suspect, how=how, effect=effect, sure=sure)
-    if MINOR in said and said <= {MINOR, REAL}:
+    if said == {MINOR}:
         return replace(suspect, effect=NOTHING, sure=PROVEN if all_voted else PROBABLE)
     return None

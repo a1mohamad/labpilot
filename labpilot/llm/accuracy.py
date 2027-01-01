@@ -152,19 +152,15 @@ ACCURACY: dict[str, dict[str, tuple[float, float, int]]] = {
         "Gemini 3.5 Flash-Lite": (0.77, 5.2, 7),
     },
     "bug_check": {
-        # The first and the last row count 9 to 20 big checks of real questions too: a
-        # check that ended with nothing is a 0 (DeepSeek 4 of 9, Solar Mini 1 of 20).
-        "solar-mini-4.5": (0.93, 14.0, 25),
+        "DeepSeek V4.1 Flash": (1.00, 25.9, 5),
         "Ergo 1.0": (1.00, 42.2, 2),
         "GLM-5.3 Flash": (0.93, 19.7, 5),
         "Mistral 5 Nano": (0.90, 15.6, 5),
         "Kimi K3": (0.89, 32.3, 3),
         "MiniMax M3.1 Flash": (0.83, 20.6, 5),
         "Gemini 3.5 Flash-Lite": (0.77, 4.9, 5),
-        "DeepSeek V4.1 Flash": (0.71, 43.0, 14),
     },
     "judge": {
-        "solar-mini-4.5": (1.00, 15.1, 22),
         "DeepSeek V4.1 Flash": (0.99, 14.1, 46),
         "MiniMax M3.1 Flash": (0.88, 13.4, 12),
         "Gemini 3.5 Flash-Lite": (0.87, 5.9, 42),

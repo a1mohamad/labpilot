@@ -32,35 +32,24 @@ def finding_line(finding: Finding) -> str:
 # an answer told six probable findings as "3 real problems. The code shows it", about
 # code that is right.
 PROVEN_LIST = "PROVEN"
-# When the question is "is it correct?": the two quoted lines prove that A and B are not
-# the same, and nobody judged if B is WRONG. In the list above, four options that a user
-# has to switch on were told as "4 proven problems" of a correct library (2026-12-27).
-DIFFERENT_LIST = "DIFFERENT FROM A (the lines show it; nobody judged if B is wrong)"
 PROBABLE_LIST = "ONLY PROBABLE (not proven: never tell one of these as sure)"
 SMALL_LIST = "SMALL (no result that matters moves)"
 NUMBERS_LIST = "REPORTED NUMBERS"
 NOTHING_PROVEN = "(nothing: the checks proved no problem and no cause)"
 
 
-def in_lists(
-    findings: Iterable[tuple[Finding, str]], *, is_it_right: bool = False
-) -> str:
-    """The lines of the findings, each one in the list that says how it may be told.
-    `is_it_right`: the person asks if the work is correct, so a difference is not yet
-    an answer."""
+def in_lists(findings: Iterable[tuple[Finding, str]]) -> str:
+    """The lines of the findings, each one in the list that says how it may be told."""
     lists: dict[str, list[str]] = {PROVEN_LIST: []}
     for finding, line in findings:
         if finding.kind == RESULT:
             name = NUMBERS_LIST
         elif finding.sure != PROVEN:
             name = PROBABLE_LIST
-        elif finding.small:
-            name = SMALL_LIST
         else:
-            unjudged = is_it_right and finding.kind == DIFFERENCE
-            name = DIFFERENT_LIST if unjudged else PROVEN_LIST
+            name = SMALL_LIST if finding.small else PROVEN_LIST
         lists.setdefault(name, []).append(line)
-    order = (PROVEN_LIST, DIFFERENT_LIST, PROBABLE_LIST, SMALL_LIST, NUMBERS_LIST)
+    order = (PROVEN_LIST, PROBABLE_LIST, SMALL_LIST, NUMBERS_LIST)
     return "\n\n".join(
         "\n".join([name, *(lists[name] or [NOTHING_PROVEN])])
         for name in order
@@ -68,10 +57,10 @@ def in_lists(
     )
 
 
-def notes_text(notes: Notes, *, lists: bool = False, is_it_right: bool = False) -> str:
+def notes_text(notes: Notes, *, lists: bool = False) -> str:
     """Guesses, findings (the ones that matter first, with their fixed numbers), what
     was already done, and what did not work. `lists`: the findings as the answer reads
-    them, in one list for each way to tell them (`is_it_right`: see in_lists)."""
+    them, in one list for each way to tell them."""
     blocks = []
     if notes.guesses:
         lines = [
@@ -84,7 +73,7 @@ def notes_text(notes: Notes, *, lists: bool = False, is_it_right: bool = False) 
     found = [f"{n + 1}. {finding_line(finding)}" for n, finding in notes.ordered]
     if lists and found:
         rows = zip((finding for _, finding in notes.ordered), found, strict=True)
-        blocks.append(in_lists(rows, is_it_right=is_it_right))
+        blocks.append(in_lists(rows))
     elif notes.checked or found:
         blocks.append("\n".join(["FINDINGS", *(found or ["(nothing was found)"])]))
     if notes.looked:
