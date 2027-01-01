@@ -40,30 +40,23 @@ thinking" may not be. It needs a channel from the server to the page (SSE), and 
 
 #### Two controls: Effort and Strength (D32, D252)
 
-**Effort** is how much the agent checks. **Strength** (Fast, Medium, Strong) is which models may answer, and it starts at Medium. Strength is a wish, not a promise, because models fail, so the page always shows which one answered. Today there is one switch, "Fast answer".
+**Effort** is how much the agent checks. **Strength** (Fast, Medium, Strong) is which models may answer, and it starts at Medium. Strength is a wish, not a promise, because models fail, so the page always shows which one answered. Effort exists since 2026-12-31: the list "Mode" on the page of today, and `mode` in the request. Strength is not built.
 
 | # | decision |
 |---|---|
 | **D252** | **Effort has three levels, and all three will exist** (the user, 2026-12-27; it changes the meaning of Effort in D32). A level changes the whole agent, not only the thinking of the last model, so its name is true: who waits longer gets more checking. **The three are designed together, as one balance between accuracy and time.** Normal, or even Quick, may already do the job so well that nothing is left for Deep. Then the levels are moved against each other, or Deep gets another design. No level is dropped. The levels behind the button are designed and measured in a session of their own, after the agent; the button comes with the page of Step 3 |
 
-| level | the first design (nothing is built or measured) |
-|---|---|
-| Quick | the first check, then the answer: today's "Fast answer" |
-| Normal | the agent as it is; the start value |
-| Deep | more checking for more time: for example a second strong reading, more turns, and a longer final answer |
+| level | what it does today ([page 45](../step2/45-the-loop-and-its-modes.md#the-three-modes-d266)) | seconds in the middle, one run ([M154, M155](../step2/44-the-optimization-measured.md#the-step-tests)) |
+|---|---|---|
+| Quick | the first look and a last check, no loop | 141 on small works, 193 on big ones |
+| Normal (the start value) | the same, and a loop of up to 3 rounds | 156 and 190 |
+| Deep | a longer loop, up to 6 rounds, and more code that must be read | 178 and 437 |
 
-**Ideas of the user (2026-12-27), to check before anything is built.** That session begins with official sources (the makers of agent tools, papers, well-known projects on GitHub), then our own measurement:
+**The levels are not balanced yet.** On works that nobody had seen the three found about the same number of facts, and their times lie close together. So the page may not promise that Deep finds more. Tuning them is the next work.
 
-- **Quick:** everything in one call, no loop.
-- **Normal:** the agent with its loop, clearly more accurate than Quick, so that the waiting is worth it. A part that did not do its job may run again, for example with a few more files.
-- **Deep:** more turns, stronger models and more thinking. It may take much longer, and the page warns the person before it starts.
-- A mode may set every lever: the strength of the models, the number of turns, the thinking level.
+**Ideas of the user (2026-12-27), to check before they are built:** a mode may set every lever, also the strength of the models and the thinking level. Deep may take much longer, and the page warns the person before it starts.
 
-Two numbers already set limits to these ideas. One call with everything was only good up to about 90,000 tokens (a weak model, M128), so Quick needs another way for a bigger project. And more thinking alone found nothing more in a comparison (the next lines).
-
-**What is known already.** "Every model thinks more" does not make a Deep: in a comparison "high" found no more than "low" and took almost three times as long ([M134](../step2/44-the-optimization-measured.md)). Another reader does find more: a strong model beside the quick one named 17 of 18 facts, the quick one alone 10 (M131). And some free models think long even when we ask for less.
-
-**Measured for each level:** facts in the notes and in the answer, wrong findings, seconds. The final answer at low, medium and high is part of it (today it is "low").
+**What is known.** "Every model thinks more" does not make a Deep: in a comparison "high" found no more than "low" and took almost three times as long (M134). A second strong reader does find more: 17 of 18 facts beside 10 (M131). One call with everything was only good up to about 90,000 tokens with a weak model (M128).
 
 #### The button "Optimize prompt" (an idea of the user, 2026-10-22)
 

@@ -99,3 +99,26 @@ replace the planner's for unclear questions, or do both stay) and whether the bu
 
 Rules and background of the pause: [D109](../step2/31a-slice-10-design.md#313-decisions). The measurements of C12:
 [38](../step2/38-slice-12-vague-to-clear-study.md#2026-12-18-the-fourth-study-day-c12-and-the-chooser-fixes).
+
+## The three levels before they were built (2026-12-27)
+
+*Moved here on 2027-01-01, when Quick, Normal and Deep were built (D266). What they do today stands on [the page about the user interface](../../product/ui.md#two-controls-effort-and-strength-d32-d252).*
+
+| level | the first design (nothing is built or measured) |
+|---|---|
+| Quick | the first check, then the answer: today's "Fast answer" |
+| Normal | the agent as it is; the start value |
+| Deep | more checking for more time: for example a second strong reading, more turns, and a longer final answer |
+
+**Ideas of the user (2026-12-27), to check before anything is built.** That session begins with official sources (the makers of agent tools, papers, well-known projects on GitHub), then our own measurement:
+
+- **Quick:** everything in one call, no loop.
+- **Normal:** the agent with its loop, clearly more accurate than Quick, so that the waiting is worth it. A part that did not do its job may run again, for example with a few more files.
+- **Deep:** more turns, stronger models and more thinking. It may take much longer, and the page warns the person before it starts.
+- A mode may set every lever: the strength of the models, the number of turns, the thinking level.
+
+Two numbers already set limits to these ideas. One call with everything was only good up to about 90,000 tokens (a weak model, M128), so Quick needs another way for a bigger project. And more thinking alone found nothing more in a comparison (the next lines).
+
+**What is known already.** "Every model thinks more" does not make a Deep: in a comparison "high" found no more than "low" and took almost three times as long ([M134](../../step2/44-the-optimization-measured.md)). Another reader does find more: a strong model beside the quick one named 17 of 18 facts, the quick one alone 10 (M131). And some free models think long even when we ask for less.
+
+**Measured for each level:** facts in the notes and in the answer, wrong findings, seconds. The final answer at low, medium and high is part of it (today it is "low").
