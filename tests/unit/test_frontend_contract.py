@@ -31,6 +31,7 @@ from pathlib import Path
 
 import pytest
 
+from labpilot.agent import MODES, NORMAL
 from labpilot.api.errors import UnknownArtifactId
 from labpilot.api.schemas import (
     CompareRequest,
@@ -227,10 +228,13 @@ def test_the_pause_buttons_send_the_typed_answer_and_the_empty_text_for_a_skip()
     ), 'web/app.js: the Skip button of the pause must send the empty text "".'
 
 
-def test_the_fast_box_of_the_page_is_really_sent():
-    # The name alone is checked above; a page that always sent `false` passed it.
+def test_the_mode_that_the_person_chose_is_really_sent():
+    # The name alone is checked above; a page that always sent one mode passed it.
     page = Path("web/index.html").read_text(encoding="utf-8")
     source = APP_JS.read_text(encoding="utf-8")
 
-    assert re.search(r'<input id="fast" type="checkbox"', page)
-    assert 'fast: document.getElementById("fast").checked' in source
+    offered = re.findall(r'<option value="(\w+)"( selected)?>', page)
+    assert [(name, bool(chosen)) for name, chosen in offered] == [
+        (name, name == NORMAL) for name in MODES
+    ]
+    assert 'mode: document.getElementById("mode").value' in source

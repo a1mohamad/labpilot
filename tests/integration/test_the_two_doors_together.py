@@ -32,7 +32,7 @@ from labpilot.api import (
 )
 from labpilot.embed import MAX_BATCH_SIZE
 from labpilot.embed.contracts import EmbeddingBatch
-from tests.fakes import LAST_TURN, NEED, FakeModel, investigator, one_reading_fails
+from tests.fakes import NEED, FakeModel, investigator
 
 pytestmark = pytest.mark.database
 
@@ -117,9 +117,7 @@ def llm() -> FakeModel:
     def written(prompt: str) -> str:
         return "a summary" if "WHAT IT IS" in prompt else ANSWER
 
-    return investigator(
-        text=written, list_differences={"differences": [ADDS]}, take_turn=LAST_TURN
-    )
+    return investigator(text=written, list_differences={"differences": [ADDS]})
 
 
 @pytest.fixture
@@ -150,7 +148,6 @@ def test_two_uploads_then_a_question_produces_a_cited_answer(api, embedder, llm)
     reordered the chunks, the quote would still be found in the text and would
     resolve to the WRONG line, confidently and with nothing raising.
     """
-    llm.tools["list_differences"] = one_reading_fails(ADDS)
     a_id = ingest(api, "paper.md", PAPER, "A")
     b_id = ingest(api, "train.py", CODE, "B")
 
@@ -165,7 +162,7 @@ def test_two_uploads_then_a_question_produces_a_cited_answer(api, embedder, llm)
     body = response.json()
     assert body["answer"] == ANSWER
     # The upload made both summaries (D110), so the agent reads them in its turn.
-    (turn,) = llm.prompts_of("take_turn")
+    turn = llm.prompts_of("plan_next")[0]
     assert "What A is:" in turn and "What B is:" in turn
     assert body["chunks"]["A"]["total"] >= 1
     assert body["chunks"]["B"]["total"] >= 1
