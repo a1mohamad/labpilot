@@ -191,7 +191,7 @@ def jobs_text(outcome: job_check.Outcome) -> list[str]:
     return [
         "### Who does which small job",
         "",
-        "Each working decision model answered 171 small questions with known answers. "
+        "Each working decision model answered 243 small questions with known answers. "
         "The app asks the models of a job in this order (decision_jobs.jsonl).",
         "",
         *(f"- {clean(note, 500)}" for note in outcome.notes),
