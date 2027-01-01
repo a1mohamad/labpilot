@@ -26,6 +26,7 @@ from labpilot.agent import (
     read_choice,
     read_turn,
     turn_schema,
+    without_repeats,
 )
 from labpilot.api.finding_lines import notes_text
 from labpilot.api.pieces import QuestionPieces
@@ -79,9 +80,13 @@ def make_chooser(client: LLMClient, pieces: QuestionPieces) -> Choose:
 
 
 def open_places(case: Case, notes: Notes) -> dict[str, tuple[Place, ...]]:
-    """The places whose code this turn reads, by side: the newest that fit."""
-    mine = [place for place in reversed(notes.open) if place.side in case.works]
-    shown, _ = within(case.works, mine, OPEN_TOKENS)
+    """The places whose code this turn reads, by side: what the agent asked for, then
+    the others, each time the newest that fit (D263)."""
+    asked = without_repeats(tuple(reversed(notes.asked)))
+    rest = [p for p in reversed(notes.open) if not any(a.covers(p) for a in asked)]
+    mine = [place for place in (*asked, *rest) if place.side in case.works]
+    fits, _ = within(case.works, mine, OPEN_TOKENS)
+    shown = without_repeats(fits)  # a function is not shown twice when its file fits
     return {side: tuple(p for p in shown if p.side == side) for side in case.works}
 
 

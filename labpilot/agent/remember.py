@@ -20,7 +20,7 @@ def make_remember_node(
         return {
             "history": [state["question"]],
             "last_answer": answer_text(state["result"]),
-            "notes": replace(notes, open=()),
+            "notes": replace(notes, open=(), asked=()),
             "claims": (),
             "ask": "",
             "actions": (),
