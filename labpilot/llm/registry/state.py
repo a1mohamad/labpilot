@@ -31,6 +31,9 @@ NOT_TRUSTED: dict[str, str] = {
     "Nemotron 3.5 Lightning (Bazaarlink)": "2026-12-23: new, only one test call",
     "Qwen3.8 27B (LiteRouter)": "2026-12-26: bad in 2 of its last 3 sittings",
     "Gemma 4 26B A4B": "2026-12-26: bad in 2 of its last 3 sittings",
+    "Gemini Helium": "2027-01-02: bad in 3 of its last 4 sittings",
+    "Gemini 4 Hydrogen": "2027-01-02: bad in 3 of its last 4 sittings",
+    "Gemini 3.8 Flash": "2027-01-02: bad in 3 of its last 4 sittings",
 }
 
 DEAD: dict[str, str] = {
@@ -81,17 +84,9 @@ DEAD: dict[str, str] = {
     # New on 2026-12-23. OpenRouter answered 429 twice for GLM-5.3. LiteRouter's free
     # list changes within minutes. The weekly job tests them again when they are listed.
     "GLM-5.3 (OpenRouter)": "2026-12-23: new, not tested yet",
-    "Kimi K3.1 Pro cheap (LiteRouter)": "2026-12-26: not listed, a call was refused",
-    "Kimi K3 cheap (LiteRouter)": "2026-12-26: not listed, a call was refused",
     "Qwen3.8 Max (LiteRouter)": "2026-12-26: not listed, a call was refused",
     "Nemotron 3.5 Lightning (Cline)": "2026-12-26: not listed, a call was refused",
-    "GLM-5.4 (LiteRouter)": "2026-12-26: not listed, a call was refused",
-    "GLM-5.4 cheap (LiteRouter)": "2026-12-26: not listed, a call was refused",
-    "Mistral 5 Flash (LiteRouter)": "2026-12-26: not listed, a call was refused",
-    "GLM-5.3 cheap (LiteRouter)": "2026-12-26: not listed, a call was refused",
-    "DeepSeek V4 Pro 0813 (LiteRouter)": "2026-12-26: not listed, a call was refused",
-    "Kimi K2.6 cheap (LiteRouter)": "2026-12-26: not listed, a call was refused",
-    "Kimi K2.7 Code cheap (LiteRouter)": "2026-12-26: not listed, a call was refused",
+    "Kimi K3.2 Flash (LiteRouter)": "2027-01-02: not listed, a call was refused",
 }
 
 
