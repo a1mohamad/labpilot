@@ -40,13 +40,13 @@ ALL: dict[str, Rating] = {
         "Beam", "bazaarlink", 2, "low", 5.7, 5.7, 1.0, 12, False, 0.1
     ),
     "DeepSeek Flash (Bazaarlink)": Rating(
-        "DeepSeek Flash", "bazaarlink", 4, "low", 5.1, 5.1, 1.0, 12, False, 0.1
+        "DeepSeek Flash", "bazaarlink", 4, "low", 2.3, 5.1, 1.0, 12, False, 0.1
     ),
     "DeepSeek V4 Flash 0731 (Bazaarlink)": Rating(
         "DeepSeek V4 Flash 0731", "bazaarlink", 4, "low", 5.6, 5.9, 1.0, 10, False, 0.1
     ),
     "Glyph Cluster (Bazaarlink)": Rating(
-        "Glyph Cluster", "bazaarlink", 2, "low", 13.3, 13.3, 1.0, 12, False, 0.1
+        "Glyph Cluster", "bazaarlink", 2, "low", 13.3, 13.3, 0.67, 12, False, 0.43
     ),
     "Nemotron 3.5 Lightning (Bazaarlink)": Rating(
         "Nemotron 3.5 Lightning",
@@ -61,7 +61,7 @@ ALL: dict[str, Rating] = {
         0.1,
     ),
     "Qwen 3.7 Flash (Bazaarlink)": Rating(
-        "Qwen 3.7 Flash", "bazaarlink", 3, "low", 3.5, 3.5, 1.0, 12, False, 0.1
+        "Qwen 3.7 Flash", "bazaarlink", 3, "low", 1.9, 3.5, 1.0, 12, False, 0.1
     ),
     "Beam 1.0 (Cline)": Rating(
         "Beam", "cline", 2, "low", 30.0, 30.0, 0.3, 100, False, 0.8
@@ -79,7 +79,7 @@ ALL: dict[str, Rating] = {
         "GPT-OSS 120B", "cloudflare", 1, "high", 7.8, 7.8, 1.0, 20, False, 0.15
     ),
     "Qwen3.8 27B": Rating(
-        "Qwen3.8 27B", "cloudflare", 4, "high", 6.8, 5.7, 1.0, 20, False, 0.15
+        "Qwen3.8 27B", "cloudflare", 4, "high", 12.3, 5.7, 1.0, 20, False, 0.15
     ),
     "Gemini 3.1 Flash-Lite": Rating(
         "Gemini 3.1 Flash-Lite", "google", 2, "medium", 2.0, 2.5, 0.67, 500, False, 0.33
@@ -88,7 +88,7 @@ ALL: dict[str, Rating] = {
         "Gemini 3.5 Flash-Lite", "google", 3, "high", 2.9, 3.2, 1.0, 500, False, 0.0
     ),
     "Gemini 3.6 Flash": Rating(
-        "Gemini 3.6 Flash", "google", 4, "medium", 18.4, 18.4, 0.9, 20, True, 0.1
+        "Gemini 3.6 Flash", "google", 4, "medium", 18.4, 18.4, 0.67, 20, True, 0.33
     ),
     "Gemini 3.8 Flash": Rating(
         "Gemini 3.8 Flash", "google", 5, "high", 257.0, 367.0, 0.2, 20, True, 0.8
@@ -97,22 +97,22 @@ ALL: dict[str, Rating] = {
         "Gemini 4 Hydrogen", "google", 5, "high", 4.7, 5.8, 0.3, 20, True, 0.7
     ),
     "Gemini Helium": Rating(
-        "Gemini Helium", "google", 5, "high", 4.2, 9.8, 0.71, 20, True, 0.49
+        "Gemini Helium", "google", 5, "high", 4.2, 9.8, 0.47, 20, True, 0.73
     ),
     "Gemma 4 26B A4B": Rating(
-        "Gemma 4 26B", "google", 2, "medium", 2.5, 3.1, 0.5, 14400, False, 0.5
+        "Gemma 4 26B", "google", 2, "medium", 2.5, 1.8, 0.5, 14400, False, 0.5
     ),
     "Gemma 4 31B": Rating(
-        "Gemma 4 31B", "google", 1, "medium", 43.8, 43.8, 0.0, 14400, False, 1.0
+        "Gemma 4 31B", "google", 1, "medium", 43.8, 24.7, 0.0, 14400, False, 1.0
     ),
     "GPT-OSS 120B (Groq)": Rating(
         "GPT-OSS 120B", "groq", 1, "high", 1.7, 26.7, 1.0, 333, False, 0.0
     ),
     "GPT-OSS 20B (Groq)": Rating(
-        "GPT-OSS 20B", "groq", 1, "low", 1.9, 1.9, 0.67, 333, False, 0.33
+        "GPT-OSS 20B", "groq", 1, "low", 0.8, 1.9, 0.67, 333, False, 0.33
     ),
     "Qwen3.8 27B (Groq)": Rating(
-        "Qwen3.8 27B Groq", "groq", 4, "high", 2.0, 2.0, 1.0, 33, False, 0.0
+        "Qwen3.8 27B Groq", "groq", 4, "high", 0.9, 2.0, 1.0, 33, False, 0.0
     ),
     "DeepSeek V4 Flash (Kilo)": Rating(
         "DeepSeek V4 Flash", "kilo", 4, "medium", 30.0, 30.0, 0.3, 200, False, 0.8
@@ -193,16 +193,16 @@ ALL: dict[str, Rating] = {
         0.8,
     ),
     "DeepSeek V4 Flash cheap (LiteRouter)": Rating(
-        "DeepSeek V4 Flash", "literouter", 4, "medium", 3.9, 3.9, 1.0, 3000, False, 0.1
+        "DeepSeek V4 Flash", "literouter", 4, "medium", 19.0, 3.9, 1.0, 3000, False, 0.1
     ),
     "DeepSeek V4 Pro (LiteRouter)": Rating(
         "DeepSeek V4 Pro", "literouter", 4, "medium", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
     "DeepSeek V4 Pro 0813 (LiteRouter)": Rating(
-        "DeepSeek V4 Pro", "literouter", 4, "medium", 12.6, 16.6, 0.67, 100, False, 0.43
+        "DeepSeek V4 Pro", "literouter", 4, "medium", 7.6, 16.6, 0.67, 3000, False, 0.43
     ),
     "DeepSeek V4 Pro cheap (LiteRouter)": Rating(
-        "DeepSeek V4 Pro", "literouter", 4, "medium", 27.0, 38.9, 1.0, 100, False, 0.1
+        "DeepSeek V4 Pro", "literouter", 4, "medium", 17.0, 38.9, 1.0, 3000, False, 0.1
     ),
     "DeepSeek V4 Pro stable (LiteRouter)": Rating(
         "DeepSeek V4 Pro", "literouter", 4, "medium", 30.0, 30.0, 0.3, 100, False, 0.8
@@ -232,7 +232,7 @@ ALL: dict[str, Rating] = {
         "DeepSeek V4.1 Flash", "literouter", 5, "high", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
     "Ergo 1.0 (LiteRouter)": Rating(
-        "Ergo 1.0", "literouter", 5, "high", 4.2, 5.6, 1.0, 100, False, 0.1
+        "Ergo 1.0", "literouter", 5, "high", 4.2, 5.6, 1.0, 3000, False, 0.1
     ),
     "GLM-5 (LiteRouter)": Rating(
         "GLM-5", "literouter", 3, "low", 30.0, 30.0, 0.3, 100, False, 0.8
@@ -241,13 +241,13 @@ ALL: dict[str, Rating] = {
         "GLM-5.1", "literouter", 3, "low", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
     "GLM-5.1 cheap (LiteRouter)": Rating(
-        "GLM-5.1", "literouter", 3, "low", 4.9, 4.6, 1.0, 100, False, 0.1
+        "GLM-5.1", "literouter", 3, "low", 4.9, 4.6, 1.0, 3000, False, 0.1
     ),
     "GLM-5.2 (LiteRouter)": Rating(
         "GLM-5.2", "literouter", 4, "low", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
     "GLM-5.2 cheap (LiteRouter)": Rating(
-        "GLM-5.2", "literouter", 4, "low", 9.9, 17.6, 1.0, 100, False, 0.1
+        "GLM-5.2", "literouter", 4, "low", 9.9, 17.6, 1.0, 3000, False, 0.1
     ),
     "GLM-5.3 Flash (LiteRouter)": Rating(
         "GLM-5.3 Flash", "literouter", 4, "high", 4.0, 3.4, 1.0, 3000, False, 0.1
@@ -256,16 +256,16 @@ ALL: dict[str, Rating] = {
         "GLM-5.3 Flash", "literouter", 4, "high", 3.0, 4.1, 1.0, 3000, False, 0.1
     ),
     "GLM-5.3 cheap (LiteRouter)": Rating(
-        "GLM-5.3", "literouter", 5, "medium", 8.2, 9.3, 0.8, 100, False, 0.3
+        "GLM-5.3", "literouter", 5, "medium", 3.3, 6.1, 0.8, 3000, False, 0.3
     ),
     "GLM-5.4 (LiteRouter)": Rating(
-        "GLM-5.4", "literouter", 5, "medium", 5.4, 5.7, 1.0, 100, False, 0.1
+        "GLM-5.4", "literouter", 5, "medium", 5.4, 5.7, 1.0, 3000, False, 0.1
     ),
     "GLM-5.4 cheap (LiteRouter)": Rating(
-        "GLM-5.4", "literouter", 5, "medium", 3.2, 4.5, 1.0, 100, False, 0.1
+        "GLM-5.4", "literouter", 5, "medium", 3.2, 4.5, 1.0, 3000, False, 0.1
     ),
     "GPT-OSS 120B (LiteRouter)": Rating(
-        "GPT-OSS 120B", "literouter", 1, "high", 5.6, 5.6, 1.0, 3000, False, 0.1
+        "GPT-OSS 120B", "literouter", 1, "high", 2.0, 5.6, 1.0, 3000, False, 0.1
     ),
     "Hy3 (LiteRouter)": Rating(
         "Hy3", "literouter", 3, "low", 17.1, 17.1, 1.0, 100, False, 0.1
@@ -274,13 +274,13 @@ ALL: dict[str, Rating] = {
         "Hy4 Flash", "literouter", 4, "low", 9.2, 13.3, 1.0, 3000, False, 0.1
     ),
     "Kimi K2.6 cheap (LiteRouter)": Rating(
-        "Kimi K2.6", "literouter", 3, "low", 9.7, 7.6, 0.83, 100, False, 0.27
+        "Kimi K2.6", "literouter", 3, "low", 9.7, 7.6, 0.83, 3000, False, 0.27
     ),
     "Kimi K2.7 Code cheap (LiteRouter)": Rating(
-        "Kimi K2.7 Code", "literouter", 3, "low", 3.5, 4.2, 0.83, 100, False, 0.27
+        "Kimi K2.7 Code", "literouter", 3, "low", 3.5, 4.2, 0.83, 3000, False, 0.27
     ),
     "Kimi K3 cheap (LiteRouter)": Rating(
-        "Kimi K3", "literouter", 5, "low", 3.5, 5.2, 1.0, 100, False, 0.1
+        "Kimi K3", "literouter", 5, "low", 3.5, 5.2, 1.0, 3000, False, 0.1
     ),
     "Kimi K3.1 Pro cheap (LiteRouter)": Rating(
         "Kimi K3.1 Pro", "literouter", 5, "medium", 4.7, 4.7, 0.8, 100, False, 0.3
@@ -292,7 +292,7 @@ ALL: dict[str, Rating] = {
         "MiMo V2.6 Flash", "literouter", 4, "high", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
     "MiniMax M2.7 (LiteRouter)": Rating(
-        "MiniMax M2.7", "literouter", 3, "low", 6.6, 12.5, 1.0, 3000, False, 0.1
+        "MiniMax M2.7", "literouter", 3, "low", 6.6, 12.5, 1.0, 100, False, 0.1
     ),
     "MiniMax M3 (LiteRouter)": Rating(
         "MiniMax M3", "literouter", 3, "low", 30.0, 30.0, 0.3, 100, False, 0.8
@@ -301,16 +301,16 @@ ALL: dict[str, Rating] = {
         "MiniMax M3", "literouter", 3, "low", 30.0, 30.0, 0.3, 100, False, 0.8
     ),
     "MiniMax M3.1 Flash (LiteRouter)": Rating(
-        "MiniMax M3.1 Flash", "literouter", 5, "high", 2.2, 2.5, 1.0, 3000, False, 0.1
+        "MiniMax M3.1 Flash", "literouter", 5, "high", 9.7, 2.5, 1.0, 3000, False, 0.1
     ),
     "Mistral 5 Flash (LiteRouter)": Rating(
         "Mistral 5 Flash", "literouter", 5, "high", 5.7, 5.8, 1.0, 100, False, 0.1
     ),
     "Mistral 5 Nano (LiteRouter)": Rating(
-        "Mistral 5 Nano", "literouter", 5, "medium", 4.2, 4.6, 1.0, 100, False, 0.1
+        "Mistral 5 Nano", "literouter", 5, "medium", 4.2, 4.6, 1.0, 3000, False, 0.1
     ),
     "Mistral Large 3 (LiteRouter)": Rating(
-        "Mistral Large 3", "literouter", 1, "low", 3.0, 3.5, 1.0, 100, False, 0.1
+        "Mistral Large 3", "literouter", 1, "low", 3.0, 3.5, 1.0, 3000, False, 0.1
     ),
     "Qwen3 Coder (LiteRouter)": Rating(
         "Qwen3 Coder", "literouter", 1, "low", 2.7, 4.3, 1.0, 100, False, 0.1
@@ -322,10 +322,10 @@ ALL: dict[str, Rating] = {
         "Qwen3 Next 80B", "literouter", 1, "low", 2.9, 3.2, 1.0, 3000, False, 0.1
     ),
     "Qwen3.8 27B (LiteRouter)": Rating(
-        "Qwen3.8 27B", "literouter", 4, "high", 11.9, 11.9, 0.78, 100, False, 0.32
+        "Qwen3.8 27B", "literouter", 4, "high", 11.9, 4.1, 0.78, 3000, False, 0.32
     ),
     "Qwen3.8 Flash (LiteRouter)": Rating(
-        "Qwen3.8 Flash", "literouter", 4, "low", 13.9, 16.1, 1.0, 3000, False, 0.1
+        "Qwen3.8 Flash", "literouter", 4, "low", 13.9, 16.1, 1.0, 100, False, 0.1
     ),
     "Qwen3.8 Flash stable (LiteRouter)": Rating(
         "Qwen3.8 Flash", "literouter", 4, "low", 30.0, 30.0, 0.3, 100, False, 0.8
@@ -342,17 +342,29 @@ ALL: dict[str, Rating] = {
     "deepseek-flash:free (LiteRouter)": Rating(
         "DeepSeek V4.1 Flash", "literouter", 5, "high", 3.9, 5.2, 1.0, 3000, False, 0.1
     ),
+    "glm-4.7-flash-heretic:free (LiteRouter)": Rating(
+        "glm-4.7-flash-heretic",
+        "literouter",
+        3,
+        "low",
+        15.1,
+        18.8,
+        0.8,
+        3000,
+        False,
+        0.3,
+    ),
     "hy4.1-flash:free (LiteRouter)": Rating(
         "hy4.1-flash", "literouter", 4, "low", 18.6, 14.3, 1.0, 3000, False, 0.1
     ),
     "kimi-k3.2-flash-cheap:free (LiteRouter)": Rating(
-        "Kimi K3.2 Flash", "literouter", 5, "medium", 4.4, 5.9, 1.0, 100, False, 0.1
+        "Kimi K3.2 Flash", "literouter", 5, "medium", 4.4, 5.9, 1.0, 3000, False, 0.1
     ),
     "minimax-m2.5:free (LiteRouter)": Rating(
         "MiniMax M2.5", "literouter", 3, "low", 14.2, 10.4, 0.6, 3000, False, 0.5
     ),
     "Codestral": Rating(
-        "Codestral", "mistral", 1, "low", 1.8, 2.8, 1.0, 1000, False, 0.3
+        "Codestral", "mistral", 1, "low", 0.7, 2.8, 1.0, 1000, False, 0.3
     ),
     "Devstral 2": Rating(
         "Devstral 2", "mistral", 1, "low", 30.0, 30.0, 0.3, 1000, False, 0.7
@@ -361,7 +373,7 @@ ALL: dict[str, Rating] = {
         "Magistral Small", "mistral", 1, "low", 30.0, 30.0, 0.3, 1000, False, 0.7
     ),
     "Ministral 14B": Rating(
-        "Ministral 14B", "mistral", 1, "low", 2.2, 2.4, 1.0, 1000, False, 0.3
+        "Ministral 14B", "mistral", 1, "low", 1.0, 2.4, 1.0, 1000, False, 0.3
     ),
     "Ministral 8B": Rating(
         "Ministral 8B", "mistral", 1, "low", 1.8, 2.0, 1.0, 500, False, 0.3
@@ -373,22 +385,25 @@ ALL: dict[str, Rating] = {
         "Ministral 8B", "mistral", 1, "low", 1.5, 23.6, 1.0, 500, False, 0.3
     ),
     "DeepSeek V4 Flash": Rating(
-        "DeepSeek V4 Flash", "openrouter", 4, "medium", 30.0, 30.0, 0.3, 25, False, 0.8
+        "DeepSeek V4 Flash", "openrouter", 4, "medium", 30.0, 30.0, 0.3, 17, False, 0.8
     ),
     "GLM-5.2": Rating(
-        "GLM-5.2", "openrouter", 4, "low", 30.0, 30.0, 0.3, 25, False, 0.8
+        "GLM-5.2", "openrouter", 4, "low", 30.0, 30.0, 0.3, 17, False, 0.8
     ),
     "GLM-5.3 (OpenRouter)": Rating(
-        "GLM-5.3", "openrouter", 5, "medium", 30.0, 30.0, 0.3, 25, False, 0.8
+        "GLM-5.3", "openrouter", 5, "medium", 30.0, 30.0, 0.3, 17, False, 0.8
     ),
     "Nemotron 3 Super": Rating(
-        "Nemotron 3 Super", "openrouter", 2, "low", 30.0, 30.0, 0.3, 25, False, 0.8
+        "Nemotron 3 Super", "openrouter", 2, "low", 30.0, 30.0, 0.3, 17, False, 0.8
     ),
     "Nemotron 3 Ultra": Rating(
-        "Nemotron 3 Ultra", "openrouter", 3, "high", 6.6, 6.9, 0.0, 50, False, 1.0
+        "Nemotron 3 Ultra", "openrouter", 3, "high", 6.6, 6.9, 0.25, 25, False, 0.85
     ),
     "North Mini Code": Rating(
-        "North Mini Code", "openrouter", 1, "medium", 2.2, 3.2, 1.0, 25, False, 0.1
+        "North Mini Code", "openrouter", 1, "medium", 2.2, 3.2, 1.0, 17, False, 0.1
+    ),
+    "recursive/flint-v1.1:free (OpenRouter)": Rating(
+        "flint-v1.1", "openrouter", 3, "low", 27.6, 46.2, 1.0, 25, False, 0.1
     ),
     "DeepSeek V4 Flash (OrcaRouter)": Rating(
         "DeepSeek V4 Flash", "orcarouter", 4, "medium", 4.8, 4.9, 1.0, 17, False, 0.05
@@ -427,16 +442,16 @@ ALL: dict[str, Rating] = {
         "Gemma 26B Chimerax", "routeway", 2, "low", 4.5, 4.6, 1.0, 33, False, 0.2
     ),
     "Gemma 4 26B A4B Darksoul (Routeway)": Rating(
-        "Gemma 26B Darksoul", "routeway", 2, "low", 4.0, 5.7, 0.67, 33, False, 0.53
+        "Gemma 26B Darksoul", "routeway", 2, "low", 2.4, 5.7, 0.67, 33, False, 0.53
     ),
     "Gemma 4 26B A4B Luminous (Routeway)": Rating(
-        "Gemma 26B Luminous", "routeway", 2, "low", 5.1, 4.8, 1.0, 33, False, 0.2
+        "Gemma 26B Luminous", "routeway", 2, "low", 2.1, 4.8, 1.0, 33, False, 0.2
     ),
     "Gemma 4 26B A4B MeroMero (Routeway)": Rating(
-        "Gemma 26B MeroMero", "routeway", 2, "low", 6.4, 8.0, 1.0, 33, False, 0.2
+        "Gemma 26B MeroMero", "routeway", 2, "low", 3.1, 8.0, 1.0, 33, False, 0.2
     ),
     "Gemma 4 26B A4B Moonlight (Routeway)": Rating(
-        "Gemma 26B Moonlight", "routeway", 2, "low", 7.8, 2.7, 0.75, 33, False, 0.45
+        "Gemma 26B Moonlight", "routeway", 2, "low", 3.2, 2.7, 0.75, 33, False, 0.45
     ),
     "Gemma 4 26B A4B Musica (Routeway)": Rating(
         "Gemma 26B Musica", "routeway", 2, "low", 3.6, 26.6, 0.67, 33, False, 0.53

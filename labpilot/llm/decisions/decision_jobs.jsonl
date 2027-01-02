@@ -1,23 +1,46 @@
-{"job": "clear", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"clear": 0.7}, "right": 0.86, "tested": 28, "day": "2026-12-26"}
-{"job": "clear", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {"clear": 0.6}, "right": 0.79, "tested": 28, "day": "2026-12-26"}
-{"job": "clear", "provider": "NETLIFY", "model": "jev-1.13.0", "wording": 1, "cutoffs": {"clear": 0.35}, "right": 0.89, "tested": 28, "day": "2026-12-26"}
-{"job": "alone", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {"alone": 0.25}, "right": 0.96, "tested": 56, "day": "2026-12-26"}
-{"job": "alone", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"alone": 0.3}, "right": 0.86, "tested": 56, "day": "2026-12-26"}
-{"job": "alone", "provider": "NETLIFY", "model": "jev-1.13.0", "wording": 1, "cutoffs": {"alone": 0.2}, "right": 0.98, "tested": 56, "day": "2026-12-26"}
-{"job": "need", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 2, "cutoffs": {"files": 0.1, "sure": 0.5, "everything": 0.8, "saved": 0.8}, "right": 0.89, "tested": 28, "day": "2026-12-26"}
-{"job": "need", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-2", "wording": 2, "cutoffs": {"files": 0.2, "sure": 0.5, "everything": 0.8, "saved": 0.8}, "right": 0.97, "tested": 134, "day": "2026-12-25"}
-{"job": "need", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 2, "cutoffs": {"files": 0.2, "sure": 0.5, "everything": 0.8, "saved": 0.8}, "right": 0.96, "tested": 28, "day": "2026-12-26"}
-{"job": "need", "provider": "NETLIFY", "model": "jev-1.13.0", "wording": 2, "cutoffs": {"files": 0.5, "sure": 0.5, "everything": 0.5, "saved": 0.5}, "right": 1.0, "tested": 28, "day": "2026-12-26"}
-{"job": "gate", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 2, "cutoffs": {"same": 0.5}, "right": 1.0, "tested": 24, "day": "2026-12-26"}
-{"job": "gate", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 2, "cutoffs": {"same": 0.5}, "right": 0.96, "tested": 24, "day": "2026-12-26"}
-{"job": "gate", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-2", "wording": 2, "cutoffs": {"same": 0.5}, "right": 0.99, "tested": 108, "day": "2026-12-26"}
-{"job": "gate", "provider": "NETLIFY", "model": "jev-1.13.0", "wording": 2, "cutoffs": {"same": 0.2}, "right": 1.0, "tested": 24, "day": "2026-12-26"}
-{"job": "situation", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"false_claim": 0.76, "missing_file": 0.92, "unclear": 0.64, "nobody_knows": 0.88, "taste": 0.9, "may_have_changed": 0.6}, "right": 0.97, "tested": 34, "day": "2026-12-26"}
-{"job": "situation", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {"false_claim": 0.91, "missing_file": 0.94, "unclear": 0.88, "nobody_knows": 0.9, "taste": 0.88, "may_have_changed": 0.7}, "right": 0.89, "tested": 28, "day": "2026-12-26"}
-{"job": "situation", "provider": "NETLIFY", "model": "jev-1.13.0", "wording": 1, "cutoffs": {"false_claim": 0.5, "missing_file": 0.5, "unclear": 0.5, "nobody_knows": 0.5, "taste": 0.7, "may_have_changed": 0.5}, "right": 1.0, "tested": 35, "day": "2026-12-26"}
+{"job": "clear", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"clear": 0.7}, "right": 0.86, "tested": 28, "day": "2027-01-02"}
+{"job": "clear", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {"clear": 0.6}, "right": 0.79, "tested": 28, "day": "2027-01-02"}
+{"job": "clear", "provider": "NETLIFY", "model": "jev-1.13.0", "wording": 1, "cutoffs": {"clear": 0.35}, "right": 0.86, "tested": 28, "day": "2027-01-02"}
+{"job": "clear", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-2", "wording": 1, "cutoffs": {"clear": 0.5}, "right": 0.93, "tested": 28, "day": "2027-01-02"}
+{"job": "clear", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef", "wording": 1, "cutoffs": {"clear": 0.5}, "right": 0.93, "tested": 28, "day": "2027-01-02"}
+{"job": "clear", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-flash", "wording": 1, "cutoffs": {"clear": 0.4}, "right": 0.86, "tested": 28, "day": "2027-01-02"}
+{"job": "alone", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {"alone": 0.25}, "right": 0.96, "tested": 56, "day": "2027-01-02"}
+{"job": "alone", "provider": "NETLIFY", "model": "jev-1.13.0", "wording": 1, "cutoffs": {"alone": 0.2}, "right": 0.98, "tested": 56, "day": "2027-01-02"}
+{"job": "alone", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"alone": 0.3}, "right": 0.86, "tested": 56, "day": "2027-01-02"}
+{"job": "need", "provider": "NETLIFY", "model": "jev-1.13.0", "wording": 2, "cutoffs": {"files": 0.5, "sure": 0.5, "everything": 0.5, "saved": 0.5}, "right": 1.0, "tested": 28, "day": "2027-01-02"}
+{"job": "need", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 2, "cutoffs": {"files": 0.1, "sure": 0.5, "everything": 0.8, "saved": 0.8}, "right": 0.89, "tested": 28, "day": "2027-01-02"}
+{"job": "need", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-2", "wording": 2, "cutoffs": {"files": 0.2, "sure": 0.5, "everything": 0.8, "saved": 0.8}, "right": 0.93, "tested": 28, "day": "2027-01-02"}
+{"job": "need", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 2, "cutoffs": {"files": 0.2, "sure": 0.5, "everything": 0.8, "saved": 0.8}, "right": 0.96, "tested": 28, "day": "2027-01-02"}
+{"job": "need", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef", "wording": 2, "cutoffs": {"files": 0.5, "sure": 0.5, "everything": 0.5, "saved": 0.5}, "right": 1.0, "tested": 28, "day": "2027-01-02"}
+{"job": "gate", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 2, "cutoffs": {"same": 0.5}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "gate", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 2, "cutoffs": {"same": 0.5}, "right": 0.96, "tested": 24, "day": "2027-01-02"}
+{"job": "gate", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-2", "wording": 2, "cutoffs": {"same": 0.5}, "right": 0.96, "tested": 24, "day": "2027-01-02"}
+{"job": "gate", "provider": "NETLIFY", "model": "jev-1.13.0", "wording": 2, "cutoffs": {"same": 0.2}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "gate", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef", "wording": 2, "cutoffs": {"same": 0.25}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "gate", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-flash", "wording": 2, "cutoffs": {"same": 0.15}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "gate", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-omni", "wording": 2, "cutoffs": {"same": 0.15}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "situation", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"false_claim": 0.76, "missing_file": 0.92, "unclear": 0.64, "nobody_knows": 0.88, "taste": 0.9, "may_have_changed": 0.6}, "right": 0.97, "tested": 34, "day": "2027-01-02"}
+{"job": "situation", "provider": "NETLIFY", "model": "jev-1.13.0", "wording": 1, "cutoffs": {"false_claim": 0.5, "missing_file": 0.5, "unclear": 0.5, "nobody_knows": 0.5, "taste": 0.7, "may_have_changed": 0.5}, "right": 1.0, "tested": 35, "day": "2027-01-02"}
+{"job": "situation", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {"false_claim": 0.91, "missing_file": 0.94, "unclear": 0.88, "nobody_knows": 0.9, "taste": 0.88, "may_have_changed": 0.7}, "right": 0.91, "tested": 32, "day": "2027-01-02"}
+{"job": "situation", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef", "wording": 1, "cutoffs": {"false_claim": 0.3, "missing_file": 0.5, "unclear": 0.5, "nobody_knows": 0.5, "taste": 0.5, "may_have_changed": 0.5}, "right": 0.97, "tested": 35, "day": "2027-01-02"}
+{"job": "situation", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-omni", "wording": 1, "cutoffs": {"false_claim": 0.05, "missing_file": 0.2, "unclear": 0.5, "nobody_knows": 0.5, "taste": 0.5, "may_have_changed": 0.5}, "right": 1.0, "tested": 35, "day": "2027-01-02"}
 {"job": "search_order", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {}, "right": 0.74, "tested": 137, "day": "2026-12-26"}
 {"job": "search_order", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {}, "right": 0.73, "tested": 140, "day": "2026-12-26"}
 {"job": "places", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {}, "right": 0.84, "tested": 75, "day": "2026-12-26"}
-{"job": "belongs", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"belongs": 0.2}, "right": 0.8, "tested": 246, "day": "2026-12-31"}
-{"job": "repeats", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"repeats": 0.25}, "right": 0.95, "tested": 102, "day": "2026-12-31"}
-{"job": "same_job", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"repeats": 0.8}, "right": 0.94, "tested": 160, "day": "2026-12-31"}
+{"job": "belongs", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"belongs": 0.2}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "belongs", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {"belongs": 0.5}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "belongs", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-2", "wording": 1, "cutoffs": {"belongs": 0.5}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "belongs", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef", "wording": 1, "cutoffs": {"belongs": 0.5}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "belongs", "provider": "NETLIFY", "model": "jev-1.13.0", "wording": 1, "cutoffs": {"belongs": 0.5}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "repeats", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"repeats": 0.25}, "right": 0.96, "tested": 24, "day": "2027-01-02"}
+{"job": "repeats", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {"repeats": 0.5}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "repeats", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-2", "wording": 1, "cutoffs": {"repeats": 0.5}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "repeats", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef", "wording": 1, "cutoffs": {"repeats": 0.5}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "repeats", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-flash", "wording": 1, "cutoffs": {"repeats": 0.1}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "repeats", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-omni", "wording": 1, "cutoffs": {"repeats": 0.05}, "right": 0.96, "tested": 24, "day": "2027-01-02"}
+{"job": "repeats", "provider": "NETLIFY", "model": "jev-1.13.0", "wording": 1, "cutoffs": {"repeats": 0.4}, "right": 1.0, "tested": 24, "day": "2027-01-02"}
+{"job": "same_job", "provider": "GOOGLE", "model": "gemini-decision-2", "wording": 1, "cutoffs": {"repeats": 0.8}, "right": 0.86, "tested": 22, "day": "2027-01-02"}
+{"job": "same_job", "provider": "GOOGLE", "model": "gemini-decision-1", "wording": 1, "cutoffs": {"repeats": 0.2}, "right": 0.95, "tested": 22, "day": "2027-01-02"}
+{"job": "same_job", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef-2", "wording": 1, "cutoffs": {"repeats": 0.25}, "right": 0.92, "tested": 24, "day": "2027-01-02"}
+{"job": "same_job", "provider": "CLOUDFLARE", "model": "@cf/cloudflare/clef", "wording": 1, "cutoffs": {"repeats": 0.2}, "right": 0.88, "tested": 24, "day": "2027-01-02"}
+{"job": "same_job", "provider": "NETLIFY", "model": "jev-1.13.0", "wording": 1, "cutoffs": {"repeats": 0.45}, "right": 0.88, "tested": 24, "day": "2027-01-02"}
